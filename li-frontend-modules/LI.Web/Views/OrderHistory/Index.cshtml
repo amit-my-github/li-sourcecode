@@ -1,0 +1,259 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.Extension
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+
+@model LI.Web.ViewModel.AcademicBookshop.BookshopOrderHistoryViewModel
+@{
+    Layout = LayoutPath.LayoutAfterLogOn;
+}
+
+@section scripts
+{
+    @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+    @Scripts.Render(ScriptBundleConfig.BookshopOrderHistoryViewModelBundle)
+    @Scripts.Render(ScriptBundleConfig.HistoryBundle)
+    @Scripts.Render(ScriptBundleConfig.PagingBundle)
+    @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+}
+@section header
+{
+    <article class="bookshop-submenu" id="top-content">
+        <div class="page-navigation">
+            @Html.Partial(PartialViewPath.BookshopSubmenu)
+        </div>
+
+    </article>
+}
+@section headerbottom
+{
+    <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+@Html.AntiForgeryToken()
+<section class="main-container" id="page-content">
+    <div class="preview-right company-list-block" id="book-result-list">
+        <div class="admin-wrapper" id="book-list-block">
+            <div class="admin-container">
+                <div class="left-small-block">
+                    <div class="black-fly"></div>
+                    <div class="data-content">
+                        <a href="javascript:void(0)" class="mobile-close-btn">close</a>
+                        <!--Block-3 -->
+                        <div style="display: none;" data-bind="visible:true">
+                            <!--ko if: $root.totalCount() > 0 -->
+                            <ul style="padding-bottom: 10px">
+                                <li>
+                                    <span class="label" style="font-family: 'OpenSansBold', Arial, sans-serif; font-size: 16px; color: #000;">@TextResources.BookshopOrderHistoryTotalOrders</span>
+                                    <span class="item-count" style="font-family: 'OpenSansBold', Arial, sans-serif; font-size: 14px; color: #000;" data-bind="text:formatNumber($root.totalCount())"></span>
+                                    <div class="clear"></div>
+                                </li>
+                            </ul>
+                            <!-- /ko -->
+                            <!--ko if: $root.displayNavigationGroup().length> 0 -->
+                            <!--ko if: !$root.isAdvanceFilterOn() && $root.displayNavigationGroup()[0].NavigationItems().length > 1 -->
+                            <div>
+                                <input type="button" data-bind="click: $root.toggleFilter.bind()" class="btn-new-design advance-filter-link btn-primary bg-secondary c-secondary" value="@TextResources.SearchResultAdvanceFilter" />
+                            </div>
+                            <!-- /ko -->
+                            <!--ko if: $root.isAdvanceFilterOn() && $root.displayNavigationGroup()[0].NavigationItems().length > 1-->
+                            <div>
+                                <input type="button" data-bind="click: $root.advanceFilterSearch,enable: $root.isFilterCatSelected() > 0 , css: $root.isFilterCatSelected() > 0 ? 'btn-primary btn-new-design bg-secondary c-secondary': 'btn-primary btn-new-design c-secondary btn-disable'" value="@TextResources.Filter">&nbsp;
+                                <input type="button" data-bind="click: $root.toggleFilter.bind()" value="@TextResources.Close" class="btn-primary btn-new-design bg-primary c-secondary" />
+                            </div>
+                            <!-- /ko -->
+                            <div data-bind="foreach: displayNavigationGroup">
+                                <div class="filter-group">
+                                    <h2 style="font-family: 'OpenSansBold', Arial, sans-serif; font-size: 14px; color: #000">
+                                        <!-- ko if: $root.isAdvanceFilterOn() -->
+                                        <span class="custom-checkbox">
+                                            <input data-bind="checked:IsCheckedAll(),attr: { id: 'grp_' + $index() },event: { click: $root.filterAll.bind($data,$parent)}" class="check-input" type="checkbox">
+                                            <label class="check-label" data-bind="attr:{for:'grp_' + $index()}">
+                                                <span data-bind="css: FilterClass()"></span>
+                                                <span class="item-title" data-bind="text: DisplayText,attr: { sId: 'grp_' + $index() }"></span>
+                                            </label>
+                                        </span>
+                                        <span class="clear"></span>
+                                        <!-- /ko -->
+                                        <!-- ko ifnot: $root.isAdvanceFilterOn() -->
+                                        <span data-bind="text: DisplayText"></span>
+                                        <span class="clear"></span>
+                                        <!-- /ko -->
+                                    </h2>
+                                    <ul data-bind="foreach: NavigationItems" class="filter-list custom-filters">
+                                        <li>
+                                            <!--ko ifnot: $root.isAdvanceFilterOn() -->
+                                            <!--ko if: NavigationType !=="" -->
+                                            <a href="javascript:void(0)">
+                                                <span class="item-title" data-bind="text: DisplayText, attr: { 'href': 'javascript:void(0)' }, click: $root.filter.bind($data,$parent)"></span>
+                                                <span class="item-count" data-bind="text:formatNumber(Count)"></span>
+                                            </a>
+                                            <!-- /ko -->
+                                            <!--ko if: NavigationType ==="" -->
+                                            <span class="item-title" data-bind="text: DisplayText, attr: { 'href': 'javascript:void(0)' }"></span>
+                                            <span class="item-count" data-bind="text:formatNumber(Count)"></span>
+                                            <!-- /ko -->
+                                            <!-- /ko -->
+                                            <!--ko if: $root.isAdvanceFilterOn() -->
+                                            <!--ko if: NavigationType !=="" -->
+                                            <input type="checkbox" class="check-input checkbox " data-bind="checked:IsChecked,attr: { 'id': 'cat_' + $parentContext.$index() + '_' + $index(), 'name': 'grp_' + $parentContext.$index() },event: { click: $root.filter.bind($data,$parent)}" cbtype="catfilter" />
+
+                                            <label class="check-label" data-bind="attr: { 'for': 'cat_' + $parentContext.$index() + '_' + $index() }">
+                                                <span data-bind="css: filterClass()"></span>
+                                                <span class="item-title" data-bind="text: DisplayText"></span>
+                                                <span class="item-count" data-bind="text: formatNumber(Count)"></span>
+                                            </label>
+                                            <!-- /ko -->
+                                            <!--ko if: NavigationType ==="" -->
+                                            <label class="check-label">
+                                                <span data-bind="css: filterClass()"></span>
+                                                <span class="item-title" data-bind="text: DisplayText"></span>
+                                                <span class="item-count" data-bind="text: formatNumber(Count)"></span>
+                                            </label>
+                                            <!-- /ko -->
+                                            <div class="clear"></div>
+                                            <!-- /ko -->
+                                        </li>
+                                    </ul>
+                                    <!--ko if:DisplayMoreLink -->
+                                    <a class="c-primary-imp" data-bind="click: $parent.navigationMoreItems" href="javascript:void(0)">@TextResources.MoreOptions</a>
+                                    <div class="clear"></div>
+                                    <!-- /ko -->
+                                    <!--ko if:DisplayAllLink -->
+                                    <a class="c-primary-imp" data-bind="click: $parent.navigationAllItems" href="javascript:void(0)">@TextResources.NavigationLinkAll</a>
+                                    <div class="clear"></div>
+                                    <!-- /ko -->
+                                </div>
+                            </div>
+
+                            <!--ko if: !$root.isAdvanceFilterOn() && $root.displayNavigationGroup()[0].NavigationItems().length > 1-->
+                            <div>
+                                <input type="button" data-bind="click: $root.toggleFilter.bind()" class="btn-new-design advance-filter-link btn-primary bg-secondary c-secondary" value="@TextResources.SearchResultAdvanceFilter" />
+                            </div>
+                            <!-- /ko -->
+                            <!--ko if: $root.isAdvanceFilterOn() && $root.displayNavigationGroup()[0].NavigationItems().length > 1-->
+                            <div>
+                                <input type="button" data-bind="click: $root.advanceFilterSearch,enable: $root.isFilterCatSelected() > 0 , css: $root.isFilterCatSelected() > 0 ? 'btn-primary btn-new-design bg-secondary c-secondary': 'btn-primary btn-new-design c-secondary btn-disable'" value="@TextResources.Filter">&nbsp;
+                                <input type="button" data-bind="click: $root.toggleFilter.bind()" value="@TextResources.Close" class="btn-primary btn-new-design bg-primary c-secondary">
+                            </div>
+                            <!-- /ko -->
+                            <!-- /ko -->
+                        </div>
+                    </div>
+                </div>
+                <div class="right-large-block">
+                    @Html.ValidationSummary(null, new { @class = "validation-summary-valid validation-summary-errors-administrator" })
+                    <div id="actionMessage">
+                        @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+                        {
+                            @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+                        }
+                    </div>
+                    <!--ko if: $root.filterBreadcrumb().length > 0 -->
+                    <div style="display: none;" data-bind="visible:true" id="filterBreadcrumb" class="filterBreadcrumb">
+                        <div id="filter-names" data-bind="foreach: filterBreadcrumb">
+                            <div class="selected">
+                                <span data-bind="text: value"></span>
+                                <a href="javascript:void(0)" data-bind="click: $root.removeFilter" class="delete-filter ic-cross"></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="clear"></div>
+                    <!-- /ko -->
+
+                    <div class="client-details-block">
+                        <div class="search-client-block">
+                            <!--search text box -->
+                            <div class="search-block">
+                                <div class="search-upper">
+                                    <label>
+                                      @TextResources.BookshopOrderHistorySearchOrder
+                                    </label>
+                                    <input type="text" class="searchinbox" id="book-search" data-bind="textInput: searchText,event: { keypress: $root.searchTextKeyPress }" />
+                                    <button type="button" class="admin-search-button" data-bind="click: $root.searchBook;"><span class="ic-search admin-search-button-icon"></span></button>
+                                    <div class="clear"></div>
+                                </div>
+                                <div class="search-info">
+                                    @TextResources.BookshopOrderHistorySearchNote
+                                </div>
+                            </div>
+                        </div>
+                        <div class="clear"></div>
+                    </div>
+                    <div class="accordion-block" id="book-list" style="display: none;" data-bind="visible:true">
+                        <div class="accordion-title active c-primary">
+                            <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.BookshopOrderHistoryTitle</a>
+                        </div>
+                        <div class="accordion-container active">
+                            <!--ko if: $root.totalCount() > 0 -->
+                            <div class="book-list-total-users float-left">
+                                <label data-bind="text: formatNumber($root.totalCount()) + ' ' + orderFoundMessage" data-bdd="total-book"></label>
+                            </div>
+                            <!-- /ko -->
+                            <div class="clear"></div>
+                            <!--ko if: $root.orderList().length > 0 -->
+                            <div id="book-list-details">
+                                <div class="admin-list-table">
+                                    <table class="table-normal">
+                                        <thead>
+                                            <tr id="book-list-headers">
+                                                <th>@TextResources.OrderNumber</th>
+                                                <th>@TextResources.OrderItemCount</th>
+                                                <th>@TextResources.BookshopOrderHistoryOrderDate</th>
+                                                <th>@TextResources.BookshopOrderHistoryPrice (@(TextResources.IncludingTaxValue))</th>
+                                                <th>@TextResources.Discount</th>
+                                                <th>@TextResources.BookshopOrderHistoryOrderStatus</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody data-bind="foreach: orderList">
+                                            <tr class="user-table-row">
+                                                <td data-label="@TextResources.OrderNumber" class="company-name-column dga-col-w15"><span><a class="c-primary-imp" href="javascript:void(0)" data-bind="text: CustomerOrderReference,click: $root.loadOrder"></a></span></td>
+                                                <td data-label="@TextResources.OrderItemCount" class="company-name-column dga-col-w15"><span data-bind="text: ItemsCounts"></span></td>
+                                                <td data-label="@TextResources.BookshopOrderHistoryOrderDate" class="company-name-column dga-col-w15"><span data-bind="text: getMomentDateTime(OrderDate)"></span></td>
+                                                <td data-label="@TextResources.BookshopOrderHistoryPrice (@(TextResources.IncludingTaxValue))" class="company-name-column dga-col-w15"><span data-bind="text:OrderCurrency + ' ' + FormattedOrderTotal"></span></td>
+                                                <td data-label="@TextResources.Discount" class="company-name-column dga-col-w15"><span data-bind="text:OrderCurrency + ' ' + FormattedDiscount"></span></td>
+                                                <td data-label="@TextResources.BookshopOrderHistoryOrderStatus" class="company-name-column dga-col-w25"><span data-bind="text: Status"></span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="clear"></div>
+                                <div id="paging-area" class="noprint"></div>
+                            </div>
+                            <!-- /ko -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="clear"></div>
+</section>
+<script type="text/javascript">
+    var loadOrderUrl = '@Url.Action("LoadOrder", "OrderHistory")';
+    var getOrderHistoryUrl = '@Url.Action("GetOrderHistory", "OrderHistory")';
+    var orderHistoryModel = '@Html.Raw(JsonConvert.SerializeObject(Model).JavaScriptEscapeSingleQuote())';
+    var orderHistoryViewModel = JSON.parse(orderHistoryModel);
+    var navigation = {"sText": '@Html.Raw(Model.SearchText.JavaScriptEscapeDoubleQuote().JavaScriptEscapeSingleQuote())', "filter": '@Html.Raw(JsonConvert.SerializeObject(Model.SelectedFilters))' };
+    var navigationMoreThreshold = parseInt('@ConfigurationParameter.NavigationMoreLinkThreshold');
+    var navigationAllThreshold = parseInt('@ConfigurationParameter.NavigationAllLinkThreshold');
+    var navigationIncreaseByLimit = parseInt('@ConfigurationParameter.NavigationIncreaseByLimit');
+    var digibiebMaxAllowedSummary = parseInt('@ConfigurationParameter.DigibiebMaxAllowedSummary');
+    var multipleFilterValueSeparator = "@NavigationSeparator.MultipleFilterValueSeparator";
+    var fieldValueSeparator = "@NavigationSeparator.FieldValueSeparator";
+    var multipleFilterSeparator = "@NavigationSeparator.MultipleFilterSeparator";
+    var orderNotFoundMessage = '@Html.Raw(TextResources.BookshopOrderHistoryOrdersNotFound)';
+    var orderFoundMessage = '@Html.Raw(TextResources.BookshopOrderHistoryOrdersFound)';
+    var pageSize = '@ConfigurationParameter.PageSizeForAcademicBookshop';
+    var previousButtonText = "@TextResources.Previous";
+    var nextButtonText = "@TextResources.Next";
+    $('img').load(function(){
+        $(this).css('background', 'none');
+    });
+</script>

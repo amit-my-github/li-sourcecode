@@ -1,0 +1,47 @@
+#
+# Regular expression like patterns for normalizing references to legal numbers
+# Used by com.legalintelligence.thesaurus.special.LegalNumberNormalizationCharFilter
+# See Javadoc of that class for more info
+#
+# Note: lines are duplicated with variations because the CharFilter doesn't work with white spaces in nested groups
+#
+# EU legislation (Verordeningen/Richtlijnen)
+#
+(EU|EG|EEG)?-?\s*(Richtlijn|Rl|Ri|Directive|Beschikking|Besluit|Uitvoeringsbesluit|Verordening|Vo|Uitvoeringsverordening|Regulation) (\(?(EU|EG|EEG)\)?)?\s*(\d+)[\/\\\p{Pd}](\d+)([\/\\\p{Pd}](EU|EG|EEG))?
+(EU|EG|EEG)?-?\s*(Richtlijn|Rl|Ri|Directive|Beschikking|Besluit|Uitvoeringsbesluit|Verordening|Vo|Uitvoeringsverordening|Regulation) (nummer|nr\.?) (\(?(EU|EG|EEG)\)?)?\s*(\d+)[\/\\\p{Pd}](\d+)([\/\\\p{Pd}](EU|EG|EEG))?
+(EU|EG|EEG)?-?\s*(Richtlijn|Rl|Ri|Directive|Beschikking|Besluit|Uitvoeringsbesluit|Verordening|Vo|Uitvoeringsverordening|Regulation) (\(?(EU|EG|EEG)\)?)? (nummer|nr\.?) (\d+)[\/\\\p{Pd}](\d+)([\/\\\p{Pd}](EU|EG|EEG))?
+
+#
+# EU Journals (Publicatieblad)
+#
+# For now, fairly basic. We could at some point support more, see http://drcwww.uvt.nl/dbi/instructie/eu/nl/T42.htm
+#
+(Pb|Publi[ck]atieblad)\s*(\(?(EU|EG|EEG)\)?) (A|C|L|P|S)\s*[\/\\\p{Pd}]?(\d+)[\/\\\p{Pd}](\d+)
+(Pb|Publi[ck]atieblad)\s*(\(?(EU|EG|EEG)\)?) (nummer|nr\.?) (A|C|L|P|S)\s*[\/\\\p{Pd}]?(\d+)[\/\\\p{Pd}](\d+)
+
+(Pb|Publi[ck]atieblad)\s*(\(?(EU|EG|EEG)\)?) (\d+)\/(\d+)\s*[\/\\\p{Pd}]?(A|C|L|P|S)
+(Pb|Publi[ck]atieblad)\s*(\(?(EU|EG|EEG)\)?) (nummer|nr\.?) (\d+)[\/\\\p{Pd}](\d+)\s*[\/\\\p{Pd}]?(A|C|L|P|S)
+
+(Pb|Publi[ck]atieblad)\s*(\(?(EU|EG|EEG)\)?) (\d+)\s*[\/\\\p{Pd}]?(A|C|L|P|S)\s*[\/\\\p{Pd}]?(\d+)
+
+#
+# EU COM numbers and the likes
+#
+(COM|JOIN|OJ|PV|SEC|SWD)\s*([\/_\p{Pd}]?DEF)?\s*(\(\d+\))\s*(\d+)
+(COM|JOIN|OJ|PV|SEC|SWD)\s*([\/_\p{Pd}]?DEF)?\s*[\\\/\p{Pd}]?(\d+)\s+\d+
+(COM|JOIN|OJ|PV|SEC|SWD)\s*([\/_\p{Pd}]?DEF)?\s*[\\\/\p{Pd}]?(\d+)[,\\\/\p{Pd}]\d+
+
+#
+# WPNR references
+#
+WPNR\s*(\(?(\d{4})\)?)?[\\\/,]?\s*\(?([5-9]\d{3})\)?
+
+#
+# Kamerstuknummers
+#
+\d{2}\s+\d{3}(\-.*)?
+
+#
+# Postcodes. These are evaluated by PostcodeFilter
+#
+\d{4}\s+[a-z]{2}

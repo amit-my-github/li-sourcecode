@@ -1,0 +1,199 @@
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.General
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.Reports.ReportExportScheduleViewModel
+<script type="text/javascript">
+  $(document).ready(function () {
+    var name = $('#txt-Name');
+    if (name.length > 0) {
+      setTimeout(function () { name.focus(); }, 500);
+    }
+    ko.applyBindings(reportExportScheduleVM, document.getElementById('div-savereportschedule'));
+    window.editReportScheduleUrl = "@Url.Action("UpdateReportExportSchedule", "ReportExportSchedule")";
+    window.deleteReportScheduleUrl = "@Url.Action("DeleteReportExportSchedule", "ReportExportSchedule")";
+    window.changeStatusUrl = "@Url.Action("ChangeStatus", "ReportExportSchedule")";
+    window.emailWarningMessage = '@TextResources.EmailAddressRequiredMessage';
+    window.nameWarningMessage = '@TextResources.NameRequiredMessage';
+    window.inputValidationPattern = "@Html.Raw(LI.Core.Common.RegularExpressions.HtmlRegex.HtmlTag)";
+    window.htmlTagErrorMessage = "@TextResources.HtmlTagErrorMessage";
+    window.scheduleCreatedSuccessMessage = "@TextResources.ScheduleCreatedSuccessMessage";
+    window.scheduleModifiedSuccessMessage = "@TextResources.ScheduleModifiedSuccessMessage";
+    window.scheduleDeletedSuccessMessage = "@TextResources.ScheduleDeletedSuccessMessage";
+    window.scheduleActiveMessage = "@TextResources.ScheduleActiveMessage";
+    window.scheduleInactiveMessage = "@TextResources.ScheduleInactiveMessage";
+    window.currentUserEmailAddress = "@SessionManager.UserEmailAddress";
+    if ("@Model.IsEdit" == "True") {
+      reportExportScheduleVM.isShowUpdateButton(true);
+    } else {
+      reportExportScheduleVM.isShowUpdateButton(false);
+    }
+  });
+</script>
+@Html.LightBoxHeader(TextResources.ConfigureReportExportText, "")
+<div>
+  <div id="error-action-message-bar" class="scheduled-report-message-bar" style="display: none">
+    <div class="report-message-bar">
+      <img id="fail-img" src="@Url.Content(LI.Web.Core.General.CommonFunction.GetCommonImageRelativePath("error.png"))" alt="" />
+      <span id="error-action-message" class="message-font"></span>
+    </div>
+  </div>
+</div>
+<div class="popup-form" id="div-savereportschedule">
+  @Html.HiddenFor(model => model.Id, new { id = "scheduled-id" })
+  <div class="header-text">@TextResources.AddScheduleTitleText</div>
+  <div class="popup-form-row">
+    <p>@Html.LabelFor(model => model.Name, new { @class = "title" })</p>
+    @Html.CustomTextBoxFor(model => model.Name, new { id = "txt-Name", @class = "textbox", placeholder = Html.DisplayNameFor(x => x.Name) })
+    <div class="clear"></div>
+  </div>
+  <div class="popup-form-row">
+    <p>@Html.LabelFor(model => model.Email, new { @class = "title" })</p>
+    @Html.CustomTextBoxFor(model => model.Email, new { id = "txt-Email", @class = "textbox", @placeholder = TextResources.EmailAddressPlaceholder })
+    <p class="email-note">@TextResources.EmailAddressPlaceholder</p>
+    <div class="clear"></div>
+  </div>
+  <div class="popup-form-row">
+    <p>@Html.LabelFor(model => model.ScheduleType, new { @class = "title" })</p>
+    <div class="form-select">
+      <label>
+        @Html.DropDownListFor(model => model.ScheduleType, (List<SelectListItem>)Model.ReportPeriods)
+      </label>
+    </div>
+    @Html.HiddenFor(model => model.ScheduleType)
+    <div class="clear"></div>
+  </div>
+  <div class="clear"></div>
+  <div class="popup-button">
+    <!--ko if: isShowUpdateButton() == false -->
+    <input type="button" class="button prevent-doubleclick bg-secondary c-secondary valid" value="@TextResources.Save" onclick="saveReportExportSchedule();" />
+    <!-- /ko -->
+    <!--ko if: isShowUpdateButton() == true -->
+    <input type="button" class="button prevent-doubleclick bg-secondary c-secondary valid" value="@TextResources.UpdateButtonTooltip" onclick="editScheduledReport();" />
+    <input type="button" class="button prevent-doubleclick bg-secondary c-secondary valid" value="@TextResources.Cancel" onclick="resetReportSchedule();" />
+    <!-- /ko -->
+  </div>
+  <div class="clear"></div>
+  <div class="header-text">@TextResources.SchedulesText</div>
+  <div id="reportLoader"></div>
+  <!--ko if: scheduledReportList() != null && scheduledReportList().length > 0 -->
+  <div id="scheduled-list" class="report-schedule-popup-scroll-container">
+    <div data-bind="foreach: scheduledReportList">
+      <ul class="export-schedule-list" data-bind="attr:{ id: 'schedule-id-' + Id}">
+        <li>
+          <p class="delete-schedule-warning-msg" style="display: none">
+            <span class="ic-caution-filled"></span>@Html.Raw(string.Format(TextResources.DeleteReportExportScheduleWarningMessage, "<a class='bold-text c-primary-imp' href='javascript:void(0)' data-bind=\"attr: { href: 'javascript:void(0)'}, click: deleteSchedule.bind(Id)\">" + TextResources.Yes + "</a>", "<a class='bold-text c-primary-imp' href='javascript:void(0)' onclick='showDeleteScheduleWarning(this)'>" + TextResources.No + "</a>"))
+          </p>
+        </li>
+        <li>
+          <span class="bold-text-black" data-bind="text: Name"></span>
+          <p class="report-export-tag-delete">
+            <label class="switch report-export-switch">
+              <input type="checkbox" class="schedule-status" data-bind="click: changeStatus.bind($data), checked: IsActive">
+              <span class="slider round" title="@TextResources.ActiveInactiveScheduleText"></span>
+            </label>
+            <a data-bind="attr: { href: 'javascript:void(0)'}, click: openSaveReportSchedule.bind($data)" class="ic-pencil c-primary" title="@TextResources.UpdateScheduleText" aria-label="@TextResources.UpdateScheduleText" href="javascript:void(0)"></a>
+            <a class="ic-trash c-primary" href="javascript:void(0)" onclick="showDeleteScheduleWarning(this)" title="@TextResources.DeleteScheduleText"></a>
+          </p>
+          <div class="clear"></div>
+        </li>
+        <li><span>@TextResources.EmailText: </span><span data-bind="html: trimText(Email,70), attr: { title: Email }"></span></li>
+        <li>
+          <span>@TextResources.ScheduleTypeText: </span><span data-bind="text: ScheduleType"></span>  &nbsp;&nbsp;
+          <span class="title-text">@TextResources.CreatedDateText </span><span data-bind="text: getMomentShortDate(DateAdded)"></span> &nbsp;&nbsp;
+          <!--ko if: LastExecutedOn != null -->
+          <span class="title-text">@TextResources.LastSentOnText </span><span data-bind='text: getMomentShortDate(LastExecutedOn)'></span>
+          <!-- /ko -->
+        </li>
+        <!--ko if: ReportExportScheduleFiltersData != null && IsScheduleCriteriaAvailable -->
+        <li><span class="bold-text-black">@TextResources.CriteriaText</span></li>
+        <li>
+          <!--ko if: ReportExportScheduleFiltersData.SubSite != null -->
+          <span>@TextResources.Website: </span><span data-bind='text: ReportExportScheduleFiltersData.SubSite'></span>
+          <!-- /ko -->
+          <!--ko if: ReportExportScheduleFiltersData.ApplicationType != null && ReportExportScheduleFiltersData.SubSite != null -->
+          <span class="title-text">@TextResources.ApplicationTypeText </span><span data-bind='text: ReportExportScheduleFiltersData.ApplicationType'></span>
+          <!-- /ko -->
+          <!--ko if: ReportExportScheduleFiltersData.ApplicationType != null && ReportExportScheduleFiltersData.SubSite == null -->
+          <span>@TextResources.ApplicationTypeText </span><span data-bind='text: ReportExportScheduleFiltersData.ApplicationType'></span>
+          <!-- /ko -->
+        </li>
+        <!--ko if: ReportExportScheduleFiltersData.ReportPeriod != null && ReportExportScheduleFiltersData.ReportPeriod != "" -->
+        <li><span>@TextResources.Period: </span><span data-bind='text: ReportExportScheduleFiltersData.ReportPeriod'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.ReportOption != null && ReportExportScheduleFiltersData.ReportOption != "" -->
+        <li><span>@TextResources.ReportOptionText: </span><span data-bind='text: ReportExportScheduleFiltersData.ReportOption'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.SearchQuery != null && ReportExportScheduleFiltersData.SearchQuery != "" -->
+        <li><span>@TextResources.CustomFilterSearchQuery: </span><span data-bind='text: ReportExportScheduleFiltersData.SearchQuery'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.CustomerSegmentNames != null && ReportExportScheduleFiltersData.CustomerSegmentNames != "" -->
+        <li><span>@TextResources.CustomerSegment: </span><span data-bind='text: ReportExportScheduleFiltersData.CustomerSegmentNames'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.CustomerSegmentUnitNames != null && ReportExportScheduleFiltersData.CustomerSegmentUnitNames != "" -->
+        <li><span>@TextResources.CustomerSubsegment: </span><span data-bind='text: ReportExportScheduleFiltersData.CustomerSegmentUnitNames'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.Customers != null && ReportExportScheduleFiltersData.Customers != "" -->
+        <li><span>@TextResources.Customers: </span><span data-bind='text: ReportExportScheduleFiltersData.Customers'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.AccountManagers != null && ReportExportScheduleFiltersData.AccountManagers != "" -->
+        <li><span>@TextResources.AccountManager: </span><span data-bind='text: ReportExportScheduleFiltersData.AccountManagers'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.EmailDomains != null && ReportExportScheduleFiltersData.EmailDomains != "" -->
+        <li><span>@TextResources.ReportEmailDomainLabel: </span><span data-bind='text: ReportExportScheduleFiltersData.EmailDomains'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.Publishers != null && ReportExportScheduleFiltersData.Publishers != "" -->
+        <li><span>@TextResources.Publishers: </span><span data-bind='text: ReportExportScheduleFiltersData.Publishers'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.PublicationTitles != null && ReportExportScheduleFiltersData.PublicationTitles != "" -->
+        <li><span>@TextResources.Publications: </span><span data-bind='text: ReportExportScheduleFiltersData.PublicationTitles'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.SourceTypes != null && ReportExportScheduleFiltersData.SourceTypes != "" -->
+        <li><span>@TextResources.SourceType: </span><span data-bind='text: ReportExportScheduleFiltersData.SourceTypes'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.OtherFilters != null && ReportExportScheduleFiltersData.OtherFilters != "" -->
+        <li><span>@TextResources.Other: </span><span data-bind='text: ReportExportScheduleFiltersData.OtherFilters'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.Customer != null && ReportExportScheduleFiltersData.Customer != "" -->
+        <li><span>@TextResources.Customer: </span><span data-bind='text: ReportExportScheduleFiltersData.Customer'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.AccessType != null && ReportExportScheduleFiltersData.AccessType != "" -->
+        <li><span>@TextResources.AccessType: </span><span data-bind='text: ReportExportScheduleFiltersData.AccessType'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.LawArea != null && ReportExportScheduleFiltersData.LawArea != "" -->
+        <li><span>@TextResources.LawArea: </span><span data-bind='text: ReportExportScheduleFiltersData.LawArea'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.SourceType != null && ReportExportScheduleFiltersData.SourceType != "" -->
+        <li><span>@TextResources.SourceType: </span><span data-bind='text: ReportExportScheduleFiltersData.SourceType'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.CollectionName != null && ReportExportScheduleFiltersData.CollectionName != "" -->
+        <li><span>@TextResources.CollectionLabel: </span><span data-bind='text: ReportExportScheduleFiltersData.CollectionName'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.BookTitle != null && ReportExportScheduleFiltersData.BookTitle != "" -->
+        <li><span>@TextResources.BookTitle: </span><span data-bind='text: ReportExportScheduleFiltersData.BookTitle'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.Isbn != null && ReportExportScheduleFiltersData.Isbn != "" -->
+        <li><span>@TextResources.BookshopIsbnTitle: </span><span data-bind='text: ReportExportScheduleFiltersData.Isbn'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.Statuses != null && ReportExportScheduleFiltersData.Statuses.length > 0 -->
+        <li><span>@TextResources.BookshopOrderHistoryOrderStatus: </span><span data-bind='text: ReportExportScheduleFiltersData.Statuses'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.TransactionId != null && ReportExportScheduleFiltersData.TransactionId != "" -->
+        <li><span>@TextResources.OrderNumber: </span><span data-bind='text: ReportExportScheduleFiltersData.TransactionId'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.UserId != null && ReportExportScheduleFiltersData.UserId != "" -->
+        <li><span>@TextResources.UserId: </span><span data-bind='text: ReportExportScheduleFiltersData.UserId'></span></li>
+        <!-- /ko -->
+        <!--ko if: ReportExportScheduleFiltersData.BookTitles != null && ReportExportScheduleFiltersData.BookTitles.length > 0 -->
+        <li><span>@TextResources.Publications: </span><span data-bind='text: ReportExportScheduleFiltersData.BookTitles'></span></li>
+        <!-- /ko -->
+        <!-- /ko -->
+      </ul>
+      <hr />
+    </div>
+  </div>
+  <!-- /ko -->
+  <!--ko if: scheduledReportList().length == 0 && isScheduleAvailable() == false-->
+  <span class="report-export-schedule">@TextResources.ScheduleUnavailableText</span>
+  <!-- /ko -->
+</div>
+@Html.SetFocusTo(model => model.Name)

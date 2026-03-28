@@ -1,0 +1,142 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Core.Database.Tables
+@using LI.Web.Areas.Administrator.Models
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.CompanyPublisherSsoResponseViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.CompanyPublisherSsoViewModelBundle)
+}
+<script type="text/javascript">
+  var redirectUrl = "@Url.Action("Edit", "Companies")";
+  var invalidInputErrorMessage = "@TextResources.HtmlTagErrorMessage";
+  var inputValidationPattern = "@Html.Raw(LI.Core.Common.RegularExpressions.HtmlRegex.HtmlTag)";
+  var invalidInputPattern = "@Html.Raw(LI.Core.Common.RegularExpressions.HtmlRegex.RestrictedTag)";
+  var errorMessage = '@TextResources.AdminCompanyPublisherSsoErrorMessage';
+  var successMessage = '@TextResources.AdminCompanyPublisherSsoSuccessMessage';
+  var alreadyExistJwtMessage = '@TextResources.AdminCompanyPublisherJwtSsoSuccessMessage';
+  var success = '@ResponseStatus.Success';
+  var invalid = '@ResponseStatus.Invalid';
+  var alreadyExist = '@ResponseStatus.AlreadyExist';
+  var samlProtocol = '@PublisherSsoRequestProtocol.Saml';
+  var getSsoSamlDataUrl = "@Url.Action("LoadSamlParameterDetail", "PublisherSsoSetting")";
+  var saveCompanyPublisherSsoUrl = "@Url.Action("Save", "PublisherSsoSetting")";
+  var getSubscriptionDetailsUrl = "@Url.Action("GetSubscriptionDetails", "PublisherSsoSetting")";
+  $(document).ready(function () {
+    if (getParameterByName("success") == 1) {
+      showSuccessMessage(successMessage);
+    }
+    $("#top-navigation .customers").parent().addClass("active");
+    $(".page-navigation #submenu-publishersso").parent().addClass("active bg-primary-active");
+  });
+</script>
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Customers</span></li>
+        <li class="c-primary"><span>@TextResources.AdministratorCompanyPublisherSsoSettingHeader</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.AdministratorCompanySubmenu, new CompanySubmenuData { CompanyId = (int?)Model.CompanyId, IsCompanyDetailPage = false })
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+<div id="actionMessages">
+  @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+  @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+</div>
+<section class="main-container" id="page-content">
+  <div class="company-list-block" id="company-publishersso-details">
+    <div class="admin-wrapper">
+      <div class="container">
+        <div class="legal-Intelligence-block">
+          <div class="page-title c-primary">
+                @Model.CompanyName
+          </div>
+          <div id="company-publishersso-detail">
+            <div class="form-col-left">
+              <div class="form-data">
+                @{
+                  if (Model.PublisherSsoResponses != null && Model.PublisherSsoResponses.Any())
+                  {
+                    for (var i = 0; i < Model.PublisherSsoResponses.Count; i++)
+                    {
+                      var sso = i;
+                      <div class="form-data-row">
+                        <div id="sso-details">
+                          <p class="checkboxradio float-left width30">
+                            <input name="company-publishersso-name" type="checkbox" id='c_@Model.PublisherSsoResponses.ElementAt(sso).SsoId' data-isvisible='@Model.PublisherSsoResponses.ElementAt(sso).IsVisibleSamlAddOption' disabled='@(!Model.PublisherSsoResponses.ElementAt(sso).IsEnable)' checked=@Model.PublisherSsoResponses.ElementAt(sso).IsEnableForCompany  onchange="enabledisableSessionRequest(this) " data-isallowblank='@Model.PublisherSsoResponses.ElementAt(sso).IsShowMessage' />
+                            <label> </label>
+                          </p>
+                          <label id="ssoname" for='c_@Model.PublisherSsoResponses.ElementAt(sso).SsoId'>@Model.PublisherSsoResponses.ElementAt(sso).Name</label>
+                        </div>
+                        <div id="sso-sessionrequest-variable">
+                          @if ((Model.PublisherSsoResponses.ElementAt(sso).IsEnable && Model.PublisherSsoResponses.ElementAt(sso).IsEnableForCompany))
+                          {
+                            @Html.TextBoxFor(model => model.PublisherSsoResponses.ElementAt(sso).SessionRequestVariable, new { @class = "textbox", @id = "t_" + @Model.PublisherSsoResponses.ElementAt(sso).SsoId, maxlength = SsoDetails.JwtSessionVariable })
+                          }
+                          else
+                          {
+                            @Html.TextBoxFor(model => model.PublisherSsoResponses.ElementAt(sso).SessionRequestVariable, new { @class = "textbox", @id = "t_" + @Model.PublisherSsoResponses.ElementAt(sso).SsoId, disabled = "disabled", maxlength = SsoDetails.JwtSessionVariable })
+                          }
+                          @if (string.Equals(Model.PublisherSsoResponses.ElementAt(sso).Protocol, PublisherSsoRequestProtocol.JwtBju, StringComparison.InvariantCulture))
+                          {
+                            <label id="infomessage">@TextResources.AdminCompanyPublisherSsoJwtInfoMessage</label>
+                            <div class="message-display"></div>
+                          }else if (string.Equals(Model.PublisherSsoResponses.ElementAt(sso).Protocol, PublisherSsoRequestProtocol.OAuthPasswordGrantSdu, StringComparison.InvariantCulture))
+                          {
+                            <label id="ssoauth-infomessage">@TextResources.AdminCompanyPublisherSsoOAuthInfoMessage</label>
+                            <div class="message-display"></div>
+                          }
+                           @if (Model.PublisherSsoResponses.ElementAt(sso).IsShowMessage)
+                          {
+                            <label id="infomessage">@TextResources.AdminCompanyPublisherSsoInfoMessage</label>
+                            <div class="message-display"></div> 
+                          }
+                          <div class="sso-action">
+                            @if (Model.PublisherSsoResponses.ElementAt(sso).IsVisibleSubscriptionOption)
+                            { 
+                              <a class="add-link bg-secondary c-secondary" id='link_@Model.PublisherSsoResponses.ElementAt(sso).SsoId' onclick="openSsoSubscriptionLightBox(this)">@TextResources.AdministratorCompanyPublisherSsoSubscriptionHeader</a>
+                            }
+                            <a  @(Model.PublisherSsoResponses.ElementAt(sso).IsVisibleSamlAddOption ? "" : "style=display:none" )  class="add-link bg-secondary c-secondary" id='btn_@Model.PublisherSsoResponses.ElementAt(sso).SsoId' data-protocol="@Model.PublisherSsoResponses.ElementAt(sso).Protocol"  title="@TextResources.Add" onclick="openSsoSamlLightBox(this)" data-sso-enable="@Model.PublisherSsoResponses.ElementAt(sso).SessionRequestVariable">@TextResources.Add</a>
+                          </div>
+                         
+                        </div>
+                        <div class="clear"></div>  
+                      </div>
+                    }
+                  }
+                }
+                <div class="float-right">
+                  <div class="admin-button-area">
+                    <input type="button" id="back-company-publishersso" class="button bg-secondary c-secondary" value="@TextResources.Back"/>
+                    &nbsp;
+                    <input type="submit" id="save-company-publishersso" class="button bg-secondary c-secondary" value="@TextResources.Save" onclick="saveCompanyPublisherSso()" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

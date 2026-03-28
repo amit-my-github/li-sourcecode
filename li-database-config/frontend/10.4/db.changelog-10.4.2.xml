@@ -1,0 +1,54 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+   <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.4">
+        <tagDatabase tag="pre-frontend-release-10.4.2"/>
+    </changeSet>
+   <changeSet id="create-table-HomepageTemplateRssFeed" author="jainik.patel" context="frontend">
+        <comment>LEGI-7725</comment>
+        <createTable tableName="HomepageTemplateRssFeed">
+		    <column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_RssFeedTemplate"/>
+			</column>
+			<column name="HomepageTemplateId" type="${int}">
+                <constraints nullable="false" foreignKeyName="FK_HomepageTemplateRssFeed_HomepageTemplateId" references="HomepageTemplate(Id)"/>
+            </column>
+           <column name="FeedUrl" type="varchar(1000)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="MaxFeed" type="${int}">
+                  <constraints nullable="false"/>
+            </column>			
+			<column name="Name" type="varchar(100)">
+                  <constraints nullable="false"/>
+            </column>			
+        </createTable>
+        <rollback>
+			<dropTable tableName="HomepageTemplateRssFeed" />
+		</rollback>
+	</changeSet>
+	<changeSet id="create-table-HomepageTemplateCustomLink" author="jainik.patel" context="frontend">
+        <comment>LEGI-7725</comment>
+        <createTable tableName="HomepageTemplateCustomLink">
+		    <column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_CustomLinkTemplate"/>
+            </column>
+			<column name="HomepageTemplateId" type="${int}">
+                <constraints nullable="false" foreignKeyName="FK_HomepageTemplateCustomLink_HomepageTemplateId" references="HomepageTemplate(Id)"/>
+            </column>            
+			<column name="Name" type="varchar(100)">
+                  <constraints nullable="false"/>
+            </column>
+            <column name="Url" type="varchar(1000)">
+				<constraints nullable="false"/>
+			</column>					
+        </createTable>
+        <rollback>
+			<dropTable tableName="HomepageTemplateCustomLink" />
+		</rollback>
+	</changeSet>	
+</databaseChangeLog>

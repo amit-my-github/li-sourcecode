@@ -1,0 +1,28 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.TextContentViewModel
+@using (Html.BeginForm("Delete", "WebsiteTexts", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.AdminWebsiteContentDeleteText, "popup-icon-delete")
+  <div class="popup-data">
+    <div>
+      <div class="popup-row-border">
+        @TextResources.AdminWebsiteContentDelete
+      </div>
+    </div>
+    <div class="popup-data-content">
+      @Html.AntiForgeryToken()
+      <div class="popup-row-border">
+        <p class="font12">
+          @Model.Name
+          @Html.HiddenFor(model => model.ContentId)
+        </p>
+        <div class="clear"></div>
+      </div>
+    </div>
+    <div class="popup-button float-right">
+      <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Delete" id="btnDeleteWebsite" onclick="deleteWebsiteText();"  />
+    </div>
+  </div>
+  <div class="clear"></div>
+}

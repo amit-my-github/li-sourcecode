@@ -1,0 +1,17 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-14.9">
+        <tagDatabase tag="pre-frontend-release-14.9-cleanup"/>
+    </changeSet>
+	<changeSet id="delete-EmailPlaceholders-EMAIL_RIGHT_PART" author="pankti.dave" context="frontend">
+		<comment>LEGI-12146</comment>
+		<delete tableName="EmailPlaceholders">
+                <where>Name='EMAIL_RIGHT_PART'</where>
+        </delete>
+		<rollback/>
+    </changeSet>
+</databaseChangeLog>

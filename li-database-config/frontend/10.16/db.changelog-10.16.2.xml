@@ -1,0 +1,182 @@
+﻿<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-10.16">
+        <tagDatabase tag="pre-frontend-release-10.16.2"/>
+    </changeSet>		
+	<changeSet id="create-table-LibraryCredit" author="harshad.rathod" context="frontend">
+		<comment>LEGI-8747</comment>		
+		<createTable tableName="LibraryCredit">
+			<column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_LibraryCredit"/>
+            </column>
+			<column name="CompanyId" type="${int}">
+				<constraints nullable="false" foreignKeyName="FK_LibraryCredit_Company" references="Company(CompID)"/>
+			</column>
+			<column name="Publisher" type="varchar(1000)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="StartDate" type="${datetime}">
+				<constraints nullable="false" /> 
+			</column>	
+			<column name="EndDate" type="${datetime}">
+				<constraints nullable="false" /> 
+			</column>
+			<column name="Amount" type="${decimal}(7,2)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="IsEnabled" type="${bool}" defaultValue="${bool_true}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="DateCreated" type="${datetime}" defaultValue="${current_date}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="DateModified" type="${datetime}"/>
+			<column name="AddedBy" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="IsUsed" type="${bool}"/>
+		</createTable>
+	</changeSet>
+	<changeSet id="create-table-LibraryCreditTransaction" author="harshad.rathod" context="frontend">
+		<comment>LEGI-8747</comment>		
+		<createTable tableName="LibraryCreditTransaction">
+			<column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_LibraryCreditTransaction"/>
+            </column>
+			<column name="LibraryCreditId" type="${bigint}">
+				<constraints nullable="false" foreignKeyName="FK_LibraryCreditTransaction_LibraryCredit" references="LibraryCredit(Id)"/>
+			</column>
+			<column name="Amount" type="${decimal}(7,2)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="TransactionDate" type="${datetime}" defaultValue="${current_date}">
+				<constraints nullable="false"/>
+			</column>			
+			<column name="TransactionBy" type="${int}"/>				
+		</createTable>
+	</changeSet>	
+	<changeSet id="create-table-BookPurchaseCreditTransactionMapping" author="harshad.rathod" context="frontend">
+		<comment>LEGI-8747</comment>		
+		<createTable tableName="BookPurchaseCreditTransactionMapping">
+			<column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_BookPurchaseCreditTransactionMapping"/>
+            </column>
+			<column name="LibraryCreditTransactionId" type="${bigint}">
+				<constraints nullable="false" foreignKeyName="FK_BookPurchaseCreditTransactionMapping_LibraryCreditTransaction" references="LibraryCreditTransaction(Id)"/>
+			</column>
+			<column name="BookPurchaseId" type="${bigint}">
+				<constraints nullable="false" foreignKeyName="FK_BookPurchaseCreditTransactionMapping_BookPurchase" references="BookPurchase(Id)"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="insert-event-236" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=236</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8747</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="236"/>
+			<column name="Name" value="LibraryCredit"/>
+			<column name="Description" value="Event log for library credit"/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=236</where>
+			</delete>
+		 </rollback>
+    </changeSet>	
+	<changeSet id="create-table-LibraryBook" author="manish.solanki" context="frontend">
+		<comment>LEGI-8706</comment>		
+		<createTable tableName="LibraryBook">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_LibraryBook"/>
+			</column>
+			<column name="PublisherCompanyId" type="${int}">
+				<constraints nullable="false" foreignKeyName="FK_LibraryBook_Company" references="Company(CompID)"/>
+			</column>
+			<column name="Uuid" type="varchar(100)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="SeriesNumber" type="varchar(50)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="TitleTextOfSeries" type="nvarchar(1000)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="TitleTextOfBook" type="nvarchar(1000)">
+				<constraints nullable="false"/>
+			</column>		
+			<column name="SubtitleTextOfBook" type="nvarchar(1000)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="EditionNumber" type="varchar(5)">
+				<constraints nullable="false"/>
+			</column>	
+			<column name="Summary" type="nvarchar(max)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="SKU" type="varchar(50)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="ISBN" type="varchar(13)">
+				<constraints nullable="false"/>
+			</column>					
+			<column name="PublisherName" type="varchar(50)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="IssueYear" type="varchar(4)">
+				<constraints nullable="true" /> 
+			</column>
+			<column name="PublicationDate" type="${datetime}">
+				<constraints nullable="true" /> 
+			</column>			
+			<column name="CityOfPublication" type="nvarchar(150)">
+				<constraints nullable="false"/>
+			</column>						
+			<column name="LawArea" type="varchar(200)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="PublishingStatus" type="varchar(5)">
+				<constraints nullable="false"/>
+			</column>	
+			<column name="Pages" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Price" type="${decimal}(7,2)">
+				<constraints nullable="false"/>
+			</column>			
+			<column name="IsUploaded" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+			<column name="UploadedOnDateTime" type="${datetime}">
+				<constraints nullable="true" /> 
+			</column>
+			<column name="UploadedByUserId" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="create-table-LibraryBookAuthor" author="manish.solanki" context="frontend">
+		<comment>LEGI-8706</comment>		
+		<createTable tableName="LibraryBookAuthor">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_LibraryBookAuthor"/>
+			</column>
+			<column name="LibraryBookId" type="${id}">
+				<constraints nullable="false" foreignKeyName="FK_LibraryBookAuthor_LibraryBook" references="LibraryBook(Id)"/>
+			</column>
+			<column name="AuthorName" type="nvarchar(200)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="AuthorNameInverted" type="nvarchar(200)">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+</databaseChangeLog>

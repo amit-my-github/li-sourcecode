@@ -1,0 +1,143 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.12">
+        <tagDatabase tag="pre-frontend-release-12.12.3"/>
+    </changeSet>
+	<changeSet id="insert-feature-display-in-app-message" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='DISPLAY_IN_APP_MESSAGE'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10595</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="DISPLAY_IN_APP_MESSAGE"/>
+			<column name="Name" value="Display in app message"/>
+			<column name="Remarks" value="To display in-app message."/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='DISPLAY_IN_APP_MESSAGE'</where>
+			</delete>
+		</rollback>
+	</changeSet>	
+	<changeSet id="insert-content-InAppMessage-fr-BE" author="deval.dholariya" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='InAppMessage' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10595</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="InAppMessage"/>
+          <column name="Content">
+			<![CDATA[ VEUILLEZ NOTER : À partir du vendredi après-midi 26 novembre à 14h00, les modifications (telles qu'un fichier ou une notification nouvellement créés) ne seront plus enregistrées avant dimanche soir.]]> 
+			</column>  
+			<column name="Description" value="Afficher dans le message de l'application"/>
+			<column name="CultureCode" value="fr-BE"/>	
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='InAppMessage' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-InAppMessage-en-US" author="deval.dholariya" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='InAppMessage' and CultureCode='en-US'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10595</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="InAppMessage"/>
+          <column name="Content">
+			<![CDATA[ PLEASE NOTE: From Friday afternoon 26 November 14:00, changes (such as a newly created file or notification) will no longer be saved until Sunday night.]]> 
+			</column>  
+			<column name="Description" value="Display in app message"/>
+			<column name="CultureCode" value="en-US"/>
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='InAppMessage' and CultureCode='en-US' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-InAppMessage-nl-NL" author="deval.dholariya" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='InAppMessage' and CultureCode='nl-NL'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10595</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="InAppMessage"/>
+          <column name="Content">
+			<![CDATA[ LET OP: Vanaf vrijdagmiddag 26 November 14:00 uur worden wijzigingen (zoals een nieuw aangemaakt dossier of attendering) niet meer opgeslagen tot zondagnacht.]]> 
+			</column>  
+			<column name="Description" value="Weergeven in app-bericht"/>
+			<column name="CultureCode" value="nl-NL"/>
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='InAppMessage' and CultureCode='nl-NL' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-InAppMessage_Url_Text-fr-BE" author="deval.dholariya" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='InAppMessage_Url_Text' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10595</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="InAppMessage_Url_Text"/>
+          <column name="Content">
+			<![CDATA[ Cliquez sur <strong><a href="https://www.legalintelligence.com/lp-li-catalog/" target="_blank">ici</a></strong> pour plus d'informations.]]> 
+			</column>  
+			<column name="Description" value="Afficher dans l'URL du message de l'application"/>
+			<column name="CultureCode" value="fr-BE"/>	
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='InAppMessage_Url_Text' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-InAppMessage_Url_Text-en-US" author="deval.dholariya" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='InAppMessage_Url_Text' and CultureCode='en-US'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10595</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="InAppMessage_Url_Text"/>
+          <column name="Content">
+			<![CDATA[ Click <strong><a href="https://www.legalintelligence.com/lp-li-catalog/" target="_blank">hier</a></strong> for more information. ]]> 
+			</column>  
+			<column name="Description" value="Display in app message URL"/>
+			<column name="CultureCode" value="en-US"/>
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='InAppMessage_Url_Text' and CultureCode='en-US' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-InAppMessage_Url_Text-nl-NL" author="deval.dholariya" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='InAppMessage_Url_Text' and CultureCode='nl-NL'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10595</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="InAppMessage_Url_Text"/>
+          <column name="Content">
+			<![CDATA[ Klik <strong><a href="https://www.legalintelligence.com/lp-li-catalog/" target="_blank">hier</a></strong> voor meer informatie.]]> 
+			</column>  
+			<column name="Description" value="URL van app-bericht weergeven"/>
+			<column name="CultureCode" value="nl-NL"/>
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='InAppMessage_Url_Text' and CultureCode='nl-NL' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+</databaseChangeLog>

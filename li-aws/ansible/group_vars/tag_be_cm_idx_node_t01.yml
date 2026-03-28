@@ -1,0 +1,594 @@
+---
+# TET LICENSE
+tet_license_key: "{{ lookup('aws_ssm', '/{{ aws_env }}/license/tet_license_1', region=aws_region) }}"
+# ETIKETTA NEEDS A MASTER
+etiketta_storage_master: true
+#
+# SCHEDULES, FTP CONFIGURATIONS AND CREDENTIALS FOR OUR TEST CRAB SERVER
+backend_cfgs:
+  #
+  # CLEANUP
+  #
+  - cfg: com.legalintelligence.cleanup
+    key: cleanup.daily.cron
+    val: 0 0 2 * * *
+  - cfg: com.legalintelligence.cleanup
+    key: cleanup.weekly.cron
+    val: 0 0 18 * * SAT
+  - cfg: com.legalintelligence.cleanup
+    key: cleanup.files.cron
+    val: 0 0 22 * * *
+  - cfg: com.legalintelligence.cleanup
+    key: cleanup.file.retireAge
+    val: 10
+  - cfg: com.legalintelligence.cleanup
+    key: cleanup.file.config
+    val: file:///usr/local/karaf/etc/com.legalintelligence.cleanup.files.cfg
+  #
+  # ETIKETTA THESAURUS JOBS
+  #
+  - cfg: com.legalintelligence.etiketta.thesaurus.jobs
+    key: thesaurus.institutions.job.cron
+    val: 0 0 8-20 * * MON-FRI
+  - cfg: com.legalintelligence.etiketta.thesaurus.jobs
+    key: thesaurus.nlsearch.job.cron
+    val: 0 0 22 * * SUN-FRI
+  - cfg: com.legalintelligence.etiketta.thesaurus.jobs
+    key: thesaurus.nlsearch.push
+    val: >-
+      http://alb.int.{{ aws_env }}/solr/admin/collections?action=RELOAD&name=Legal;
+      http://thesaurus.int.{{ aws_env }}/etiketta/thesaurus/reload?thesauri=nlsearch
+  #
+  # PUBLICATIONTITLE
+  #
+  - cfg: com.legalintelligence.crab.publicationtitle
+    key: publicationtitle.cron
+    val: 0 15 9,12,15,18,21 * * *
+  #
+  # RNL WS
+  #
+  - cfg: com.legalintelligence.crab.rnl.ws
+    key: crab.rnl.ws.intraday.cron
+    val: 0 30 7-23 * * *
+  - cfg: com.legalintelligence.crab.rnl.ws
+    key: crab.rnl.ws.endofday.cron
+    val: 0 0 22 * * *
+  #
+  # WETTEN
+  #
+  - cfg: com.legalintelligence.crab.wetten
+    key: crab.wetten.cron
+    val: 0 0 20 * * *
+  #
+  # EURLEX
+  #
+  - cfg: com.legalintelligence.crab.eurlex
+    key: crab.eurlex.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.eurlex
+    key: crab.eurlex.webservice.username
+    val: nintelle
+  - cfg: com.legalintelligence.crab.eurlex
+    key: crab.eurlex.webservice.password
+    val: Y8fEyQywPih
+  #
+  # FEEDS
+  #
+  - cfg: com.legalintelligence.crab.feeds
+    key: crab.feeds.cron
+    val: "OFF"
+  #
+  # LOKAAL BEKENDM
+  #
+  - cfg: com.legalintelligence.crab.lokaal.bekendm
+    key: crab.lokale.bekendm.dailyupdate.cron
+    val: "OFF"
+  #
+  # OFFICIEEL BEKENDM
+  #
+  - cfg: com.legalintelligence.crab.officieel.bekendm
+    key: crab.officieel.bekendm.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.officieel.bekendm
+    key: cleanup.draft.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.officieel.bekendm
+    key: crab.officieel.bekendm.fe.host
+    val: alb.int.tst
+  - cfg: com.legalintelligence.crab.officieel.bekendm
+    key: crab.ftp.host
+    val: bestanden.officielebekendmakingen.nl
+  - cfg: com.legalintelligence.crab.officieel.bekendm
+    key: crab.ftp.username
+    val: anonymous
+  - cfg: com.legalintelligence.crab.officieel.bekendm
+    key: crab.ftp.password
+    val: info@legalintelligence.com
+  #
+  # KLUWER PUMA
+  #
+  - cfg: com.legalintelligence.crab.kluwer.puma
+    key: crab.kluwer.puma.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.kluwer.puma
+    key: crab.sftp.host
+    val: sftp-nlb-e4bc14ec348d87a4.elb.us-east-1.amazonaws.com
+  - cfg: com.legalintelligence.crab.kluwer.puma
+    key: crab.sftp.port
+    val: 22
+  - cfg: com.legalintelligence.crab.kluwer.puma
+    key: crab.sftp.username
+    val: lipuma
+  - cfg: com.legalintelligence.crab.kluwer.puma
+    key: crab.sftp.remotedir
+    val: /primarysftp-s-d5feea5333a1407c9-lipuma/lipuma/deliveries/LI
+  - cfg: com.legalintelligence.crab.kluwer.puma
+    key: crab.sftp.privatekey
+    val: "{{ karaf_home }}/.ssh/lipuma"
+  - cfg: com.legalintelligence.crab.kluwer.puma
+    key: crab.kluwer.puma.url.locationBase
+    val: "https://www.navigator.nl/#/document/"
+  - cfg: com.legalintelligence.crab.kluwer.puma
+    key: crab.kluwer.puma.walter.url.locationBase
+    val: "https://legal.inview.nl/document/"
+  - cfg: com.legalintelligence.crab.kluwer.puma
+    key: crab.kluwer.crs.attrs.solrUrl
+    val: "{{ solr_collection_klw_doc_attr }}"
+  - cfg: com.legalintelligence.crab.kluwer.puma
+    key: crab.kluwer.crs.srcs.solrUrl
+    val: "{{ solr_collection_klw_doc_srcs }}"
+  #
+  # KLI KLO JOURNALS
+  #
+  - cfg: com.legalintelligence.crab.kli.klo
+    key: crab.kli.klo.journals.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.kli.klo
+    key: crab.journals.ftp.host
+    val: ftp.kluwerlawonline.com
+  - cfg: com.legalintelligence.crab.kli.klo
+    key: crab.journals.ftp.username
+    val: LegIntjournals
+  - cfg: com.legalintelligence.crab.kli.klo
+    key: crab.journals.ftp.password
+    val: Kluw4r2016
+  - cfg: com.legalintelligence.crab.kli.klo
+    key: crab.solrUrl
+    val: "{{ solr_collection_legal }}"
+  #
+  # KLI KLO MANUALS
+  #
+  - cfg: com.legalintelligence.crab.kli.klo
+    key: crab.kli.klo.manuals.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.kli.klo
+    key: crab.manuals.ftp.host
+    val: ftp.kluwerlawonline.com
+  - cfg: com.legalintelligence.crab.kli.klo
+    key: crab.manuals.ftp.username
+    val: Legaintmanuals
+  - cfg: com.legalintelligence.crab.kli.klo
+    key: crab.manuals.ftp.password
+    val: Kluw4r2017
+  #
+  # SDU SWS
+  #
+  - cfg: com.legalintelligence.crab.sdu.sws
+    key: crab.sdu.cmt.cron
+    val: 0 0 4,16 * * MON-FRI
+  - cfg: com.legalintelligence.crab.sdu.sws
+    key: crab.sdu.lit.cron
+    val: 0 0 5,14 * * *
+  - cfg: com.legalintelligence.crab.sdu.sws
+    key: crab.sdu.nieuws.cron
+    val: 0 50 6,9,12,15,18,22,23 * * *
+  - cfg: com.legalintelligence.crab.sdu.sws
+    key: crab.sdu.pn.cron
+    val: 0 0 4,22 * * MON-FRI
+  - cfg: com.legalintelligence.crab.sdu.sws
+    key: crab.sdu.tools.cron
+    val: 0 0 5,22 * * MON-FRI
+  #
+  # RECHT WS
+  #
+  - cfg: com.legalintelligence.crab.recht.ws
+    key: crab.recht.ws.cron
+    val: "OFF"
+  #
+  # GCBO
+  #
+  - cfg: com.legalintelligence.crab.gcbo
+    key: crab.gcbo.cron
+    val: "OFF"
+  #
+  # DIGIBIEB
+  #
+  - cfg: com.legalintelligence.crab.digibieb
+    key: crab.digibieb.cron
+    val: 0 30 22 * * *
+  - cfg: com.legalintelligence.crab.digibieb
+    key: crab.digibieb.host
+    val: files.legalintelligence.com
+  - cfg: com.legalintelligence.crab.digibieb
+    key: crab.digibieb.location
+    val: /remote.php/webdav/LI_Library_test/
+  - cfg: com.legalintelligence.crab.digibieb
+    key: crab.digibieb.username
+    val: li_lib_qa
+  - cfg: com.legalintelligence.crab.digibieb
+    key: crab.digibieb.password
+    val: NBvMpzWzDwYiKL6gJLvpYGju
+  - cfg: com.legalintelligence.crab.digibieb
+    key: crab.digibieb.roots
+    val: Uitgever_Paris_QA,Uitgever_Wkbooks_QA,LibraryConverter_QA,Uitgever_IBR_QA,Uitgever_ArsAequi_QA,Uitgever_ViaJuridica
+  - cfg: com.legalintelligence.crab.digibieb
+    key: crab.digibieb.pdftron.xod.encryption.password
+    val: "{{ pdftron_password }}"
+
+  #
+  # CURIA
+  #
+  - cfg: com.legalintelligence.crab.curia
+    key: crab.curia.cron
+    val: 0 0 22 * * MON-FRI
+  #
+  # KIFID
+  #
+  - cfg: com.legalintelligence.crab.kifid
+    key: crab.kifid.cron
+    val: 0 0 12 * * MON-FRI
+  #
+  # OFFICIELE BEKENDMAKINGEN
+  #
+  - cfg: com.legalintelligence.crab.officieel.bekendm
+    key: crab.officieel.bekendm.cron
+    val: 0 35 10,13,16,19,23 * * *
+  - cfg: com.legalintelligence.crab.officieel.bekendm
+    key: crab.ftp.host
+    val: bestanden.officielebekendmakingen.nl
+  - cfg: com.legalintelligence.crab.officieel.bekendm
+    key: crab.ftp.username
+    val: anonymous
+  - cfg: com.legalintelligence.crab.officieel.bekendm
+    key: crab.ftp.password
+    val: info@legalintelligence.com
+  #
+  # AUTOCOMPLETE
+  #
+  - cfg: com.legalintelligence.autocomplete
+    key: autocomplete.job.cron
+    val: 0 0 22 * * SAT
+  - cfg: com.legalintelligence.autocomplete
+    key: autocomplete.source.job.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.autocomplete
+    key: autocomplete.inview.job.cron
+    val: "OFF"
+  #
+  # RANKING
+  #
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.usage.aggregation.cron
+    val: 0 0 19 * * *
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.usage.processing.cron
+    val: 0 30 19 * * *
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.usage.aggregation.from.year
+    val: 2017
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.usage.aggregation.from.month
+    val: 1
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.usage.index.field
+    val: UsageBoostFactor
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.logging.solr.url
+    val: https://solr.tst.legalintelligence.com/solr/Logging
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.default.solr.url
+    val: https://solr.tst.legalintelligence.com/solr/Legal
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.usage.aggregation.logging.max.time
+    val: 60
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.usage.aggregation.logging.max.threads
+    val: 10
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.usage.aggregation.maxaggregationsperrun
+    val: 750
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.usage.aggregation.maxdocumentsperrun
+    val: 500000
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.aggregation.cron
+    val: 0 0 19 * * *
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.aggregation.from.year
+    val: 1799
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.aggregation.from.month
+    val: 1
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.year.based.aggregation.before
+    val: 2000
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.processing.cron
+    val: 0 30 19 * * *
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.processing.aggregation.limit
+    val: 3000
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.processing.maxdocumentsperrun
+    val: 500000
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.index.field
+    val: CitationBoostFactor
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.aggregation.max.time
+    val: 60
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.aggregation.max.threads
+    val: 10
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.new.document.processing.cron
+    val: 0 30 21 * * *
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.new.document.processing.batch.size
+    val: 500
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.new.document.processing.max.time
+    val: 1
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.new.document.processing.max.threads
+    val: 10
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.valid.book.types
+    val: BOOK,REF_GUIDE,COMMENT,DIGIBIEB,BOOK_KIOSK
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.invalid.source.types
+    val: WEBSITE,MODEL,TOOL,INTERNAL
+
+  #
+  # AsserPress
+  #
+  - cfg: com.legalintelligence.crab.asser.press
+    key: crab.asser.press.articles.cron
+    val: 0 0 19 * * MON-FRI
+  - cfg: com.legalintelligence.crab.asser.press
+    key: crab.asser.press.jurisprudence.cron
+    val: 0 0 19 * * MON-FRI
+  - cfg: com.legalintelligence.crab.asser.press
+    key: crab.asser.press.host
+    val: files.legalintelligence.com
+  - cfg: com.legalintelligence.crab.asser.press
+    key: crab.asser.press.username
+    val: li_pub_asser_qa
+  - cfg: com.legalintelligence.crab.asser.press
+    key: crab.asser.press.articles.location
+    val: /remote.php/webdav/TmcAsserInstituut/Articles
+  - cfg: com.legalintelligence.crab.asser.press
+    key: crab.asser.press.jurisprudence.location
+    val: /remote.php/webdav/TmcAsserInstituut/Jurisprudence
+
+  #
+  # Fiscaaltotaal
+  #
+  - cfg: com.legalintelligence.crab.fiscaaltotaal
+    key: crab.fiscaaltotaal.cron
+    val: 0 0 15 * * MON-FRI
+  - cfg: com.legalintelligence.crab.fiscaaltotaal
+    key: crab.fiscaaltotaal.apiHost
+    val: beta-connect.fiscaaltotaal.nl
+  - cfg: com.legalintelligence.crab.fiscaaltotaal
+    key: crab.fiscaaltotaal.apiKey
+    val: 7C77B9D955F04CD589D44FEF362A0A8E
+
+  #
+  # NLFiscaal
+  #
+  - cfg: com.legalintelligence.crab.nlfiscaal
+    key: crab.nlfiscaal.cron
+    val: 0 0 17 * * *
+  - cfg: com.legalintelligence.crab.nlfiscaal
+    key: crab.nlfiscaal.nieuwsbrieftype
+    val: MEAL2020-05-02T00:00:00+02:00
+  - cfg: com.legalintelligence.crab.nlfiscaal
+    key: crab.nlfiscaal.webservice.endpoint
+    val: https://dev.nlfiscaal.nl/rest/v4
+  - cfg: com.legalintelligence.crab.nlfiscaal
+    key: crab.nlfiscaal.webservice.username
+    val: webservices@legalintelligence.com
+  - cfg: com.legalintelligence.crab.nlfiscaal
+    key: crab.nlfiscaal.webservice.password
+    val: q1F)M0R8
+  - cfg: com.legalintelligence.crab.nlfiscaal
+    key: crab.nlfiscaal.webservice.token.domain
+    val: .nlfiscaal.nl
+  - cfg: com.legalintelligence.crab.nlfiscaal
+    key: crab.nlfiscaal.webservice.token.expires
+    val: Fri, 01-May-2037 12:01:01 GMT
+  - cfg: com.legalintelligence.crab.nlfiscaal
+    key: crab.nlfiscaal.webservice.token.path
+    val: /
+
+  #
+  # Berghauser-pont
+  #
+  - cfg: com.legalintelligence.crab.berghauserpont
+    key: crab.berghauserpont.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.berghauserpont
+    key: crab.berghauserpont.host
+    val: omgevingsweb.nl
+
+  #
+  # Grensoverschrijdend werken
+  #
+  - cfg: com.legalintelligence.crab.grensoverschrijdend.werken
+    key: crab.grensoverschrijdend.werken.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.grensoverschrijdend.werken
+    key: crab.grensoverschrijdend.werken.host
+    val: files.legalintelligence.com
+  - cfg: com.legalintelligence.crab.grensoverschrijdend.werken
+    key: crab.grensoverschrijdend.werken.location
+    val: /remote.php/webdav/Uitgever_Grensoverschrijdend_werken
+  - cfg: com.legalintelligence.crab.grensoverschrijdend.werken
+    key: crab.grensoverschrijdend.werken.username
+    val: li_pub_grensoverschrijdend_werken_tst
+  - cfg: com.legalintelligence.crab.grensoverschrijdend.werken
+    key: crab.grensoverschrijdend.werken.password
+    val: AHarGCI2K1EzNaeQNc9i
+
+  #
+  # aanbestedingsexperts crab
+  #
+  - cfg: com.legalintelligence.crab.aanbestedingsexperts
+    key: crab.aanbestedingsexperts.cron
+    val: 0 40 20 * * *
+
+  - cfg: com.legalintelligence.crab.aanbestedingsexperts
+    key: crab.aanbestedingsexperts.host
+    val: www.commissievanaanbestedingsexperts.nl
+
+  # onderwijsgeschilen crab
+  - cfg: com.legalintelligence.crab.onderwijsgeschillen
+    key: crab.onderwijsgeschillen.cron
+    val: 0 15 20 * * *
+
+  - cfg: com.legalintelligence.crab.aup
+    key: crab.aup.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.aup
+    key: crab.aup.sftp.host
+    val: ausesftp.wkrainier.com
+  - cfg: com.legalintelligence.crab.aup
+    key: crab.aup.sftp.username
+    val: liaup
+  - cfg: com.legalintelligence.crab.aup
+    key: crab.aup.sftp.password
+    val: "{{ crab_aup_sftp_password }}"
+  - cfg: com.legalintelligence.crab.aup
+    key: crab.aup.sftp.port
+    val: 22
+  - cfg: com.legalintelligence.crab.aup
+    key: crab.aup.sftp.remotedir
+    val: /LI_AUP
+
+  #
+  # ehrm crab
+  #
+  - cfg: com.legalintelligence.crab.ehrm
+    key: crab.ehrm.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.ehrm
+    key: crab.ehrm.default.map.file.location
+    val: "/com/legalintelligence/crab/ehrm/default_ehrm_mapping"
+  - cfg: com.legalintelligence.crab.ehrm
+    key: crab.ehrm.website.url
+    val: "https://hudoc.echr.coe.int/app/query/results?query=contentsitename%3AECHR%20AND%20(NOT%20(doctype%3DPR%20OR%20doctype%3DHFCOMOLD%20OR%20doctype%3DHECOMOLD))%20AND%20(kpdate%3E%3D%221955-09-20T00%3A00%3A00.0Z%22%20AND%20kpdate%3C%3D%222955-09-30T00%3A00%3A00.0Z%22)&select=itemid,languageisocode,ecli,docname,kpdateAsText,conclusion,typedescription,doctypebranch,originatingbody,article,appno,kpthesaurus,isplaceholder&sort=&start=0&length=1000&rankingModelId=11111111-0000-0000-0000-000000000000"
+  - cfg: com.legalintelligence.crab.ehrm
+    key: crab.echr.map.url
+    val: "https://hudoc.echr.coe.int/app/odata/?endpoint=Taxonomy&select=Title,TermName,TermValue&filter=(Site%20eq%20%27_global%27%20or%20Site%20eq%20%27_globaleng%27%20or%20Site%20eq%20%27echr%27%20or%20Site%20eq%20%27echrmain%27%20or%20Site%20eq%20%27echreng%27)%20and%20(Title%20eq%20%27ECHR%20Keywords%27%20%20or%20Title%20eq%20%27TypeDescription%27%20%20or%20Title%20eq%20%27OriginatingBody%27%20)&order=Site%20desc"
+
+  #
+  # Law Conversion
+  #
+  - cfg: com.legalintelligence.crab.lawconversion
+    key: crab.lawconversion.transporter.webdav.location
+    val: https://files.legalintelligence.com/remote.php/webdav/lawconversions/excel/
+  - cfg: com.legalintelligence.crab.lawconversion
+    key: crab.lawconversion.transporter.webdav.username
+    val: li_law_conversion_t
+  - cfg: com.legalintelligence.crab.lawconversion
+    key: crab.lawconversion.transporter.webdav.password
+    val: MJp3R8FERugIKehLi3MkrWbXhrFn4a+I37wadGrGKEE=
+
+  #
+  # Soutron crab
+  #
+  - cfg: com.legalintelligence.crab.soutron
+    key: crab.soutron.bearerToken
+    val: 83266073-9c11-49d7-b094-a0ede26d9d08
+  - cfg: com.legalintelligence.crab.soutron
+    key: crab.soutron.apiKey
+    val: 593D7CB7-0D52-46C4-A703-E18E406FAF25
+  - cfg: com.legalintelligence.crab.soutron
+    key: crab.soutron.fileUrlBase
+    val: https://uatao.soutron.net/SoutronAPI/catalogues/
+
+  #
+  # Intersentia
+  #
+  - cfg: com.legalintelligence.crab.intersentia
+    key: crab.intersentia.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.intersentia
+    key: crab.intersentia.host
+    val: files.legalintelligence.com
+  - cfg: com.legalintelligence.crab.intersentia
+    key: crab.intersentia.location
+    val: remote.php/webdav/Uitgever_Intersentia/
+  - cfg: com.legalintelligence.crab.intersentia
+    key: crab.intersentia.username
+    val: li_pub_intersentia_tst
+  - cfg: com.legalintelligence.crab.intersentia
+    key: crab.intersentia.password
+    val: BR1hywn66d2HOdnUUfNl
+
+  #
+  # Via Juridica API
+  #
+  - cfg: com.legalintelligence.crab.via.juridica.api
+    key: crab.via.juridica.jurisprudence.api.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.via.juridica.api
+    key: crab.via.juridica.commentaries.api.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.via.juridica.api
+    key: crab.via.juridica.api.host
+    val: https://fbn.publishone.nl/api
+  - cfg: com.legalintelligence.crab.via.juridica.api
+    key: crab.via.juridica.jurisprudence.api.token.endpoint
+    val: https://fbn-is.publishone.nl/connect/token
+  - cfg: com.legalintelligence.crab.via.juridica.api
+    key: crab.via.juridica.jurisprudence.api.client.id
+    val: "{{ crab_via_juridica_jurisprudence_api_client_id }}"
+  - cfg: com.legalintelligence.crab.via.juridica.api
+    key: crab.via.juridica.jurisprudence.api.client.secret
+    val: "{{ crab_via_juridica_jurisprudence_api_client_secret }}"
+  - cfg: com.legalintelligence.crab.via.juridica.api
+    key: crab.via.juridica.jurisprudence.api.user.name
+    val: api@legalintelligence.com
+  - cfg: com.legalintelligence.crab.via.juridica.api
+    key: crab.via.juridica.jurisprudence.api.pass
+    val: "{{ crab_via_juridica_jurisprudence_api_pass }}"
+
+  #
+  # Semantic Unit Processing Crab
+  #
+  - cfg: com.legalintelligence.crab.semantic.unit.processing
+    key: semantic.unit.classifier.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.semantic.unit.processing
+    key: semantic.unit.splitter.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.semantic.unit.processing
+    key: solr.chunky.index.override.url
+    val:
+  - cfg: com.legalintelligence.crab.semantic.unit.processing
+    key: semantic.unit.classifier.oneid.client.id
+    val: NL.LegalIntelligenceCIS
+  - cfg: com.legalintelligence.crab.semantic.unit.processing
+    key: semantic.unit.classifier.oneid.client.secret
+    val: "{{ crab_semantic_unit_classifier_oneid_client_secret }}"
+  - cfg: com.legalintelligence.crab.semantic.unit.processing
+    key: semantic.unit.classifier.oneid.endpoint
+    val: https://login-stg.wolterskluwer.eu/as/token.oauth2
+  - cfg: com.legalintelligence.crab.semantic.unit.processing
+    key: semantic.unit.classifier.oneid.grand.type
+    val: client_credentials
+  - cfg: com.legalintelligence.crab.semantic.unit.processing
+    key: semantic.unit.classifier.custom.solr.filter
+    val:

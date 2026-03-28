@@ -1,0 +1,1453 @@
+#############################
+##### GBS CIS HARDENING #####
+#############################
+
+# FIX RAPID7 ISSUE
+- name: "fixtty"
+  copy:
+    src: all/securetty
+    dest: /etc/securetty
+    mode: 0600
+    owner: root
+    group: root
+  become: true
+  tags:
+    - securetty
+
+- name: "SYSPREP LINUX - GBS HARDENING REMEDIATIONS"
+  block:
+    - name: Section 1 Initial Setup | Gathering files in /etc/sudoers.d/
+      find:
+        path: /etc/sudoers.d/
+      register: sudoers
+      until: sudoers is succeeded
+
+    - name: Section 1 Initial Setup | Gathering grub config data
+      slurp:
+        src: /etc/default/grub
+      check_mode: yes
+      register: grub_config
+      until: grub_config is succeeded
+
+    - name: Section 1 Initial Setup | 1.1.1.1 Ensure mounting of cramfs filesystems is disabled
+      lineinfile:
+        create: yes
+        path: /etc/modprobe.d/cramfs.conf
+        line: "install cramfs /bin/true"
+      become: True
+      register: result
+      until: result is succeeded
+
+    - name: Section 1 Initial Setup | 1.1.1.1 Ensure mounting of cramfs filesystems is disabled
+      modprobe:
+        name: cramfs
+        state: absent
+      register: result
+      until: result is succeeded
+
+    - name: Section 1 Initial Setup | 1.1.1.2 Ensure mounting of squashfs filesystems is disabled
+      lineinfile:
+        create: yes
+        path: /etc/modprobe.d/squashfs.conf
+        line: "install squashfs /bin/true"
+      become: True
+      register: result
+      until: result is succeeded
+      tags:
+        - hfs_check
+
+    - name: "Section 1 Initial Setup | 1.1.1.1-1.1.1.7 Ensure mounting of cramfs, freevxfs, jffs2, hfs, hfsplus,     squashfs, udf filesystems is disabled"
+      lineinfile:
+        create: yes
+        path: /etc/modprobe.d/CIS.conf
+        line: "install {{ item }} /bin/true"
+      with_items:
+        - cramfs
+        - freevxfs
+        - jffs2
+        - hfs
+        - hfsplus
+        - squashfs
+        - udf
+      register: result
+      until: result is succeeded
+      tags:
+        - hfs_check
+
+    - name: Section 1 Initial Setup | 1.1.1.3 Ensure mounting of udf filesystems is disabled
+      lineinfile:
+        create: yes
+        path: /etc/modprobe.d/udf.conf
+        line: "install udf /bin/true"
+      become: True
+      register: result
+      until: result is succeeded
+
+    - name: Section 1 Initial Setup | 1.1.1.3 Ensure mounting of udf filesystems is disabled
+      modprobe:
+        name: cramfs
+        state: absent
+      become: True
+      register: result
+      until: result is succeeded
+
+    - name: Section 1 Initial Setup | 1.1.2 Ensure partition /tmp configured
+      template:
+        src: "all/tmp.mount.j2"
+        dest: /etc/systemd/system/tmp.mount
+        owner: root
+        group: root
+        mode: "0644"
+      register: result
+      become: True
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 1 Initial Setup | 1.1.2 Ensure separate partition exists for /tmp
+      systemd:
+        name: tmp.mount
+        daemon_reload: yes
+        masked: no
+        enabled: yes
+      register: result
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 1 Initial Setup | 1.1.3-1.1.5 Ensure nodev, nosuid, noexec option set on /tmp partition
+      mount:
+        path: /tmp
+        src: tmpfs
+        fstype: tmpfs
+        opts: defaults,nosuid,nodev,noexec
+        state: mounted
+      register: result
+      until: result is succeeded
+
+    - name: Section 1 Initial Setup | 1.1.7-1.1.9 Ensure nodev, nosuid, noexec option set on /dev/shm partition
+      mount:
+        path: /dev/shm
+        src: tmpfs
+        fstype: tmpfs
+        opts: defaults,nosuid,nodev,noexec
+        state: mounted
+      register: result
+      until: result is succeeded
+      tags:
+        - cis_shm_fix
+
+    - name: Section 1 Initial Setup | 1.1.22 Ensure sticky bit is set on all world-writable directories
+      shell: df --local -P -x squashfs -x tmpfs -x devtmpfs | awk '{if (NR!=1) print $6}' | xargs -I '{}' find '{}' -xdev -type d \( -perm -0002 -a ! -perm -1000 \) 2>/dev/null | xargs -I '{} ' chmod a+t '{}'
+      register: result
+      until: result is succeeded
+
+    - name: Section 1 Initial Setup | 1.1.23 Disable Automounting
+      shell: |
+        autofs=$(systemctl is-enabled autofs 2>/dev/null | grep enabled)
+        if [ -z "$autofs" ];then
+          systemctl --now mask autofs
+        fi
+      register: autofs
+      until: autofs is succeeded
+
+    - name: Section 1 Initial Setup | 1.1.24 Ensure USB storage provider is disabled
+      lineinfile:
+        path: /etc/modprobe.d/usb_storage.conf
+        line: "install usb-storage /bin/true"
+        create: yes
+      register: result
+      until: result is succeeded
+
+    - name: Section 1 Initial Setup | 1.1.24 Ensure USB storage provider is unloaded
+      modprobe:
+        name: usb-storage
+        state: absent
+      register: result
+      until: result is succeeded
+
+    - name: Section 1 Initial Setup | 1.3.3 Ensure sudo log file exists
+      lineinfile:
+        path: "{{ item.path }}"
+        line: 'Defaults logfile="/var/log/sudo.log"'
+      loop: '{{ sudoers.files | default([]) + [{"path":"/etc/sudoers"}] }}'
+      loop_control:
+        label: "{{ item.path }}"
+      become: true
+      register: result
+      until: result is succeeded
+
+    - name: Section 1 Initial Setup | 1.4.2 Ensure filesystem integrity is regularly checked
+      cron:
+        name: "File Integrity"
+        minute: "0"
+        hour: "5"
+        job: "/usr/sbin/aide --check"
+      register: result
+      until: result is succeeded
+
+    - name: Section 1 Initial Setup | 1.5.1 Ensure permissions on bootloader config are configured
+      file:
+        path: "{{ grub_file }}"
+        owner: root
+        group: root
+        mode: "0400"
+      with_items:
+        - /boot/grub2/grubenv
+        - "{{ grub_file }}"
+      register: result
+      become: True
+      until: result is succeeded
+      tags:
+        - grub_check
+
+    - name: Section 1 Initial Setup | 1.5.3 Ensure authentication required for single user mode
+      lineinfile:
+        path: /usr/lib/systemd/system/rescue.service
+        regexp: "ExecStart=(.*)"
+        line: "ExecStart=-/usr/lib/systemd/systemd-sulogin-shell rescue"
+      register: result
+      become: True
+
+    - name: Section 1 Initial Setup | 1.5.3 Ensure authentication required for single user mode
+      lineinfile:
+        path: /usr/lib/systemd/system/emergency.service
+        regexp: "ExecStart=(.*)"
+        line: "ExecStart=-/usr/lib/systemd/systemd-sulogin-shell emergency"
+      register: result
+      until: result is succeeded
+
+    - name: Section 1 Initial Setup | 1.6.1 Ensure core dumps are restricted
+      pam_limits:
+        domain: "*"
+        limit_type: hard
+        limit_item: core
+        value: "0"
+      register: result
+      become: True
+      until: result is succeeded
+      retries: 3
+      delay: 3
+
+    - name: Section 1 Initial Setup | 1.6.1 Ensure core dumps are restricted
+      sysctl:
+        name: fs.suid_dumpable
+        value: "0"
+        sysctl_set: yes
+      register: result
+      become: True
+      until: result is succeeded
+      retries: 3
+      delay: 3
+
+    - name: Section 1 Initial Setup | 1.6.3 Ensure address space layout randomization (ASLR) is enabled
+      sysctl:
+        name: kernel.randomize_va_space
+        value: "2"
+        sysctl_set: yes
+      register: result
+      until: result is succeeded
+
+    - name: Section 1 Initial Setup | 1.7.1.2 Ensure SELinux is not disabled in bootloader configuration
+      replace:
+        path: /etc/default/grub
+        regexp: "(.*)CMDLINE_LINUX(.*){{ item }}(.*)"
+        replace: '\1CMDLINE_LINUX\2\3'
+      with_items:
+        - " selinux=0"
+        - " enforcing=0"
+      notify: update_grub_el8
+      register: result
+      until: result is succeeded
+
+    - name: Section 1 Initial Setup | 1.7.1.3 Ensure SELinux policy is configured
+      lineinfile:
+        path: /etc/selinux/config
+        regexp: "SELINUXTYPE=(.*)"
+        line: "SELINUXTYPE=targeted"
+      register: result
+      until: result is succeeded
+
+    - name: Section 1 Initial Setup | 1.7.1.4 Ensure the SELinux mode is enforcing or permissive
+      command: setenforce permissive
+      become: true
+      register: result
+      until: result is succeeded
+      tags:
+        - selinux
+
+    - name: Section 1 Initial Setup | 1.8.1.1 Ensure message of the day is configured properly
+      copy:
+        content: "Authorized uses only. All activity may be monitored and reported.\n"
+        dest: /etc/motd
+      register: result
+      until: result is succeeded
+
+    - name: Section 1 Initial Setup | 1.8.1.4 Ensure permissions on /etc/motd are configured
+      file:
+        path: /etc/motd
+        owner: root
+        group: root
+        mode: "0644"
+      register: result
+      until: result is succeeded
+
+    - name: Section 2 Services | 2.1.1 Ensure xinetd is not installed
+      yum:
+        name: xinetd
+        state: absent
+
+    - name: Section 2 Services | 2.2.1.2 Ensure chrony is configured | Ensure /etc/sysconfig/chronyd is configured
+      lineinfile:
+        create: yes
+        path: /etc/sysconfig/chronyd
+        regexp: "^OPTIONS=(.*)"
+        line: 'OPTIONS="-u chrony"'
+
+    - name: Section 2 Services | 2.2.2 Ensure X11 Server components are not installed
+      yum:
+        name: xorg-x11-font*
+        state: absent
+      tags:
+        - xorg_check
+
+    - name: Section 2 Services | 2.2.4 Ensure CUPS is not installed
+      yum:
+        name: cups
+        state: absent
+
+    - name: Section 2 Services | 2.2.8 Ensure rpcbind is not installed or the rpcbind services are masked
+      yum:
+        name: rpcbind
+        state: absent
+
+    - name: Section 2 Services | 2.2.16 Ensure mail transfer agent is configured for local-only mode
+      lineinfile:
+        path: /etc/postfix/main.cf
+        line: "inet_interfaces = loopback-only"
+        regexp: "^inet_interfaces.*)"
+      when: ansible_facts.services['postfix'] is defined
+      notify: restart_postfix
+
+    - name: Section 3 Network Configuration | 3.1.1 Ensure IP forwarding is disabled
+      sysctl:
+        name: net.ipv4.ip_forward
+        value: "0"
+        sysctl_set: yes
+      register: result
+      until: result is succeeded
+      tags:
+        - ipfw_test
+
+    - name: Section 3 Network Configuration | 3.1.2 Ensure packet redirect sending is disabled
+      sysctl:
+        name: "{{ item }}"
+        value: "0"
+        sysctl_set: yes
+      with_items:
+        - net.ipv4.conf.all.send_redirects
+        - net.ipv4.conf.default.send_redirects
+      register: result
+      until: result is succeeded
+
+    - name: Section 3 Network Configuration | 3.2.1 Ensure source routed packets are not accepted
+      sysctl:
+        name: "{{ item }}"
+        value: "0"
+        sysctl_set: yes
+      with_items:
+        - net.ipv4.conf.all.accept_source_route
+        - net.ipv4.conf.default.accept_source_route
+        - net.ipv6.conf.all.accept_source_route
+        - net.ipv6.conf.default.accept_source_route
+      register: result
+      until: result is succeeded
+
+    - name: Section 3 Network Configuration | 3.2.2 Ensure ICMP redirects are not accepted
+      sysctl:
+        name: "{{ item }}"
+        value: "0"
+        sysctl_set: yes
+      with_items:
+        - net.ipv4.conf.all.accept_redirects
+        - net.ipv4.conf.default.accept_redirects
+        - net.ipv6.conf.all.accept_redirects
+        - net.ipv6.conf.default.accept_redirects
+      register: result
+      until: result is succeeded
+
+    - name: Section 3 Network Configuration | 3.2.3 Ensure secure ICMP redirects are not accepted
+      sysctl:
+        name: "{{ item }}"
+        value: "0"
+        sysctl_set: yes
+      with_items:
+        - net.ipv4.conf.all.secure_redirects
+        - net.ipv4.conf.default.secure_redirects
+      register: result
+      until: result is succeeded
+
+    - name: Section 3 Network Configuration | 3.2.5 Ensure broadcast ICMP requests are ignored
+      sysctl:
+        name: net.ipv4.icmp_echo_ignore_broadcasts
+        value: "1"
+        sysctl_set: yes
+      register: result
+      until: result is succeeded
+
+    - name: Section 3 Network Configuration | 3.2.6 Ensure bogus ICMP responses are ignored
+      sysctl:
+        name: net.ipv4.icmp_ignore_bogus_error_responses
+        value: "1"
+        sysctl_set: yes
+      register: result
+      until: result is succeeded
+
+    - name: Section 3 Network Configuration | 3.2.7 Ensure Reverse Path Filtering is enabled
+      sysctl:
+        name: "{{ item }}"
+        value: "1"
+        sysctl_set: yes
+      with_items:
+        - net.ipv4.conf.all.rp_filter
+        - net.ipv4.conf.default.rp_filter
+      register: result
+      until: result is succeeded
+
+    - name: Section 3 Network Configuration | 3.2.8 Ensure TCP SYN Cookies is enabled
+      sysctl:
+        name: net.ipv4.tcp_syncookies
+        value: "1"
+        sysctl_set: yes
+      register: result
+      until: result is succeeded
+
+    - name: Section 3 Network Configuration | 3.2.9 Ensure IPv6 router advertisements are not accepted
+      sysctl:
+        name: "{{ item }}"
+        value: "0"
+        sysctl_set: yes
+      with_items:
+        - net.ipv6.conf.all.accept_ra
+        - net.ipv6.conf.default.accept_ra
+      register: result
+      until: result is succeeded
+
+    - name: Section 3 Network Configuration | 3.3.1 Ensure DCCP is disabled
+      lineinfile:
+        create: yes
+        path: /etc/modprobe.d/dccp.conf
+        line: "install dccp /bin/true"
+      register: result
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 3 Network Configuration | 3.3.2 Ensure SCTP is disabled
+      lineinfile:
+        create: yes
+        path: /etc/modprobe.d/sctp.conf
+        line: "install sctp /bin/true"
+      register: result
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 3 Network Configuration | 3.3.3 Ensure RDS is disabled
+      lineinfile:
+        create: yes
+        path: /etc/modprobe.d/rds.conf
+        line: "install rds /bin/true"
+      register: result
+      until: result is succeeded
+      #when: cis_level | int == 2
+
+    - name: Section 3 Network Configuration | 3.3.4 Ensure TIPC is disabled
+      lineinfile:
+        create: yes
+        path: /etc/modprobe.d/tipc.conf
+        line: "install tipc /bin/true"
+      register: result
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 3 Network Configuration | 3.3.1-3.3.4 Ensure DCCP, SCTP, RDS, TIPC is unloaded
+      modprobe:
+        name: "{{ item }}"
+        state: absent
+      with_items:
+        - dccp
+        - sctp
+        - rds
+        - tipc
+      register: result
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.1.2 Ensure auditd service is enabled
+      service:
+        name: auditd
+        enabled: yes
+      register: result
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.1.3 Ensure auditing for processes that start prior to auditd is enabled
+      lineinfile:
+        path: /etc/default/grub
+        regexp: '^GRUB_CMDLINE_LINUX=".*"$'
+        line: 'GRUB_CMDLINE_LINUX="{{ ((old_data + new_data) | join(" ")).split(" ") | unique | join(" ") | trim }}"'
+      vars:
+        old_data: "{{ grub_config['content'] | b64decode | regex_search('^GRUB_CMDLINE_LINUX=\"(.*)\"$', '\\1', multiline=True) }}"
+        new_data: ["audit=1"]
+      notify: update_grub_el8
+      register: result
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    ##- meta: flush_handlers
+
+    - name: Section 4 Logging and Auditing | 4.1.1.4 Ensure audit_backlog_limit is sufficient
+      lineinfile:
+        path: /etc/default/grub
+        regexp: '^GRUB_CMDLINE_LINUX=".*"$'
+        line: 'GRUB_CMDLINE_LINUX="{{ ((old_data + new_data) | join(" ")).split(" ") | unique | join(" ") | trim }}"'
+      vars:
+        old_data: "{{ grub_config['content'] | b64decode | regex_search('^GRUB_CMDLINE_LINUX=\"(.*)\"$', '\\1', multiline=True) }}"
+        new_data: ["audit_backlog_limit=8192"]
+      notify: update_grub_el8
+      register: result
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    #- meta: flush_handlers
+
+    - name: Section 4 Logging and Auditing | 4.1.2.1 Ensure audit log storage size is configured
+      lineinfile:
+        path: /etc/audit/auditd.conf
+        line: max_log_file = 8
+        regexp: "^max_log_file = (.*)$"
+      register: result
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.2.2 Ensure audit logs are not automatically deleted
+      lineinfile:
+        path: /etc/audit/auditd.conf
+        line: max_log_file_action = keep_logs
+        regexp: "^max_log_file_action = (.*)$"
+      register: result
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.2.3 Ensure system is disabled when audit logs are full
+      lineinfile:
+        path: /etc/audit/auditd.conf
+        line: "{{ item.key }} = {{ item.value }}"
+        regexp: "^{{ item.key }}(.*)$"
+      loop:
+        - { key: space_left_action, value: email }
+        - { key: action_mail_acct, value: root }
+        - { key: admin_space_left_action, value: halt }
+      loop_control:
+        label: "{{ item.key }} = {{ item.value }}"
+      register: result
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.3 Ensure changes to system administration scope (sudoers) is collected
+      copy:
+        dest: /etc/audit/rules.d/scope.rules
+        content: "{{ audit_rules_sudoers }}"
+      register: result
+      notify: linux_reboot
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.4 Ensure login and logout events are collected
+      copy:
+        dest: /etc/audit/rules.d/audit.rules
+        content: "{{ audit_rules_login_logout }}"
+      register: result
+      notify: linux_reboot
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.5 Ensure session initiation information is collected
+      copy:
+        dest: /etc/audit/rules.d/logins.rules
+        content: "{{ audit_rules_session_info }}"
+      register: result
+      notify: linux_reboot
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.6 Ensure events that modify date and time information are collected
+      copy:
+        dest: /etc/audit/rules.d/time-change.rules
+        content: "{{ audit_rules_date_time }}"
+      register: result
+      notify: linux_reboot
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.7 Ensure events that modify the system's Mandatory Access Controls are collected
+      copy:
+        dest: /etc/audit/rules.d/MAC-policy.rules
+        content: "{{ audit_rules_system_mandatory_access_control }}"
+      register: result
+      notify: linux_reboot
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.8 Ensure events that modify the system's network environment are collected
+      copy:
+        dest: /etc/audit/rules.d/system-locale.rules
+        content: "{{ audit_rules_system_network_env }}"
+      register: result
+      notify: linux_reboot
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.9 Ensure discretionary access control permission modification events are collected
+      copy:
+        dest: /etc/audit/rules.d/perm_mod.rules
+        content: "{{ audit_rules_access_control }}"
+      register: result
+      notify: linux_reboot
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.10 Ensure unsuccessful unauthorized file access attempts are collected
+      copy:
+        dest: /etc/audit/rules.d/access.rules
+        content: "{{ audit_rules_file_access }}"
+      register: result
+      notify: linux_reboot
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.11 Ensure events that modify user/group information are collected
+      copy:
+        dest: /etc/audit/rules.d/identity.rules
+        content: "{{ audit_rules_user_group }}"
+      register: result
+      notify: linux_reboot
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.12 Ensure successful file system mounts are collected
+      copy:
+        dest: /etc/audit/rules.d/mounts.rules
+        content: "{{ audit_rules_system_mounts }}"
+      register: result
+      notify: linux_reboot
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.13 Ensure use of privileged commands is collected
+      shell: find / -xdev \( -perm -4000 -o -perm -2000 \) -type f | awk '{print "-a always,exit -F path=" $1 " -F perm=x -F auid>='"$(awk '/^\s*UID_MIN/{print $2}' /etc/login.defs)"' -F  auid!=4294967295 -k privileged" }'
+      register: audit_rules_privileged
+      until: audit_rules_privileged is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.13 Ensure use of privileged commands is collected
+      copy:
+        dest: /etc/audit/rules.d/privileged.rules
+        content: "{{ audit_rules_privileged.stdout }}{{ '\n' }}"
+      register: result
+      notify: linux_reboot
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.14 Ensure file deletion events by users are collected
+      copy:
+        dest: /etc/audit/rules.d/delete.rules
+        content: "{{ audit_rules_user_events }}"
+      register: result
+      notify: linux_reboot
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.15 Ensure kernel module loading and unloading is collected
+      copy:
+        dest: /etc/audit/rules.d/modules.rules
+        content: "{{ audit_rules_kernel_modules }}"
+      register: result
+      notify: linux_reboot
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.16 Ensure system administrator actions (sudolog) are collected
+      copy:
+        dest: /etc/audit/rules.d/actions.rules
+        content: "{{ audit_rules_actions }}"
+      register: result
+      notify: linux_reboot
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 4 Logging and Auditing | 4.1.17 Ensure the audit configuration is immutable
+      lineinfile:
+        path: /etc/audit/rules.d/99-finalize.rules
+        line: "-e 2"
+        create: yes
+      register: result
+      notify: linux_reboot
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    #- meta: flush_handlers
+
+    - name: Section 4 Logging and Auditing | 4.2.1.1 Ensure rsyslog is installed
+      yum:
+        name: rsyslog
+        state: latest
+      register: result
+      until: result is succeeded
+      tags:
+        - check_rsyslog
+
+    - name: Section 4 Logging and Auditing | 4.2.1.2 Ensure rsyslog Service is enabled
+      systemd:
+        name: rsyslog
+        enabled: yes
+      register: result
+      until: result is succeeded
+      tags:
+        - check_rsyslog
+
+    - name: Section 4 Logging and Auditing | List of files in /etc/rsyslog.d/*.conf
+      find:
+        path: /etc/rsyslog.d/
+        patterns: "*.conf"
+      register: rsyslogs
+      until: rsyslogs is succeeded
+      tags:
+        - check_rsyslog
+
+    - name: Section 4 Logging and Auditing | 4.2.2.1 Ensure journald is configured to send logs to rsyslog
+      lineinfile:
+        create: yes
+        path: /etc/systemd/journald.conf
+        line: "ForwardToSyslog=yes"
+      register: result
+      until: result is succeeded
+
+    - name: Section 4 Logging and Auditing | 4.2.2.2 Ensure journald is configured to compress large log files
+      lineinfile:
+        create: yes
+        path: /etc/systemd/journald.conf
+        line: "Compress=yes"
+      register: result
+      until: result is succeeded
+
+    - name: Section 4 Logging and Auditing | 4.2.2.3 Ensure journald is configured to write logfiles to persistent disk
+      lineinfile:
+        create: yes
+        path: /etc/systemd/journald.conf
+        line: "Storage=persistent"
+      register: result
+      until: result is succeeded
+
+    - name: Section 4 Logging and Auditing | 4.4 Ensure logrotate assigns appropriate permissions
+      lineinfile:
+        create: yes
+        path: /etc/logrotate.conf
+        line: "create 0640 root utmp"
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | Gathering all users
+      shell: "eval getent passwd | cut -d: -f1"
+      register: users
+      until: users is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | Gathering all system users
+      shell: |
+        awk -F: '($3 < '"$(awk '/^\s*UID_MIN/{print $2}' /etc/login.defs)"') {print $1 }' /etc/passwd
+      register: system_users
+      until: system_users is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | Gathering files in /etc/profile.d/*.sh
+      find:
+        path: /etc/profile.d/
+        patterns: "*.sh"
+      register: profiles
+      until: profiles is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | Gathering files in /etc/ssh/ssh_host_*_key
+      find:
+        path: /etc/ssh/
+        patterns: "ssh_host_*_key"
+      register: ssh_private_host_files
+      until: ssh_private_host_files is succeeded
+      tags:
+        - check_ssh_perm
+
+    - name: Section 5 Access, Authentication and Authorization | Gathering files in /etc/ssh/ssh_host_*_key.pub
+      find:
+        path: /etc/ssh/
+        patterns: "ssh_host_*_key.pub"
+      register: ssh_public_host_files
+      until: ssh_public_host_files is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.1.1 Ensure cron daemon is enabled and running
+      service:
+        name: crond
+        state: started
+        enabled: yes
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.1.2 Ensure permissions on /etc/crontab are configured
+      file:
+        path: /etc/crontab
+        owner: root
+        group: root
+        mode: og-rwx
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.1.3 Ensure permissions on /etc/cron.hourly are configured
+      file:
+        path: /etc/cron.hourly
+        owner: root
+        group: root
+        mode: og-rwx
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.1.4 Ensure permissions on /etc/cron.daily are configured
+      file:
+        path: /etc/cron.daily
+        owner: root
+        group: root
+        mode: og-rwx
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.1.5 Ensure permissions on /etc/cron.weekly are configured
+      file:
+        path: /etc/cron.weekly
+        owner: root
+        group: root
+        mode: og-rwx
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.1.6 Ensure permissions on /etc/cron.monthly are configured
+      file:
+        path: /etc/cron.monthly
+        owner: root
+        group: root
+        mode: og-rwx
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.1.7 Ensure permissions on /etc/cron.d are configured
+      file:
+        path: /etc/cron.d
+        owner: root
+        group: root
+        mode: og-rwx
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.1.8 Ensure cron is restricted to authorized users
+      file:
+        path: "{{ item.path | default(omit) }}"
+        state: "{{ item.state | default(omit) }}"
+        owner: "{{ item.owner | default(omit) }}"
+        group: "{{ item.group | default(omit) }}"
+        mode: "{{ item.mode | default(omit) }}"
+        modification_time: "{{ item.modification_time | default(omit) }}"
+        access_time: "{{ item.access_time | default(omit) }}"
+      with_items:
+        - { path: /etc/cron.deny, state: absent }
+        - {
+            path: /etc/cron.allow,
+            state: touch,
+            mode: og-rwx,
+            group: root,
+            owner: root,
+            modification_time: preserve,
+            access_time: preserve,
+          }
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.1.9 Ensure at is restricted to authorized users
+      file:
+        path: "{{ item.path | default(omit) }}"
+        state: "{{ item.state | default(omit) }}"
+        owner: "{{ item.owner | default(omit) }}"
+        group: "{{ item.group | default(omit) }}"
+        mode: "{{ item.mode | default(omit) }}"
+        modification_time: "{{ item.modification_time | default(omit) }}"
+        access_time: "{{ item.access_time | default(omit) }}"
+      with_items:
+        - { path: /etc/at.deny, state: absent }
+        - {
+            path: /etc/at.allow,
+            state: touch,
+            mode: og-rwx,
+            group: root,
+            owner: root,
+            modification_time: preserve,
+            access_time: preserve,
+          }
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.1 Ensure permissions on /etc/ssh/sshd_config are configured
+      file:
+        path: /etc/ssh/sshd_config
+        owner: root
+        group: root
+        mode: og-rwx
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.2 Ensure permissions on SSH private host key files are configured
+      file:
+        path: "{{ item.path }}"
+        owner: root
+        group: root
+        mode: 0600
+      loop: "{{ ssh_private_host_files.files | default([]) }}"
+      loop_control:
+        label: "{{ item.path }}"
+      register: result
+      until: result is succeeded
+      tags:
+        - check_ssh_perm
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.3 Ensure permissions on SSH public host key files are configured
+      file:
+        path: "{{ item.path }}"
+        owner: root
+        group: root
+        mode: 0644
+      loop: "{{ ssh_public_host_files.files | default([]) }}"
+      loop_control:
+        label: "{{ item.path }}"
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.5 Ensure SSH LogLevel is appropriate
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?LogLevel(.*)"
+        line: "LogLevel INFO"
+      notify: restart_sshd
+      become: True
+      register: result
+      until: result is succeeded
+      tags:
+        - loglevel_ssh
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.6 Ensure SSH X11 forwarding is disabled
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?X11Forwarding(.*)"
+        line: "X11Forwarding no"
+      notify: restart_sshd
+      become: True
+      register: result
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.7 Ensure SSH MaxAuthTries is set to 4 or less
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?MaxAuthTries(.*)"
+        line: "MaxAuthTries 4"
+      notify: restart_sshd
+      become: True
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.8 Ensure SSH IgnoreRhosts is enabled
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?IgnoreRhosts(.*)"
+        line: "IgnoreRhosts yes"
+      notify: restart_sshd
+      become: True
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.9 Ensure SSH HostbasedAuthentication is disabled
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?HostbasedAuthentication(.*)"
+        line: "HostbasedAuthentication no"
+      notify: restart_sshd
+      become: True
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.10 Ensure SSH root login is disabled
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?PermitRootLogin(.*)"
+        line: "PermitRootLogin no"
+      notify: restart_sshd
+      become: True
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.11 Ensure SSH PermitEmptyPasswords is disabled
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?PermitEmptyPasswords(.*)"
+        line: "PermitEmptyPasswords no"
+      notify: restart_sshd
+      become: True
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.12 Ensure SSH PermitUserEnvironment is disabled
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?PermitUserEnvironment(.*)"
+        line: "PermitUserEnvironment no"
+      notify: restart_sshd
+      become: True
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.13 Ensure only strong Ciphers are used
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?Ciphers(.*)"
+        line: "Ciphers {{ sshd_ciphers }}"
+      notify: restart_sshd
+      become: True
+      register: result
+      until: result is succeeded
+      tags:
+        - check_ciphers
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.14 Ensure only strong MAC algorithms are used
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?MACs(.*)"
+        line: "MACs {{ sshd_mac_algorithms }}"
+      notify: restart_sshd
+      become: True
+      register: result
+      until: result is succeeded
+      tags:
+        - check_MAC_algorithm
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.15 Ensure only strong Key Exchange algorithms are used
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?KexAlgorithms(.*)"
+        line: "KexAlgorithms {{ sshd_key_exchange_algorithms }}"
+      notify: restart_sshd
+      become: True
+      register: result
+      until: result is succeeded
+      tags:
+        - check-CIS
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.16 Ensure SSH Idle Timeout Interval is configured
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?{{ item.key }}(.*)"
+        line: "{{ item.key }} {{ item.value }}"
+      with_items:
+        - { key: ClientAliveInterval, value: 300 }
+        - { key: ClientAliveCountMax, value: 3 }
+      notify: restart_sshd
+      become: True
+      register: result
+      until: result is succeeded
+      tags:
+        - check-CIS
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.17 Ensure SSH LoginGraceTime is set to one minute or less
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?LoginGraceTime(.*)"
+        line: "LoginGraceTime 60"
+      notify: restart_sshd
+      become: True
+      register: result
+      until: result is succeeded
+      tags:
+        - check-CIS
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.19 Ensure SSH PAM is enabled
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?UsePAM(.*)"
+        line: "UsePAM yes"
+      notify: restart_sshd
+      become: True
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.20 Ensure SSH AllowTcpForwarding is disabled
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?AllowTcpForwarding(.*)"
+        line: "AllowTcpForwarding no"
+      notify: restart_sshd
+      become: True
+      register: result
+      until: result is succeeded
+      when: cis_level | int == 2
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.21 Ensure SSH MaxStartups is configured
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?MaxStartups(.*)"
+        line: "MaxStartups 10:30:60"
+      notify: restart_sshd
+      become: True
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.2.22 Ensure SSH MaxSessions is limited
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?MaxSessions(.*)"
+        line: "MaxSessions 4"
+      notify: restart_sshd
+      become: True
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.4.1 Ensure password creation requirements are configured
+      lineinfile:
+        path: "{{ item.path }}"
+        regexp: '^#?\s*{{ item.key }}(.*)'
+        line: "{{ item.value }}"
+        create: yes
+      with_items:
+        - {
+            path: "/etc/security/pwquality.conf",
+            key: minlen,
+            value: "minlen = 14",
+          }
+        - {
+            path: "/etc/security/pwquality.conf",
+            key: minclass,
+            value: "minclass = 4",
+          }
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.4.1.1 Ensure password expiration is 365 days or less | Ensure /etc/login.defs is configured
+      lineinfile:
+        path: /etc/login.defs
+        regexp: "^PASS_MAX_DAYS(.*)"
+        line: "PASS_MAX_DAYS {{ max_days }}"
+      register: logindefs
+      until: logindefs is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.4.1.1 Ensure password expiration is 365 days or less | Ensure users are configured
+      shell: "chage --maxdays {{ max_days }} {{ item }}"
+      with_items: "{{ users.stdout_lines }}"
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.4.1.2 Ensure minimum days between password changes is configured | Ensure /etc/login.defs is configured
+      lineinfile:
+        path: /etc/login.defs
+        regexp: "^PASS_MIN_DAYS(.*)"
+        line: "PASS_MIN_DAYS 7"
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.4.1.2 Ensure minimum days between password changes is configured | Ensure users are configured
+      shell: "chage --mindays 7 {{ item }}"
+      with_items: "{{ users.stdout_lines }}"
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.4.1.3 Ensure password expiration warning days is 7 or more | Ensure /etc/login.defs is configured
+      lineinfile:
+        path: /etc/login.defs
+        regexp: "^PASS_WARN_AGE(.*)"
+        line: "PASS_WARN_AGE 7"
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.4.1.3 Ensure password expiration warning days is 7 or more | Ensure users are configured
+      shell: "chage --warndays 7 {{ item }}"
+      with_items: "{{ users.stdout_lines }}"
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.4.1.4 Ensure inactive password lock is 30 days or less | Ensure /etc/default/useradd is configured
+      lineinfile:
+        path: /etc/default/useradd
+        regexp: "^INACTIVE=(.*)"
+        line: "INACTIVE=30"
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.4.1.4 Ensure inactive password lock is 30 days or less | Ensure users are configured
+      shell: "chage --inactive 30 {{ item }}"
+      with_items: "{{ users.stdout_lines }}"
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.4.2 Ensure system accounts are secured
+      user:
+        name: "{{ item }}"
+        shell: /sbin/nologin
+      with_items: "{{ system_users.stdout_lines }}"
+      when: item not in ('root', 'shutdown', 'halt', 'sync')
+
+    - name: Section 5 Access, Authentication and Authorization | 5.4.2 Ensure system accounts are secured
+      user:
+        name: "{{ item }}"
+        password_lock: yes
+      with_items: "{{ system_users.stdout_lines }}"
+      when: item != 'root'
+
+    - name: Section 5 Access, Authentication and Authorization | 5.4.3 Ensure default group for the root account is GID 0
+      user:
+        name: root
+        group: "0"
+
+    - name: Section 5 Access, Authentication and Authorization | 5.4.5 Ensure default user umask is configured
+      replace:
+        path: "{{ item.path }}"
+        regexp: 'umask \d{3}'
+        replace: "umask 027"
+      loop: "{{ profiles.files | default([]) + [{'path':'/etc/profile'},{'path':'/etc/bashrc'}] }}"
+      loop_control:
+        label: "{{ item.path }}"
+      register: result
+      until: result is succeeded
+
+    - name: Section 5 Access, Authentication and Authorization | 5.6 Ensure access to the su command is restricted
+      lineinfile:
+        path: /etc/pam.d/su
+        regexp: '^#?\s*auth\s*required.*pam_wheel.so'
+        line: "auth required pam_wheel.so use_uid group=sugroup"
+      notify: create_sugroup
+      become: True
+      register: result
+      until: result is succeeded
+      tags:
+        - check_su_com
+
+    - name: Section 6 System Maintenance | Gathering files world writable
+      shell: df --local -P | awk {'if (NR!=1) print $6'} | xargs -I '{}' find '{}' -xdev -type f -perm -0002 -printf "%p\n" 2>/dev/null
+      register: ww_files
+      until: ww_files is succeeded
+      tags:
+        - check_files_perm
+
+    - name: Section 6 System Maintenance | Gathering files without owner
+      shell: df --local -P | awk {'if (NR!=1) print $6'} | xargs -I '{}' find '{}' -xdev -nouser -printf "%p\n" 2>/dev/null
+      register: no_owner_files
+      until: no_owner_files is succeeded
+
+    - name: Section 6 System Maintenance | Gathering files without group
+      shell: df --local -P | awk {'if (NR!=1) print $6'} | xargs -I '{}' find '{}' -xdev -nogroup -printf "%p\n" 2>/dev/null
+      register: no_group_files
+      until: no_group_files is succeeded
+
+    - name: Section 6 System Maintenance | Gathering users without password
+      shell: 'getent shadow | grep "^[^:]*:.\?:" | cut -d: -f1'
+      register: users_without_pass
+      until: users_without_pass is succeeded
+
+    - name: Section 6 System Maintenance | Gathering users home directories
+      shell: 'cat /etc/passwd | egrep -v ''^(root|halt|sync|shutdown|nobody)'' | awk -F: ''($3 > 999) { print $1 ";" $6 }'''
+      register: users_homes
+      until: users_homes is succeeded
+
+    - name: Section 6 System Maintenance | Gathering dot files in home directories
+      find:
+        path: "{{ item.split(';')[1] }}"
+        hidden: yes
+        patterns: ".*"
+      with_items: "{{ users_homes.stdout_lines }}"
+      register: dot_files
+      until: dot_files is succeeded
+
+    - name: Section 6 System Maintenance | 6.1.2 Ensure permissions on /etc/passwd are configured
+      file:
+        path: /etc/passwd
+        owner: root
+        group: root
+        mode: "0644"
+      register: result
+      until: result is succeeded
+
+    - name: Section 6 System Maintenance | 6.1.3 Ensure permissions on /etc/shadow are configured
+      file:
+        path: /etc/shadow
+        owner: root
+        group: root
+        mode: "0000"
+      register: result
+      until: result is succeeded
+
+    - name: Section 6 System Maintenance | 6.1.4 Ensure permissions on /etc/group are configured
+      file:
+        path: /etc/group
+        owner: root
+        group: root
+        mode: "0644"
+      register: result
+      until: result is succeeded
+
+    - name: Section 6 System Maintenance | 6.1.5 Ensure permissions on /etc/gshadow are configured
+      file:
+        path: /etc/gshadow
+        owner: root
+        group: root
+        mode: "0000"
+      register: result
+      until: result is succeeded
+
+    - name: Section 6 System Maintenance | 6.1.6 Ensure permissions on /etc/passwd- are configured
+      file:
+        path: /etc/passwd-
+        owner: root
+        group: root
+        mode: "0600"
+      register: result
+      until: result is succeeded
+
+    - name: Section 6 System Maintenance | 6.1.7 Ensure permissions on /etc/shadow- are configured
+      file:
+        path: /etc/shadow-
+        owner: root
+        group: root
+        mode: "0000"
+      register: result
+      until: result is succeeded
+
+    - name: Section 6 System Maintenance | 6.1.8 Ensure permissions on /etc/group- are configured
+      file:
+        path: /etc/group-
+        owner: root
+        group: root
+        mode: "0600"
+      register: result
+      until: result is succeeded
+
+    - name: Section 6 System Maintenance | 6.1.9 Ensure permissions on /etc/gshadow- are configured
+      file:
+        path: /etc/gshadow-
+        owner: root
+        group: root
+        mode: "0000"
+      register: result
+      until: result is succeeded
+
+    - name: Section 6 System Maintenance | 6.1.10 Ensure no world writable files exist
+      file:
+        path: "{{ item }}"
+        mode: o-w
+      with_items: "{{ ww_files.stdout_lines }}"
+      register: result
+      until: result is succeeded
+      retries: 3
+      delay: 3
+
+    - name: Section 6 System Maintenance | 6.1.11 Ensure no unowned files or directories exist
+      file:
+        path: "{{ item }}"
+        owner: root
+      with_items: "{{ no_owner_files.stdout_lines }}"
+      register: result
+      until: result is succeeded
+
+    - name: Section 6 System Maintenance | 6.2.1 Ensure password fields are not empty
+      user:
+        name: "{{ item }}"
+        password: "{{ 'changeme' | password_hash('sha512', 'secretsalt') }}"
+      with_items: "{{ users_without_pass.stdout_lines }}"
+      register: result
+      until: result is succeeded
+
+    - name: Section 6 System Maintenance | 6.2.2 Ensure root is the only UID 0 account
+      user:
+        name: root
+        uid: "0"
+      register: result
+      until: result is succeeded
+
+    - name: Section 6 System Maintenance | 6.2.3 Ensure root PATH Integrity
+      file:
+        path: /root
+        owner: root
+        group: root
+        mode: g-w,o-w
+        recurse: yes
+      register: result
+      until: result is succeeded
+
+    - name: Section 6 System Maintenance | 6.2.4 Ensure all users' home directories exist
+      file:
+        path: "{{ item.split(';')[1] }}"
+        state: directory
+      with_items: "{{ users_homes.stdout_lines }}"
+      register: result
+      until: result is succeeded
+
+    - name: Section 6 System Maintenance | 6.2.5 Ensure users' home directories permissions are 750 or more restrictive
+      file:
+        path: "{{ item.split(';')[1] }}"
+        state: directory
+        mode: "0750"
+      with_items: "{{ users_homes.stdout_lines }}"
+      register: result
+      until: result is succeeded
+
+    - name: Section 6 System Maintenance | 6.2.6 Ensure users own their home directories
+      file:
+        path: "{{ item.split(';')[1] }}"
+        owner: "{{ item.split(';')[0] }}"
+        state: directory
+      with_items: "{{ users_homes.stdout_lines }}"
+      register: result
+      until: result is succeeded
+
+    - name: Section 6 System Maintenance | 6.2.7 Ensure users' dot files are not group or world writable
+      file:
+        path: "{{ item }}"
+        mode: g-w,o-w
+      with_items: "{{ dot_files | json_query('results[*].files[*].path') }}"
+      register: result
+      until: result is succeeded
+
+    - name: Section 6 System Maintenance | 6.2.8 Ensure no users have .forward files
+      file:
+        path: "{{ item }}"
+        state: absent
+      when: item.split('/')[2] == '.forward'
+      with_items: "{{ dot_files | json_query('results[*].files[*].path') }}"
+      register: result
+      until: result is succeeded
+
+    - name: Section 6 System Maintenance | 6.2.9 Ensure no users have .netrc files
+      file:
+        path: "{{ item }}"
+        state: absent
+      when: item.split('/')[2] == '.netrc'
+      with_items: "{{ dot_files | json_query('results[*].files[*].path') }}"
+      register: result
+      until: result is succeeded
+
+    - name: Section 6 System Maintenance | 6.2.11 Ensure no users have .rhosts files
+      file:
+        path: "{{ item }}"
+        state: absent
+      when: item.split('/')[2] == '.rhosts'
+      with_items: "{{ dot_files | json_query('results[*].files[*].path') }}"
+      register: result
+      until: result is succeeded
+  become: true
+  ignore_errors: yes
+  tags:
+    - cis_linux_hardening

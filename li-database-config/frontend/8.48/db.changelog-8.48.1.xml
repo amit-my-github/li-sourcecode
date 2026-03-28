@@ -1,0 +1,49 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">	  
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-8.48">
+        <tagDatabase tag="pre-frontend-release-8.48.1"/>
+    </changeSet>
+	<changeSet id="insert-feature-user-preferred-sources" author="poonam.vishwakarma" context="frontend">
+        <comment>LEGI-7310</comment>
+        <insert tableName="Feature">
+            <column name="Code" value="PREFERRED_SOURCE"/>
+            <column name="Name" value="User's preferred sources"/>
+            <column name="Remarks" value="Feature for user's preferred source"/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+        </insert>
+        <rollback>
+            <delete tableName="Feature">
+                <where>Code='PREFERRED_SOURCE'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="create-table-UserPreferredSource" author="poonam.vishwakarma" context="frontend">
+        <comment>LEGI-7310</comment>
+        <createTable tableName="UserPreferredSource">
+		    <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_UserPreferredSource"/>
+            </column>
+            <column name="UserId" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Source" type="varchar(150)">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+    </changeSet>
+	<changeSet id="alter-table-HomepageBronnen" author="monika.patel" context="frontend">
+        <comment>LEGI-7270</comment>
+        <addColumn tableName="HomepageBronnen">
+			<column name="LastSearchDate" type="${datetime}" />
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="HomepageBronnen" columnName="LastSearchDate"/>
+		</rollback>
+    </changeSet>
+</databaseChangeLog>  

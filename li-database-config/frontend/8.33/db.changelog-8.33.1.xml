@@ -1,0 +1,113 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-8.33" context="frontend">
+        <tagDatabase tag="pre-frontend-release-8.33.1"/>
+    </changeSet>
+	<changeSet id="alter-table-PreSelectionProfiles" author="jaimin.patel" context="frontend">
+        <comment>LI-6329</comment>
+        <addColumn tableName="PreSelectionProfiles">
+            <column name="IsNewSearchFormat" type="${bool}">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+            <dropColumn tableName="PreSelectionProfiles" columnName="IsNewSearchFormat"/>
+        </rollback>
+    </changeSet> 	
+	<changeSet id="alterview-GetUserCompanyDetails" author="devanshi.upadhyay" dbms="mssql" context="frontend">
+		<comment>LI-6432</comment>
+		<createView replaceIfExists="true" viewName="VW_getUserCompanyDetails">
+			SELECT dbo.AppUser.CompID AS CompanyID, dbo.AppUser.Email, dbo.AppUser.FullName, dbo.Company.Name AS CompanyName, dbo.AppUser.UserID, dbo.AppUser.Telephone, dbo.AppUser.Password, (SELECT COUNT(*) AS Expr1 FROM  dbo.AppUser AS U  WHERE (MarkDeleted = 'N') AND (CompID = dbo.Company.CompID) AND (IsFree = 0)) AS ActualUsers, dbo.Company.MaxUsers, dbo.AppUser.Status, dbo.AppUser.MarkDeleted, dbo.Company.IsPublisher, ISNULL(dbo.Company.NotifyInternalNews, 1) AS NotifyInternalNews FROM dbo.AppUser INNER JOIN dbo.Company ON dbo.Company.CompID = dbo.AppUser.CompID		
+		</createView>
+		<rollback>
+			<createView viewName="VW_getUserCompanyDetails">
+				SELECT dbo.AppUser.CompID AS CompanyID, dbo.AppUser.Email, dbo.AppUser.FullName, dbo.Company.Name AS CompanyName, dbo.AppUser.UserID, dbo.AppUser.Telephone, dbo.AppUser.Password, (SELECT COUNT(*) AS Expr1 FROM  dbo.AppUser AS U  WHERE (MarkDeleted = 'N') AND (CompID = dbo.Company.CompID) AND (IsFree = 0)) AS ActualUsers, dbo.Company.MaxUsers, dbo.AppUser.Status, dbo.AppUser.MarkDeleted, dbo.Company.IsPublisher, dbo.Company.AllowReferralCampaign, ISNULL(dbo.Company.NotifyInternalNews, 1) AS NotifyInternalNews FROM dbo.AppUser INNER JOIN dbo.Company ON dbo.Company.CompID = dbo.AppUser.CompID		
+			</createView>
+		</rollback>
+	</changeSet>	
+	<changeSet id="alterStoreProcedure-usp_GetCompanyData" author="devanshi.upadhyay" dbms="mssql" context="frontend">
+		<comment>LI-6432</comment>
+		<createProcedure  procedureName="usp_GetCompanyData">
+			<![CDATA[
+			ALTER PROCEDURE [dbo].[usp_GetCompanyData]    
+				@CompID Numeric     
+			AS    
+			BEGIN    
+
+			SELECT CompID,Name as CompanyName,ISNULL(ConperName,'') AS ContactPerson,Contract_Start,Contract_End,Company.AllowAlertLogging,    
+			MaxUsers,ActualUsers =(SELECT COUNT(*) FROM AppUser WHERE AppUser.MarkDeleted = 'N' and AppUser.CompID = Company.CompID and IsFree = 0),    
+			FreeUsers=(SELECT COUNT(*) FROM AppUser WHERE AppUser.MarkDeleted = 'N' and AppUser.CompID = Company.CompID and IsFree = 1),Company.MarkDeleted,ISNULL(Company.City,'') as City, ISNULL(Company.Address,'') AS Address,ISNULL(Company.PostCode,'') as Postcode,ISNull(Company.PhoneNo,'') as CPhoneNo, ISNULL(WCLogging,0) AS WCLogging,ISNULL(SRUXMLLogging,0) as SRUXMLLogging, IsNull(SearchTextLogging,0) as SearchTextLogging, ISNULL(IsDispNonAvailSource,0) AS IsDispNonAvailSource,    
+			ISNULL(SendBlockNotification,0) AS SendBlockNotification,ISNULL(Company.IsHelpdesk,0) as IsHelpDesk,Company.HelpdeskEmail as HelpdeskEmail,Company.FeedbackText as FeedbackText,ISNULL(Company.IsPublisher,0) as IsPublisher,ISNULL(Company.IsAccesstoFrontEnd,1) as IsAccesstoFrontEnd,    
+			ISNULL(Company.IsExternalReporting,0) as IsExternalReporting,ISNULL(Company.IsReportingtoPublisher,0) as IsReportingtoPublisher,ISNULL(Company.PublisherId,-1) as PublisherId,ContractAgreements,ISNULL(Company.IsPilot,0) as IsPilot,ISNULL(Company.IsBasisdienst,0) as IsBasisdienst,    
+			ISNULL(RepreConPerName,'') as RepreConPerName,ISNULL(CompHOAddress,'') as CompHOAddress,    
+			ISNULL(CompHOPostCode,'') as CompHOPostCode,ISNULL(CompHOPlace,'') as CompHOPlace,    
+			ISNULL(ReprePhone,'') as ReprePhone,ReprePerEmailAdd,PriContPerEmailAdd,    
+			ISNULL(ReprePerFunction,'') as ReprePerFunction,ISNULL(PriContPerFunction,'') as PriContPerFunction,ISNULL(Company.NotifyInternalNews,1) as NotifyInternalNews, Company.DefaultSortingBronnen,   
+			ISNULL(AllowSRU,0) as AllowSRU,ISNULL(IsUseKluwerEIP,0) as IsUseKluwerEIP,ISNULL(IsAllowExternalPreSelectionProfiles,0) as IsAllowExternalPreSelectionProfiles,InternalDocumentTitle,
+			ISNULL(IsAllowInternalContent,0) AS IsAllowInternalContent,ISNULL(IsMailToAdmins,0) AS IsMailToAdmins,ISNULL(IsShowCompanyContentOutsideOfSsoNetwork,0) AS IsShowCompanyContentOutsideOfSsoNetwork,ISNULL(IsAllowRecentSearchesLogging,0) AS IsAllowRecentSearchesLogging,ISNULL(IsAllowAccountDeactivation,0) AS IsAllowAccountDeactivation,isnull(Company.EnablePreselSharingByNonAdmins,0) AS EnablePreSelSharingByNonAdmins,  
+			ISNULL(IsExcludeKluwerAccessRightsCheck ,0) as IsExcludeKluwerAccessRightsCheck,ISNULL(IsSendUserMailsForPilot,0) as IsSendUserMailsForPilot,ISNULL(SendUserMailsAfterDays,0) as SendUserMailsAfterDays,ISNULL(IsUserMailsSent,0) as IsUserMailsSent,ISNULL(PHPTemplateID,0) as PHPTemplateID,    
+			ISNULL(IsNoAutoCorrectKluweraccessrights,1) as IsNoAutoCorrectKluweraccessrights,  
+			ISNULL(IsAllowSRUPubSubscriptionInfo,0) as IsAllowSRUPubSubscriptionInfo,
+			ISNULL(IPAddressForSRUPubSubscriptionInfo,'') as IPAddressForSRUPubSubscriptionInfo,
+			ISNULL(IsPostToSocialMedia,0) as IsPostToSocialMedia, EnableEnhancedInternalKnowHowAccess,   
+			ShowUniversityBookshop,EnableNewsletter,EnableKiosk,ISNULL(AllowSelfService,0) as AllowSelfService,
+			ISNULL(CustomerNumber,'') AS CustomerNumber,CompanyType,IsDisplayKnowhowOnPhp,IsDisplayNewsletterOnPhp,AllowInterCompanyDossierSharing,
+			EnableHelpDeskChat FROM Company WHERE CompID=@CompID  
+			END
+			]]>
+		</createProcedure>
+		<rollback>
+			<createProcedure  procedureName="usp_GetCompanyData">
+				<![CDATA[
+				ALTER PROCEDURE [dbo].[usp_GetCompanyData]    
+				@CompID Numeric     
+				AS    
+				BEGIN    
+
+				SELECT CompID,Name as CompanyName,ISNULL(ConperName,'') AS ContactPerson,Contract_Start,Contract_End,Company.AllowAlertLogging,    
+				MaxUsers,ActualUsers =(SELECT COUNT(*) FROM AppUser WHERE AppUser.MarkDeleted = 'N' and AppUser.CompID = Company.CompID and IsFree = 0),    
+				FreeUsers=(SELECT COUNT(*) FROM AppUser WHERE AppUser.MarkDeleted = 'N' and AppUser.CompID = Company.CompID and IsFree = 1),Company.MarkDeleted,ISNULL(Company.City,'') as City, ISNULL(Company.Address,'') AS Address,ISNULL(Company.PostCode,'') as Postcode,ISNull(Company.PhoneNo,'') as CPhoneNo, ISNULL(WCLogging,0) AS WCLogging,ISNULL(SRUXMLLogging,0) as SRUXMLLogging, IsNull(SearchTextLogging,0) as SearchTextLogging, ISNULL(IsDispNonAvailSource,0) AS IsDispNonAvailSource,    
+				ISNULL(SendBlockNotification,0) AS SendBlockNotification,ISNULL(Company.IsHelpdesk,0) as IsHelpDesk,Company.HelpdeskEmail as HelpdeskEmail,Company.FeedbackText as FeedbackText,ISNULL(Company.IsPublisher,0) as IsPublisher,ISNULL(Company.IsAccesstoFrontEnd,1) as IsAccesstoFrontEnd,    
+				ISNULL(Company.IsExternalReporting,0) as IsExternalReporting,ISNULL(Company.IsReportingtoPublisher,0) as IsReportingtoPublisher,ISNULL(Company.PublisherId,-1) as PublisherId,ContractAgreements,ISNULL(Company.IsPilot,0) as IsPilot,ISNULL(Company.IsBasisdienst,0) as IsBasisdienst,    
+				ISNULL(RepreConPerName,'') as RepreConPerName,ISNULL(CompHOAddress,'') as CompHOAddress,    
+				ISNULL(CompHOPostCode,'') as CompHOPostCode,ISNULL(CompHOPlace,'') as CompHOPlace,    
+				ISNULL(ReprePhone,'') as ReprePhone,ReprePerEmailAdd,PriContPerEmailAdd,    
+				ISNULL(ReprePerFunction,'') as ReprePerFunction,ISNULL(PriContPerFunction,'') as PriContPerFunction,ISNULL(Company.NotifyInternalNews,1) as NotifyInternalNews, Company.DefaultSortingBronnen,   
+				ISNULL(AllowSRU,0) as AllowSRU,ISNULL(IsUseKluwerEIP,0) as IsUseKluwerEIP,ISNULL(IsAllowExternalPreSelectionProfiles,0) as IsAllowExternalPreSelectionProfiles,InternalDocumentTitle,
+				ISNULL(IsAllowInternalContent,0) AS IsAllowInternalContent,ISNULL(IsMailToAdmins,0) AS IsMailToAdmins,ISNULL(IsShowCompanyContentOutsideOfSsoNetwork,0) AS IsShowCompanyContentOutsideOfSsoNetwork,ISNULL(IsAllowRecentSearchesLogging,0) AS IsAllowRecentSearchesLogging,ISNULL(IsAllowAccountDeactivation,0) AS IsAllowAccountDeactivation,isnull(Company.EnablePreselSharingByNonAdmins,0) AS EnablePreSelSharingByNonAdmins,  
+				ISNULL(IsExcludeKluwerAccessRightsCheck ,0) as IsExcludeKluwerAccessRightsCheck,ISNULL(IsSendUserMailsForPilot,0) as IsSendUserMailsForPilot,ISNULL(SendUserMailsAfterDays,0) as SendUserMailsAfterDays,ISNULL(IsUserMailsSent,0) as IsUserMailsSent,ISNULL(PHPTemplateID,0) as PHPTemplateID,    
+				ISNULL(IsNoAutoCorrectKluweraccessrights,1) as IsNoAutoCorrectKluweraccessrights,  
+				ISNULL(IsAllowSRUPubSubscriptionInfo,0) as IsAllowSRUPubSubscriptionInfo,
+				ISNULL(IPAddressForSRUPubSubscriptionInfo,'') as IPAddressForSRUPubSubscriptionInfo,
+				ISNULL(IsPostToSocialMedia,0) as IsPostToSocialMedia, EnableEnhancedInternalKnowHowAccess,   
+				ShowUniversityBookshop,EnableNewsletter,EnableKiosk,ISNULL(AllowSelfService,0) as AllowSelfService,
+				ISNULL(CustomerNumber,'') AS CustomerNumber,CompanyType,AllowReferralCampaign,IsDisplayKnowhowOnPhp,IsDisplayNewsletterOnPhp,AllowInterCompanyDossierSharing,
+				EnableHelpDeskChat FROM Company WHERE CompID=@CompID  
+				END
+				]]>
+			</createProcedure>		
+		</rollback>
+	</changeSet>		
+	<changeSet id="alter-table-Company-dropColumn" author="devanshi.upadhyay" context="frontend">
+        <comment>LI-6432</comment>
+        <dropColumn columnName="AllowReferralCampaign" tableName="Company"/>	
+		<rollback>  		  
+			<addColumn tableName="Company">
+				<column name="AllowReferralCampaign" type="${bool}"/>
+			</addColumn>
+		</rollback>  
+    </changeSet>  
+	<changeSet id="alter-table-UserPreferences-dropColumn" author="devanshi.upadhyay" context="frontend">
+        <comment>LI-6432</comment>
+        <dropColumn columnName="DisableReferralCampaign" tableName="UserPreferences"/>	
+		<rollback>  		  
+			<addColumn tableName="UserPreferences">
+				<column name="DisableReferralCampaign" type="${bool}"/>
+			</addColumn>
+		</rollback>  
+    </changeSet> 	
+</databaseChangeLog>	

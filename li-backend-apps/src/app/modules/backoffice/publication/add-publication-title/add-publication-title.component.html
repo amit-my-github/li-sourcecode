@@ -1,0 +1,489 @@
+<section class="main-wrapper p-3 p-lg-3">
+    <div class="row ">
+      <div class="col">
+        <h5 class="text-secondary mb-0"> {{editMode ? appConstants.EDIT_PUBLICATION_TITLE :
+          appConstants.CREATE_PUBLICATION_TITLE}}
+        </h5>
+        <nav class="wk-breadcrumb wk-breadcrumb-default" aria-label="You are here">
+          <app-breadcrumb></app-breadcrumb>
+        </nav>
+      </div>
+    </div>
+    <div class="row">
+      <form [formGroup]="publicationTitleForm" (ngSubmit)="savePublicationTitle()">
+      <div class="col-12">
+        <div class="accordion accordion-common">
+          <div class="accordion-item border mb-2 rounded-0">
+            <h2 class="accordion-header">
+              <button class="accordion-button text-secondary fw-bold" type="button"
+                data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="true"
+                aria-controls="flush-collapseOne">
+              {{appConstants.GENERAL_INFORMATION}}
+              </button>
+            </h2>
+            <div id="flush-collapseOne" class="accordion-collapse collapse show"
+              aria-labelledby="flush-headingOne" data-bs-parent="#accordionFlushExample">
+              <div class="accordion-body">
+                <div class="row mb-3 mt-3">
+                  <div class="col-sm-4 text-md-end">
+                    <label for="input-type" class="form-label">{{appConstants.TYPE}} <span
+                      class="text-danger">*</span>
+                    </label>
+                  </div>
+                  <div class="col-sm-3">
+                    <select class="form-select" id="input-type" aria-label="Type" required  (ngModelChange)='onTypeSelected($event)'>
+                    <option class='option' *ngFor='let type of types' [value]="type">{{type}}</option>
+                    </select>
+                    <span *ngIf="(publicationTitleForm.get('type')?.hasError('required') && publicationTitleForm.get('type')?.touched) ||
+                      (publicationTitleForm.get('type')?.hasError('required') && submitted)"
+                      class="text-danger">
+                    {{ appMessages.TYPE_REQUIRED }}
+                    </span>
+                  </div>
+                </div>
+                <div class="row mb-3 mt-3">
+                  <div class="col-sm-4 text-md-end">
+                    <label for="publicationTitle"
+                      class="form-label">{{appConstants.PUBLICATION_TITLE}}
+                    <span class="text-danger">*</span></label>
+                  </div>
+                  <div class="col-sm-3">
+                    <input type="text" class="form-control" placeholder=""
+                      formControlName="publicationTitle">
+                    <span
+                      *ngIf="(publicationTitleForm.get('publicationTitle')?.hasError('required') && publicationTitleForm.get('publicationTitle')?.touched) ||
+                      (publicationTitleForm.get('publicationTitle')?.hasError('required') && submitted)"
+                      class="text-danger">
+                    {{ appMessages.PUBLICATION_TITLE_REQUIRED }}
+                    </span>
+                  </div>
+                </div>
+                <div class="row mb-3 mt-3">
+                  <div class="col-sm-4 text-md-end">
+                    <label for="displayCode" class="form-label">{{appConstants.DISPLAY_CODE}} <span
+                      class="text-danger">*</span></label>
+                  </div>
+                  <div class="col-sm-3">
+                    <input type="text" class="form-control" placeholder=""
+                      formControlName="displayCode">
+                    <span *ngIf="(publicationTitleForm.get('displayCode')?.hasError('required') && publicationTitleForm.get('displayCode')?.touched) ||
+                      (publicationTitleForm.get('displayCode')?.hasError('required') && submitted)"
+                      class="text-danger">
+                    {{ appMessages.DISPLAY_CODE_REQUIRED }}
+                    </span>
+                  </div>
+                </div>
+                <div class="row mb-3 mt-3">
+                  <div class="col-sm-4 text-md-end">
+                    <label for="access-code" class="form-label">{{ appConstants.ACCESSCODE }}</label>
+                  </div>
+                  <div class="col-sm-3">
+                    <input type="search" id="access-code" name="access-code" class="form-control"
+                    formControlName="accessCodes" [(ngModel)]="filterAccessCode"
+                    (ngModelChange)="loadAccessCodes()" autocomplete="off"/>
+                    <dropdown menuMode="application" targetSelector="#access-code"
+                      srLabelledby="access-code" [dropdownWidth]="'364px'">
+                      <dropdown-list menuMode="application">
+                        <ng-container *ngFor="let accessCode of accessCodes">
+                          <dropdown-list-item *dropdownListItem
+                          (itemClick)="onAccessCodeSelect(accessCode)">{{ accessCode.accessCode }}</dropdown-list-item>
+                        </ng-container>
+                      </dropdown-list>
+                    </dropdown>
+                  </div>
+                </div>
+                <div class="row mb-3 mt-3">
+                  <div class="col-sm-4 text-md-end">
+                    <label for="notes" class="form-label">{{appConstants.NOTES}}</label>
+                  </div>
+                  <div class="col-sm-3">
+                    <textarea class="form-control" rows="2"
+                      formControlName="contentManagerNotes"></textarea>
+                  </div>
+                </div>
+                <div class="row mb-3 mt-3">
+                  <div class="col-sm-4 text-md-end">
+                    <label class="form-check-label" for="exclude-from">
+                    {{appConstants.EXCLUDE_ALL_IN_SUBSCRIPTION}}
+                    </label>
+                  </div>
+                  <div class="col-sm-3">
+                    <input class="form-check-input" type="checkbox" value="" checked
+                      formControlName="isExcludeFromAllInSubscription">
+                  </div>
+                </div>
+                <div class="row mb-3 mt-3">
+                  <div class="col-sm-4 text-md-end">
+                    <label class="form-check-label" for="access rights page">
+                    {{appConstants.DO_NOT_DISPLAY_ON_ACCESSRIGHTS}}
+                    </label>
+                  </div>
+                  <div class="col-sm-3">
+                    <input class="form-check-input" type="checkbox" value=""
+                      formControlName="isDisplayOnAccessRightsPage">
+                  </div>
+                </div>
+                <div class="row mb-3 mt-3">
+                  <div class="col-sm-4 text-md-end">
+                    <label for="" class="form-label">{{appConstants.ACTIVE}}</label>
+                  </div>
+                  <div class="col-sm-6 mb-0">
+                    <div class="form-check-inline">
+                      <input class="form-check-input" type="radio" formControlName="activeOptions"
+                        value="Y">
+                      <label class="form-check-label" for="active-update">
+                      {{appConstants.ACTIVE}}
+                      </label>
+                    </div>
+                    <div class="form-check-inline">
+                      <input class="form-check-input" type="radio" formControlName="activeOptions"
+                        value="Y&U">
+                      <label class="form-check-label" for="active-update">
+                      {{appConstants.ACTIVE_UPDATE_PUBLICATION_DATE}}
+                      </label>
+                    </div>
+                    <div class="form-check-inline">
+                      <input class="form-check-input" type="radio" formControlName="activeOptions"
+                        value="C">
+                      <label class="form-check-label" for="active-on-reindex">
+                      {{appConstants.ACTIVE_REINDEX}}
+                      </label>
+                    </div>
+                    <div class="form-check-inline">
+                      <input class="form-check-input" type="radio" formControlName="activeOptions"
+                        value="N">
+                      <label class="form-check-label" for="inactive">
+                      {{appConstants.INACTIVE}}
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3 mt-3">
+                  <div class="col-sm-4 text-md-end">
+                    <label for="ISBN/ISSN " class="form-label">{{appConstants.ISBN_ISSN}} </label>
+                  </div>
+                  <div class="col-sm-3">
+                    <input type="text" class="form-control" placeholder="" formControlName="isbn">
+                  </div>
+                </div>
+                <div class="row mb-3 mt-3">
+                  <div class="col-sm-4 text-md-end">
+                    <label for="external-code"
+                      class="form-label">{{appConstants.EXTERNAL_CODE}}</label>
+                  </div>
+                  <div class="col-sm-6">
+                    <a class="btn btn-outline-primary mb-2" aria-label="Add External Code"
+                      (click)="addExternalCode()">
+                    <span class="wk-icon-plus fs-6"></span>
+                    <span>{{appConstants.ADD_EXTERNAL_CODE}}</span>
+                    </a>
+                    <div class="row" formArrayName="externalCodes">
+                      <div class="col-sm-12"
+                      *ngFor="let externalCode of externalCodes().controls; let i=index"
+                      [formGroupName]="i">
+                      <div class="row align-items-center">
+                        <div class="col-lg-6 mb-2">
+                          <input type="text" class="form-control"
+                            [placeholder]="'External Code ' + (i + 1)"
+                            formControlName="externalCode">
+                        </div>
+                        <div class="col-sm-2 form-check ">
+                          <input class="form-check-input" type="checkbox"
+                            formControlName="isPrimary">
+                          <label class="form-check-label" for="is-primary">
+                          {{appConstants.IS_PRIMARY}}
+                          </label>
+                        </div>
+                        <div class="col-sm-1">
+                          <a class="btn btn-outline-secondary" aria-label="Cancel"
+                            title="Cancel" (click)="removeExternalCode(i)">
+                          <span title="close" class="wk-icon-close fs-5"></span>
+                          <span class="visually-hidden">{{appConstants.CANCEL}}</span>
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row mb-3 mt-3">
+                <div class="col-sm-4 text-md-end">
+                  <label for="" class="form-label">{{appConstants.META_FILTER_TYPE}}</label>
+                </div>
+                <div class="col-sm-3">
+                  <div class="form-check-inline">
+                    <input class="form-check-input" type="radio"
+                      formControlName="metaFilterTypeOptions"  value="Y">
+                    <label class="form-check-label" for="isPowerfilter-Y">
+                    {{appConstants.POWER_FILTER}}
+                    </label>
+                  </div>
+                  <div class="form-check-inline">
+                    <input class="form-check-input" type="radio"
+                      formControlName="metaFilterTypeOptions"  value="N">
+                    <label class="form-check-label" for="isPowerfilter-N">
+                    {{appConstants.AUTO_FILTER}}
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="row mb-3 mt-3">
+                <div class="col-sm-4 text-md-end">
+                  <label for="thesaurus-input"
+                    class="form-label">{{appConstants.THESAURUS_SYNONYMS}}</label>
+                </div>
+                <div class="col-sm-6">
+                  <a class="btn btn-outline-primary mb-2" aria-label="Addthesaurus"
+                    (click)="addThesaurus()">
+                  <span class="wk-icon-plus fs-6"></span>
+                  <span>{{appConstants.ADD_SYNONYMS}}</span>
+                  </a>
+                  <div class="row" formArrayName="thesaurus">
+                    <div class="col-sm-12"
+                    *ngFor="let thesaurus of thesaurus().controls; let i=index"
+                    [formGroupName]="i">
+                    <div class="row align-items-center">
+                      <div class="col-lg-6 mb-2">
+                        <input type="text" class="form-control"
+                          [placeholder]="'Thesaurus ' + (i + 1)"
+                          formControlName="thesaurus">
+                      </div>
+                      <div class="col-sm-1">
+                        <a class="btn btn-outline-secondary" aria-label="Cancel"
+                          title="Cancel" (click)="removeThesaurus(i)">
+                        <span title="close" class="wk-icon-close fs-5"></span>
+                        <span class="visually-hidden">{{appConstants.CANCEL}}</span>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row mb-3 mt-3">
+              <div class="col-sm-4 text-md-end">
+                <label for="monitor-limit"
+                  class="form-label">{{appConstants.MONITOR_LIMIT}}</label>
+              </div>
+              <div class="col-sm-3">
+                <input type="text" class="form-control" formControlName="monitorLimit"
+                  placeholder="">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="accordion-item border mb-2">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed text-secondary fw-bold" type="button"
+            data-bs-toggle="collapse" data-bs-target="#flush-collapseTwo" aria-expanded="false"
+            aria-controls="flush-collapseTwo">
+          {{appConstants.REFERENCE_GUIDE}}
+          </button>
+        </h2>
+        <div id="flush-collapseTwo" class="accordion-collapse collapse"
+          aria-labelledby="flush-headingTwo" data-bs-parent="#accordionFlushExample">
+          <div class="accordion-body">
+            <div class="row mb-3 mt-3">
+              <div class="col-sm-4 text-md-end">
+                <label class="form-check-label" for="reference-guide">
+                {{appConstants.REFERENCE_GUIDE_TITLE}}
+                </label>
+              </div>
+              <div class="col-sm-3">
+                <input class="form-check-input" type="checkbox" value=""
+                  formControlName="isTitleIsReferenceGuide">
+              </div>
+            </div>
+            <div class="row mb-3 mt-3">
+              <div class="col-sm-4 text-md-end">
+                <label for="" class="form-label">{{appConstants.TYPE}}</label>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-check-inline">
+                  <input class="form-check-input" type="radio"
+                    formControlName="typeInReference" value="Y">
+                  <label class="form-check-label" for="is-overall">
+                  {{appConstants.OVERALL_TITLE}} </label>
+                </div>
+                <div class="form-check-inline">
+                  <input class="form-check-input" type="checkbox"
+                    formControlName="typeInReference" value="Y">
+                  <label class="form-check-label" for="parts">
+                  {{appConstants.HAS_PARTS}}
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="row mb-3 mt-3">
+              <div class="col-sm-4 text-md-end">
+                <label for="sorting priority "
+                  class="form-label">{{appConstants.SORTING_PRIORITY}}
+                </label>
+              </div>
+              <div class="col-sm-3">
+                <input type="text" class="form-control" formControlName="sortingPriority"
+                  placeholder="">
+              </div>
+            </div>
+            <div class="row mb-3 mt-3">
+                <div class="col-sm-4 text-md-end">
+                  
+                </div>
+                <div class="col-sm-3">
+                  <div class="form-check-inline">
+                    <input class="form-check-input" type="radio"
+                      formControlName="typeInReference" value="N">
+                    <label class="form-check-label" for="is-overall">
+                    {{appConstants.PARTS}} </label>
+                  </div>
+                  <div class="form-check-inline">
+                  </div>
+                </div>
+              </div>
+            <div class="row mb-3 mt-3">
+              <div class="col-sm-4 text-md-end">
+                <label for="select-overall-title"
+                  class="form-label">{{appConstants.SELECT_OVERALL_TITLE}}</label>
+              </div>
+              <div class="col-sm-3">
+                <input type="text" class="form-control" formControlName="overAllTitle"
+                  placeholder="">
+              </div>
+            </div>
+            <div class="row mb-3 mt-3">
+              <div class="col-sm-4 text-md-end">
+                <label for="feed-url" class="form-label">{{appConstants.FEED_URL}}</label>
+              </div>
+              <div class="col-sm-3">
+                <input type="text" class="form-control" formControlName="feedUrl"
+                  placeholder="">
+              </div>
+            </div>
+            <div class="row mb-3 mt-3">
+              <div class="col-sm-4 text-md-end">
+                <label for="contents-url"
+                  class="form-label">{{appConstants.CONTENTS_URL}}</label>
+              </div>
+              <div class="col-sm-3">
+                <input type="text" class="form-control" formControlName="contentsUrl"
+                  placeholder="">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="accordion-item border mb-2 rounded-0">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed text-secondary fw-bold" type="button"
+            data-bs-toggle="collapse" data-bs-target="#flush-collapseThree" aria-expanded="false"
+            aria-controls="flush-collapseThree">
+          {{appConstants.SOURCE_PAGE_DETAILS}}
+          </button>
+        </h2>
+        <div id="flush-collapseThree" class="accordion-collapse collapse"
+          aria-labelledby="flush-headingThree" data-bs-parent="#accordionFlushExample">
+          <div class="accordion-body">
+            <div class="row mb-3 mt-3">
+              <div class="col-sm-4 text-md-end">
+                <label class="form-check-label" for="include-source">
+                {{appConstants.INCLUDE_ON_SOURCE}}
+                </label>
+              </div>
+              <div class="col-sm-3">
+                <input class="form-check-input" type="checkbox" value=""
+                  formControlName="inSourcePage">
+              </div>
+            </div>
+            <div class="row mb-3 mt-3">
+              <div class="col-sm-4 text-md-end">
+                <label for="publication-start"
+                  class="form-label">{{appConstants.PUBLICATION_START}}</label>
+              </div>
+              <div class="col-sm-3">
+                <input type="text" class="form-control" formControlName="publicationStart"
+                  placeholder="">
+              </div>
+            </div>
+            <div class="row mb-3 mt-3">
+              <div class="col-sm-4 text-md-end">
+                <label for="embargo-date"
+                  class="form-label">{{appConstants.EMBARGO_DATE}}</label>
+              </div>
+              <div class="col-sm-3">
+                <input type="date" class="form-control" formControlName="embargoDate"
+                  placeholder="">
+              </div>
+            </div>
+            <div class="row mb-3 mt-3">
+              <div class="col-sm-4 text-md-end">
+                <label for="publication-end"
+                  class="form-label">{{appConstants.PUBLICATION_END}}</label>
+              </div>
+              <div class="col-sm-3">
+                <input type="text" class="form-control" formControlName="publicationEnd"
+                  placeholder="">
+              </div>
+            </div>
+            <div class="row mb-3 mt-3">
+              <div class="col-sm-4 text-md-end">
+                <label for="availability"
+                  class="form-label">{{appConstants.AVAILABILITY_BASIC_SERVICE}}</label>
+              </div>
+              <div class="col-sm-3">
+                <textarea class="form-control"
+                  formControlName="publicationAvailabilityInBasicService" rows="3"></textarea>
+              </div>
+            </div>
+            <div class="row mb-3 mt-3">
+              <div class="col-sm-4 text-md-end">
+                <label for="ordering-information"
+                  class="form-label">{{appConstants.ODERING_INFO}}</label>
+              </div>
+              <div class="col-sm-3">
+                <textarea class="form-control" formControlName="publicationOrderInformation"
+                  rows="3"></textarea>
+              </div>
+            </div>
+            <div class="row mb-3 mt-3">
+              <div class="col-sm-4 text-md-end">
+                <label for="publication-availability"
+                  class="form-label">{{appConstants.PUBLICATION_AVAILABILITY}}</label>
+              </div>
+              <div class="col-sm-3">
+                <textarea class="form-control" formControlName="publicationAvailability"
+                  rows="3"></textarea>
+              </div>
+            </div>
+            <div class="row mb-3 mt-3">
+              <div class="col-sm-4 text-md-end">
+                <label for="special-features"
+                  class="form-label">{{appConstants.SPECIAL_FEATURES}}</label>
+              </div>
+              <div class="col-sm-3">
+                <textarea class="form-control" formControlName="publicationSpecicalFeatures"
+                  rows="3"></textarea>
+              </div>
+            </div>
+            <div class="row mb-3 mt-3">
+              <div class="col-sm-4 text-md-end">
+                <label for="publication-description"
+                  class="form-label">{{appConstants.PUBLICATION_DESCRIPTION}}</label>
+              </div>
+              <div class="col-sm-3">
+                <textarea class="form-control" formControlName="publicationDescription"
+                  rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+    <div class="d-flex gap-2 mt-3 justify-content-end">
+      <button type="submit" class="btn btn-outline-secondary btn-lg">{{appConstants.CANCEL}}</button>
+      <button type="submit" class="btn btn-secondary btn-lg"> {{ editMode ? appConstants.UPDATE : appConstants.SAVE }}</button>
+    </div>
+    </form>
+    </div>
+  </section>

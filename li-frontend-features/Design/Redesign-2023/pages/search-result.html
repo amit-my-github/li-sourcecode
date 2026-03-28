@@ -1,0 +1,3097 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Legal Intelligence - Search result page" />
+  <title>LI - Search result page</title>
+  <link href="../images/favicon.png" rel="icon" type="image/x-icon" />
+  <link rel="stylesheet" href="../lib/jquery-ui/jquery-ui.min.css" />
+  <link rel="stylesheet" href="../css/bootstrap.min.css" />
+  <link rel="stylesheet" href="../css/custom.min.css" />
+  <link rel="stylesheet" href="../lib/bootstrap-icons/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../lib/icomoon/icon.css" />
+  <link rel="stylesheet" href="../lib/select2/css/select2.min.css" />
+  <link rel="stylesheet" href="../lib/select2/css/select2-bootstrap-5-theme.min.css" />
+</head>
+
+<body data-bs-theme="light">
+  <header class="sticky-top bg-white border-bottom border-2 border-secondary header-dashboard">
+    <div class="container-fluid">
+      <nav class="navbar navbar-expand-xl text-secondary row" aria-label="Navbar">
+        <div class="d-flex align-items-center col-auto col-md-auto col-lg-3 order-xl-1 order-xxl-1 mb-lg-0">
+          <h1 class="m-0 p-0">
+            <a href="login.html" aria-label="Logo" tabindex="0" class="navbar-brand ml-xm64 me-md-0 mt-0 mb-0 d-flex text-decoration-none">
+              <span class="d-none">Company Logo</span>
+              <img src="../images/brand/legalintelligence-logo-sm.svg" height="23" class="logo-sm d-block d-lg-none" alt="Legal Intelligence" />
+              <img src="../images/brand/legalintelligence-logo.svg" height="23" class="logo-lg d-none d-lg-block" alt="Legal Intelligence" />
+            </a>
+          </h1>
+        </div>
+        <div class="order-2 order-lg-2 order-xl-2 col col-md-7 col-lg-5">
+          <div class="input-group search-box">
+            <label id="search-label" for="autocomplete-inputbox" class="visually-hidden-focusable">Search</label>
+            <input type="text" class="form-control" id="autocomplete-inputbox" placeholder="Zoeken" aria-labelledby="search-label" />
+            <button class="btn fs-5" type="button" aria-labelledby="search-label">
+              <i class="bi bi-search"></i>
+            </button>
+          </div>
+        </div>
+        <div class="text-end order-3 order-lg-3 order-xl-3 d-flex align-items-center col-auto col-md-auto col-lg-4 justify-content-end">
+          <ul class="navbar-nav ms-auto mb-xl-0 flex-row d-none d-md-flex">
+            <li class="nav-item position-relative">
+              <a class="nav-link me-2 p-0 support-link" aria-current="page" data-bs-toggle="offcanvas" href="#support" role="button" aria-controls="support" title="Support">
+                <em class="bi bi-question-circle fs-5 align-middle"></em>
+                <span class="badge top-right">9<span class="visually-hidden">Not visited</span></span>
+              </a>
+            </li>
+            <li class="nav-item position-relative ms-3">
+              <a class="nav-link me-2 p-0" aria-label="Artikelen in winkelwagentje." aria-current="page" href="#" title="Winkelwagentje">
+                <em class="bi bi-cart3 fs-5 align-middle"></em>
+                <span class="badge top-right">1<span class="visually-hidden">Artikelen in winkelwagentje.</span></span>
+              </a>
+            </li>
+            <li class="nav-item dropdown ms-3 custom-toggle">
+              <a class="nav-link  p-0 align-items-center" href="#" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Gebruikers instelling">
+                <i class="bi bi-person fs-4 me-1 align-middle"></i> <span class="text-truncate d-inline-block align-middle">Marco</span> <i class="bi bi-chevron-down ms-1 arrow"></i>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end p-0 md-fixed overflow-y-hidden">
+                <li><a class="dropdown-item" href="#">Public Intelligence</a></li>
+                <li><a class="dropdown-item" href="#">Tax Intelligence</a></li>
+                <li><a class="dropdown-item" href="#">Instellingen</a></li>
+                <li><a class="dropdown-item" href="#">Administrator</a></li>
+                <li><a class="dropdown-item" href="#">Mijn bestellingen</a></li>
+                <li><a class="dropdown-item" href="#">Afmelden</a></li>
+              </ul>
+            </li>
+          </ul>
+          <button class="navbar-toggler btn btn-link btn-sm ms-1 ms-md-3 d-block d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#left-menu" aria-controls="left-menu" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="bi bi-list text-secondary fs-5 toggle-y"></span>
+            <span class="bi bi-x-lg text-secondary fs-5 toggle-n"></span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <div class="left-menu offcanvas offcanvas-end" tabindex="-1" id="left-menu" data-bs-scroll="true" data-bs-backdrop="true">
+    <div class="p-3 pb-0 d-flex d-md-none align-items-center">
+      <button type="button" class="btn-close ms-auto" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="main-menu">
+      <ul class="nav nav-pills flex-column">
+        <li>
+          <a href="#" class="nav-link active" aria-labelledby="menu-home" aria-current="location">
+            <i class="bi bi-house-door fs-5"></i>
+            <span id="menu-home">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" aria-labelledby="menu-dossiers">
+            <i class="bi bi-folder2 fs-5"></i>
+            <span id="menu-dossiers">Dossiers</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" aria-labelledby="menu-alert">
+            <i class="bi bi-bell fs-5"></i><span id="menu-alert">Attenderingen</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" aria-labelledby="menu-source">
+            <i class="bi bi-book fs-5"></i>
+            <span id="menu-source">Bronnen</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" aria-labelledby="menu-query-assistant">
+            <i class="icon ic-ai-search-beta fs-4"></i>
+            <span id="menu-query-assistant">Zoekvraag Assistent</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" aria-labelledby="menu-library-catalog">
+            <i class="icon ic-library fs-5"></i>
+            <span id="menu-library-catalog">Catalogus</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" aria-labelledby="menu-advance-search">
+            <i class="bi bi-zoom-in fs-5"></i>
+            <span id="menu-advance-search">Uitgebreid</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" aria-labelledby="menu-academic-bookshop">
+            <i class="bi bi-shop fs-5"></i>
+            <span id="menu-academic-bookshop">Academic eBookshop</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link sub-btn on-sm-expand" aria-labelledby="menu-main-menu">
+            <i class="icon ic-scale fs-5"></i>
+            <span id="menu-main-menu">Main Menu</span>
+            <i class="bi bi-chevron-right sm-arrow mt-1"></i>
+            <i class="bi bi-chevron-down dropdown fs-5 ms-auto"></i>
+          </a>
+          <ul class="sub-menu">
+            <li>
+              <a class="nav-link sub-btn" href="#" aria-labelledby="menu-submenu-one">
+                <i class="bi bi-info-circle fs-5"></i>
+                <span id="menu-submenu-one">Sub Menu-1</span>
+                <i class="bi bi-chevron-down dropdown fs-5 ms-auto"></i></a>
+              <ul class="sub-menu">
+                <li>
+                  <a class="nav-link" href="#" aria-labelledby="menu-submenu-item-1">
+                    <i class="bi bi-info-circle fs-5"></i><span id="menu-submenu-item-1">Sub Menu-1-1</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="nav-link" href="#" aria-labelledby="menu-submenu-item-2">
+                    <i class="bi bi-info-circle fs-5"></i><span id="menu-submenu-item-2">Sub Menu-1-2</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="nav-link" href="#" aria-labelledby="menu-submenu-item-3">
+                    <i class="bi bi-info-circle fs-5"></i><span id="menu-submenu-item-3">Sub Menu-1-3</span>
+                  </a>
+                </li>
+              </ul>
+            </li>
+            <li>
+              <a class="nav-link" href="#" title="Sub Menu-2">
+                <i class="bi bi-info-circle fs-5"></i><span>Sub Menu-2</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#" title="Sub Menu-3">
+                <i class="bi bi-info-circle fs-5"></i><span>Sub Menu-3</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+        <li class="d-block d-md-none">
+          <a class="nav-link" aria-label="Artikelen in winkelwagentje." aria-current="page" href="#" title="Winkelwagentje">
+            <i class="bi bi-cart3 fs-5"></i>
+            <span class="badge top-right">1<span class="visually-hidden">Artikelen in winkelwagentje</span></span>
+            <span>Winkelwagentje</span>
+          </a>
+        </li>
+        <li>
+          <hr class="m-1" />
+        </li>
+        <li>
+          <a href="#" class="nav-link" title="Klanten">
+            <i class="bi bi-building fs-5"></i> <span>Klanten</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" title="Gebruikers">
+            <i class="bi bi-people fs-5"></i> <span>Gebruikers</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" title="Rapporten">
+            <i class="bi bi-clipboard-data fs-5"></i> <span>Rapporten</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" onclick="switchColumnView()" class="nav-link" title="Instellingen">
+            <i class="bi bi-gear fs-5"></i> <span>Instellingen</span>
+          </a>
+        </li>
+        <li class="d-block d-md-none">
+          <hr class="m-1" />
+        </li>
+        <li class="d-block d-md-none">
+          <a class="nav-link support-link" aria-label="Not visited items" aria-current="page" data-bs-toggle="offcanvas" href="#support" role="button" aria-controls="support" title="Support">
+            <i class="bi bi-question-circle fs-5"></i>
+            <span class="badge top-right">9<span class="visually-hidden">Not visited</span></span>
+            <span>Support</span>
+          </a>
+        </li>
+        <li class="d-block d-md-none">
+          <a class="nav-link" aria-current="page" data-bs-toggle="offcanvas" href="#user-account" role="button" aria-controls="user-account" title="Account">
+            <i class="bi bi-person fs-5"></i><span>Account</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="menu-open bg-light">
+      <button class="btn back-arrow" type="button" data-bs-toggle="offcanvas" data-bs-target="#left-menu" aria-label="expanded">
+        <i class="bi bi-chevron-double-right"></i>
+      </button>
+    </div>
+  </div>
+  <button class="btn btn-primary btn-lg" type="button" id="scroll-to-top">
+    <i class="bi bi-arrow-up fs-6"></i><span class="visually-hidden-focusable">Ignore this filter</span>
+  </button>
+  <div class="main-wrapper">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col filter border-end p-3" id="collapse-filter">
+          <!-- sticky-div -->
+          <div class="sticky-div">
+            <div class="d-flex d-lg-none align-items-center flex-shrink-0 py-2 px-3 border-bottom font-s mb-3 position-fixed w-100 top-0 bg-white z10 min-x">
+              <a class="text-decoration-none me-auto filter-click position-absolute top15 z10">
+                <i class="icon ic-close font-m text-dark"></i><span class="visually-hidden">Filter verwijderen</span>
+              </a>
+              <div class="fw-medium mx-auto lineh18 text-center">
+                Filteren
+              </div>
+              <a href="#" class="ms-auto font-s position-absolute top-10 end-15 z10">Resetten</a>
+            </div>
+            <div class="filter-selected px-0 py-2 py-lg-0 px-lg-0">
+              <div id="applied-filters-section">
+                <ul class="list-unstyled d-flex flex-lg-wrap mb-3 mb-lg-1 overflow-x-auto">
+                  <li class="mb-1 me-1 ic-chevron-right">
+                    <div class="d-inline-flex align-items-center">
+                      Alle resultaten
+                    </div>
+                  </li>
+                  <li class="mb-1 me-1 ic-chevron-right">
+                    <div class="d-inline-flex align-items-center">
+                      <button type="button" class="btn btn-link p-0 d-flex align-items-center me-1" aria-label="Navigation Link">
+                        <i class="bi bi-dash-circle-fill dash-icon lh-1"></i>
+                        <span class="visually-hidden-focusable">delete</span>
+                      </button>
+                      <span class="breadcrumb-lbl">Tijdschriften</span>
+                      <button type="button" class="btn-close btn-sm" aria-label="Filter verwijderen">
+                        <i class="icon icon-close align-middle"></i>
+                      </button>
+                    </div>
+                  </li>
+                  <li class="mb-1 me-1 ic-chevron-right">
+                    <div class="d-inline-flex align-items-center">
+                      <span class="breadcrumb-lbl">
+                        <a href="#">Arbeids/Sociaal Recht</a>
+                      </span>
+                      <button type="button" class="btn-close btn-sm" aria-label="Filter verwijderen">
+                        <i class="icon icon-close align-middle"></i>
+                      </button>
+                    </div>
+                  </li>
+                  <li class="mb-1 me-1 ic-chevron-right">
+                    <div class="d-inline-flex align-items-center">
+                      <span class="breadcrumb-lbl">Bestuursrecht, Ambtenarenrecht</span>
+                      <button type="button" class="btn-close btn-sm" aria-label="Filter verwijderen">
+                        <i class="icon icon-close align-middle"></i>
+                      </button>
+                    </div>
+                  </li>
+                  <li class="mb-1 me-1 ic-chevron-right">
+                    <div class="d-inline-flex align-items-center">
+                      <span class="breadcrumb-lbl">Nederland/Rechtspraak, Nederland/Officiële
+                        publicaties</span>
+                      <button type="button" class="btn-close btn-sm" aria-label="Filter verwijderen">
+                        <i class="icon icon-close align-middle"></i>
+                      </button>
+                    </div>
+                  </li>
+                  <li class="mb-1 me-1 ic-chevron-right">
+                    <div class="d-inline-flex align-items-center">
+                      <a href="#">Overheidspublicaties</a>
+                      <i class="icon ic-chevron-right mx-1 opacity-25 align-middle font16"></i>
+                    </div>
+                    <div class="d-inline-flex align-items-center">
+                      <a href="#">Rechtspraak.nl</a>
+                      <i class="icon ic-chevron-right mx-1 opacity-25 align-middle font16"></i>
+                    </div>
+                    <div class="d-inline-flex align-items-center">
+                      <span class="breadcrumb-lbl">Uitspraken</span>
+                      <button type="button" class="btn-close btn-sm" aria-label="Filter verwijderen">
+                        <i class="icon ic-close align-middle"></i>
+                      </button>
+                    </div>
+                  </li>
+                  <li class="mb-1 me-1 ic-chevron-right">
+                    <div class="d-inline-flex align-items-center">
+                      <a href="#">Nederland/Rechtspraak</a>
+                      <i class="icon ic-chevron-right mx-1 opacity-25 align-middle font16"></i>
+                    </div>
+                    <div class="d-inline-flex align-items-center">
+                      <span class="breadcrumb-lbl">Bodemzaak</span>
+                      <button type="button" class="btn-close btn-sm" aria-label="Filter verwijderen">
+                        <i class="icon ic-close align-middle"></i>
+                      </button>
+                    </div>
+                  </li>
+                </ul>
+                <div class="mb-3 d-flex d-lg-flex w-100">
+                  <a data-bs-toggle="collapse" href="#" role="button" aria-expanded="false" aria-controls="collapseExample" id="show-all-applied-filters" class="btn-link">
+                    Toon alle<i class="bi bi-chevron-down"></i>
+                  </a>
+                </div>
+              </div>
+              <div class="d-flex flex-column d-lg-none my-3">
+                <p class="fw-bold mb-0">Sorteer op</p>
+                <div class="gap-2 text-nowrap flex-nowrap shorting-md border-bottom">
+                  <button type="button" class="btn btn-outline-dark">
+                    Relevantie
+                  </button>
+                  <button type="button" class="btn btn-outline-light">
+                    Datum - Nieuw naar oud
+                  </button>
+                  <button type="button" class="btn btn-outline-light">
+                    Datum publicatie oud naar nieuw
+                  </button>
+                  <button type="button" class="btn btn-outline-light">
+                    Datum uitvaardiging
+                  </button>
+                </div>
+              </div>
+              <div class="filter-btn mb-4 px-lg-0">
+                <button type="button" class="btn btn-primary switch-to-advance-filter-selection">
+                  Filters combineren
+                </button>
+                <button type="button" class="btn btn-outline-primary switch-to-basic-filter-selection">
+                  Sluiten
+                </button>
+              </div>
+              <div class="mb-4 px-lg-0">
+                <div class="list-group filter-group fw-bold mb-1">
+                  <div class="link-panel">
+                    <div class="form-check">
+                      <input class="nav-check form-check-input" type="checkbox" id="checkbox-persoonlijke" aria-label="navigation filter checkbox" />
+                      <label class="form-check-label" for="checkbox-persoonlijke">
+                        <span>Persoonlijke filters</span>
+                      </label>
+                    </div>
+                  </div>
+                  <a href="#" class="link-dark">Persoonlijke filters</a>
+                </div>
+                <ul class="list-group filter-group">
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-a1" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-a1">
+                          <span>P-Rechtspraak</span>
+                        </label>
+                      </div>
+                    </div>
+                    <a class="link-dark  w-100" href="#">P-Rechtspraak</a>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-a2" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-a2"><span>P-Wet- en regelgeving</span></label>
+                      </div>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">P-Wet- en regelgeving</span>
+                    </a>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-a3" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-a3">
+                          <span>P-Officiële publicaties</span>
+                        </label>
+                      </div>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">P-Officiële publicaties</span>
+                    </a>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-a4" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-a4">
+                          <span>P-Toezichthouders</span>
+                        </label>
+                      </div>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">P-Toezichthouders</span>
+                    </a>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-a5" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-a5">
+                          <span>P-Alternatieve geschiloplossing</span>
+                        </label>
+                      </div>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">P-Alternatieve geschiloplossing</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+              <div class="mb-4 px-lg-0">
+                <div class="list-group filter-group fw-bold mb-1">
+                  <div class="link-panel">
+                    <div class="form-check">
+                      <input class="nav-check form-check-input" type="checkbox" id="checkbox-Boekenplank" aria-label="navigation filter checkbox" />
+                      <label class="form-check-label" for="checkbox-Boekenplank">
+                        <span>Boekenplank</span>
+                      </label>
+                    </div>
+                  </div>
+                  <a class="link-dark" href="#">Boekenplank</a>
+                </div>
+                <ul class="list-group filter-group">
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-b1" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-b1">
+                          <span>B-Rechtspraak</span>
+                        </label>
+                      </div>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">B-Rechtspraak</span></a>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-b2" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-b2">
+                          <span>B-Wet- en regelgeving</span>
+                        </label>
+                      </div>
+                    </div>
+                    <a class="link-dark  w-100" href="#"><span class="max-text">B-Wet- en regelgeving</span></a>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-b3" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-b3">
+                          <span>B-Officiële publicaties</span>
+                        </label>
+                      </div>
+                    </div>
+                    <a class="link-dark  w-100" href="#"><span class="max-text">B-Officiële publicaties</span></a>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-b4" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-b4">
+                          <span>B-Toezichthouders</span>
+                        </label>
+                      </div>
+                    </div>
+                    <a class="link-dark  w-100" href="#"><span class="max-text">B-Toezichthouders</span></a>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-b5" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-b5">
+                          <span>B-Alternatieve geschiloplossing</span>
+                        </label>
+                      </div>
+                    </div>
+                    <a class="link-dark  w-100" href="#"><span class="max-text">B-Alternatieve
+                        geschiloplossing</span></a>
+                  </li>
+                </ul>
+              </div>
+              <div class="mb-4 px-lg-0">
+                <div class="list-group filter-group  fw-bold mb-1">
+                  <div class="link-panel">
+                    <div class="form-check">
+                      <input class="nav-check form-check-input" type="checkbox" id="checkbox-filter-suggesties" aria-label="navigation filter checkbox" />
+                      <label class="form-check-label" for="checkbox-filter-suggesties">
+                        <span>Nederland</span>
+                      </label>
+                    </div>
+                  </div>
+                  <a class="link-dark" href="#"><span class="max-text">Nederland</span></a>
+                </div>
+                <ul class="list-group filter-group">
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-c1" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-c1">
+                          <span>Rechtspraak</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">Ignore this filter</span></a>
+                    </div>
+                    <a class="link-dark w-100" href="#">
+                      <span class="max-text">Rechtspraak</span>
+                      <!-- <span class="ms-auto text-muted">27.213</span> -->
+                    </a>
+                    <span class="ms-auto text-muted">27.213</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-c2" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-c2">
+                          <span>Wet- en regelgeving</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text"> Wet- en regelgeving</span>
+                    </a>
+                    <span class="ms-auto text-muted">673.705</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-c3" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-c3">
+                          <span>Officiële publicaties</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Officiële publicaties</span>
+                    </a>
+                    <span class="ms-auto text-muted">10.700</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-c4" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-c4">
+                          <span>Toezichthouders</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Toezichthouders</span>
+                    </a>
+                    <span class="ms-auto text-muted">85.623</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-c5" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-c5">
+                          <span>Alternatieve geschiloplossing</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Alternatieve geschiloplossing</span>
+                    </a>
+                    <span class="ms-auto text-muted">41.523</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="mb-4 px-lg-0">
+                <div class="list-group filter-group fw-bold">
+                  <div class="link-panel">
+                    <div class="form-check">
+                      <input class="nav-check form-check-input" type="checkbox" id="checkbox-filter-group01" aria-label="navigation filter checkbox" />
+                      <label class="form-check-label" for="checkbox-filter-group01">
+                        <span>Europa</span>
+                      </label>
+                    </div>
+                  </div>
+                  <a class="link-dark" href="#">Europa</a>
+                </div>
+                <ul class="list-group filter-group">
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-d1" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-d1">
+                          <span>Internationale Overeenkomsten</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Internationale Overeenkomsten</span>
+                    </a>
+                    <span class="ms-auto text-muted">4.406</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-d2" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-d2">
+                          <span>Rechtspraak</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Rechtspraak</span>
+                    </a>
+                    <span class="ms-auto text-muted">80.276</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-d3" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-d3">
+                          <span>Wet- en regelgeving</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Wet- en regelgeving</span>
+                    </a>
+                    <span class="ms-auto text-muted">57.401</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-d4" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-d4">
+                          <span> Officiële publicaties</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Officiële publicaties</span>
+                    </a>
+                    <span class="ms-auto text-muted">137.983</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-d5" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-d5">
+                          <span>Toezichthouders</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Toezichthouders</span>
+                    </a>
+                    <span class="ms-auto text-muted">2.034</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="mb-4 px-lg-0">
+                <div class="list-group filter-group fw-bold mb-1">
+                  <div class="link-panel">
+                    <div class="form-check">
+                      <input class="nav-check form-check-input" type="checkbox" id="checkbox-filter-group05" aria-label="navigation filter checkbox" />
+                      <label class="form-check-label" for="checkbox-filter-group05">
+                        <span>Bron</span>
+                      </label>
+                    </div>
+                  </div>
+                  <a class="link-dark" href="#">
+                    <span class="max-text">Bron</span>
+                  </a>
+                </div>
+                <ul class="list-group filter-group">
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-e1" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-e1">
+                          <span>Tijdschriften</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Tijdschriften</span>
+                    </a>
+                    <span class="ms-auto text-muted">585.498</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-e2" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-e2">
+                          <span>Onderwerpen</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Onderwerpen</span>
+                    </a>
+                    <span class="ms-auto text-muted">5.275</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-e3" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-e3">
+                          <span>Nieuwsbrieven</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Nieuwsbrieven</span>
+                    </a>
+                    <span class="ms-auto text-muted">40.197</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-e4" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-e4">
+                          <span>Overheidspublicaties</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Overheidspublicaties</span>
+                    </a>
+                    <span class="ms-auto text-muted">1.658.457</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-e5" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-e5">
+                          <span>Naslagwerken</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Naslagwerken</span>
+                    </a>
+                    <span class="ms-auto text-muted">3.323</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-e6" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-e6">
+                          <span>Boeken</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Boeken</span>
+                    </a>
+                    <span class="ms-auto text-muted">2.225</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-e7" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-e7">
+                          <span>Commentaar</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Commentaar</span>
+                    </a>
+                    <span class="ms-auto text-muted">475</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-e8" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-e8">
+                          <span>Modellen</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Modellen</span>
+                    </a>
+                    <span class="ms-auto text-muted">5</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-e9" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-e9">
+                          <span>Legal Tools</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Legal Tools</span>
+                    </a>
+                    <span class="ms-auto text-muted">8</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-e10" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-e10">
+                          <span>Blogs</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Blogs</span>
+                    </a>
+                    <span class="ms-auto text-muted">10.682</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-e11" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-e11">
+                          <span>Websites</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Websites</span>
+                    </a>
+                    <span class="ms-auto text-muted">17.320</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="mb-4 px-lg-0">
+                <div class="list-group filter-group fw-bold mb-1">
+                  <div class="link-panel">
+                    <div class="form-check">
+                      <input class="nav-check form-check-input" type="checkbox" id="checkbox-filter-group02" aria-label="navigation filter checkbox" />
+                      <label class="form-check-label" for="checkbox-filter-group02">
+                        <span>Rechtsgebied</span>
+                      </label>
+                    </div>
+                  </div>
+                  <a class="link-dark" href="#"> Rechtsgebied </a>
+                </div>
+                <ul class="list-group filter-group">
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f1" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f1">
+                          <span>Algemeen</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Algemeen</span>
+                    </a>
+                    <span class="ms-auto text-muted">585.498</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f2" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f2">
+                          <span>Arbeids/Sociaal Recht</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Arbeids/Sociaal Recht</span>
+                    </a>
+                    <span class="ms-auto text-muted">5.275</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f3" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f3">
+                          <span>Bank- en effectenrecht</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Bank- en effectenrecht</span>
+                    </a>
+                    <span class="ms-auto text-muted">40.197</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f4" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f4">
+                          <span>Belastingrecht</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Belastingrecht</span>
+                    </a>
+                    <span class="ms-auto text-muted">1.658.457</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f5" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f5">
+                          <span>Bouwrecht</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Bouwrecht</span>
+                    </a>
+                    <span class="ms-auto text-muted">3.323</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f6" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f6">
+                          <span>Buitenlands Recht/Religieus recht</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Buitenlands Recht/Religieus recht</span>
+                    </a>
+                    <span class="ms-auto text-muted">2.225</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f7" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f7">
+                          <span>Burgerlijk recht</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Burgerlijk recht</span>
+                    </a>
+                    <span class="ms-auto text-muted">475</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f8" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f8">
+                          <span>Contractenrecht</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Contractenrecht</span>
+                    </a>
+                    <span class="ms-auto text-muted">5</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f9" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f9">
+                          <span>Douanerecht</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Douanerecht</span>
+                    </a>
+                    <span class="ms-auto text-muted">8</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f10" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f10">
+                          <span>Faillissementsrecht</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Faillissementsrecht</span>
+                    </a>
+                    <span class="ms-auto text-muted">10.682</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f11" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f11">
+                          <span>Geen</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Geen</span>
+                    </a>
+                    <span class="ms-auto text-muted">17.320</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f12" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f12">
+                          <span>Gemeenschapsrecht EU</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Gemeenschapsrecht EU</span>
+                    </a>
+                    <span class="ms-auto text-muted">585.498</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f13" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f13">
+                          <span>Gezondheidsrecht</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Gezondheidsrecht</span>
+                    </a>
+                    <span class="ms-auto text-muted">5.275</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f14" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f14">
+                          <span>Grondrechten</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Grondrechten</span>
+                    </a>
+                    <span class="ms-auto text-muted">40.197</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f15" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f15">
+                          <span>Huurrecht/Woonrecht</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Huurrecht/Woonrecht</span>
+                    </a>
+                    <span class="ms-auto text-muted">1.658.457</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f16" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f16">
+                          <span>Intellectuele eigendom</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Intellectuele eigendom</span>
+                    </a>
+                    <span class="ms-auto text-muted">3.323</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f17" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f17">
+                          <span>Internationaal Privaatrecht/IPR</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Internationaal Privaatrecht/IPR</span>
+                    </a>
+                    <span class="ms-auto text-muted">2.225</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f18" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f18">
+                          <span>Internationaal Publiekrecht (niet EU)</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Internationaal Publiekrecht (niet EU)</span>
+                    </a>
+                    <span class="ms-auto text-muted">475</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f19" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f19">
+                          <span>Mededinging</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Mededinging</span>
+                    </a>
+                    <span class="ms-auto text-muted">5</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f20" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f20">
+                          <span>Nationaliteitsrecht/Vreemdelingenrecht</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Nationaliteitsrecht/Vreemdelingenrecht</span>
+                    </a>
+                    <span class="ms-auto text-muted">8</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f21" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f21">
+                          <span>
+                            Ruimtelijk
+                            Bestuursrecht/Milieurecht/Energierecht</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">
+                        Ruimtelijk Bestuursrecht/Milieurecht/Energierecht
+                      </span>
+                    </a>
+                    <span class="ms-auto text-muted">10.682</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-f22" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-f22">
+                          <span>Sportrecht</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text"> Sportrecht</span>
+                    </a>
+                    <span class="ms-auto text-muted">17.320</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="mb-4 px-lg-0">
+                <div class="list-group filter-group fw-bold mb-1">
+                  <div class="link-panel">
+                    <div class="form-check">
+                      <input class="nav-check form-check-input" type="checkbox" id="checkbox-filter-group07" aria-label="navigation filter checkbox" />
+                      <label class="form-check-label" for="checkbox-filter-group07">
+                        <span>Uitgever</span>
+                      </label>
+                    </div>
+                  </div>
+                  <a class="link-dark" href="#"> Uitgever </a>
+                </div>
+                <ul class="list-group filter-group">
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g1" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g1">
+                          <span>Amsterdam University Press</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Amsterdam University Press</span>
+                    </a>
+                    <span class="ms-auto text-muted">55.498</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g2" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g2">
+                          <span>Ars Aequi</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Ars Aequi</span>
+                    </a>
+                    <span class="ms-auto text-muted">7.603</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g3" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g3">
+                          <span>Berghauser Pont</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Berghauser Pont</span>
+                    </a>
+                    <span class="ms-auto text-muted">140.197</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g4" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g4">
+                          <span>BJu</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">BJu</span>
+                    </a>
+                    <span class="ms-auto text-muted">658.457</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g5" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g5">
+                          <span>Defence for Children</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Defence for Children</span>
+                    </a>
+                    <span class="ms-auto text-muted">53.323</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g6" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g6">
+                          <span>deLex</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">deLex</span>
+                    </a>
+                    <span class="ms-auto text-muted">2.225</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g7" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g7">
+                          <span>Den Hollander</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Den Hollander</span>
+                    </a>
+                    <span class="ms-auto text-muted">8.475</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g8" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g8">
+                          <span>Diversen</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Diversen</span>
+                    </a>
+                    <span class="ms-auto text-muted">1.673.089</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g9" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g9">
+                          <span>FBN Juristen</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">FBN Juristen</span>
+                    </a>
+                    <span class="ms-auto text-muted">293</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g10" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g10">
+                          <span>IBR</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">IBR</span>
+                    </a>
+                    <span class="ms-auto text-muted">4.579</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g11" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g11">
+                          <span>Intersentia</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Intersentia</span>
+                    </a>
+                    <span class="ms-auto text-muted">3.301</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g12" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g12">
+                          <span>Kluwer Law International</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Kluwer Law International</span>
+                    </a>
+                    <span class="ms-auto text-muted">3.566</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g13" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g13">
+                          <span>Nextens</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Nextens</span>
+                    </a>
+                    <span class="ms-auto text-muted">6.812</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g14" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g14">
+                          <span>Paris</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Paris</span>
+                    </a>
+                    <span class="ms-auto text-muted">8.643</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g15" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g15">
+                          <span>Rendement</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Rendement</span>
+                    </a>
+                    <span class="ms-auto text-muted">27.951</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g16" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g16">
+                          <span>SDU</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">SDU</span>
+                    </a>
+                    <span class="ms-auto text-muted">202.690</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g17" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g17">
+                          <span>Stibbe</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Stibbe</span>
+                    </a>
+                    <span class="ms-auto text-muted">5.533</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g18" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g18">
+                          <span>Upload</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Upload</span>
+                    </a>
+                    <span class="ms-auto text-muted">31</span>
+                  </li>
+                  <li class="list-group-item d-flex">
+                    <div class="link-panel">
+                      <div class="form-check">
+                        <input class="nav-check form-check-input" type="checkbox" id="checkbox-g19" aria-label="navigation filter checkbox" />
+                        <label class="form-check-label" for="checkbox-g19">
+                          <span>Wolters Kluwer</span>
+                        </label>
+                      </div>
+                      <a href="#" class="btn-link link-dark"><i class="bi bi-dash-circle-fill dash-icon"></i><span class="visually-hidden-focusable">delete</span></a>
+                    </div>
+                    <a class="link-dark  w-100" href="#">
+                      <span class="max-text">Wolters Kluwer</span>
+                    </a>
+                    <span class="ms-auto text-muted">332.986</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="mb-2 row">
+                <div class="col-6">
+                  <label for="datum-van" class="form-label">Datum van</label>
+                  <div class="pre-fix-icon">
+                    <input type="text" class="form-control" id="datum-van" placeholder="DD-MM-JJJJ" aria-describedby="datum-van" />
+                    <i class="bi bi-calendar2 fs-6 right"></i>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <label for="tot-en-met" class="form-label">Tot en met</label>
+                  <div class="pre-fix-icon">
+                    <input type="text" class="form-control" id="tot-en-met" placeholder="DD-MM-JJJJ" aria-describedby="tot-en-met" />
+                    <i class="bi bi-calendar2 fs-6 right"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="mb-4">
+                <a href="#" class="btn-link">Pas datum filter toe</a>
+              </div>
+              <div class="filter-btn mb-4 px-lg-0">
+                <button type="button" class="btn btn-primary switch-to-advance-filter-selection">
+                  Filters combineren
+                </button>
+                <button type="button" class="btn btn-outline-primary switch-to-basic-filter-selection">
+                  Sluiten
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex d-lg-none filter-bottom min-x p-3 position-fixed bottom-0 left-0 bg-white w-100 z10">
+            <button type="button" class="btn btn-primary w-100">
+              Bekijk 123 resultaten
+            </button>
+          </div>
+        </div>
+        <div class="col px-3 px-lg-3 li-result-width" id="result-section">
+          <div class="mb-0 result-document-selection">
+            <div class="py-2 px-3 px-lg-3 d-flex align-items-center w-100" role="alert">
+              <div class="dropdown arrow-n m-0 order-2 order-md-1">
+                <div class="btn d-flex btn-light bg-white dropdown-toggle align-items-center" role="list" id="dropdown-menu-button1" data-bs-toggle="dropdown" aria-expanded="false">
+                  <span class="form-check custom nav-check d-flex">
+                    <input class="form-check-input" type="checkbox" id="item-select" name="item-select" value="" aria-label="navigation filter checkbox" />
+                    <label class="form-check-label" for="item-select">
+                      <span class="icon ic-check-square-unchecked me-1 ms-1" id="select-all-result">
+                        <span class="visually-hidden-focusable">Select</span>
+                      </span>
+                    </label>
+                  </span>
+                </div>
+                <ul class="dropdown-menu" aria-labelledby="dropdown-menu-button1">
+                  <li>
+                    <a class="dropdown-item" href="#" id="btn-select-all-document">Alles selecteren</a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="#" id="btn-deselect-all-document">Alles deselecteren</a>
+                  </li>
+                </ul>
+              </div>
+              <div class="ms-2 order-3 order-md-2">
+                <span class="fw-bold selected-result-count">2</span>
+                <span class="d-none d-lg-inline-flex">geselecteerde items</span>
+              </div>
+              <div class="ms-auto d-flex order-4 order-lg-3">
+                <a href="#" class="d-flex btn btn-light btn-sm align-items-center">
+                  <span class="d-none d-lg-flex">Oplaan in</span><i class="icon ic-folder-outline font-xl ms-md-2"></i>
+                </a>
+                <a href="#" class="d-flex btn btn-light btn-sm align-items-center">
+                  <span class="d-none d-lg-flex">Afdrukken</span><i class="bi bi-printer font-xl ms-md-2"></i>
+                </a>
+                <a href="#" class="d-flex btn btn-light btn-sm align-items-center">
+                  <span class="d-none d-lg-flex">Delen</span><i class="bi bi-share font-xl ms-md-2"></i>
+                </a>
+              </div>
+              <div class="d-flex me-1n order-1 order-lg-4 ms-lg-1 align-items-center">
+                <a href="#" class="d-flex align-items-center btn btn-light btn-sm close-result-document-selection">
+                  <span class="d-none d-lg-flex align-items-center">
+                    Sluiten
+                    <i class="icon ic-close font-xl ms-2"></i>
+                  </span>
+                  <i class="icon ic-chevron-left font-xl ms-md-2 d-flex d-md-none"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="py-3 py-lg-3 px-lg-0 bg-white">
+            <div class="row mb-3">
+              <div class="col-12 col-md-12">
+                <div class="input-group page-search">
+                  <input type="text" class="form-control" id="inputbox" placeholder="Bronnen opzoeken" aria-labelledby="search-label-sm" />
+                  <label id="search-label-sm" for="inputbox" class="visually-hidden">Search</label>
+                  <button class="btn btn-primary fs-5" type="button" aria-labelledby="search-label-sm">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="row d-flex align-items-center">
+              <div class="col-auto col-lg-auto d-block d-lg-none order-1 order-lg-2">
+                <a class="d-flex btn link-dark align-items-center ps-0 filter-click" href="#">
+                  <i class="bi bi-filter font-m me-2"></i> Filteren
+                </a>
+              </div>
+              <div class="col-12 col-lg-auto d-block order-3 order-lg-1">
+                <div class="mt-2 mt-lg-0 bg-md-gray py-2 py-lg-0 px-3 px-lg-0">
+                  138.020 resultaten gesorteerd op
+                </div>
+              </div>
+              <div class="col-auto col-lg-auto d-none d-md-flex">
+                <div class="dropdown arrow-n m-0">
+                  <button class="btn btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span id="btn-result-sorting-options">Relevantie</span>
+                  </button>
+                  <ul class="dropdown-menu" id="result-sorting-options">
+                    <li>
+                      <a class="dropdown-item fw-bold" href="#">Relevantie</a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="#">Datum publicatie nieuw naar oud</a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="#">Datum publicatie oud naar nieuw</a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="#">Datum uitvaardiging</a>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <div class="col-auto col-lg-auto ms-auto order-2 order-lg-3">
+                <div class="d-flex gap-2">
+                  <div class="dropdown arrow-n m-0">
+                    <button class="btn btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                      <span id="btn-opties-options">Opties</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" id="opties-options">
+                      <li>
+                        <a class="dropdown-item" href="#"><i class="bi bi-bell fs-6 me-2"></i> Attendering
+                          aanmaken</a>
+                      </li>
+                      <li>
+                        <a class="dropdown-item" href="#"><i class="icon ic-chevron-down fs-6 me-2"></i> Toon
+                          snippets</a>
+                      </li>
+                      <li>
+                        <a class="dropdown-item" href="#"><i class="bi bi-translate fs-6 me-2"></i> Juridisch
+                          Economisch Lexicon</a>
+                      </li>
+                      <li>
+                        <a class="dropdown-item" href="#"><i class="bi bi-info-circle fs-6 me-2"></i>
+                          Zoekprofiel</a>
+                      </li>
+                    </ul>
+                  </div>
+                  <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#notification-popup">
+                    <i class="bi bi-bell"></i>
+                    <span class="visually-hidden-focusable">notification</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <!-- Top text -->
+            <div class="row g-2 d-flex mt-2 align-items-center">
+              <div class="col-12">
+                <p class="d-flex mb-1">
+                  <span class="fw-bold me-2"> Attendering: </span>
+                  Attendering: Alert test
+                </p>
+                <p class="d-flex mb-1">
+                  <span class="fw-bold me-2"> Gezocht op: </span> *
+                </p>
+                <p class="d-flex mb-1">
+                  <span class="fw-bold me-2"> Type: </span> Eenvouding <br />
+                  Documenten toegevoegd tot 10-6-2021 03:00
+                </p>
+                <p class="d-flex mb-1">
+                  <span class="fw-bold me-2"> E-mail verzonden op: </span>
+                  10-6-2021 03:02
+                </p>
+              </div>
+            </div>
+            <div class="row mt-3">
+              <div class="col">
+                <a href="#" class="btn-link">6 verwijzingen</a>
+                <span class="text-dark text-opacity-25 mx-2">|</span>
+                Kamerstukken:
+                <a href="#" class="btn-link">Sunt autem vel illum, qui officia deserunt mollitia
+                  animi.</a>
+              </div>
+            </div>
+            <hr />
+            <div class="row mt-1">
+              <div class="col">
+                Zocht u
+                <i class="bi bi-arrow-right font-s text-primary me-2"></i><a href="#" class="btn-link">Recht</a>
+              </div>
+            </div>
+          </div>
+          <div class="alert alert-warning d-flex align-items-center" role="alert" aria-label="Warning">
+            <em class="bi bi-exclamation-triangle-fill me-2"></em>
+            <div class="fw-bold">
+              Epicurus in animis nostris inesse notionem, ut de homine
+              sensibus.
+              <span class="text-primary ms-2"><i class="bi bi-arrow-right font-s text-primary me-2"></i><a href="#" class="btn-link fw-normal">Call to action</a></span>
+            </div>
+          </div>
+          <section>
+            <div class="card rounded-0 mb-4">
+              <div class="card-header bg-white border-0 d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle fs-5"></i>
+                <h2 class="mb-0 ms-3 font-m">Geen resultaten</h2>
+              </div>
+              <div class="card-body">
+                <p>Voor deze zoekterm zijn er geen dossiers aanwezig</p>
+                <p class="fw-bold">Tips</p>
+                <ul class="list-styled">
+                  <li class="mb-2">
+                    Zoek met minder termen; alle termen moeten in de
+                    resultaten voorkomen
+                  </li>
+                  <li class="mb-2">
+                    Maak geen begruik van operatoren zoals and en or; zij
+                    worden niet hekend
+                  </li>
+                  <li class="mb-2">
+                    Conroleer de spelling van de zoektermen
+                  </li>
+                  <li class="mb-2">
+                    Zoek met minder restricties (bijv. zonder bronnenselectie)
+                  </li>
+                </ul>
+                <div class="d-flex">
+                  <button type="button" class="btn btn-primary btn-lg">
+                    <i class="bi bi-arrow-left fs-6"></i> Terug
+                  </button>
+                </div>
+              </div>
+            </div>
+            <ul class="list-group custom-list search-results">
+              <li class="list-group-item d-flex flex-column flex-lg-row result-document preferred">
+                <div class="d-flex w-100">
+                  <div class="flex-shrink-0 me-0 d-md-checkbox">
+                    <div class="form-check">
+                      <input class="form-check-input document-checkbox" type="checkbox" value="" id="document-checkbox-18" aria-label="checkbox" />
+                      <label class="form-check-label" for="document-checkbox-18">
+                        <span class="icon checkbox-icon icon-check-square-unchecked visually-hidden-focusable">checkbox</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="flex-grow-1">
+                    <div class="d-flex w-100 align-items-start">
+                      <p class="font16 fw-bold document-primary-title">
+                        <a href="#" class="link-dark">1 | * - Wetboek van Strafrecht - Artikel 310</a>
+                      </p>
+                      <div class="d-flex position-relative ms-auto">
+                        <button class="accordion-button p-1 rounded-circle collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-one" aria-expanded="false">
+                          <i class="icon ic-chevron-down fs-5 lh-1 align-top"></i><span class="visually-hidden-focusable">Preview document</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="pe-4 document-secondary-title">
+                      <p>
+                        Naburige rechten. Art. 14a Wet Naburige Rechten (WNR).
+                        Heruitzenden door kabelexploitanten? Veronderstelt
+                        'doorgifte via de kabel' een eerdere 'mededeling aan
+                        het publiek'? Art. 9 lid 1 SatKabRichtlijn (Richtlijn
+                        93/83/EEG). HvJEU 7 maart 2013, zaak C-607/11
+                        (ITV/TVCatchup), ECLI:NL:XX:2013:BZ4617. Valt
+                        aanlevering van programmadragende signalen door
+                        omroepen aan kabelexploitanten aan te merken als
+                        'mededeling aan het publiek'? Begrip 'mededeling aan
+                        het publiek' in Auteursrechtrichtlijn (Richtlijn
+                        2001/29/EG), SatKabRichtlijn en in Verhuurrichtlijn
+                        (Richtlijn 2006/115/EG). Overdracht van naburige
+                        rechten. Art. 3:84 lid 2 BW. Bepaaldheidseis. HR 20
+                        september 2002, ECLI:NL:HR:2002:AE3381, NJ 2002/610.
+                        Verhouding tussen hoofdprocedure en
+                        schadestaatprocedure. HR 25 januari 2013,
+                        ECLI:NL:HR:2013:BY1071, NJ 2013/69. Vordering van
+                        collectieve beheersorganisatie, bedoeld in art. 14a
+                        WNR. Dient in hoofdprocedure exact te worden
+                        vastgesteld welke inbreuken hebben plaatsgevonden?
+                        Art. 45d Auteurswet en art. 4 WNR. Art. 14bis lid 2,
+                        onder b, Berner Conventie. Art. 9 lid 1
+                        SatKabRichtlijn. Wettelijk vermoeden van overdracht
+                        door uitvoerende kunstenaar aan producent (art. 45d
+                        Aw). Doorkruising van in art. 9 SatKabRichtlijn
+                        neergelegde systeem van collectieve
+                        belangenbehartiging? HvJEU 1 juni 2006, zaak C-169/05
+                        (Uradex). HvJEU 9 februari 2012, zaak C-277/10
+                        (Luksan), ECLI:NL:XX:2012:BV6223, NJ 2013/196. Hoge
+                        Raad doet zelf zaak af.
+                      </p>
+                    </div>
+                    <div class="d-flex align-items-center document-features">
+                      <div class="d-flex flex-wrap gap-2 text-nowrap scroll-button lh-1 mb-2 mb-md-0">
+                        <a href="#" class="me-2 me-md-3 btn-link">Geschiedenis</a>
+                        <a href="#" class="me-2 me-md-3 btn-link">Artikelsgewijs commentaar</a>
+                        <a href="#" class="me-2 me-md-3 btn-link">Overzicht</a>
+                        <a href="#" class="me-2 me-md-3 btn-link">Wetversies Navigator</a>
+                      </div>
+                      <div class="col-auto ms-auto d-flex flex-wrap">
+                        <div class="btn-group dropstart">
+                          <button type="button" class="btn btn-icon p-1 rounded-circle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-three-dots fs-5 lh-1 align-top"></i><span class="visually-hidden-focusable">more</span>
+                          </button>
+                          <div class="dropdown-menu action-list p-0">
+                            <div class="list-block">
+                              <ul class="list-unstyled">
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-code-square me-2"></i>Exporteer naar
+                                    XML</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="icon ic-pdf me-2"></i>Exporteer
+                                    naar PDF</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-pencil-fill me-2"></i>Wijzig
+                                    kenmerken</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="icon ic-users me-2"></i>Deel
+                                    met anderen</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="icon ic-label me-2"></i>Beheer
+                                    tags</a>
+                                </li>
+                              </ul>
+                              <ul class="list-unstyled">
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-envelope me-2"></i>Nieuwsbrief</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-bell me-2"></i>Koppel
+                                    attendering</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-files me-2"></i>Dupliceer</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-house-door me-2"></i>Toon
+                                    op homepagina</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-trash me-2"></i>Verwijder</a>
+                                </li>
+                              </ul>
+                            </div>
+                            <div class="card-footer bg-light p-3 font-sx">
+                              <div class="fw-bold">
+                                Toon voortaan ale knoppen direct
+                              </div>
+                              <div>
+                                Regel dit via je
+                                <a href="#" class="btn-link">instellingen</a>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div id="collapse-one" class="accordion-collapse collapse collapsing document-preview-section" aria-labelledby="collapse-one" data-bs-parent="#AccFlushExample">
+                      <div id="carousel-example-ab" class="carousel slide text-carousel" data-interval="false">
+                        <button class="carousel-control-prev p-1" type="button" data-bs-target="#carousel-example-ab" data-bs-slide="prev">
+                          <i class="bi bi-chevron-left fs-5" aria-hidden="true"></i>
+                          <span class="visually-hidden">Previous</span>
+                        </button>
+                        <div class="carousel-inner">
+                          <div class="carousel-item active">
+                            <strong>RECHTBANK MIDDEN-NEDERLAND</strong>
+                            Afdeling Strafrecht Zittingslocatie Utrecht
+                            Parketnummers: 16/661552-13, 16/057988-13,
+                            16/067491-13, 16/075260-13, 16/058137-13 (P)
+                            vonnis van de meervoudige strafkamer van
+                            <strong>30 augustus 2013</strong> in de strafzaak
+                            tegen [verdachte], geboren te [geboorteplaats]op
+                            [1980], gedetineerd in het Huis van Bewaring
+                            “Nieuwersluis” te Nieuwersluis. 1 Het onderzoek
+                            ter terechtzitting Dit vonnis is op tegenspraak
+                            gewezen naar aanleiding van het onderzoek op de
+                            terechtzitting van 16 augustus ...
+                          </div>
+                          <div class="carousel-item">
+                            <strong>RECHTBANK MIDDEN-NEDERLAND</strong>
+                            Afdeling Strafrecht Zittingslocatie Utrecht
+                            Parketnummers: 16/661552-13, 16/057988-13,
+                            16/067491-13, 16/075260-13, 16/058137-13 (P)
+                            vonnis van de meervoudige strafkamer van
+                            <strong>30 augustus 2013</strong> in de strafzaak
+                            tegen [verdachte], geboren te [geboorteplaats]op
+                            [1980], gedetineerd in het Huis van Bewaring
+                            “Nieuwersluis” te Nieuwersluis. ...
+                          </div>
+                        </div>
+                        <button class="carousel-control-next p-1" type="button" data-bs-target="#carousel-example-ab" data-bs-slide="next">
+                          <i class="bi bi-chevron-right fs-5" aria-hidden="true"></i>
+                          <span class="visually-hidden">Next</span>
+                        </button>
+                      </div>
+                      <div class="detail-part mb-4 mt-3">
+                        <div class="fw-bold">Samenvatting</div>
+                        <p>
+                          Artikel 310 Hij die enig goed dat geheel of ten dele
+                          aan een ander toebehoort wegneemt, met het oogmerk
+                          om het zich wederrechtelijk toe te eigenen, wordt,
+                          als schuldig aan diefstal, gestraft met
+                          gevangenisstraf van ten hoogste vier jaren of
+                          geldboete van de vierde categorie. Hij die enig goed
+                          dat geheel of ten dele aan een ander toebehoort
+                          wegneemt, met het oogmerk om het zich
+                          wederrechtelijk toe te eigenen, wordt, als schuldig
+                          aan diefstal, gestraft met gevangenisstraf van ten
+                          hoogste vier jare[...]
+                        </p>
+                      </div>
+                      <div class="detail-part mb-4">
+                        <div class="fw-bold">
+                          Overige verwijzingen bij dit document
+                        </div>
+                        <ul class="arrow-listing list-unstyled">
+                          <li>
+                            <a href="javascript:void(0)" title="Beleidsregels die betrekking hebben op deze regeling">Beleidsregels</a>
+                          </li>
+                          <li>
+                            <a href="#" title="Verwijzingen vanuit andere regelgeving naar deze regeling">Verwijzingen
+                              naar deze regeling</a>
+                          </li>
+                        </ul>
+                      </div>
+                      <div class="detail-part">
+                        <div class="fw-bold">
+                          Eigenschappen van dit document
+                        </div>
+                        <ul class="arrow-listing list-unstyled">
+                          <li>
+                            Nederland &gt; Wet- en regelgeving &gt; Wet
+                            (Jurisdictie)
+                          </li>
+                          <li>
+                            Overheidspublicaties &gt; Wetten.nl &gt; Wetboek
+                            van Strafrecht &gt; Tweede Boek Misdrijven &gt;
+                            Titel XXII Diefstal en stroperij (Bron-pad)
+                          </li>
+                          <li>Sr art. 310 (Vindplaatsnummer)</li>
+                          <li>Niet geannoteerd (Annotatie)</li>
+                          <li>Strafrecht/Strafvordering (Rechtsgebied)</li>
+                          <li>Rechtspraak (Rubriek)</li>
+                          <li>
+                            Rijksoverheid &gt; Veiligheid en Justitie
+                            (Instantie)
+                          </li>
+                          <li>30-1-1886 (Datum Vaststelling)</li>
+                          <li>30-1-1886 (Datum Publicatie)</li>
+                          <li>31-3-2009 (Datum Toegevoegd aan LI)</li>
+                          <li>In werking (Status)</li>
+                          <li>BWBR0001854/310 (SearchNumbers)</li>
+                        </ul>
+                        <div class="clear"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li class="list-group-item d-flex flex-column flex-lg-row result-document">
+                <div class="d-flex w-100">
+                  <div class="flex-shrink-0 me-0 d-md-checkbox">
+                    <div class="form-check">
+                      <input class="form-check-input document-checkbox" type="checkbox" value="" id="document-checkbox-b20" aria-label="checkbox" />
+                      <label class="form-check-label" for="document-checkbox-b20">
+                        <span class="icon checkbox-icon icon-check-square-unchecked visually-hidden-focusable">checkbox</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="flex-grow-1">
+                    <div class="d-flex w-100 align-items-start">
+                      <p class="font16 fw-bold">
+                        <a href="#" class="link-dark">2 | ECLI:NL:HR:2014:2837 - Hoge Raad - 26-9-2014 -
+                          Cassatie - Civiel recht</a>
+                      </p>
+                      <div class="d-flex position-relative ms-auto">
+                        <button class="accordion-button p-1 rounded-circle collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-two" aria-expanded="false">
+                          <i class="icon ic-chevron-down"></i><span class="visually-hidden-focusable">expand text</span>
+                        </button>
+                      </div>
+                    </div>
+                    <p class="mb-0 pe-4">
+                      Arbitrage; Bilateraal Investeringsverdrag (BIT) tussen
+                      Ecuador en Verenigde Staten. Vordering tot vernietiging
+                      arbitrale vonnissen op de voet van art. 1065 lid 1,
+                      aanhef en onder a, Rv. Beoordeling bevoegdheid arbiters;
+                      maatstaf; geen terughoudende toetsing. Uitleg BIT; art.
+                      31 en 32 Weens Verdragenverdrag; zodanige uitleg dat
+                      bepaling redelijke zin heeft. Cassatie; art. 79 lid 1
+                      RO; “recht van vreemde staten”; mate waarin oordelen op
+                      juistheid en begrijpelijkheid kunnen worden onderzocht;
+                      internationaal publiekrecht dat niet geldt in de
+                      Nederlandse rechtsorde. Motiveringsklachten tegen uitleg
+                      begrip “investment” in BIT. Onmiddellijke werking BIT;
+                      terugwerkende kracht?
+                    </p>
+                    <div id="carousel-example-1" class="carousel slide text-carousel" data-interval="false">
+                      <button class="carousel-control-prev p-1" type="button" data-bs-target="#carousel-example-1" data-bs-slide="prev">
+                        <i class="bi bi-chevron-left fs-5" aria-hidden="true"></i>
+                        <span class="visually-hidden">Previous</span>
+                      </button>
+                      <div class="carousel-inner">
+                        <div class="carousel-item active">
+                          <strong>RECHTBANK MIDDEN-NEDERLAND</strong> Afdeling
+                          Strafrecht Zittingslocatie Utrecht Parketnummers:
+                          16/661552-13, 16/057988-13, 16/067491-13,
+                          16/075260-13, 16/058137-13 (P) vonnis van de
+                          meervoudige strafkamer van
+                          <strong>30 augustus 2013</strong> in de strafzaak
+                          tegen [verdachte], geboren te [geboorteplaats]op
+                          [1980], gedetineerd in het Huis van Bewaring
+                          “Nieuwersluis” te Nieuwersluis. 1 Het onderzoek ter
+                          terechtzitting Dit vonnis is op tegenspraak gewezen
+                          naar aanleiding van het onderzoek op de
+                          terechtzitting van 16 augustus ...
+                        </div>
+                        <div class="carousel-item">
+                          <strong>RECHTBANK MIDDEN-NEDERLAND</strong> Afdeling
+                          Strafrecht Zittingslocatie Utrecht Parketnummers:
+                          16/661552-13, 16/057988-13, 16/067491-13,
+                          16/075260-13, 16/058137-13 (P) vonnis van de
+                          meervoudige strafkamer van
+                          <strong>30 augustus 2013</strong> in de strafzaak
+                          tegen [verdachte], geboren te [geboorteplaats]op
+                          [1980], gedetineerd in het Huis van Bewaring
+                          “Nieuwersluis” te Nieuwersluis. ...
+                        </div>
+                      </div>
+                      <button class="carousel-control-next p-1" type="button" data-bs-target="#carousel-example-ab" data-bs-slide="next">
+                        <i class="bi bi-chevron-right fs-5" aria-hidden="true"></i>
+                        <span class="visually-hidden">Next</span>
+                      </button>
+                    </div>
+                    <div class="d-flex align-items-center document-features">
+                      <div class="col-auto ms-auto d-flex flex-wrap">
+                        <div class="btn-group dropstart">
+                          <button type="button" class="btn btn-icon p-1 rounded-circle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-three-dots fs-5 lh-1 align-top"></i><span class="visually-hidden-focusable">more</span>
+                          </button>
+                          <div class="dropdown-menu action-list p-0">
+                            <div class="list-block">
+                              <ul class="list-unstyled">
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-code-square me-2"></i>Exporteer naar
+                                    XML</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="icon ic-pdf me-2"></i>Exporteer
+                                    naar PDF</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-pencil-fill me-2"></i>Wijzig
+                                    kenmerken</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="icon ic-users me-2"></i>Deel
+                                    met anderen</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="icon ic-label me-2"></i>Beheer
+                                    tags</a>
+                                </li>
+                              </ul>
+                              <ul class="list-unstyled">
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-envelope me-2"></i>Nieuwsbrief</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-bell me-2"></i>Koppel
+                                    attendering</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-files me-2"></i>Dupliceer</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" data-bs-toggle="collapse" href="#"><i class="bi bi-house-door me-2"></i>Toon
+                                    op homepagina</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-trash me-2"></i>Verwijder</a>
+                                </li>
+                              </ul>
+                            </div>
+                            <div class="card-footer bg-light p-3 font-sx">
+                              <div class="fw-bold">
+                                Toon voortaan ale knoppen direct
+                              </div>
+                              <div>
+                                Regel dit via je
+                                <a href="#" class="btn-link">instellingen</a>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div id="collapse-two" class="accordion-collapse collapse" aria-labelledby="collapse-two" data-bs-parent="#AccFlushExample">
+                      <div class="detail-part mt-3">
+                        <div class="fw-bold">
+                          Eigenschappen van dit document
+                        </div>
+                        <ul class="arrow-listing list-unstyled">
+                          <li>
+                            Nederland &gt; Rechtspraak &gt; Eerste aanleg -
+                            meervoudig &gt; Op tegenspraak (Jurisdictie)
+                          </li>
+                          <li>
+                            Overheidspublicaties &gt; Rechtspraak.nl &gt;
+                            Uitspraken (Bron-pad)
+                          </li>
+                          <li>ECLI:NL:RBAMS:2019:4410 (Vindplaatsnummer)</li>
+                          <li>
+                            13/698079-19 EN 13/684193-14 (TUL)
+                            ECLI:NL:RBAMS:2019:4410 (Zaaknummer)
+                          </li>
+                          <li>Niet geannoteerd (Annotatie)</li>
+                          <li>Strafrecht/Strafvordering (Rechtsgebied)</li>
+                          <li>Strafrecht (Rubriek)</li>
+                          <li>
+                            Rechtbanken &gt; Rechtbank Amsterdam (Instantie)
+                          </li>
+                          <li>19-6-2019 (Datum Vaststelling)</li>
+                          <li>2-7-2019 (Datum Publicatie)</li>
+                          <li>21-6-2019 (Datum Toegevoegd aan LI)</li>
+                          <li>
+                            13/698079/19/EN/13/684193/14/TUL,
+                            ECLI:NL:RBAMS:2019:4410 (SearchNumbers)
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li class="list-group-item d-flex flex-column flex-lg-row result-document">
+                <div class="d-flex w-100">
+                  <div class="flex-shrink-0 me-0 d-md-checkbox">
+                    <div class="form-check">
+                      <input class="form-check-input document-checkbox" type="checkbox" value="" disabled id="document-checkbox-a20" aria-label="checkbox" />
+                      <label class="form-check-label" for="document-checkbox-a20">
+                        <span class="icon checkbox-icon icon-check-square-unchecked visually-hidden-focusable">checkbox</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="flex-grow-1">
+                    <div class="d-flex w-100 align-items-start">
+                      <p class="font16 fw-bold d-flex title">
+                        <i class="icon ic-scale font-xl me-3 link-dark"></i><a href="#" class="link-dark">3 |
+                          ECLI:NL:HR:2017:569 - Hoge Raad - 31-3-2017 -
+                          Cassatie - Civiel recht</a>
+                      </p>
+                      <div class="d-flex position-relative ms-auto">
+                        <button class="accordion-button p-1 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-three" aria-expanded="false">
+                          <i class="icon ic-chevron-down"></i><span class="visually-hidden-focusable">expand text</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="d-flex align-items-end pe-4">
+                      <div>
+                        <div class="list-unstyled Step-list line-none">
+                          <span class="list-title">
+                            Medeplegen bankoverval. HR maakt opmerkingen bij
+                            ECLI:NL:HR:2014:3474 en ECLI:NL:HR:2015:716. I.c.
+                            falende bewijsklacht medeplegen.
+                          </span>
+                        </div>
+                        <ul class="list-unstyled Step-list">
+                          <li>
+                            <div class="form-check">
+                              <input class="form-check-input document-checkbox" type="checkbox" value="" id="document-checkbox-02" aria-label="checkbox" />
+                              <label class="form-check-label visually-hidden-focusable" for="document-checkbox-02">Ignore this filter</label>
+                              <a href="#" class="link-dark fw-bold">NBSTRAF 2016/196 - Met noot - Mols, G.P.M.F. - Hoge Raad - 5-7-2016</a>
+                            </div>
+                          </li>
+                          <li>
+                            <div class="form-check">
+                              <input class="form-check-input document-checkbox" type="checkbox" value="" id="document-checkbox-03" aria-label="checkbox" />
+                              <label class="form-check-label visually-hidden-focusable" for="document-checkbox-03">Ignore this filter</label>
+                              <a href="#" class="link-dark fw-bold">NJ 2016/411 - Met noot - Rozemond, N. - Hoge Raad - 5-7-2016</a>
+                            </div>
+                          </li>
+                          <li>
+                            <div class="form-check">
+                              <input class="form-check-input document-checkbox" type="checkbox" value="" id="document-checkbox-04" aria-label="checkbox" />
+                              <label class="form-check-label visually-hidden-focusable" for="document-checkbox-04">Ignore this filter</label>
+                              <a href="#" class="link-dark fw-bold">SR Updates 2016/264 - Hoge Raad - 5-7-2016</a>
+                            </div>
+                          </li>
+                        </ul>
+                        <p class="ml-74 scroll-button mb-2 mt-2">
+                          <a href="#">Bekijk alle resultaten</a>
+                        </p>
+                      </div>
+                    </div>
+                    <!-- Accordian Start /-->
+                    <div class="pe-4">
+                      <p class="fw-bold ml-74">Zaakessentie Inview</p>
+                      <div class="accordion accordion-flush sub-accordion mb-3">
+                        <div class="accordion-item">
+                          <div class="accordion-header d-flex">
+                            <button class="collapsed btn border-0 rounded-5 accordion-icon" type="button" data-bs-toggle="collapse" data-bs-target="#sub-collapse-one" aria-expanded="false" aria-controls="sub-collapse-one">
+                              <i class="bi bi-chevron-right arrow fs-5"></i><span class="visually-hidden-focusable">collapse text</span>
+                            </button>
+                            <p class="font16 title">
+                              At magnum periculum adiit in oculis quidem rerum
+                              necessitatibus saepe eveniet, ut summum malum
+                              et, quantum possit
+                              <span class="badge rounded-pill bg-success fw-normal font-sx">Toegewezen</span>
+                            </p>
+                          </div>
+                          <div id="sub-collapse-one" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+                            <div class="accordion-body p-0">
+                              Lorem ipsum dolor sit amet consectetur
+                              adipisicing elit. Tempore dolor magni, corrupti
+                              quaerat ex nemo magnam placeat sapiente quidem
+                              omnis reprehenderit. Labore nesciunt soluta
+                              tempora ad tempore quisquam tenetur quaerat!
+                            </div>
+                          </div>
+                        </div>
+                        <div class="accordion-item">
+                          <div class="accordion-header d-flex">
+                            <i class="bi bi-dash arrow fs-5 accordion-icon ps-1"></i>
+                            <p class="font16 title">
+                              Sed ut perspiciatis, unde omnis voluptas
+                              expetenda, fugiendus dolor repellendus
+                              temporibus
+                            </p>
+                          </div>
+                        </div>
+                        <div class="accordion-item">
+                          <div class="accordion-header d-flex">
+                            <button class="collapsed btn border-0 rounded-5 accordion-icon" type="button" data-bs-toggle="collapse" data-bs-target="#sub-collapse-two" aria-expanded="false" aria-controls="sub-collapse-two">
+                              <i class="bi bi-chevron-right arrow fs-5"></i><span class="visually-hidden-focusable">collapse text</span>
+                            </button>
+                            <p class="font16 title">
+                              Sed ut perspiciatis, unde omnis voluptas
+                              expetenda, fugiendus dolor repellendus
+                              temporibus
+                              <span class="badge rounded-pill bg-secondary fw-normal font-sx">Afgewezen</span>
+                            </p>
+                          </div>
+                          <div id="sub-collapse-two" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+                            <div class="accordion-body p-0">
+                              Lorem ipsum dolor sit amet consectetur
+                              adipisicing elit. Tempore dolor magni, corrupti
+                              quaerat ex nemo magnam placeat sapiente quidem
+                              omnis reprehenderit. Labore nesciunt soluta
+                              tempora ad tempore quisquam tenetur quaerat!
+                            </div>
+                          </div>
+                        </div>
+                        <div class="accordion-item">
+                          <div class="accordion-header d-flex">
+                            <button class="collapsed btn border-0 rounded-5 accordion-icon" type="button" data-bs-toggle="collapse" data-bs-target="#sub-collapse-three" aria-expanded="false" aria-controls="sub-collapse-three">
+                              <i class="bi bi-chevron-right arrow fs-5"></i><span class="visually-hidden-focusable">collapse text</span>
+                            </button>
+                            <p class="font16 title">
+                              In oculis quidem se esse fugiendum itaque negat
+                              opus esse expetendam et impetus quo pertineant
+                              <span class="badge rounded-pill bg-dark bg-opacity-10 text-dark fw-normal font-sx">Niet
+                                nader besproken</span>
+                            </p>
+                          </div>
+                          <div id="sub-collapse-three" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+                            <div class="accordion-body p-0">
+                              Lorem ipsum dolor sit amet consectetur
+                              adipisicing elit. Tempore dolor magni, corrupti
+                              quaerat ex nemo magnam placeat sapiente quidem
+                              omnis reprehenderit. Labore nesciunt soluta
+                              tempora ad tempore quisquam tenetur quaerat!
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Accordian End /-->
+                    <div id="carousel-example-03" class="carousel ml-39 slide text-carousel" data-interval="false">
+                      <button class="carousel-control-prev p-1" type="button" data-bs-target="#carousel-example-03" data-bs-slide="prev">
+                        <i class="bi bi-chevron-left fs-5" aria-hidden="true"></i>
+                        <span class="visually-hidden">Previous</span>
+                      </button>
+                      <div class="carousel-inner">
+                        <div class="carousel-item active">
+                          <strong>RECHTBANK MIDDEN-NEDERLAND</strong> Afdeling
+                          Strafrecht Zittingslocatie Utrecht Parketnummers:
+                          16/661552-13, 16/057988-13, 16/067491-13,
+                          16/075260-13, 16/058137-13 (P) vonnis van de
+                          meervoudige strafkamer van
+                          <strong>30 augustus 2013</strong> in de strafzaak
+                          tegen [verdachte], geboren te [geboorteplaats]op
+                          [1980], gedetineerd in het Huis van Bewaring
+                          “Nieuwersluis” te Nieuwersluis. 1 Het onderzoek ter
+                          terechtzitting Dit vonnis is op tegenspraak gewezen
+                          naar aanleiding van het onderzoek op de
+                          terechtzitting van 16 augustus ...
+                        </div>
+                        <div class="carousel-item">
+                          <strong>RECHTBANK MIDDEN-NEDERLAND</strong> Afdeling
+                          Strafrecht Zittingslocatie Utrecht Parketnummers:
+                          16/661552-13, 16/057988-13, 16/067491-13,
+                          16/075260-13, 16/058137-13 (P) vonnis van de
+                          meervoudige strafkamer van
+                          <strong>30 augustus 2013</strong> in de strafzaak
+                          tegen [verdachte], geboren te [geboorteplaats]op
+                          [1980], gedetineerd in het Huis van Bewaring
+                          “Nieuwersluis” te Nieuwersluis. ...
+                        </div>
+                      </div>
+                      <button class="carousel-control-next p-1" type="button" data-bs-target="#carousel-example-03" data-bs-slide="next">
+                        <i class="bi bi-chevron-right fs-5" aria-hidden="true"></i>
+                        <span class="visually-hidden">Next</span>
+                      </button>
+                    </div>
+                    <div class="d-flex align-items-center document-features">
+                      <div class="col-auto ms-auto d-flex flex-wrap">
+                        <div class="btn-group dropstart">
+                          <button type="button" class="btn btn-icon p-1 rounded-circle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-three-dots fs-5 lh-1 align-top"></i><span class="visually-hidden-focusable">more</span>
+                          </button>
+                          <div class="dropdown-menu action-list p-0">
+                            <div class="list-block">
+                              <ul class="list-unstyled">
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="icon ic-folder-outline me-2"></i>Opslaan
+                                    in dossier</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-files me-2"></i> Kopier
+                                    link</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="icon ic-markings me-2"></i>Toon
+                                    zonder makering</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" data-bs-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample"><i class="bi bi-info-circle me-2"></i>Relevantie profiel</a>
+                                </li>
+                              </ul>
+                            </div>
+                            <div class="card-footer bg-light p-3 font-sx">
+                              <div class="fw-bold">
+                                Toon voortaan ale knoppen direct
+                              </div>
+                              <div>
+                                Regel dit via je
+                                <a href="#" class="btn-link">instellingen</a>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="dropdown-menu dropdown-menu-end action-list progress-list p-0 collapse" id="collapseExample">
+                            <div class="d-flex flex-column p-3">
+                              <div class="d-flex justify-content-between">
+                                <p class="fw-bold font-s">
+                                  Relevantieprofiel
+                                </p>
+                                <a class="btn btn-icon p-0 lh-1" data-bs-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample"><i class="bi bi-x-lg fw-bold fs-6"></i><span class="visually-hidden-focusable">collapse
+                                    text</span></a>
+                              </div>
+                              <ul class="list-unstyled">
+                                <li>
+                                  <div class="progress">
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: 33%" aria-valuenow="25" aria-valuemax="100"></div>
+                                  </div>
+                                  <p class="font-s">33% Tekst</p>
+                                </li>
+                                <li>
+                                  <div class="progress">
+                                    <div class="progress-bar" role="progressbar" style="width: 17%" aria-valuenow="17" aria-valuemax="100"></div>
+                                  </div>
+                                  <p class="font-s">17% Datum</p>
+                                </li>
+                                <li>
+                                  <div class="progress">
+                                    <div class="progress-bar bg-warning" role="progressbar" style="width: 50%" aria-valuenow="50" aria-valuemax="100"></div>
+                                  </div>
+                                  <p class="font-s mb-0">50% Impact</p>
+                                </li>
+                                <li class="text-end mt-2">
+                                  <a href="#" class="btn-link font-s">Meer informatie</a>
+                                </li>
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div id="collapse-three" class="accordion-collapse collapse" aria-labelledby="collapse-three" data-bs-parent="#AccFlushExample">
+                      <div class="detail-part mt-3">
+                        <div class="fw-bold">
+                          Eigenschappen van dit document
+                        </div>
+                        <ul class="arrow-listing list-unstyled">
+                          <li>
+                            Nederland &gt; Rechtspraak &gt; Eerste aanleg -
+                            meervoudig &gt; Op tegenspraak (Jurisdictie)
+                          </li>
+                          <li>
+                            Overheidspublicaties &gt; Rechtspraak.nl &gt;
+                            Uitspraken (Bron-pad)
+                          </li>
+                          <li>ECLI:NL:RBAMS:2019:4410 (Vindplaatsnummer)</li>
+                          <li>
+                            13/698079-19 EN 13/684193-14 (TUL)
+                            ECLI:NL:RBAMS:2019:4410 (Zaaknummer)
+                          </li>
+                          <li>Niet geannoteerd (Annotatie)</li>
+                          <li>Strafrecht/Strafvordering (Rechtsgebied)</li>
+                          <li>Strafrecht (Rubriek)</li>
+                          <li>
+                            Rechtbanken &gt; Rechtbank Amsterdam (Instantie)
+                          </li>
+                          <li>19-6-2019 (Datum Vaststelling)</li>
+                          <li>2-7-2019 (Datum Publicatie)</li>
+                          <li>21-6-2019 (Datum Toegevoegd aan LI)</li>
+                          <li>
+                            13/698079/19/EN/13/684193/14/TUL,
+                            ECLI:NL:RBAMS:2019:4410 (SearchNumbers)
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li class="list-group-item d-flex flex-column flex-lg-row result-document">
+                <div class="d-flex w-100">
+                  <div class="flex-shrink-0 me-0 d-md-checkbox">
+                    <div class="form-check">
+                      <input class="form-check-input document-checkbox" type="checkbox" value="" disabled id="document-checkbox-020" aria-label="checkbox" />
+                      <label class="form-check-label" for="document-checkbox-020">
+                        <span class="icon checkbox-icon icon-check-square-unchecked visually-hidden-focusable">checkbox</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="flex-grow-1">
+                    <div class="d-flex w-100 align-items-start">
+                      <p class="font16 fw-bold d-flex title">
+                        <i class="icon ic-book-page font-xl me-3 link-dark"></i>
+                        <a href="#" class="link-dark">4 | Asser 3-III Volmacht en vertegenwoordiging</a>
+                      </p>
+                      <div class="d-flex position-relative ms-auto">
+                        <button class="accordion-button p-1 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-four" aria-expanded="false">
+                          <i class="icon ic-chevron-down"></i><span class="visually-hidden-focusable">collapse
+                            text</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="d-flex align-items-end pe-4">
+                      <div>
+                        <div class="list-unstyled Step-list line-none">
+                          <span class="list-title">Naslagwerken - Wolters Kluwer</span>
+                        </div>
+                        <ul class="list-unstyled Step-list">
+                          <li>
+                            <div class="form-check">
+                              <input class="form-check-input document-checkbox" type="checkbox" value="" id="document-checkbox-05" aria-label="checkbox" />
+                              <label class="form-check-label visually-hidden-focusable" for="document-checkbox-05">Ignore this filter</label>
+                              <a class="link-dark fw-bold" href="#">Asser 2-I De vertegenwoordiging, Productinformatie</a>
+                            </div>
+                          </li>
+                          <li>
+                            <div class="form-check">
+                              <input class="form-check-input document-checkbox" type="checkbox" value="" id="document-checkbox-06" aria-label="checkbox" />
+                              <label class="form-check-label visually-hidden-focusable" for="document-checkbox-06">Ignore this filter</label>
+                              <a href="#" class="link-dark fw-bold">Asser 3-III Volmacht en vertegenwoordiging, 38 Toedoen- en risicobeginsel</a>
+                            </div>
+                          </li>
+                          <li>
+                            <div class="form-check">
+                              <input class="form-check-input document-checkbox" type="checkbox" value="" id="document-checkbox-07" aria-label="checkbox" />
+                              <label class="form-check-label visually-hidden-focusable" for="document-checkbox-07">Ignore this filter</label>
+                              <a href="#" class="link-dark fw-bold">Asser 3-III Volmacht en vertegenwoordiging, 83
+                                Bekrachtiging van door onbevoegde
+                                vertegenwoordiger verrichte rechtshandeling</a>
+                            </div>
+                          </li>
+                        </ul>
+                        <p class="ml-74 scroll-button mb-2 mt-2">
+                          <a href="#">Bekijk alle resultaten</a>
+                        </p>
+                      </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                      <div class="col-auto ms-auto d-flex flex-wrap">
+                        <div class="btn-group dropstart">
+                          <button type="button" class="btn btn-icon p-1 rounded-circle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-three-dots fs-5 lh-1 align-top"></i><span class="visually-hidden-focusable">more</span>
+                          </button>
+                          <div class="dropdown-menu action-list p-0">
+                            <div class="list-block">
+                              <ul class="list-unstyled">
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="icon ic-folder-outline me-2"></i>Opslaan
+                                    in dossier</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-files me-2"></i> Kopier
+                                    link</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="icon ic-markings me-2"></i>Toon
+                                    zonder makering</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-info-circle me-2"></i>Relevantie
+                                    profiel</a>
+                                </li>
+                              </ul>
+                            </div>
+                            <div class="card-footer bg-light p-3 font-sx">
+                              <div class="fw-bold">
+                                Toon voortaan ale knoppen direct
+                              </div>
+                              <div>
+                                Regel dit via je
+                                <a href="#" class="btn-link">instellingen</a>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div id="collapse-four" class="accordion-collapse collapse" aria-labelledby="collapse-four" data-bs-parent="#AccFlushExample">
+                      <div class="detail-part mt-3">
+                        <div class="fw-bold">
+                          Eigenschappen van dit document
+                        </div>
+                        <ul class="arrow-listing list-unstyled">
+                          <li>
+                            Nederland &gt; Rechtspraak &gt; Eerste aanleg -
+                            meervoudig &gt; Op tegenspraak (Jurisdictie)
+                          </li>
+                          <li>
+                            Overheidspublicaties &gt; Rechtspraak.nl &gt;
+                            Uitspraken (Bron-pad)
+                          </li>
+                          <li>ECLI:NL:RBAMS:2019:4410 (Vindplaatsnummer)</li>
+                          <li>
+                            13/698079-19 EN 13/684193-14 (TUL)
+                            ECLI:NL:RBAMS:2019:4410 (Zaaknummer)
+                          </li>
+                          <li>Niet geannoteerd (Annotatie)</li>
+                          <li>Strafrecht/Strafvordering (Rechtsgebied)</li>
+                          <li>Strafrecht (Rubriek)</li>
+                          <li>
+                            Rechtbanken &gt; Rechtbank Amsterdam (Instantie)
+                          </li>
+                          <li>19-6-2019 (Datum Vaststelling)</li>
+                          <li>2-7-2019 (Datum Publicatie)</li>
+                          <li>21-6-2019 (Datum Toegevoegd aan LI)</li>
+                          <li>
+                            13/698079/19/EN/13/684193/14/TUL,
+                            ECLI:NL:RBAMS:2019:4410 (SearchNumbers)
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li class="list-group-item d-flex flex-column flex-lg-row result-document">
+                <div class="d-flex w-100">
+                  <div class="flex-shrink-0 me-0 d-md-checkbox">
+                    <div class="form-check">
+                      <input class="form-check-input document-checkbox" type="checkbox" value="" disabled id="document-checkbox-120" aria-label="checkbox" />
+                      <label class="form-check-label" for="document-checkbox-120">
+                        <span class="icon checkbox-icon icon-check-square-unchecked visually-hidden-focusable">checkbox</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="flex-grow-1">
+                    <div class="d-flex w-100 align-items-start">
+                      <p class="font16 fw-bold d-flex title">
+                        <i class="icon ic-scale font-xl me-3 link-dark"></i>
+                        <a href="#" class="link-dark">5 | ECLI:NL:HR:2016:452 - Hoge Raad - 18-3-2016 -
+                          Cassatie - Civiel recht; Personen- en
+                          familierecht</a>
+                      </p>
+                      <div class="d-flex position-relative ms-auto">
+                        <button class="accordion-button p-1 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-five" aria-expanded="false">
+                          <i class="icon ic-chevron-down"></i><span class="visually-hidden-focusable">collapse
+                            text</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="d-flex align-items-end pe-4">
+                      <div>
+                        <div class="list-unstyled Step-list line-none">
+                          <span class="list-title">
+                            Personen- en familierecht. Omgang tussen een
+                            bekende spermadonor en kind. Mocht het hof bepalen
+                            dat de ouders, alvorens verdere omgang
+                            plaatsvindt, het kind moeten vertellen dat de man
+                            zijn biologische vader is (statusvoorlichting)?
+                            Ouderlijk gezag, art. 1:247 BW, art. 8 EVRM.
+                          </span>
+                        </div>
+                        <ul class="list-unstyled Step-list">
+                          <li>
+                            <div class="form-check">
+                              <input class="form-check-input document-checkbox" type="checkbox" value="" id="document-checkbox-08" aria-label="checkbox" />
+                              <label class="form-check-label visually-hidden-focusable" for="document-checkbox-08">Ignore this filter</label>
+                              <a href="#" class="link-dark fw-bold">NJ 2016/210 - Met noot - Wortmann, S.F.M. - Hoge Raad - 18-3-2016</a>
+                            </div>
+                          </li>
+                          <li>
+                            <div class="form-check">
+                              <input class="form-check-input document-checkbox" type="checkbox" value="" id="document-checkbox-09" aria-label="checkbox" />
+                              <label class="form-check-label visually-hidden-focusable" for="document-checkbox-09">Ignore this filter</label>
+                              <a href="#" class="link-dark fw-bold">RvdW 2016/409 - Hoge Raad - 18-3-2016</a>
+                            </div>
+                          </li>
+                          <li>
+                            <div class="form-check">
+                              <input class="form-check-input document-checkbox" type="checkbox" value="" id="document-checkbox-10" aria-label="checkbox" />
+                              <label class="form-check-label visually-hidden-focusable" for="document-checkbox-10">Ignore this filter</label>
+                              <a href="#" class="link-dark fw-bold">JPF 2016/123 - Met noot - Graaf de, J.H. - Hoge Raad - 18-3-2016</a>
+                            </div>
+                          </li>
+                        </ul>
+                        <p class="ml-74 scroll-button mb-2 mt-2">
+                          <a href="#">Bekijk alle resultaten</a>
+                        </p>
+                      </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                      <div class="col-auto ms-auto d-flex flex-wrap">
+                        <div class="btn-group dropstart">
+                          <button type="button" class="btn btn-icon p-1 rounded-circle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-three-dots fs-5 lh-1 align-top"></i><span class="visually-hidden-focusable">more</span>
+                          </button>
+                          <div class="dropdown-menu action-list p-0">
+                            <div class="list-block">
+                              <ul class="list-unstyled">
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="icon ic-folder-outline me-2"></i>Opslaan
+                                    in dossier</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-files me-2"></i> Kopier
+                                    link</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="icon ic-markings me-2"></i>Toon
+                                    zonder makering</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-info-circle me-2"></i>Relevantie
+                                    profiel</a>
+                                </li>
+                              </ul>
+                            </div>
+                            <div class="card-footer bg-light p-3 font-sx">
+                              <div class="fw-bold">
+                                Toon voortaan ale knoppen direct
+                              </div>
+                              <div>
+                                Regel dit via je
+                                <a href="#" class="btn-link">instellingen</a>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div id="collapse-five" class="accordion-collapse collapse" aria-labelledby="collapse-five" data-bs-parent="#AccFlushExample">
+                      <div class="detail-part mt-3">
+                        <div class="fw-bold">
+                          Eigenschappen van dit document
+                        </div>
+                        <ul class="arrow-listing list-unstyled">
+                          <li>
+                            Nederland &gt; Rechtspraak &gt; Eerste aanleg -
+                            meervoudig &gt; Op tegenspraak (Jurisdictie)
+                          </li>
+                          <li>
+                            Overheidspublicaties &gt; Rechtspraak.nl &gt;
+                            Uitspraken (Bron-pad)
+                          </li>
+                          <li>ECLI:NL:RBAMS:2019:4410 (Vindplaatsnummer)</li>
+                          <li>
+                            13/698079-19 EN 13/684193-14 (TUL)
+                            ECLI:NL:RBAMS:2019:4410 (Zaaknummer)
+                          </li>
+                          <li>Niet geannoteerd (Annotatie)</li>
+                          <li>Strafrecht/Strafvordering (Rechtsgebied)</li>
+                          <li>Strafrecht (Rubriek)</li>
+                          <li>
+                            Rechtbanken &gt; Rechtbank Amsterdam (Instantie)
+                          </li>
+                          <li>19-6-2019 (Datum Vaststelling)</li>
+                          <li>2-7-2019 (Datum Publicatie)</li>
+                          <li>21-6-2019 (Datum Toegevoegd aan LI)</li>
+                          <li>
+                            13/698079/19/EN/13/684193/14/TUL,
+                            ECLI:NL:RBAMS:2019:4410 (SearchNumbers)
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li class="list-group-item d-flex flex-column flex-lg-row result-document">
+                <div class="d-flex w-100">
+                  <div class="flex-shrink-0 me-0 d-md-checkbox">
+                    <div class="form-check">
+                      <input class="form-check-input document-checkbox" type="checkbox" value="" disabled id="document-checkbox-20" aria-label="checkbox" />
+                      <label class="form-check-label" for="document-checkbox-20">
+                        <span class="icon checkbox-icon icon-check-square-unchecked visually-hidden-focusable">checkbox</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="flex-grow-1">
+                    <div class="d-flex w-100 align-items-start">
+                      <p class="font16 fw-bold d-flex title">
+                        <i class="icon ic-book-page font-xl me-3 link-dark"></i>
+                        <a href="#" class="link-dark">6 | T&T Nieuw Huwelijksvermogensrecht</a>
+                      </p>
+                      <div class="d-flex position-relative ms-auto">
+                        <button class="accordion-button p-1 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-six" aria-expanded="false">
+                          <i class="icon ic-chevron-down"></i><span class="visually-hidden-focusable">expand text</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="d-flex align-items-end pe-4">
+                      <div>
+                        <div class="list-unstyled Step-list line-none">
+                          <span class="list-title">Commentaar - SDU</span>
+                        </div>
+                        <ul class="list-unstyled Step-list">
+                          <li>
+                            <div class="form-check">
+                              <input class="form-check-input document-checkbox" type="checkbox" value="" id="document-checkbox-11" aria-label="checkbox" />
+                              <label class="form-check-label visually-hidden-focusable" for="document-checkbox-11">Ignore this filter</label>
+                              <a href="#" class="link-dark fw-bold">Tekst en Toelichting Nieuw Huwelijksvermogensrecht</a>
+                            </div>
+                          </li>
+                          <li>
+                            <div class="form-check">
+                              <input class="form-check-input document-checkbox" type="checkbox" value="" id="document-checkbox-12" aria-label="checkbox" />
+                              <label class="form-check-label visually-hidden-focusable" for="document-checkbox-12">Ignore this filter</label>
+                              <a href="#" class="link-dark fw-bold">Nieuw Huwelijksvermogensrecht - 00 Inhoud + Inleiding</a>
+                            </div>
+                          </li>
+                          <li>
+                            <div class="form-check">
+                              <input class="form-check-input document-checkbox" type="checkbox" value="" id="document-checkbox-13" aria-label="checkbox" />
+                              <label class="form-check-label visually-hidden-focusable" for="document-checkbox-13">Ignore this filter</label>
+                              <a href="#" class="link-dark fw-bold">Nieuw Huwelijksvermogensrecht - 02 Titel 7. De wettelijke gemeenschap van goederen</a>
+                            </div>
+                          </li>
+                        </ul>
+                        <p class="ml-74 scroll-button mb-2 mt-2">
+                          <a href="#">Bekijk alle resultaten</a>
+                        </p>
+                      </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                      <div class="col-auto ms-auto d-flex flex-wrap">
+                        <div class="btn-group dropstart">
+                          <button type="button" class="btn btn-icon p-1 rounded-circle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-three-dots fs-5 lh-1 align-top"></i><span class="visually-hidden-focusable">more</span>
+                          </button>
+                          <div class="dropdown-menu action-list p-0">
+                            <div class="list-block">
+                              <ul class="list-unstyled">
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="icon ic-folder-outline me-2"></i>Opslaan
+                                    in dossier</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-files me-2"></i> Kopier
+                                    link</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="icon ic-markings me-2"></i>Toon
+                                    zonder makering</a>
+                                </li>
+                                <li>
+                                  <a class="dropdown-item" href="#"><i class="bi bi-info-circle me-2"></i>Relevantie
+                                    profiel</a>
+                                </li>
+                              </ul>
+                            </div>
+                            <div class="card-footer bg-light p-3 font-sx">
+                              <div class="fw-bold">
+                                Toon voortaan ale knoppen direct
+                              </div>
+                              <div>
+                                Regel dit via je
+                                <a href="#" class="btn-link">instellingen</a>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div id="collapse-six" class="accordion-collapse collapse" aria-labelledby="collapse-six" data-bs-parent="#AccFlushExample">
+                      <div class="detail-part mt-3">
+                        <div class="fw-bold">
+                          Eigenschappen van dit document
+                        </div>
+                        <ul class="arrow-listing list-unstyled">
+                          <li>
+                            Nederland &gt; Rechtspraak &gt; Eerste aanleg -
+                            meervoudig &gt; Op tegenspraak (Jurisdictie)
+                          </li>
+                          <li>
+                            Overheidspublicaties &gt; Rechtspraak.nl &gt;
+                            Uitspraken (Bron-pad)
+                          </li>
+                          <li>ECLI:NL:RBAMS:2019:4410 (Vindplaatsnummer)</li>
+                          <li>
+                            13/698079-19 EN 13/684193-14 (TUL)
+                            ECLI:NL:RBAMS:2019:4410 (Zaaknummer)
+                          </li>
+                          <li>Niet geannoteerd (Annotatie)</li>
+                          <li>Strafrecht/Strafvordering (Rechtsgebied)</li>
+                          <li>Strafrecht (Rubriek)</li>
+                          <li>
+                            Rechtbanken &gt; Rechtbank Amsterdam (Instantie)
+                          </li>
+                          <li>19-6-2019 (Datum Vaststelling)</li>
+                          <li>2-7-2019 (Datum Publicatie)</li>
+                          <li>21-6-2019 (Datum Toegevoegd aan LI)</li>
+                          <li>
+                            13/698079/19/EN/13/684193/14/TUL,
+                            ECLI:NL:RBAMS:2019:4410 (SearchNumbers)
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="offcanvas offcanvas-end support-block" tabindex="-1" id="support" data-bs-scroll="true" data-bs-backdrop="true" aria-labelledby="offcanvas-right-support">
+    <div class="support-header p-3 d-flex align-items-center">
+      <div class="offcanvas-title font-m h5" id="offcanvas-right-support">
+        Support
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Filter verwijderen"></button>
+    </div>
+    <div class="support-body scroll-body">
+      <div class="p-3 px-2 border-top">
+        <div class="mt-2 px-2 font-m h5">Helpcentrum</div>
+        <ul class="nav nav-pills flex-column">
+          <li>
+            <a href="#" class="nav-link text-dark"><i class="bi bi-house-door fs-5"></i>Persoonlijke Homepagina</a>
+          </li>
+          <li>
+            <a href="#" class="nav-link text-dark"><i class="bi bi-folder2 fs-5"></i>Dossiers</a>
+          </li>
+          <li>
+            <a href="#" class="nav-link text-dark"><i class="bi bi-bell fs-5"></i>Attenderingen</a>
+          </li>
+          <li>
+            <a href="#" class="nav-link last">Bekijk alle onderwerpen</a>
+          </li>
+        </ul>
+      </div>
+      <div class="p-3 px-2 border-top">
+        <div class="mt-2 px-2 font-m h5">Website tours</div>
+        <ul class="nav nav-pills flex-column">
+          <li>
+            <a href="#" class="nav-link text-dark"><i class="bi bi-info-circle fs-5"></i>Basic</a>
+          </li>
+          <li>
+            <a href="#" class="nav-link text-dark"><i class="bi bi-bell fs-5"></i><span class="text-secondary pe-1">Nieuw: </span>Bronnenattendering</a>
+          </li>
+          <li>
+            <a href="#" class="nav-link text-dark"><i class="bi bi-search fs-5"></i><span class="text-secondary pe-1">Nieuw: </span>Transponeringstabel</a>
+          </li>
+          <li>
+            <a href="#" class="nav-link last">Bekijk alle onderwerpen</a>
+          </li>
+        </ul>
+      </div>
+      <div class="p-3 px-2 border-top">
+        <div class="mt-2 px-2 font-m h5">Contact</div>
+        <ul class="nav nav-pills flex-column">
+          <li>
+            <a href="#" class="nav-link text-dark"><i class="bi bi-chat-left fs-5"></i>Contactformulier</a>
+          </li>
+          <li>
+            <a href="mailto:info@legalintelligence.com" class="nav-link text-dark"><i class="bi bi-envelope fs-5"></i>info@legalintelligence.com</a>
+          </li>
+          <li>
+            <a href="tel:0172–883600" class="nav-link text-dark"><i class="bi bi-telephone fs-5"></i>0172 - 88 36 00</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="support-arrow bg-light px-3 py-2">
+      <button type="button" class="btn close-arrow" data-bs-dismiss="offcanvas" aria-label="Filter verwijderen">
+        <i class="bi bi-chevron-double-right"></i>
+      </button>
+    </div>
+  </div>
+  <div class="offcanvas offcanvas-end support-block" tabindex="-1" id="user-account" data-bs-scroll="true" data-bs-backdrop="true" aria-labelledby="offcanvas-right-user-account">
+    <div class="support-header p-3 d-flex align-items-center justify-content-start border-bottom">
+      <a class="btn-link me-2" href="#" aria-label="Filter verwijderen" title="Collapse menu" data-bs-toggle="offcanvas" data-bs-target="#left-menu" aria-controls="left-menu" aria-expanded="false">
+        <i class="bi bi-arrow-left fs-5"></i>
+      </a>
+      <div class="offcanvas-title font-m h5" id="offcanvas-right-user-account">
+        Terug
+      </div>
+      <button type="button" class="btn-close ms-auto" data-bs-dismiss="offcanvas" aria-label="Filter verwijderen"></button>
+    </div>
+    <div class="support-body scroll-body">
+      <div class="p-3 px-2">
+        <div class="px-2 font-m h5">Account</div>
+        <ul class="nav nav-pills flex-column">
+          <li>
+            <a href="#" class="nav-link text-dark"><i class="bi bi-chevron-right fs-5"></i>Public intelligence</a>
+          </li>
+          <li>
+            <a href="#" class="nav-link text-dark"><i class="bi bi-chevron-right fs-5"></i>Tax intelligence</a>
+          </li>
+          <li>
+            <a href="#" class="nav-link text-dark"><i class="bi bi-gear fs-5"></i>Instellingen</a>
+          </li>
+          <li>
+            <a href="#" class="nav-link text-dark"><i class="bi bi-file-earmark-richtext fs-5"></i>Mijn
+              bestellingen</a>
+          </li>
+          <li>
+            <a href="#" class="nav-link text-dark"><i class="bi bi-person-gear fs-5"></i>Administrator</a>
+          </li>
+          <li>
+            <a href="#" class="nav-link text-dark"><i class="bi bi-box-arrow-right fs-5"></i>Afmelden</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="support-arrow bg-light px-3 py-2">
+      <button type="button" class="btn close-arrow" data-bs-dismiss="offcanvas" aria-label="Filter verwijderen">
+        <i class="bi bi-chevron-double-right"></i>
+      </button>
+    </div>
+  </div>
+
+
+  <!-- Start: Alert Modal -->
+  <div class="modal fade notification-popup" id="notification-popup" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="notification-popup" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-bell me-2 align-middle"></i> Attendering</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="name" class="fw-bold text-dark">Naam</label>
+              <input type="text" placeholder="Name" class="form-control form-control-lg" id="name" />
+            </div>
+            <div class="mb-3">
+              <label for="message-notitie" class="fw-bold">Notitie</label>
+              <textarea class="form-control form-control-lg no-resize" id="message-notitie" placeholder="Notitie" aria-describedby="notitie-description"></textarea>
+              <div class="form-text" id="notitie-description">Maximaal 500 karakters.</div>
+            </div>
+            <hr>
+            <div class="mb-0">
+              <div>
+                <label class="fw-bold pb-0">Publiceer attendering naar:</label>
+              </div>
+              <div class="card popup-collapse mb-2">
+                <div class="card-header">
+                  <div class="form-check">
+                    <label class="form-check-label" for="persoonlijke">
+                      <input class="form-check-input" type="checkbox" value="" id="persoonlijke" /> <i class="bi bi-house-door me-2 fs-5"></i>Persoonlijke homepagina
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="card popup-collapse mb-2">
+                <div class="card-header">
+                  <div class="form-check">
+                    <label class="form-check-label" for="email" data-bs-toggle="collapse" data-bs-target="#collapse-email-section" aria-controls="collapse-email-section">
+                      <input class="form-check-input" type="checkbox" value="" id="email"> <i class="bi bi-envelope me-2 fs-5"></i>E-mail
+                    </label>
+                  </div>
+                </div>
+                <div class="collapse" id="collapse-email-section">
+                  <div class="card-body">
+                    <div class="row">
+                      <div class="col-12 col-md-6">
+                        <p class="card-text fw-bold mb-0" id="email-frequency-label">Frequentie attendering</p>
+                        <select class="form-select" id="email-frequency" aria-labelledby="email-frequency-label">
+                          <option value="d" selected>door-de-dag</option>
+                          <option value="n">dagelijks</option>
+                          <option value="w">wekelijks</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="card popup-collapse">
+                <div class="card-header">
+                  <div class="form-check">
+                    <label class="form-check-label" for="dossier" data-bs-toggle="collapse" data-bs-target="#collapse-dossier-section" aria-controls="collapse-dossier-section">
+                      <input class="form-check-input" type="checkbox" value="" id="dossier" /> <i class="bi bi-folder2 me-2 fs-5 "></i>Dossier
+                    </label>
+                  </div>
+                </div>
+                <div class="collapse" id="collapse-dossier-section">
+                  <div class="card-body">
+                    <div class="row mb-3">
+                      <div class="col-12">
+                        <p id="dossier-option-label" class="card-text fw-bold mb-0">Kies een dossier</p>
+                        <select id="dossier-options" class="form-select" aria-labelledby="dossier-option-label">
+                          <option selected>Kies een dossier</option>
+                          <option value="1">Maak een nieuwe dossier aan</option>
+                          <option value="2">Nederland - Dossier</option>
+                          <option value="3">Overheidspublicaties - Dossier</option>
+                        </select>
+                        <div class="mt-2" id="create-new-dossier">
+                          <input type="text" placeholder="Naam dossier" class="form-control form-control-lg" id="new-dossier-name" aria-label="New Dossier Name" aria-describedby="new-dossier-name-instruction"/>
+                          <label id="new-dossier-name-instruction" for="new-dossier-name">De titel van uw dossier wordt getoond op de dossier-pagina en in de onderwerpregel van de dossier</label>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col-12">
+                        <p id="sub-dossier-option-label" class="card-text fw-bold mb-0">Kies een subdossier</p>
+                        <select id="sub-dossier-options" class="form-select" aria-labelledby="sub-dossier-option-label">
+                          <option selected>Kies een subdossier</option>
+                          <option value="1">Maak een nieuwe dossier aan</option>
+                          <option value="2">Nederland/Rechtspraak</option>
+                          <option value="3">Nederland/Officiële publicaties</option>
+                        </select>
+                        <div class="mt-2" id="create-new-sub-dossier">
+                          <input type="text" placeholder="Naam dossier" class="form-control form-control-lg" id="new-sub-dossier-name" aria-label="New Sub-dossier Name" aria-describedby="new-sub-dossier-name-instruction"/>
+                          <label id="new-sub-dossier-name-instruction" for="new-sub-dossier-name">De titel van uw dossier wordt getoond op de dossier-pagina en in de onderwerpregel van de dossier</label>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="row border-top mt-2 pt-2">
+                      <div class="col-12">
+                        <a href="#" class="btn-link">Voeg een dossierkoppeling toe</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Attendering opslaan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End: Alert Modal -->
+
+
+  <script src="../lib/jquery/jquery.min.js"></script>
+  <script src="../lib/jquery-ui/jquery-ui.min.js"></script>
+  <script src="../lib/jquery-ui/lang/datepicker-nl.js"></script>
+  <script src="../lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../lib/jquery/jquery-validation/jquery.validate.min.js"></script>
+  <script src="../lib/jquery/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script>
+  <script src="../lib/autocomplete/jquery.autocomplete.js"></script>
+  <script src="../lib/autocomplete/autocomplete-data.js"></script>
+  <script src="../lib/select2/js/select2.full.min.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/navigation-menu.js"></script>
+  <script src="../js/user-profile.js"></script>
+  <script src="../js/search-result.js"></script>
+</body>
+
+</html>

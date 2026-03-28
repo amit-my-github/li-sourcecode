@@ -1,0 +1,104 @@
+---
+- hosts:
+    - "tag_fe_www_{{ lookup('env', 'BUILD_ENV') }}"
+    - "tag_fe_app_{{ lookup('env', 'BUILD_ENV') }}"
+  gather_facts: false
+
+  tasks:
+    - name: WWW STAGE
+      block:  
+       - name: "DEREGISTER WWW FROM TG"
+         community.aws.elb_target:
+           target_group_name: TG-FE-WWW
+           target_id: "{{ instance_id }}"
+           state: absent
+           target_status: unused
+         when: "'WEB' in inventory_hostname"
+         delegate_to: localhost
+         tags:
+           - deregister_www_from_tg
+
+       - name: "REBOOT WWW"
+         ansible.windows.win_reboot:
+           reboot_timeout: 3600
+         when: "'WEB' in inventory_hostname"
+
+       - name: "CHECK WWW SERVERS"
+         uri:
+           url: "http://{{ ansible_host }}:81/public/login"
+           return_content: yes
+           status_code: 200
+         retries: 3
+         delay: 5
+         delegate_to: AIENEPRDLIASBLE
+         when: "'WEB' in inventory_hostname"
+      tags: 
+        - www_reboot
+
+
+    - name: "REBOOT APP"
+      block:
+      - name: "DEREGISTER APPSERVER FROM TGS"
+        community.aws.elb_target:
+          target_group_name: "{{ item }}"
+          target_id: "{{ instance_id }}"
+          state: absent
+          target_status: unused
+          target_status_timeout: 300
+        with_items:
+          - "TG-FE-APP-API-9100"
+          - "TG-FE-APP-SERVICES-9901"
+          - "TG-FE-APP-SERVICES-TCP-9900"
+        when: "'APP' in inventory_hostname and 'APP03' not in inventory_hostname" 
+        delegate_to: localhost
+        tags:
+          - deregister_app_from_t
+
+      - name: "REBOOT APP"
+        ansible.windows.win_reboot:
+          reboot_timeout: 3600
+        when: "'APP' in inventory_hostname"
+
+      - name: "CHECK APP SERVERS"
+        ansible.windows.win_uri:
+          url: "http://localhost:9901/LIServices/Health/GetStatus"
+          return_content: yes
+          status_code: 200
+        retries: 3
+        delay: 5
+        when: "'APP' in inventory_hostname"
+        tags: 
+         - app_check_page
+      tags: 
+       - app_reboot
+
+############################################################
+
+    - name: "REGISTER WWW TO TG"
+      community.aws.elb_target:
+        target_group_name: TG-FE-WWW
+        target_id: "{{ instance_id }}"
+        state: present
+        target_status: healthy
+      when: "'WEB' in inventory_hostname"
+      delegate_to: localhost
+      tags:
+        - register_www_to_t
+        - www_reboot
+
+    - name: "REGISTER APPSERVER TO TG"
+      community.aws.elb_target:
+        target_group_name: "{{ item }}"
+        target_id: "{{ instance_id }}"
+        state: present
+        target_status: healthy
+        target_status_timeout: 300
+      when: "'APP' in inventory_hostname and 'APP03' not in inventory_hostname"
+      with_items:
+        - "TG-FE-APP-API-9100"
+        - "TG-FE-APP-SERVICES-9901"
+        - "TG-FE-APP-SERVICES-TCP-9900"
+      delegate_to: localhost
+      tags:
+        - register_app_to_tg
+        - app_reboot

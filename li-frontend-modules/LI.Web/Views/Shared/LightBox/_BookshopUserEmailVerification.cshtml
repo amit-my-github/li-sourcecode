@@ -1,0 +1,45 @@
+@using System.Web.Optimization
+@using LI.Core.Common.RegularExpressions
+@using LI.Core.Common.Constants
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.AcademicBookshop.BookshopUserEmailVerificationViewModel
+@Scripts.Render(ScriptBundleConfig.BookshopEmailVerificationViewModelBundle)
+<div id="add-to-cart-div">
+    <div class="popup-title bg-primary">
+        <p class="popup-heading">
+            <span class="popup-icon ic-cart-empty extend-license"></span>
+            <span class="popup-icon-text">@TextResources.BookshopSubmenuOrder</span>
+        </p>
+        <a href="javascript:void(0); " data-bind="event: { click: $root.closeAllLightBox.bind()}" class="popup-close">close</a>
+        <div class="clear"></div>
+    </div>
+    <div class="popup-data">
+        <div id="actionMessages">
+            @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+            @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+        </div>
+        <!--ko if: section() === "cart" -->
+        <div id="email-verification" class="popup-form-row">
+            <div>
+                @TextResources.EmailAddress<input type="text" placeholder="@TextResources.EmailAddress" class="referenceinbox" data-bind="textInput: $root.userEmailAddress" maxlength="@LI.Core.Database.Tables.AppUser.Email" /> <a class="redBtn add-link bg-secondary c-secondary" style="margin-left:25px" href="javascript:void(0); " data-bind="event: { click: $root.verify}">@TextResources.ViewLogVerifyButtonText</a>
+            </div>
+        </div>
+        <div class="clear"></div>
+        <!-- /ko -->
+    </div>
+</div>
+<script>
+  request = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model));
+  sendMailUrl = '@Url.Action("EmailVerification", "Order")';
+  emailRegex = '@EmailAddressRegex.Email';
+  invalidEmail = '@TextResources.InvalidEmail';
+    $(document).ready(function () {
+        ko.applyBindings(emailVerificationVm, document.getElementById('add-to-cart-div'));
+        emailVerificationVm.load();
+    });
+</script>

@@ -1,0 +1,206 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Core.Database.Tables
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@using System.Web.Optimization
+@model LI.Web.Areas.Administrator.ViewModel.DossierOverviewReportViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+  var isCompanyAdmin = SessionManager.UserRoles.Contains(UserRole.CompanyAdministrator, StringComparer.OrdinalIgnoreCase);
+  var isLiAdmin = SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator, StringComparer.OrdinalIgnoreCase);
+}
+@section scripts{
+  <script type="text/javascript">
+    var isCompanyAdmin = "@isCompanyAdmin" == "True";
+    var isLiAdmin = "@isLiAdmin" == "True";
+    var reportBackToOverviewUrl = "@isCompanyAdmin" == "True" ? "@Url.Action("Index", "CompanyAdminReport")" : "@Url.Action("Index", "LIAdminReport")";
+    var companyId = "@isLiAdmin" == "True" && "@(Model.CompanyId > 0 ? Model.CompanyId : SessionManager.CompanyId)";
+    var getDepartmentsUrl = '@Url.Action("GetDepartmentsByCompanyId", "DossierOverviewReport")';
+    var companies = @Html.Raw(JsonConvert.SerializeObject(Model.CompaniesData).JavaScriptEscapeSingleQuote());
+    var sortOptions = @Html.Raw(JsonConvert.SerializeObject(Model.SortOptions).JavaScriptEscapeSingleQuote());
+    var getDossiersUrl = '@Url.Action("GetDossiers", "DossierOverviewReport")';
+    var noDossierFound = '@TextResources.AdminReportsRecordsNotFoundMessage';
+    var selectedFilter = '@DossierReportSortOptions.Name';
+    var sortByDossierName = "@DossierReportSortOptions.Name";
+    var sortByOwnerName = "@DossierReportSortOptions.Owner";
+    var searchByOwnerName = "@DossierReportSearchByOptions.OwnerName";
+    var privateSharingType = "@SharingTypes.Private";
+    var companySharingType = "@SharingTypes.Company";
+    var groupSharingType = "@SharingTypes.Group";
+    var privateSharingTypeText = "@Html.Raw(TextResources.SharingTypePrivateText)";
+    var companySharingTypeText = "@TextResources.Company";
+    var groupSharingTypeText = "@TextResources.Group";
+    var changeDossierOwnerUrl = "@Url.Action("LoadChangeDossierOwner", "DossierOverviewReport")";
+    var changeDossierOwnerUrlPost = "@Url.Action("SaveChangeDossierOwner", "DossierOverviewReport")";
+    var reportHeader = "@TextResources.DossierOverviewHeader";
+    var dossierOverviewReportExportUrl = "@Url.Action("DossierOverviewReportExport", "DossierOverviewReport")";
+    var sendEmailMessage = "@Html.Raw(TextResources.ReportExportRequestSuccess)";
+    var noDataFoundForReport = "@Html.Raw(TextResources.AdminReportNotFoundMessage)";
+    $(document).ready(function () {
+      $('body').addClass('reports-gray-bg');
+      $("#top-navigation .reports").parent().addClass("active");
+    });
+  </script>
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.DossierReportViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.PrintBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+}
+<div id="actionMessages">
+  @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+  @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+</div>
+@Html.CustomAntiForgeryToken()
+<section id="admin-reports" class="content reports-gray-bg">
+  <section class="page-info-center" data-section="content-section">
+    <div class="reports-page-content">
+      <h1 class="reports-page-title">@TextResources.Dossiers</h1>
+      <span>@TextResources.DossierOverviewReportDescription </span>
+    </div>
+  </section>
+  <section class="page-info-center reports-content-section" data-section="content-section">
+    <div class="content-row">
+      <p>
+        <a href="javascript:window.location=reportBackToOverviewUrl" class="page-back-link">
+          <span class="ic-arrow-left arrow-left"></span>
+          <span class="report-margin-left">@TextResources.ReportBackToOverview</span>
+        </a>
+      </p>
+      <div class="reports-content reports-title">
+        <h2>@TextResources.Dossiers</h2>
+      </div>
+      <div class="reports-content">
+        <div class="reports-common-row">
+          <div class="common-form-row">
+            @{
+              if (isLiAdmin)
+              {
+                <div class="half-width">
+                  <span>@TextResources.Customer</span>
+                  <div class="form-select">
+                    <label>
+                      @Html.DropDownListFor(x => x.CompaniesData, new SelectList(Model.CompaniesData, "CompanyId", "CompanyName"), new { id = "dossier-report-company-list", data_bind = "options: companies, optionsText: 'CompanyName', optionsValue: 'CompanyId', value: selectedCompany" })
+                    </label>
+                    @Html.HiddenFor(x => x.CompanyId, new { data_bind = "value: selectedCompany" })
+                  </div>
+                </div>
+              }
+            }
+            <div class="half-width">
+              <span class="form-caption">@TextResources.Department</span>
+              <div class="form-select">
+                <label>
+                  <select id="dossier-report-department" data-bind="options: departments, optionsText: 'Value', optionsValue: 'Key', value: selectedDepartment"></select>
+                  @Html.HiddenFor(model => model.Department, new { data_bind = "value: selectedDepartment" })
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="common-form-row">
+            <div class="half-width">
+              <span class="form-caption">@TextResources.SearchBy</span>
+              <div class="form-select">
+                <label>
+                  @Html.DropDownList("dossier-report-searching", new SelectList(Model.SearchOptions, "Key", "Value", Model.SearchBy))
+                  @Html.HiddenFor(model => model.SearchBy)
+                </label>
+              </div>
+            </div>
+            <div class="half-width">
+              <span class="form-caption">@TextResources.SearchText</span>
+              @Html.TextBox("dossier-search-text", Model.SearchText, new { @maxlength = Dossier.Name })
+            </div>
+          </div>
+          <div class="common-form-row">
+            <div class="report-action-button-panel">
+              <div class="generate-report">
+                <input type="button" class="button bg-secondary c-secondary" onclick="showDossierReport()" value="@TextResources.Show" aria-invalid="false">
+              </div>
+              <div class="float-right">
+                <input type="button" id="print-dossier-overview-report" class="button bg-secondary c-secondary reports-button-disabled" onclick="printDossierOverviewReport();" value="@TextResources.Print">&nbsp;&nbsp;
+                <input type="button" id="email-dossier-overview-report" class="button bg-secondary c-secondary" onclick="sendDossierOverviewReport()" value="@TextResources.EmailExport">
+              </div>
+              <div class="clear"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- ko if:actionMessage != "" && actionMessage().length > 0 -->
+      <div>
+        <div id="error-dossier-overview" class="message-bar" data-bind="visible: isDisplayDossierOverviewMessage" style="display: none">
+          <div class="message-bar">
+            <img id="error-dossier-overview-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="warning-image" />
+            <span id="error-dossier-overview-action-message" class="message-font" data-bind="text:actionMessage"></span>
+          </div>
+        </div>
+      </div>
+      <!-- /ko -->
+      <div class="clear"></div>
+    </div>
+  </section>
+  <div id="dossier-data" class="data-info-center content-row reports-content-section reports-content" style="display: none;">
+    <div class="admin-list-table" id="dossier-overview-report">
+      <!--ko if: $root.dossierReportData() != null && $root.dossierReportData().length > 0 -->
+      <div class="admin-list-tabledropdown float-right">
+        <span>@TextResources.SortOn</span>
+        <label>
+          <select id="dossier-report-sorting" data-bind="options: sortOptions, optionsText: 'Value', optionsValue: 'Key', value: selectedSortOption, event:{ change: sortDossier }"></select>
+        </label>
+        @Html.HiddenFor(x => x.Sort, new { data_bind = "value: selectedSortOption" })
+      </div>
+      <table class="table-normal">
+        <thead>
+          <tr>
+            <!-- ko if: dossierReportViewModel.showDossierId() != null && dossierReportViewModel.showDossierId() -->
+            <th>@TextResources.Id</th>
+            <!-- /ko -->
+            <th>@TextResources.DossierOverviewReportDossierName</th>
+            <th>@TextResources.DossierOverviewReportOwner</th>
+            <th>@TextResources.DossierOverviewReportDocumentCount</th>
+            <th>@TextResources.DossierOverviewReportSharingType</th>
+            <th>@TextResources.SharedWith</th>
+            <th>@TextResources.DossierOverviewReportLastUpdated</th>
+            @if (isCompanyAdmin)
+            {
+              <th class="change-owner">@TextResources.ChangeOwnerHeader</th>
+            }
+          </tr>
+        </thead>
+        <tbody data-bind="foreach: $root.dossierReportData">
+          <tr>
+            <!-- ko if: dossierReportViewModel.showDossierId() != null && dossierReportViewModel.showDossierId() -->
+            <td data-label="@TextResources.Id"><span data-bind="text: Id"></span></td>
+            <!-- /ko -->
+            <td data-label="@TextResources.DossierOverviewReportDossierName"><span data-bind="text: Name"></span></td>
+            <td data-label="@TextResources.DossierOverviewReportOwner"><span data-bind="text: Owner, attr: {'id': 'Owner_' + Id}"></span></td>
+            <td data-label="@TextResources.DossierOverviewReportDocumentCount"><span data-bind="text: TotalDocuments"></span></td>
+            <td data-label="@TextResources.DossierOverviewReportSharingType"><span data-bind="text: parseSharingType($data)"></span></td>
+            <td data-label="@TextResources.SharedWith"><span data-bind="text: formatNumber(SharedUserCount), attr: {'id': 'SharedCount_' + Id}"></span></td>
+            <td data-label="@TextResources.DossierOverviewReportLastUpdated"><span data-bind="text: getMomentShortDate(LastChangedDate)"></span></td>
+            @if (isCompanyAdmin)
+            {
+              <!-- ko if: ParentNewsletterId == 0 -->
+              <td class="change-owner"><a class="ic-man c-primary change-owner-icon text-align-center" data-bind="attr: {id: Id }, event: {click: openChangeDossierOwner}" title="@TextResources.ChangeOwnerHeader"></a></td>
+              <!-- /ko -->
+              <!-- ko if: ParentNewsletterId != 0 -->
+              <td></td>
+              <!-- /ko -->
+            }
+          </tr>
+        </tbody>
+      </table>
+      <!-- /ko -->
+      <div id="dossier-overview-paging-area" class="noprint"></div>
+    </div>
+    <div class="clear"></div>
+  </div>
+  <div class="clear"></div>
+  <span class="data-loading"></span>
+</section>

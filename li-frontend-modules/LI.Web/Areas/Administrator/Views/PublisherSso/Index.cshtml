@@ -1,0 +1,104 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+<script type="text/javascript">
+  $(document).ready(function () {
+    $("#top-navigation .settings").parent().addClass("active");
+    $(".page-navigation #submenu-overview").parent().addClass("active");
+    publisherSsoListVM.getPublisherSsolist();
+    openPublisherSsoListPanel();
+    publisherSsoHideShow(false);
+  });
+  var noPublisherSsoFound = '@TextResources.AdminPublisherSsoListNoPublisherSsoFound';
+  var createPublisherSsoUrl="@Url.Action("Create", "PublisherSso")";
+  var publisherSsoListUrl = "@Url.Action("Index", "PublisherSso")";
+  var deletePublisherSsoUrl = "@Url.Action("LoadDeletePublisherSsoDetail", "PublisherSso")";
+</script>
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.PublisherSsoListViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Settings</span></li>
+        <li class="c-primary"><span>@TextResources.AdministratorMenuPublisherSso</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+<div id="actionMessages">
+  @Html.MessageBar(MessageType.Error, TextResources.AdminPublisherSsoListNoPublisherSsoFound, new {@style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+</div>
+ <section class="main-container content-auto" id="page-content">
+  <div class="admin-wrapper">
+    <div id="divPublisherSso" class="admin-container">
+      <div class="single-block-ui">
+        <div class="publishersso-details-block">
+          <div class="add-client-block">
+            <span>@TextResources.AdminPublisherSsoFormTitle &nbsp;</span>
+          </div>
+          <span class="admin-button-area"><a href="javascript:void(0);" class="redBtn add-link bg-secondary c-secondary" onclick="return addPublisherSsoButton();">@TextResources.AddText</a></span>
+        </div>
+        <div class="accordion-block" id="divPublisherSsoList">
+            <div class="accordion-title active c-primary">
+                <a class="c-primary c-primary-link" href="#">@TextResources.AdminPublisherSsoTitle</a>
+            </div>
+          <div class="accordion-container active">
+            <div class="admin-list-table">
+              <table class="table-normal">
+                <thead>
+                <tr>
+                  <th>@TextResources.Name</th>
+                  <th>@TextResources.AdminPublisherSsoHeaderUrlPrefix</th>
+                  <th>@TextResources.Status</th>
+                  <th>@TextResources.AdminPublisherSsoHeaderProtocol</th>
+                  <th>@TextResources.Action</th>
+                </tr>
+                </thead>
+                <tbody data-bind="foreach: publisherSsoList">
+                <tr>
+                  <td class="company-name-column" data-label="@TextResources.Name">
+                    <a data-bind="text: Name, attr: { href: publisherSsoListUrl + '/' + Id }"></a>
+                  </td>
+                  <td data-label="@TextResources.AdminPublisherSsoHeaderUrlPrefix">
+                    <span data-bind="template: { foreach: UrlPrefixes, as: 'prefix' }">
+                          <span data-bind="text: prefix"></span><br/>
+                        </span>
+                  </td>
+                  <td data-label="@TextResources.Status">
+                    <span data-bind="text: Status ? '@TextResources.Active' : '@TextResources.Inactive'"></span>
+                  </td>
+                  <td data-label="@TextResources.AdminPublisherSsoHeaderProtocol">
+                    <span data-bind="text: Protocol"></span>
+                  </td>
+                  <td data-label="@TextResources.Action">
+                    <a class="sso-delete-icon" href="javascript:void(0)" title="@TextResources.Delete" data-bind=" click: $root.openDeletePublisherSsoDetail.bind($data) "></a>
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="paging-area" class="noprint"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

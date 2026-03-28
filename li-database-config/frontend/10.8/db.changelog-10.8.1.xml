@@ -1,0 +1,387 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.8">
+        <tagDatabase tag="pre-frontend-release-10.8.1"/>
+    </changeSet>
+    <changeSet id="remove-CategoryRefine-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="CategoryRefine"/>
+		</preConditions>
+		<comment>LEGI-6961</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'CategoryRefine','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-CategoryRefine" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="CategoryRefine"/>
+        </preConditions>
+        <comment>LEGI-6961</comment>
+		<dropTable tableName="CategoryRefine"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-TopLevelDefinition" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="TopLevelDefinition"/>
+        </preConditions>
+        <comment>LEGI-6961</comment>
+		<dropTable tableName="TopLevelDefinition"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="remove-TopLevel-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="TopLevel"/>
+		</preConditions>
+		<comment>LEGI-6961</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'TopLevel','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-TopLevel" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="TopLevel"/>
+        </preConditions>
+        <comment>LEGI-6961</comment>
+		<dropTable tableName="TopLevel"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="remove-TopLevelGroup-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="TopLevelGroup"/>
+		</preConditions>
+		<comment>LEGI-6961</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'TopLevelGroup','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-TopLevelGroup" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="TopLevelGroup"/>
+        </preConditions>
+        <comment>LEGI-6961</comment>
+		<dropTable tableName="TopLevelGroup"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="remove-FacetQueryCriteria-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="FacetQueryCriteria"/>
+		</preConditions>
+		<comment>LEGI-6961</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'FacetQueryCriteria','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-FacetQueryCriteria" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="FacetQueryCriteria"/>
+        </preConditions>
+        <comment>LEGI-6961</comment>
+		<dropTable tableName="FacetQueryCriteria"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="remove-CategoryDisplayMapping-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="CategoryDisplayMapping"/>
+		</preConditions>
+		<comment>LEGI-6961</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'CategoryDisplayMapping','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-CategoryDisplayMapping" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="CategoryDisplayMapping"/>
+        </preConditions>
+        <comment>LEGI-6961</comment>
+		<dropTable tableName="CategoryDisplayMapping"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-DocumentStatistics" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="DocumentStatistics"/>
+        </preConditions>
+        <comment>LEGI-6961</comment>
+		<dropTable tableName="DocumentStatistics"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="remove-PubTitleGroupMapping-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="PubTitleGroupMapping"/>
+		</preConditions>
+		<comment>LEGI-6961</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'PubTitleGroupMapping','PubTitleGroupMappingID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-PubTitleGroupMapping" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PubTitleGroupMapping"/>
+        </preConditions>
+        <comment>LEGI-6961</comment>
+		<dropTable tableName="PubTitleGroupMapping"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="remove-PubTitleGroup-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="PubTitleGroup"/>
+		</preConditions>
+		<comment>LEGI-6961</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'PubTitleGroup','GroupID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-PubTitleGroup" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PubTitleGroup"/>
+        </preConditions>
+        <comment>LEGI-6961</comment>
+		<dropTable tableName="PubTitleGroup"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="remove-PubTitleTypeMapping-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="PubTitleTypeMapping"/>
+		</preConditions>
+		<comment>LEGI-6961</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'PubTitleTypeMapping','PubTitleTypeMappingID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-PubTitleTypeMapping" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PubTitleTypeMapping"/>
+        </preConditions>
+        <comment>LEGI-6961</comment>
+		<dropTable tableName="PubTitleTypeMapping"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="remove-PublicationType-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="PublicationType"/>
+		</preConditions>
+		<comment>LEGI-6961</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'PublicationType','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-PublicationType" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PublicationType"/>
+        </preConditions>
+        <comment>LEGI-6961</comment>
+		<dropTable tableName="PublicationType"/>
+        <rollback/>
+    </changeSet>	
+	<changeSet id="drop-column-Company-IsAllowRecentSearchesLogging-remove-dependency" author="moon.verma" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsAllowRecentSearchesLogging"/>
+        </preConditions>
+		<comment>LEGI-8335</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','IsAllowRecentSearchesLogging';
+            Exec usp_RemoveIndex 'Company','IsAllowRecentSearchesLogging';
+            Exec usp_RemoveColumnConstraint 'Company','IsAllowRecentSearchesLogging';
+            Exec usp_RemoveForeignKeyConstraint 'Company','IsAllowRecentSearchesLogging';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-IsAllowRecentSearchesLogging" author="moon.verma" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsAllowRecentSearchesLogging"/>
+        </preConditions>
+        <comment>LEGI-8335</comment>
+        <dropColumn tableName="Company" columnName="IsAllowRecentSearchesLogging"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="Add-column-AddedBy" author="moon.verma" context="frontend">
+       <comment>LEGI-8317</comment>
+       <addColumn tableName="DossierDoc">
+            <column name="AddedBy" type="${int}" />
+       </addColumn>
+	   <rollback>
+            <dropColumn tableName="DossierDoc" columnName="AddedBy"/>
+       </rollback>
+    </changeSet>
+	<changeSet author="deval.dholariya" id="delete-WachtwoordVergeten-TopText1-Contents" context="frontend" dbms="mssql">
+		<comment>LEGI-8353</comment>
+		<delete tableName="Contents">
+			<where>Name = 'WachtwoordVergeten_TopText1' </where>
+		</delete>
+		<rollback/>
+	</changeSet>
+	<changeSet author="deval.dholariya" id="delete-Registration-TopText1-Contents" context="frontend" dbms="mssql">
+		<comment>LEGI-8353</comment>
+		<delete tableName="Contents">
+			<where>Name = 'Registration_TopText1' </where>
+		</delete>
+		<rollback/>
+	</changeSet>
+	<changeSet author="deval.dholariya" id="delete-Public-Login-Content-Contents" context="frontend" dbms="mssql">
+		<comment>LEGI-8353</comment>
+		<delete tableName="Contents">
+			<where>Name = 'Public_Login_Content' </where>
+		</delete>
+		<rollback/>
+	</changeSet>
+    <changeSet id="update-emailtemplates-digibieb_bookOrder" author="amit.gupta" context="frontend" dbms="mssql">
+        <comment>LEGI-8258</comment>
+        <update tableName="EmailTemplates">
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Bedankt voor het plaatsen van uw bestelling. Uw bestellingsdetails zijn als volgt:</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+															<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																<tbody>
+																	<tr>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display: block;" width="20" /></td>
+																		<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">{$PurchasedBook}</td>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display: block;" width="20" /></td>
+																	</tr>
+																</tbody>
+															</table>
+															</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Het boek is aan uw LI Library toegevoegd en uw gebruikers hebben vanaf nu toegang tot dit boek.</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>
+]]></column>			        
+            <where>Name='Digibieb_BookOrder'</where>
+        </update>
+        <rollback/> 
+    </changeSet>
+</databaseChangeLog>

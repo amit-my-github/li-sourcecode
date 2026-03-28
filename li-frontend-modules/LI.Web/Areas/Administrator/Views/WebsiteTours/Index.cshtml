@@ -1,0 +1,99 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@{
+    Layout = LayoutPath.LayoutAdministrator;
+}
+
+<script type="text/javascript">
+  $(document).ready(function () {
+    $("#top-navigation .settings").parent().addClass("active");
+    $(".page-navigation #submenu-overview").parent().addClass("active bg-primary-active");
+    websitetourListVM.loadWebsiteTour();
+  });
+  var getWebsiteTourListUrl = '@Url.Action("GetWebsiteTours", "WebsiteTours")';
+  var loadEditWebsiteToursUrl = "@Url.Action("LoadEditWebsiteTourLightBox", "WebsiteTours")";
+  var noWebsiteTourFound = "@TextResources.AdminWebsiteToursNotFound";
+  var websiteTourEnabledYes = "@TextResources.Yes";
+  var websiteTourEnabledNo = "@TextResources.No";
+</script>
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.WebsiteTourListViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+}
+@section header
+{
+  <article id="top-content" class="top-bar2">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li>
+          <span>@TextResources.Settings</span>
+        </li>
+        <li class="c-primary">
+          <span>@TextResources.AdminMenuWebsiteTour</span>
+        </li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+
+@Html.CustomAntiForgeryToken()
+<section id="page-content" class="main-container content-auto">
+  <div class="admin-wrapper"></div>
+  <div class="admin-container" id="websiteTour">
+    <div class="single-block-ui">
+      <div data-valmsg-summary="true" class="validation-summary-valid validation-summary-errors-administrator">
+        <ul></ul>
+      </div>
+      <div class="accordion-block">
+        <div class="accordion-title active c-primary">
+          <a class="c-primary c-primary-link" href="#">@TextResources.AdminWebsiteTourPageTitle</a>
+        </div>
+        <div class="accordion-container active">
+          <div class="admin-list-table">
+            <table class="table-normal websitetour-table">
+              <thead>
+                <tr>
+                  <th>@TextResources.Title</th>
+                  <th>@TextResources.Category</th>
+                  <th>@TextResources.WebsiteTourStartDate</th>
+                  <th> &nbsp; </th>
+                  <th> &nbsp; </th>
+                </tr>
+              </thead>
+              <tbody data-bind="foreach: websiteTourList">
+                <tr data-bind="">
+                    <td class="company-name-column" data-label="@TextResources.Title">
+                        <span data-bind="text: Title"></span>
+                    </td>
+                  <td data-label="@TextResources.Category"><span data-bind="text: CategoryText"></span></td>
+                  <td data-label="@TextResources.WebsiteTourStartDate"><span data-bind="text: getMomentShortDate(StartDate)"></span></td>
+                  <td>
+                    <span data-bind="text: '@TextResources.AdminWebsiteTourIsEnabled' + ':' + '  ' + $parent.getStatus($data.IsEnabled) + ','"></span>
+                    <span data-bind="text: '@TextResources.AdminWebsiteTourIsNewFeature' + ':' + '  ' + $parent.getStatus($data.IsNewFeature) + ','"></span>
+                    <span data-bind="text: '@TextResources.AdminWebsiteTourAutoTrigger' + ':' + '  ' + $parent.getStatus($data.AutoTrigger) + ''"></span>
+                  </td>
+                  <td>
+                     <span>&nbsp;</span> <a class="edit-ico" href="javascript:void(0)" data-bind="click: $parent.editWebsiteTour.bind($data)">&nbsp;</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="paging-area" class="noprint"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="dummyLoad" style="display: none;"></div>

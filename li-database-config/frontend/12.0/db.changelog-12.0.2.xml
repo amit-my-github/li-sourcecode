@@ -1,0 +1,25 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.0">
+        <tagDatabase tag="pre-frontend-release-12.0.2"/>
+    </changeSet>		
+	<changeSet id="Modifydatatype-SSODetails-Protocol-Column" author="jainik.patel" context="frontend">
+		<comment>LEGI-9736</comment>
+		<modifyDataType columnName="Protocol" newDataType="varchar(30) NOT NULL" tableName="SSODetails"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="update-SSODetails-Protocol" author="jainik.patel" context="frontend">
+        <comment>LEGI-9736</comment>
+        <update tableName="SSODetails">
+            <column name="Protocol" value="OAUTH_PASSWORD_GRANT" />
+            <where>
+              Protocol='OAuth'
+            </where>
+        </update>
+        <rollback/>
+    </changeSet>
+</databaseChangeLog>	

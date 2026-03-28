@@ -1,0 +1,39 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+		<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-11.5">
+        <tagDatabase tag="pre-frontend-release-11.5.0"/>
+    </changeSet>	
+	<changeSet id="insert-event-243" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=243</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9192</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="243"/>
+			<column name="Name" value="Search perform in source page"/>
+			<column name="Description" value="Event log when search performed in source page"/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=243</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="add-column-AutoLogOnKey-table-AppUser" author="deval.dholariya" context="frontend">
+		<comment>LEGI-9089</comment>
+		<addColumn tableName="AppUser">
+			<column type="varchar(40)" name="AutoLogOnKey">
+				<constraints nullable="true"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="AppUser" columnName="AutoLogOnKey"/>
+		</rollback>
+	</changeSet>	
+</databaseChangeLog>

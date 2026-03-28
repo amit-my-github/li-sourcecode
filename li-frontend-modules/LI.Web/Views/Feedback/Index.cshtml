@@ -1,0 +1,72 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.FeedbackViewModel
+@{
+  Layout = LayoutPath.LayoutAfterLogOn;
+}
+@using (Html.BeginForm())
+{
+  <div>@Html.ValidationSummary(false, string.Empty)</div>
+  <div id="actionMessage">
+    @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+    {
+      @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+    }
+  </div>
+  @Html.AntiForgeryToken()
+  @Html.CustomAntiForgeryToken()
+  <section class="form-container page-info-center">
+    <div class="contact-box">
+      <h1>@TextResources.Contact</h1>
+      <br />
+      <div class="contact-content">  @Html.Raw(ViewData[GeneralViewDataKeyName.FeedbackContentKey])</div>
+      <div class="form-row">
+        <div>
+          <div class="form-data">
+            <div class="form-data-row">
+              <label class="form-caption">@Html.LabelFor(model => model.Name)</label>
+              @Html.CustomTextBoxFor(m => m.Name, new { @class = "textbox" })
+              <div class="clear"></div>
+            </div>
+            <div class="form-data-row">
+              <label class="form-caption">@Html.LabelFor(model => model.Email)</label>
+              @Html.CustomTextBoxFor(m => m.Email, new { @type = "email", @class = "textbox" })
+              <div class="clear"></div>
+            </div>
+            <div class="form-data-row">
+              <label class="form-caption">@Html.LabelFor(model => model.FeedbackType)</label>
+              <div class="form-select">
+                <label>
+                  @Html.DropDownListFor(m => m.FeedbackType, (List<SelectListItem>)ViewBag.FeedbackType)
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div class="form-data-row">
+              <label class="form-caption">@Html.LabelFor(model => model.Subject)</label>
+              @Html.CustomTextBoxFor(m => m.Subject, new { @class = "textbox" })
+              <div class="clear"></div>
+            </div>
+            <div class="form-data-row">
+              <label class="form-caption">@Html.LabelFor(model => model.Message)</label>
+              @Html.CustomTextAreaFor(m => m.Message, new { @class = "contact-textareabox" })
+              <div class="clear"></div>
+            </div>
+          </div>
+        </div>
+        <div class="clear"></div>
+      </div>
+      <div class="submit-button">
+        <input type="submit" value="@TextResources.Send" id="submit" class="button bg-secondary c-secondary">
+      </div>
+    </div>
+  </section>
+
+  @Html.SetFocusTo(m => m.Name)
+}
+<script type="text/javascript">
+  $("#submit").click(function () {
+    $("#actionMessage").hide();
+  });
+</script>

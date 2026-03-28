@@ -1,0 +1,28 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.HelpCenterStepDetailViewModel
+@using (Html.BeginForm("Delete", "Steps", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.HelpCenterStepDeleteText, "popup-icon-delete")
+  <div class="popup-data">
+    <div>
+      <div class="popup-row-border">
+        @TextResources.HelpCenterStepDelete
+      </div>
+    </div>
+    <div class="popup-data-content">
+      @Html.AntiForgeryToken()
+      <div class="popup-row-border">
+        <p class="font12">
+          @Model.Description
+          @Html.HiddenFor(model => model.Id)
+        </p>
+        <div class="clear"></div>
+      </div>
+    </div>
+    <div class="popup-button float-right">
+      <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Delete" onclick="deleteStep();"  />
+    </div>
+  </div>
+  <div class="clear"></div>
+}

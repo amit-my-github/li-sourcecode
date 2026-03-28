@@ -1,0 +1,40 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-14.4">
+        <tagDatabase tag="pre-frontend-release-14.4.0"/>
+    </changeSet>			
+	<changeSet id="delete-SHOW_FILTER_COUNT_WITHOUT_GROUPING-feature-flag-FeatureRoleAccess" author="amit.gupta" context="frontend" dbms="mssql">
+        <comment>LEGI-11846</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='SHOW_FILTER_COUNT_WITHOUT_GROUPING')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-SHOW_FILTER_COUNT_WITHOUT_GROUPING-feature-flag-FeatureUserAccess" author="amit.gupta" context="frontend" dbms="mssql">
+        <comment>LEGI-11846</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='SHOW_FILTER_COUNT_WITHOUT_GROUPING')</where>
+		</delete>
+        <rollback/>
+    </changeSet>	
+	<changeSet id="delete-SHOW_FILTER_COUNT_WITHOUT_GROUPING-feature-flag" author="amit.gupta" context="frontend" dbms="mssql">
+		<comment>LEGI-11846</comment>
+		<delete tableName="Feature">
+			<where>Code='SHOW_FILTER_COUNT_WITHOUT_GROUPING'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="SHOW_FILTER_COUNT_WITHOUT_GROUPING"/>
+				<column name="Name" value="Show Filter Count Without Grouping"/>
+				<column name="Remarks" value="Feature used for fixing group filter count on navigation"/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_true}"/>
+			</insert>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

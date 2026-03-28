@@ -1,0 +1,39 @@
+﻿@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model ICollection<string>
+@using (Html.BeginForm(null, null, null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.LightBoxHeader(TextResources.Delete, "popup-icon-delete")
+    if (Model != null && Model.Count() > 0)
+    {
+        <div class="popup-data">
+            <div class="popup-row-border">
+                <p>
+                    @TextResources.DeleteDocumentsConfirmationMessage
+                </p>
+            </div>
+            <div class="popup-row-border">
+                <div>
+                    <p class="float-left width150">@TextResources.SelectedDocumentsCount </p>
+                    <p class="font12">@Model.Count()</p>
+                </div>
+            </div>
+            <div class="clear"></div>
+            <div class="popup-button float-right">
+                <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Delete" id="dlt-content" onclick="deleteInternalContent() " />
+            </div>
+        </div>
+        <div class="clear"></div>
+    }
+}
+
+<script type="text/javascript">
+  var requestedDeletedInternalContentDocumentIds = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model).JavaScriptEscapeSingleQuote())');
+  if ($.isArray(requestedDeletedInternalContentDocumentIds) & requestedDeletedInternalContentDocumentIds.length > 0) {
+    window.deletedInternalContentDocumentIds = requestedDeletedInternalContentDocumentIds;
+  }
+</script>

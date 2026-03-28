@@ -1,0 +1,97 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.General
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+
+@Scripts.Render(ScriptBundleConfig.InfoPanelBundle)
+
+<div id="info-panel" class="info-panel">
+  <div class="info-panel-body">
+    <div class="info-panel-header brdc-primary c-primary">
+      <span class="info-panel-header-content">@TextResources.InfoPanelText</span>
+      <span class="ic-cross info-panel-close" onclick="hideSupportPanel()"></span>
+    </div>
+    <div class="info-panel-content">
+      <p class="info-panel-content-text">@TextResources.InfoPanelContent</p>
+      <div id="infoPanelLoader" class="info-panel-loader"></div>
+      <div class="info-panel-section" id="topicTitle">
+        <script id="topic-Title" type="text/template">
+          <span class="info-panel-topic-title">{{TopicTitle}}</span>
+        </script>
+      </div>
+      <div class="subtopic-container">
+        <script id="subtopic-content" type="text/template">
+          <div class="info-panel-main-content">
+            <a class="title-link" href="{{indexUrl}}/{{TopicId}}/subtopics/{{Id}}/steps" target="_blank">
+              <img class="info-panel-img" src="data:image/svg+xml;base64,{{Icon}}" alt="" />
+              <span class="info-panel-text">{{Title}}</span>
+            </a>
+          </div>
+        </script>
+      </div>
+      <div class="topic-container">
+        <script id="topic-content" type="text/template">
+          <div class="info-panel-main-content">
+            <a class="title-link" href="{{indexUrl}}/{{Id}}/subtopics" target="_blank">
+              <img class="info-panel-img" src="data:image/svg+xml;base64,{{Icon}}" alt="" />
+              <span class="info-panel-text">{{Title}}</span>
+            </a>
+          </div>
+        </script>
+      </div>
+      <div class="info-panel-all-content">
+        <script id="topic-all-content" type="text/template">
+          <div class="info-panel-all-content-link">
+            <a class="info-panel-all-content-title-link" href="{{indexUrl}}/{{TopicId}}/{{subtopics}}" target="_blank">@TextResources.InfoPanelAllContent</a>
+          </div>
+        </script>
+      </div>
+    </div>
+    <div>
+      <div class="info-panel-contact-text brdc-primary c-primary">
+        <span class="info-panel-header-content">@TextResources.Contact</span>
+      </div>
+      <div>
+        <div class="info-panel-contact-info">
+          <a href="@string.Concat(WebsiteUrlManager.WebsiteBaseAddress, "feedback")" target="_blank">
+            <span class="ic-chat-box info-panel-contact-image"></span>
+            <span class="info-panel-contact">@TextResources.InfoPanelContactForm</span>
+          </a>
+        </div>
+        <div id="infoPanelEmailLoader" class="info-panel-loader"></div>
+        <div class="info-panel-email">
+          <script id="info-panel-contact-email" type="text/template">
+            <div class="info-panel-contact-info" id ="info-panel-email">
+              <a href="mailto:{{HelpdeskEmail}}">
+                <span class="ic-mail info-panel-contact-image"></span>
+                <span class="info-panel-contact">{{HelpdeskEmail}}</span>
+              </a>
+            </div>
+          </script>
+        </div>
+        <div id ="info-panel-contact-details">
+         <div class="info-panel-contact-info">
+          <a href="mailto:@AppSettingManager.OrganizationInfoEmailAddress">
+            <span class=" ic-mail info-panel-contact-image"></span>
+            <span class="info-panel-contact">@AppSettingManager.OrganizationInfoEmailAddress</span>
+          </a>
+        </div>
+         <div class="info-panel-contact-info">
+            <a href="tel:@TextResources.OrganizationTelephone.Replace(" ", "")">
+              <span class="ic-phone info-panel-contact-image"></span>
+              <span class="info-panel-contact">@TextResources.OrganizationTelephone</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  infoPanelUrl = "@Url.Action("GetInfoPanelDetails", "InformationPanel", new { Area = "" })";
+  indexUrl = "@Url.Action("Index", "Topics", new { Area = "" })";
+</script>
+
+

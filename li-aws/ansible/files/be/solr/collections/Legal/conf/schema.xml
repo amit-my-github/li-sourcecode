@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<schema name="LI" version="1.6">
+    <types>
+
+        <!-- Default Solr field types -->
+
+        <fieldType name="string" class="solr.StrField" sortMissingLast="true"/>
+        <fieldType name="boolean" class="solr.BoolField" sortMissingLast="true"/>
+        <fieldType name="int" class="solr.IntPointField" positionIncrementGap="0"/>
+        <fieldType name="float" class="solr.FloatPointField" positionIncrementGap="0"/>
+        <fieldType name="long" class="solr.LongPointField" positionIncrementGap="0"/>
+        <fieldType name="double" class="solr.DoublePointField" positionIncrementGap="0"/>
+        <fieldType name="date" class="solr.DatePointField" positionIncrementGap="0"/>
+        <fieldType name="daterange" class="solr.DateRangeField"/>
+
+        <!-- Legal Intelligence field definitions  -->
+
+        <!-- normText_NL_2 - our great new analysis chain integrating Etiketta and other stuff -->
+
+        <fieldType name="normText_NL_2" class="solr.TextField" positionIncrementGap="100">
+            <analyzer type="index">
+                <tokenizer class="com.legalintelligence.lucene.sentencesplitter.OpenNLPSentenceTokenizerFactory" sentenceModelFile="com/legalintelligence/lucene/sentencesplitter/NL_Sentences.bin"/>
+                <!--<filter class="solr.TruncateTokenFilterFactory" prefixLength="25000"/>-->
+                <filter class="com.legalintelligence.thesaurus.special.NormalizingSentenceToWordFilterFactory" oi_dnf_lang="nl" oi_dnf_format="dd-MM-yyyy" oi_dnf_lowerDateThresHold="1800-01-01" oi_dnf_ignoreShortDateFormats="true" oi_formatAsUTC="false" patternFile="${solr.languageDir}/LegalNumberPatterns-index.txt"/>
+                <filter class="com.legalintelligence.thesaurus.special.DateFilterFactory"/>
+                <filter class="com.legalintelligence.lucene.analysis.PunctuationFilterFactory" generateSubTokens="true"/>
+                <filter class="com.legalintelligence.thesaurus.special.PostcodeFilterFactory"/>
+                <filter class="solr.SynonymGraphFilterFactory" synonyms="${solr.languageDir}/nl/index_synonyms.txt" ignoreCase="true" expand="false"/>
+                <filter class="com.legalintelligence.thesaurus.special.SpecialConceptFilterFactory" searchtime="false"/>
+                <filter class="solr.SynonymGraphFilterFactory" synonyms="${solr.languageDir}/nl/numbers_nl.txt" ignoreCase="true" expand="false"/>
+                <filter class="com.legalintelligence.thesaurus.docref.NumberTaggerFilterFactory" numberPropsFile="${solr.languageDir}/nl/number_labels_index.txt"/>
+                <!--<filter class="solr.LengthFilterFactory" min="1" max="1024"/>-->
+                <filter class="solr.LowerCaseFilterFactory"/>
+                <filter class="solr.ASCIIFoldingFilterFactory"/>
+                <filter class="solr.StopFilterFactory" ignoreCase="true" words="${solr.languageDir}/nl/stopwords_nl.txt"/>
+                <filter class="solr.SynonymGraphFilterFactory" synonyms="${solr.languageDir}/nl/spellmistakes_nl.txt" ignoreCase="true" expand="false"/>
+                <filter class="solr.KeywordMarkerFilterFactory" protected="${solr.languageDir}/nl/protectedwords_nl.txt"/>
+                <filter class="solr.StemmerOverrideFilterFactory" dictionary="${solr.languageDir}/nl/stemmeroverride_nl.txt" ignoreCase="true"/>
+                <filter class="io.openindex.obscene.analysis.miscellaneous.SuffixOverrideFilterFactory" dictionary="${solr.languageDir}/nl/suffix_nl.txt" ignoreCase="false"/>
+                <filter class="solr.SnowballPorterFilterFactory" language="Kp"/>
+                <filter class="com.legalintelligence.thesaurus.filter.ThesaurusFilterFactory" ignoreTokenTypes="NUMBER_ART" noSlopTokenTypes="NUMBER,LABEL_ART,NUMBER_ART,LABEL_SUB,NUMBER_SUB" slop="3" searchtime="false" configName="nlsearch" storageProperties="${etiketta.properties}"/>
+                <filter class="solr.TypeTokenFilterFactory" types="${solr.languageDir}/stoptypes.txt"/>
+                <filter class="com.legalintelligence.thesaurus.docref.DocRefLookupFilterFactory" searchtime="false"/>
+                <filter class="solr.FlattenGraphFilterFactory"/> <!-- required on index analyzers after graph filters -->
+            </analyzer>
+            <analyzer type="query">
+                <charFilter class="io.openindex.obscene.analysis.charfilter.DateNormalizationFilterFactory" lang="nl" format="dd-MM-yyyy" lowerDateThresHold="1800-01-01" ignoreShortDateFormats="true" formatAsUTC="false"/>
+                <charFilter class="com.legalintelligence.thesaurus.special.LegalNumberNormalizationCharFilterFactory" patternFile="${solr.languageDir}/LegalNumberPatterns-query.txt" searchtime="true"/>
+                <tokenizer class="solr.WhitespaceTokenizerFactory"/>
+                <filter class="com.legalintelligence.thesaurus.special.DateFilterFactory" searchtime="true"/>
+                <filter class="com.legalintelligence.solr.parser.QueryInstructionFilterFactory"/>
+                <filter class="com.legalintelligence.lucene.analysis.PunctuationFilterFactory" generateSubTokens="false"/>
+                <filter class="com.legalintelligence.thesaurus.special.PostcodeFilterFactory"/>
+                <filter class="solr.SynonymGraphFilterFactory" synonyms="${solr.languageDir}/nl/search_synonyms.txt" ignoreCase="true" expand="false"/>
+                <filter class="com.legalintelligence.thesaurus.special.SpecialConceptFilterFactory" searchtime="true"/>
+                <filter class="solr.SynonymGraphFilterFactory" synonyms="${solr.languageDir}/nl/numbers_nl.txt" ignoreCase="true" expand="false"/>
+                <filter class="com.legalintelligence.thesaurus.docref.NumberTaggerFilterFactory" numberPropsFile="${solr.languageDir}/nl/number_labels_index.txt"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+                <filter class="solr.ASCIIFoldingFilterFactory"/>
+                <filter class="solr.StopFilterFactory" ignoreCase="true" words="${solr.languageDir}/nl/stopwords_nl.txt"/>
+                <filter class="solr.SynonymGraphFilterFactory" synonyms="${solr.languageDir}/nl/spellmistakes_nl.txt" ignoreCase="true" expand="false"/>
+                <filter class="solr.KeywordMarkerFilterFactory" protected="${solr.languageDir}/nl/protectedwords_nl.txt"/>
+                <filter class="solr.StemmerOverrideFilterFactory" dictionary="${solr.languageDir}/nl/stemmeroverride_nl.txt" ignoreCase="true"/>
+                <filter class="io.openindex.obscene.analysis.miscellaneous.SuffixOverrideFilterFactory" dictionary="${solr.languageDir}/nl/suffix_nl.txt" ignoreCase="false"/>
+                <filter class="solr.SnowballPorterFilterFactory" language="Kp"/>
+                <filter class="com.legalintelligence.thesaurus.filter.ThesaurusFilterFactory" ignoreTokenTypes="NUMBER_ART" noSlopTokenTypes="NUMBER,LABEL_ART,NUMBER_ART,LABEL_SUB,NUMBER_SUB" slop="3" searchtime="true" configName="nlsearch" storageProperties="${etiketta.properties}"/>
+                <filter class="solr.TypeTokenFilterFactory" types="${solr.languageDir}/stoptypes.txt"/>
+                <filter class="com.legalintelligence.thesaurus.docref.DocRefLookupFilterFactory" searchtime="true"/>
+            </analyzer>
+        </fieldType>
+
+        <!-- authorSearch - used for author searching -->
+
+        <fieldType name="authorSearch" class="solr.TextField" positionIncrementGap="100">
+            <analyzer type="index">
+                <tokenizer class="solr.WhitespaceTokenizerFactory"/>
+                <filter class="solr.WordDelimiterGraphFilterFactory" generateWordParts="1" generateNumberParts="1" catenateWords="1" catenateNumbers="1" catenateAll="1" preserveOriginal="0"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+                <filter class="solr.ASCIIFoldingFilterFactory"/>
+                <filter class="solr.FlattenGraphFilterFactory"/> <!-- required on index analyzers after graph filters -->
+            </analyzer>
+        </fieldType>
+
+        <!-- lowercaseText - used for ordering on the sources page-->
+
+        <fieldType name="lowercaseText" class="solr.TextField" positionIncrementGap="100">
+            <analyzer type="index">
+                <!-- KeywordTokenizer does no actual tokenizing, so the entire input string is preserved as a single token-->
+                <tokenizer class="solr.KeywordTokenizerFactory"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+                <filter class="solr.ASCIIFoldingFilterFactory"/>
+            </analyzer>
+            <analyzer type="query">
+                <!-- KeywordTokenizer does no actual tokenizing, so the entire input string is preserved as a single token-->
+                <tokenizer class="solr.KeywordTokenizerFactory"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+                <filter class="solr.ASCIIFoldingFilterFactory"/>
+            </analyzer>
+        </fieldType>
+
+        <!-- plainText - used for author searching and text wild card searching -->
+
+        <fieldType name="plainText_3" class="solr.TextField" positionIncrementGap="100">
+            <analyzer type="index">
+                <tokenizer class="solr.WhitespaceTokenizerFactory"/>
+                <filter class="com.legalintelligence.lucene.analysis.PunctuationFilterFactory" generateSubTokens="true"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+                <filter class="solr.ASCIIFoldingFilterFactory"/>
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.WhitespaceTokenizerFactory"/>
+                <filter class="com.legalintelligence.lucene.analysis.PunctuationFilterFactory" generateSubTokens="false"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+                <filter class="solr.ASCIIFoldingFilterFactory"/>
+            </analyzer>
+        </fieldType>
+
+    </types>
+
+    <!--
+        Make sure each field has either stored="true" or docValues="true".
+        If not, the fields value will be removed after atomic update or in-place update are applied (BEST-527).
+        If the field type is solr.TextField, then docValues="true" won't be supported, we have to use stored="true".
+        Also when the field is the destination of copyField, then we have to set stored="false" and docValues="false" to support
+        Atomic update.
+        If the field is the destination of copyField and this field must have stored="true" or docValues="true",
+        then we can choose to remove the copyField, and write to the field directly in SolrDocumentAddWriter.java.
+    -->
+    <fields>
+        <field name="_version_" type="long" indexed="true" stored="true"/>
+        <field name="ID" type="string" indexed="true" required="true" docValues="true"/>
+        <field name="LanguageCode" type="string" indexed="true" docValues="true"/>
+
+        <!-- URL's and timestamp information -->
+
+        <field name="URL" type="string" indexed="true" required="true" stored="true"/>
+        <field name="URL2" type="string" indexed="true" stored="true"/>
+        <field name="timestamp" type="date" indexed="true" default="NOW" docValues="true"/>
+        <field name="ValidRange" type="daterange" indexed="true" stored="true" default="[1900-01-01T00:00:00.000Z TO 2999-12-31T00:00:00.000Z]"/>
+
+        <!-- Text fields for indexing free text and thesaurus -->
+
+        <field name="Title_Text" type="string" indexed="false" stored="true"/>
+        <field name="Title_Text_2" type="normText_NL_2" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+        <field name="Text_Text_2" type="normText_NL_2" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+        <field name="Summary_Text" type="string" indexed="false" stored="true"/>
+        <field name="Summary_Text_2" type="normText_NL_2" indexed="true" stored="false"/>
+        <field name="Footnote_Text_2" type="normText_NL_2" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+
+        <field name="Title_Plain_3" type="plainText_3" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+        <field name="Text_Plain_3" type="plainText_3" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+
+        <field name="PrimaryTitle" type="string" indexed="false" docValues="true"/>
+        <field name="SecondaryTitle" type="string" indexed="false" docValues="true"/>
+
+
+        <field name="Title_Text_NL_BE" type="string" indexed="false" stored="true"/>
+        <field name="Title_Text_2_NL_BE" type="normText_NL_2" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+        <field name="Title_Plain_3_NL_BE" type="plainText_3" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+        <field name="Text_Text_2_NL_BE" type="normText_NL_2" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+        <field name="Text_Plain_3_NL_BE" type="plainText_3" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+        <field name="Summary_Text_NL_BE" type="string" indexed="false" stored="true"/>
+        <field name="Summary_Text_2_NL_BE" type="normText_NL_2" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+        <field name="PrimaryTitle_NL_BE" type="string" indexed="false" docValues="true"/>
+        <field name="SecondaryTitle_NL_BE" type="string" indexed="false" docValues="true"/>
+
+        <field name="Title_Text_FR_BE" type="string" indexed="false" stored="true"/>
+        <field name="Title_Text_2_FR_BE" type="normText_NL_2" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+        <field name="Title_Plain_3_FR_BE" type="plainText_3" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+        <field name="Text_Text_2_FR_BE" type="normText_NL_2" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+        <field name="Text_Plain_3_FR_BE" type="plainText_3" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+        <field name="Summary_Text_FR_BE" type="string" indexed="false" stored="true"/>
+        <field name="Summary_Text_2_FR_BE" type="normText_NL_2" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+        <field name="PrimaryTitle_FR_BE" type="string" indexed="false" docValues="true"/>
+        <field name="SecondaryTitle_FR_BE" type="string" indexed="false" docValues="true"/>
+
+        <field name="Title_Text_EN_US" type="string" indexed="false" stored="true"/>
+        <field name="Title_Text_2_EN_US" type="normText_NL_2" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+        <field name="Title_Plain_3_EN_US" type="plainText_3" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+        <field name="Text_Text_2_EN_US" type="normText_NL_2" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+        <field name="Text_Plain_3_EN_US" type="plainText_3" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+        <field name="Summary_Text_EN_US" type="string" indexed="false" stored="true"/>
+        <field name="Summary_Text_2_EN_US" type="normText_NL_2" indexed="true" stored="true" storeOffsetsWithPositions="true" termVectors="true"/>
+        <field name="PrimaryTitle_EN_US" type="string" indexed="false" docValues="true"/>
+        <field name="SecondaryTitle_EN_US" type="string" indexed="false" docValues="true"/>
+
+        <!-- To be used for sorting on the sources page NLPS-383 -->
+        <field name="LowercaseTitle" type="lowercaseText" indexed="true" stored="false" termVectors="true" termOffsets="true"/>
+        <field name="LowercaseTitle_NL_BE" type="lowercaseText" indexed="true" stored="false" termVectors="true" termOffsets="true"/>
+        <field name="LowercaseTitle_FR_BE" type="lowercaseText" indexed="true" stored="false" termVectors="true" termOffsets="true"/>
+        <field name="LowercaseTitle_EN_US" type="lowercaseText" indexed="true" stored="false" termVectors="true" termOffsets="true"/>
+
+        <!-- Document meta data, used for filtering, faceting, etc -->
+
+        <field name="DocumentTypes" type="string" indexed="true" multiValued="true" docValues="true"/>
+        <field name="Topic" type="string" indexed="true" multiValued="true" docValues="true"/>
+        <field name="KeyWord" type="string" indexed="true" multiValued="true" docValues="true"/>
+        <field name="Status" type="string" indexed="true" docValues="true"/>
+
+        <field name="DocumentTypes_NL_BE" type="string" indexed="true" multiValued="true" docValues="true"/>
+        <field name="Topic_NL_BE" type="string" indexed="true" stored="true" multiValued="true" docValues="true"/>
+        <field name="KeyWord_NL_BE" type="string" indexed="true" stored="true" multiValued="true" docValues="true"/>
+        <field name="Status_NL_BE" type="string" indexed="true" stored="true" multiValued="false" docValues="true"/>
+
+        <field name="DocumentTypes_FR_BE" type="string" indexed="true" multiValued="true" docValues="true"/>
+        <field name="Topic_FR_BE" type="string" indexed="true" stored="true" multiValued="true" docValues="true"/>
+        <field name="KeyWord_FR_BE" type="string" indexed="true" stored="true" multiValued="true" docValues="true"/>
+        <field name="Status_FR_BE" type="string" indexed="true" stored="true" multiValued="false" docValues="true"/>
+
+        <field name="DocumentTypes_EN_US" type="string" indexed="true" multiValued="true" docValues="true"/>
+        <field name="Topic_EN_US" type="string" indexed="true" stored="true" multiValued="true" docValues="true"/>
+        <field name="KeyWord_EN_US" type="string" indexed="true" stored="true" multiValued="true" docValues="true"/>
+        <field name="Status_EN_US" type="string" indexed="true" stored="true" multiValued="false" docValues="true"/>
+
+        <!-- Following 2 fields are replaced by new IssuingInstitution_HF field - To be deleted -->
+        <field name="IssuingInstitution" type="string" indexed="true" docValues="true"/>
+        <field name="LawName" type="string" indexed="true" multiValued="true" docValues="true"/>
+        <field name="LawArea" type="string" indexed="true" multiValued="true" docValues="true"/>
+        <field name="ParlDossierNumber" type="string" indexed="true" multiValued="true" default="Onbekend" docValues="true"/>
+
+        <field name="LawArea_NL_BE" type="string" indexed="true" stored="true" multiValued="true" docValues="true"/>
+        <field name="LawArea_FR_BE" type="string" indexed="true" stored="true" multiValued="true" docValues="true"/>
+        <field name="LawArea_EN_US" type="string" indexed="true" stored="true" multiValued="true" docValues="true"/>
+
+        <field name="Authors" type="string" indexed="true" multiValued="true" docValues="true"/>
+        <field name="Authors_Search" type="authorSearch" indexed="true" stored="true" multiValued="true"/>
+        <field name="AuthorsOrig" type="string" indexed="true" multiValued="true" docValues="true"/>
+
+        <field name="Source" type="string" indexed="true" required="true" multiValued="true" docValues="true"/>
+        <field name="Sources" type="string" indexed="true" multiValued="true" docValues="true"/>
+        <field name="SourceID" type="int" indexed="true" docValues="true"/>
+        <field name="SourceType" type="string" indexed="true" docValues="true"/>
+        <field name="AccessCode" type="string" indexed="true" required="true" multiValued="true" docValues="true"/>
+        <!-- Used to keep track the version of books and downboost the old versions BEST-2160 -->
+        <field name="SuccessorID" type="int" indexed="true" docValues="true"/>
+
+        <field name="DateEnactment" type="date" indexed="true" docValues="true"/>
+        <field name="DatePublication" type="date" indexed="true" docValues="true"/>
+        <field name="DateCommencement" type="date" indexed="true" docValues="true"/>
+        <field name="DateWithdrawal" type="date" indexed="true" docValues="true"/>
+        <field name="DateAdd" type="date" indexed="true" docValues="true"/>
+        <field name="DateModification" type="date" indexed="true" docValues="true"/>
+
+        <field name="IssueYear" type="string" indexed="true" docValues="true"/>
+        <field name="IssueNumber" type="string" indexed="true" docValues="true"/>
+
+        <field name="ISBNISSN" type="string" indexed="true" docValues="true"/>
+        <field name="Publisher" type="string" indexed="true" docValues="true"/>
+
+        <field name="PublicationNumber" type="string" indexed="true" docValues="true"/>
+        <field name="SearchNumbers" type="string" indexed="true" docValues="true" multiValued="true"/>
+        <field name="SearchNumber" type="string" indexed="true" docValues="true"/>
+        <field name="CaseNumber" type="string" indexed="true" docValues="true"/>
+        <field name="Annotated" type="boolean" indexed="true" stored="true"/>
+
+        <field name="SearchReferences" type="string" indexed="true" docValues="true" multiValued="true"/>
+        <field name="SpecialFeatures" type="string" indexed="true" docValues="true" multiValued="true"/>
+
+        <!-- Specific for laws and law articles -->
+
+        <field name="LawID" type="string" indexed="true" stored="true" docValues="true"/>
+        <field name="LawDocumentType" type="string" indexed="true" docValues="true"/>
+
+        <!-- Miscelaneous other fields -->
+
+        <field name="SortNumber" type="string" indexed="true" docValues="true"/>
+        <field name="DocumentVisibility" type="string" indexed="true" multiValued="true" docValues="true"/>
+
+        <field name="Job" type="string" indexed="true" docValues="true"/>
+        <field name="ExecutionId" type="string" indexed="true" docValues="true"/>
+        <field name="BackEndVersion" type="string" indexed="true" docValues="true"/>
+
+        <!-- In-place update for following field, criteria:
+          non-indexed (indexed="false"), non-stored (stored="false"),
+          single valued (multiValued="false") numeric docValues (docValues="true") fields-->
+        <field name="CitationBoostFactor" type="float" default="1.0" indexed="false" stored="false" docValues="true"/>
+        <field name="UsageBoostFactor" type="float" default="1.0" indexed="false" stored="false" docValues="true"/>
+        <field name="SemanticUnitProcessed" type="int" indexed="false" stored="false" docValues="true"/>
+
+        <!-- Digibieb book price, display-only field -->
+        <field name="BookPrice" type="float" indexed="false" docValues="true"/>
+
+        <!-- Display Series -->
+        <field name="Series" type="string" indexed="true" docValues="true"/>
+
+        <!-- Generic definition of Hierarchical Facet filter fields -->
+        <dynamicField name="*_HF" type="string" indexed="true" multiValued="true" docValues="true"/>
+
+        <!-- Generic definition of Field Collapsing fields -->
+        <dynamicField name="*_FC" type="string" indexed="true" docValues="true"/>
+
+    </fields>
+
+    <copyField source="Title_Text" dest="Title_Plain_3"/>
+    <copyField source="Title_Text" dest="Title_Text_2"/>
+    <copyField source="Summary_Text" dest="Summary_Text_2"/>
+    <copyField source="PrimaryTitle" dest="LowercaseTitle"/>
+
+    <copyField source="Title_Text_NL_BE" dest="Title_Plain_3_NL_BE"/>
+    <copyField source="Title_Text_FR_BE" dest="Title_Plain_3_FR_BE"/>
+    <copyField source="Title_Text_EN_US" dest="Title_Plain_3_EN_US"/>
+
+    <copyField source="Title_Text_NL_BE" dest="Title_Text_2_NL_BE"/>
+    <copyField source="Title_Text_FR_BE" dest="Title_Text_2_FR_BE"/>
+    <copyField source="Title_Text_EN_US" dest="Title_Text_2_EN_US"/>
+
+    <copyField source="Summary_Text_NL_BE" dest="Summary_Text_2_NL_BE"/>
+    <copyField source="Summary_Text_FR_BE" dest="Summary_Text_2_FR_BE"/>
+    <copyField source="Summary_Text_EN_US" dest="Summary_Text_2_EN_US"/>
+
+    <copyField source="PrimaryTitle_NL_BE" dest="LowercaseTitle_NL_BE"/>
+    <copyField source="PrimaryTitle_FR_BE" dest="LowercaseTitle_FR_BE"/>
+    <copyField source="PrimaryTitle_EN_US" dest="LowercaseTitle_EN_US"/>
+
+    <uniqueKey>ID</uniqueKey>
+
+    <!-- BM25k1a: To tune TF impact, independent from saturation -->
+    <!-- BM25k1b: To tune term-frequency saturation, independent from TF impact -->
+    <!-- BM25b: To tune the sensitivity of term-frequency saturation towards field length -->
+
+    <similarity class="com.legalintelligence.solr.similarity.WKSimilarityFactory">
+        <float name="BM25k1a">0.0</float>
+        <float name="BM25k1b">1.0</float>
+        <float name="BM25b">0.0</float>
+        <float name="IDFCurveFactor">0.75</float>
+        <float name="sloppyFreqCurveFactor">0.1</float>
+    </similarity>
+
+</schema>

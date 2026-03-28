@@ -1,0 +1,376 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-11.6">
+        <tagDatabase tag="pre-frontend-release-11.6-cleanup"/>
+    </changeSet>
+	<changeSet id="delete-USE_HTTPS_ONLY-feature-flag-FeatureRoleAccess" author="jaimin.patel" context="frontend" dbms="mssql">
+        <comment>LEGI-9241</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='USE_HTTPS_ONLY')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-USE_HTTPS_ONLY-feature-flag-FeatureUserAccess" author="jaimin.patel" context="frontend" dbms="mssql">
+        <comment>LEGI-9241</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='USE_HTTPS_ONLY')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-USE_HTTPS_ONLY-feature-flag" author="jaimin.patel" context="frontend" dbms="mssql">
+        <comment>LEGI-9241</comment>
+		<delete tableName="Feature">
+			<where>Code='USE_HTTPS_ONLY'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="USE_HTTPS_ONLY"/>
+				<column name="Name" value="Use HTTPS only"/>
+				<column name="Remarks" value="Feature to use HTTPS only for all URL."/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_false}"/>
+			</insert>
+        </rollback>
+    </changeSet> 
+	<changeSet id="drop-column-Company-WCLogging-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="WCLogging"/>
+        </preConditions>
+		<comment>LEGI-9052</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','WCLogging';
+            Exec usp_RemoveIndex 'Company','WCLogging';
+            Exec usp_RemoveColumnConstraint 'Company','WCLogging';
+            Exec usp_RemoveForeignKeyConstraint 'Company','WCLogging';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-WCLogging" author="harshad.rathod" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="WCLogging"/>
+        </preConditions>
+        <comment>LEGI-9052</comment>
+        <dropColumn tableName="Company" columnName="WCLogging"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-IsBasisdienst-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsBasisdienst"/>
+        </preConditions>
+		<comment>LEGI-9052</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','IsBasisdienst';
+            Exec usp_RemoveIndex 'Company','IsBasisdienst';
+            Exec usp_RemoveColumnConstraint 'Company','IsBasisdienst';
+            Exec usp_RemoveForeignKeyConstraint 'Company','IsBasisdienst';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-IsBasisdienst" author="harshad.rathod" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsBasisdienst"/>
+        </preConditions>
+        <comment>LEGI-9052</comment>
+        <dropColumn tableName="Company" columnName="IsBasisdienst"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-RepreConPerName-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="RepreConPerName"/>
+        </preConditions>
+		<comment>LEGI-9052</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','RepreConPerName';
+            Exec usp_RemoveIndex 'Company','RepreConPerName';
+            Exec usp_RemoveColumnConstraint 'Company','RepreConPerName';
+            Exec usp_RemoveForeignKeyConstraint 'Company','RepreConPerName';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-RepreConPerName" author="harshad.rathod" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="RepreConPerName"/>
+        </preConditions>
+        <comment>LEGI-9052</comment>
+        <dropColumn tableName="Company" columnName="RepreConPerName"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-CompHOAddress-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="CompHOAddress"/>
+        </preConditions>
+		<comment>LEGI-9052</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','CompHOAddress';
+            Exec usp_RemoveIndex 'Company','CompHOAddress';
+            Exec usp_RemoveColumnConstraint 'Company','CompHOAddress';
+            Exec usp_RemoveForeignKeyConstraint 'Company','CompHOAddress';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-CompHOAddress" author="harshad.rathod" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="CompHOAddress"/>
+        </preConditions>
+        <comment>LEGI-9052</comment>
+        <dropColumn tableName="Company" columnName="CompHOAddress"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-CompHOPostcode-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="CompHOPostcode"/>
+        </preConditions>
+		<comment>LEGI-9052</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','CompHOPostcode';
+            Exec usp_RemoveIndex 'Company','CompHOPostcode';
+            Exec usp_RemoveColumnConstraint 'Company','CompHOPostcode';
+            Exec usp_RemoveForeignKeyConstraint 'Company','CompHOPostcode';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-CompHOPostcode" author="harshad.rathod" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="CompHOPostcode"/>
+        </preConditions>
+        <comment>LEGI-9052</comment>
+        <dropColumn tableName="Company" columnName="CompHOPostcode"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-CompHOPlace-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="CompHOPlace"/>
+        </preConditions>
+		<comment>LEGI-9052</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','CompHOPlace';
+            Exec usp_RemoveIndex 'Company','CompHOPlace';
+            Exec usp_RemoveColumnConstraint 'Company','CompHOPlace';
+            Exec usp_RemoveForeignKeyConstraint 'Company','CompHOPlace';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-CompHOPlace" author="harshad.rathod" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="CompHOPlace"/>
+        </preConditions>
+        <comment>LEGI-9052</comment>
+        <dropColumn tableName="Company" columnName="CompHOPlace"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-ReprePhone-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="ReprePhone"/>
+        </preConditions>
+		<comment>LEGI-9052</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','ReprePhone';
+            Exec usp_RemoveIndex 'Company','ReprePhone';
+            Exec usp_RemoveColumnConstraint 'Company','ReprePhone';
+            Exec usp_RemoveForeignKeyConstraint 'Company','ReprePhone';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-ReprePhone" author="harshad.rathod" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="ReprePhone"/>
+        </preConditions>
+        <comment>LEGI-9052</comment>
+        <dropColumn tableName="Company" columnName="ReprePhone"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-ReprePerEmailAdd-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="ReprePerEmailAdd"/>
+        </preConditions>
+		<comment>LEGI-9052</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','ReprePerEmailAdd';
+            Exec usp_RemoveIndex 'Company','ReprePerEmailAdd';
+            Exec usp_RemoveColumnConstraint 'Company','ReprePerEmailAdd';
+            Exec usp_RemoveForeignKeyConstraint 'Company','ReprePerEmailAdd';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-ReprePerEmailAdd" author="harshad.rathod" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="ReprePerEmailAdd"/>
+        </preConditions>
+        <comment>LEGI-9052</comment>
+        <dropColumn tableName="Company" columnName="ReprePerEmailAdd"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-ReprePerFunction-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="ReprePerFunction"/>
+        </preConditions>
+		<comment>LEGI-9052</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','ReprePerFunction';
+            Exec usp_RemoveIndex 'Company','ReprePerFunction';
+            Exec usp_RemoveColumnConstraint 'Company','ReprePerFunction';
+            Exec usp_RemoveForeignKeyConstraint 'Company','ReprePerFunction';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-ReprePerFunction" author="harshad.rathod" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="ReprePerFunction"/>
+        </preConditions>
+        <comment>LEGI-9052</comment>
+        <dropColumn tableName="Company" columnName="ReprePerFunction"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-CustomerNumber-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="CustomerNumber"/>
+        </preConditions>
+		<comment>LEGI-9052</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','CustomerNumber';
+            Exec usp_RemoveIndex 'Company','CustomerNumber';
+            Exec usp_RemoveColumnConstraint 'Company','CustomerNumber';
+            Exec usp_RemoveForeignKeyConstraint 'Company','CustomerNumber';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-CustomerNumber" author="harshad.rathod" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="CustomerNumber"/>
+        </preConditions>
+        <comment>LEGI-9052</comment>
+        <dropColumn tableName="Company" columnName="CustomerNumber"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-AllowPublicDocumentUrlGeneration-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="AllowPublicDocumentUrlGeneration"/>
+        </preConditions>
+		<comment>LEGI-9052</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','AllowPublicDocumentUrlGeneration';
+            Exec usp_RemoveIndex 'Company','AllowPublicDocumentUrlGeneration';
+            Exec usp_RemoveColumnConstraint 'Company','AllowPublicDocumentUrlGeneration';
+            Exec usp_RemoveForeignKeyConstraint 'Company','AllowPublicDocumentUrlGeneration';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-AllowPublicDocumentUrlGeneration" author="harshad.rathod" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="AllowPublicDocumentUrlGeneration"/>
+        </preConditions>
+        <comment>LEGI-9052</comment>
+        <dropColumn tableName="Company" columnName="AllowPublicDocumentUrlGeneration"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-AllowAlertLogging-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="AllowAlertLogging"/>
+        </preConditions>
+		<comment>LEGI-9052</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','AllowAlertLogging';
+            Exec usp_RemoveIndex 'Company','AllowAlertLogging';
+            Exec usp_RemoveColumnConstraint 'Company','AllowAlertLogging';
+            Exec usp_RemoveForeignKeyConstraint 'Company','AllowAlertLogging';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-AllowAlertLogging" author="harshad.rathod" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="AllowAlertLogging"/>
+        </preConditions>
+        <comment>LEGI-9052</comment>
+        <dropColumn tableName="Company" columnName="AllowAlertLogging"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-IsExternalReporting-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsExternalReporting"/>
+        </preConditions>
+		<comment>LEGI-9052</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','IsExternalReporting';
+            Exec usp_RemoveIndex 'Company','IsExternalReporting';
+            Exec usp_RemoveColumnConstraint 'Company','IsExternalReporting';
+            Exec usp_RemoveForeignKeyConstraint 'Company','IsExternalReporting';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-IsExternalReporting" author="harshad.rathod" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsExternalReporting"/>
+        </preConditions>
+        <comment>LEGI-9052</comment>
+        <dropColumn tableName="Company" columnName="IsExternalReporting"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-IsAllowToGenerateSourceAccessChangeReport-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsAllowToGenerateSourceAccessChangeReport"/>
+        </preConditions>
+		<comment>LEGI-9052</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','IsAllowToGenerateSourceAccessChangeReport';
+            Exec usp_RemoveIndex 'Company','IsAllowToGenerateSourceAccessChangeReport';
+            Exec usp_RemoveColumnConstraint 'Company','IsAllowToGenerateSourceAccessChangeReport';
+            Exec usp_RemoveForeignKeyConstraint 'Company','IsAllowToGenerateSourceAccessChangeReport';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-IsAllowToGenerateSourceAccessChangeReport" author="harshad.rathod" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsAllowToGenerateSourceAccessChangeReport"/>
+        </preConditions>
+        <comment>LEGI-9052</comment>
+        <dropColumn tableName="Company" columnName="IsAllowToGenerateSourceAccessChangeReport"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-IsPostToSocialMedia-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsPostToSocialMedia"/>
+        </preConditions>
+		<comment>LEGI-9052</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','IsPostToSocialMedia';
+            Exec usp_RemoveIndex 'Company','IsPostToSocialMedia';
+            Exec usp_RemoveColumnConstraint 'Company','IsPostToSocialMedia';
+            Exec usp_RemoveForeignKeyConstraint 'Company','IsPostToSocialMedia';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-IsPostToSocialMedia" author="harshad.rathod" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsPostToSocialMedia"/>
+        </preConditions>
+        <comment>LEGI-9052</comment>
+        <dropColumn tableName="Company" columnName="IsPostToSocialMedia"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-DefaultSortingBronnen-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="DefaultSortingBronnen"/>
+        </preConditions>
+		<comment>LEGI-9052</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','DefaultSortingBronnen';
+            Exec usp_RemoveIndex 'Company','DefaultSortingBronnen';
+            Exec usp_RemoveColumnConstraint 'Company','DefaultSortingBronnen';
+            Exec usp_RemoveForeignKeyConstraint 'Company','DefaultSortingBronnen';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-DefaultSortingBronnen" author="harshad.rathod" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="DefaultSortingBronnen"/>
+        </preConditions>
+        <comment>LEGI-9052</comment>
+        <dropColumn tableName="Company" columnName="DefaultSortingBronnen"/>
+        <rollback/>
+    </changeSet>
+</databaseChangeLog>

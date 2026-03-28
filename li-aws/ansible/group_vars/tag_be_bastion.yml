@@ -1,0 +1,203 @@
+---
+# ANSIBLE CONFIG
+aws_repo_dest: /data/aws
+aws_repo: ssh://git@bitbucket.wolterskluwer.io:7999/back/li-aws.git
+aws_repo_branch: test
+# new relic
+install_newrelic_agent: false
+bitbucket_key: /home/ec2-user/.ssh/bitbucket
+bastion_key: /home/ec2-user/.ssh/id_rsa
+bastion_ssh_keys:
+  - { key_name: "bitbucket_key", filename: "{{ bitbucket_key }}" }
+  - { key_name: "bastion_key", filename: "{{ bastion_key }}" }
+# EC2.PY VARS
+destination_variable: private_dns_name
+vpc_destination_variable: private_ip_address
+# YUM
+baseline_extra_packages:
+  - git
+# AWS LINUX
+amazon_linux_extras:
+  - { package_name: "python3.8", creates: "/usr/bin/python3.8" }
+# VAULT
+vault_version: 1.8.2
+vault_checksum: "sha256:https://releases.hashicorp.com/vault/{{ vault_version }}/vault_{{ vault_version }}_SHA256SUMS"
+vault_url: https://releases.hashicorp.com/vault/{{ vault_version }}/vault_{{ vault_version }}_linux_amd64.zip
+# PACKER
+packer_version: 1.7.8
+packer_checksum: "sha256:https://releases.hashicorp.com/packer/{{ packer_version }}/packer_{{ packer_version }}_SHA256SUMS"
+packer_url: "https://releases.hashicorp.com/packer/{{ packer_version }}/packer_{{ packer_version }}_linux_amd64.zip"
+# TERRAFORM
+terraform_version: 1.1.7
+# AZURE DEVSOPS AGENT
+azagent_version: 2.198.2
+azagent_checksum: "sha256:02b8e1d18abc2e7406c143d078ad8bed50dd78f0d770fc196ef4776313590113"
+azagent_url: https://vstsagentpackage.azureedge.net/agent/{{ azagent_version }}/vsts-agent-linux-x64-{{ azagent_version }}.tar.gz
+azagent_tmp_file: "/var/tmp/azagent.tar.gz"
+azagent_token: "{{ lookup('aws_ssm', '/{{ aws_env }}/tokens/azagent', region=aws_region) }}"
+azagent_install_path: /data/azagent
+# DIRECTORIES
+baseline_linux_instance_directories:
+  - {
+      path: "/home/ec2-user/.aws",
+      state: "directory",
+      mode: "0755",
+      owner: "ec2-user",
+      group: "ec2-user",
+    }
+  - {
+      path: "/home/ec2-user/.ansible/plugins/inventory",
+      state: "directory",
+      mode: "0755",
+      owner: "ec2-user",
+      group: "ec2-user",
+    }
+
+sysprep_linux_instance_directories:
+  - {
+      path: "/var/log",
+      state: "directory",
+      mode: "0755",
+      owner: "root",
+      group: "root",
+    }
+  - {
+      path: "/var/log/ansible",
+      state: "directory",
+      mode: "0755",
+      owner: "ec2-user",
+      group: "ec2-user",
+    }
+  - {
+      path: "/data",
+      state: "directory",
+      mode: "0755",
+      owner: "ec2-user",
+      group: "ec2-user",
+    }
+  - {
+      path: "/data/tmp",
+      state: "directory",
+      mode: "0755",
+      owner: "ec2-user",
+      group: "ec2-user",
+    }
+# FILES
+baseline_linux_instance_files:
+  - {
+      src: "bastion/ansible/ansible.cfg",
+      dest: "/home/ec2-user/.ansible.cfg",
+      mode: "0400",
+      owner: "ec2-user",
+      group: "ec2-user",
+    }
+  - {
+      src: "bastion/ansible/requirements.txt",
+      dest: "/home/ec2-user/requirements.txt",
+      mode: "0400",
+      owner: "ec2-user",
+      group: "ec2-user",
+    }
+  - {
+      src: "bastion/scripts/pb.sh",
+      dest: "/usr/local/bin/pb",
+      mode: "0500",
+      owner: "ec2-user",
+      group: "ec2-user",
+      state: link,
+    }
+  - {
+      src: "bastion/scripts/pv.sh",
+      dest: "/usr/local/bin/pv",
+      mode: "0500",
+      owner: "ec2-user",
+      group: "ec2-user",
+      state: link,
+    }
+  - {
+      src: "histories/bastion_bash_history",
+      dest: "/home/ec2-user/.bash_history",
+      mode: "0600",
+      owner: "ec2-user",
+      group: "ec2-user",
+    }
+# TEMPLATES
+baseline_linux_instance_templates:
+  - {
+      src: "bastion/ssh_config",
+      dest: "/home/ec2-user/.ssh/config",
+      mode: "0600",
+      owner: "ec2-user",
+      group: "ec2-user",
+    }
+  - {
+      src: "bastion/aws_config.j2",
+      dest: "/home/ec2-user/.aws/config",
+      mode: "0600",
+      owner: "ec2-user",
+      group: "ec2-user",
+    }
+  - {
+      src: "bastion/ansible/plugins/inventory/aws_ec2.yml.j2",
+      dest: "/home/ec2-user/.ansible/plugins/inventory/aws_ec2.yml",
+      mode: "0644",
+      owner: "ec2-user",
+      group: "ec2-user",
+    }
+# LINUX FILESYSTEMS
+#
+log_volume_size: "5.00 GB"
+data_volume_size: "10.00 GB"
+sysprep_linux_filesystems:
+  - {
+      fstype: "xfs",
+      dev: "{{ log_volume }}",
+      uuid: "{{ log_uuid | default () }}",
+      path: "/var/log/ansible",
+      opts: "defaults,noatime",
+      owner: "ec2-user",
+      group: "ec2-user",
+      mode: "0755",
+    }
+  - {
+      fstype: "xfs",
+      dev: "{{ data_volume }}",
+      uuid: "{{ data_uuid | default () }}",
+      path: "/data",
+      opts: "defaults,noatime",
+      owner: "ec2-user",
+      group: "ec2-user",
+      mode: "0755",
+    }
+# sysprep_linux_instance_templates:
+# BASHRC OPTIONS
+virtualenv: true
+public_ip: true
+user_bashrc: |
+  #
+  # CHANGE TO AWS DIR FOR EASY ACCESS
+  if [ "$USER" == "ec2-user" ]
+  then
+    cd {{ aws_repo_dest }}
+  fi
+  export PACKER_SECURITY_GROUP={{ packer_security_group }}
+  export PACKER_SOURCE_AMI_LINUX={{ packer_source_ami_linux }}
+  export PACKER_SOURCE_AMI_LINUX_5={{ packer_source_ami_linux_5 }}
+
+# BUILD ENVIRONMENT SETTINGS
+# If using multiple regions, AWS_REGION should be moved to bastion_{{ BUILD_ENV }}.yml but for now we only use one region.
+env_bashrc: |
+  # BASTION
+  export ANSIBLE_GROUPS_BASTION="tag_OS_linux,tag_OS_linux_${BUILD_ENV},tag_be_bastion,tag_be_bastion_${BUILD_ENV}"
+  # FE
+  export ANSIBLE_GROUPS_FE_WWW="tag_li_fe,tag_li_fe_${BUILD_ENV},tag_fe_www,tag_fe_www_${BUILD_ENV}"
+  export ANSIBLE_GROUPS_FE_APP="tag_li_fe,tag_li_fe_${BUILD_ENV},tag_fe_app,tag_fe_app_${BUILD_ENV}"
+  export ANSIBLE_GROUPS_FE_CMS="tag_OS_linux,tag_li_fe,tag_li_fe_${BUILD_ENV},tag_fe_cms,tag_fe_cms_${BUILD_ENV}"
+  # BE
+  export ANSIBLE_GROUPS_BE_SOLR="tag_OS_linux,tag_li_be,tag_li_be_${BUILD_ENV},tag_be_solr,tag_be_solr_${BUILD_ENV}"
+  export ANSIBLE_GROUPS_BE_ZK="tag_OS_linux,tag_li_be,tag_li_be_${BUILD_ENV},tag_be_zk,tag_be_zk_${BUILD_ENV}"
+  export ANSIBLE_GROUPS_BE_CM="tag_OS_linux,tag_li_be,tag_li_be_${BUILD_ENV},tag_be_cm,tag_be_cm_${BUILD_ENV}"
+  # ALL
+  export ANSIBLE_GROUPS_OWNCLOUD="tag_OS_linux,tag_li_owncloud,tag_li_owncloud_${BUILD_ENV}"
+  export ANSIBLE_GROUPS_PING_FEDERATE="tag_OS_linux,tag_OS_linux_${BUILD_ENV},tag_li_ping_federate,tag_li_ping_federate_${BUILD_ENV}"
+  

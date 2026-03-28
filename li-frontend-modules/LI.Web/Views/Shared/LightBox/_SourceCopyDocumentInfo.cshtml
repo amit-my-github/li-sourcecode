@@ -1,0 +1,44 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.CopyDocumentInfoViewModel
+@Html.LightBoxHeader(TextResources.CopySourceTitle, "popup-icon-copy")
+<div class="popup-data">
+  <div class="pad-top10">
+    <div class="popup-form-row">
+      <p class="normal-desc">@TextResources.CopySourceDescription</p>
+    </div>
+    <div class="popup-form-row">
+      <p class="title">
+        @Html.LabelFor(model => model.Reference)
+      </p>
+      <div class="copydocinfo-textarea" id="source-reference">@Model.Reference</div>
+      <div class="clear"></div>
+    </div>
+    <div class="popup-form-row">
+      <p class="title">
+        @Html.LabelFor(model => model.Url)
+      </p>
+      <div class="copydocinfo-textarea" id="source-url">@Model.DocumentInfo</div>
+      <div class="clear"></div>
+    </div>
+    <button onclick="copyUrlToClipboard()" class="button bg-secondary c-secondary copy-btn-design">@TextResources.CopyUrlText</button>
+  </div>
+  </div>
+<br />
+<div class="clear"></div>
+
+<script type="text/javascript">
+  var copyUrlSuccessMessage = '@Html.Raw(TextResources.CopyUrlSuccessMessage)';
+  var copyUrlFailureMessage = '@Html.Raw(TextResources.CopyUrlFailureMessage)';
+  var copyTextNotSupportedMessage = '@TextResources.CopyTextNotSupportedMessage';
+  function copyUrlToClipboard() {
+    var referenceText = $("#source-reference").text();
+    var urlText = $("#source-url").text();
+    var clipboard = new copyToClipboard();
+    clipboard.setSuccessMessage(copyUrlSuccessMessage);
+    clipboard.setFailureMessage(copyUrlFailureMessage);
+    clipboard.setNotSupportedMessage(copyTextNotSupportedMessage);
+    clipboard.copyText(referenceText + "\n" + urlText);
+    closeAllLightBox();
+  }
+</script>

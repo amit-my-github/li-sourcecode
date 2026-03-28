@@ -1,0 +1,25 @@
+---
+# ANSIBLE
+ansible_user: "li-{{ aws_env | lower }}"
+ansible_password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/li/password', region=aws_region) }}"
+ansible_connection: winrm
+ansible_port: 5986
+ansible_winrm_server_cert_validation: ignore
+ansible_winrm_transport: ntlm
+ansible_winrm_operation_timeout_sec: 200
+ansible_winrm_read_timeout_sec: 250
+gbs_user: "gbs-{{ aws_env | lower }}"
+gbs_password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/gbs/password', region=aws_region) }}"
+# DOMAIN JOIN ACCOUNT
+domain_user: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/domain/user', region=aws_region) }}"
+domain_password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/domain/password', region=aws_region) }}"
+domain_li_user: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/li_domain/user', region=aws_region) }}"
+domain_li_password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/li_domain/password', region=aws_region) }}"
+# NEWRELIC DOTNET AGENT
+newrelic_dotnet_agent_url: "https://download.newrelic.com/dot_net_agent/previous_releases/9.9.0/newrelic-agent-win-x64-9.9.0.0.msi"
+newrelic_dotnet_checksum: "https://download.newrelic.com/dot_net_agent/previous_releases/9.9.0/SHA256/newrelic-agent-win-x64-9.9.0.0.msi.sha256"
+newrelic_dotnet_agent_product_id: "{3AC9764F-66BE-4264-B02C-9E3A6D97B428}"
+# NEWRELIC INFRASTRUCTURE AGENT
+newrelic_log_dir: "{{ fe_install_drive }}:\\{{ fe_env }}\\Logs\\newrelic"
+newrelic_log_file: "{{ newrelic_log_dir }}\\infrastructure_agent.log"
+newrelic_agent_dir: "C:\\Program Files\\New Relic\\newrelic-infra"

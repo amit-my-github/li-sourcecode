@@ -1,0 +1,31 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet id="BEST-3248-Publishers" author="Varduhi Karapetyan" failOnError="true" context="backend">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="Publishers" schemaName="backend"/>
+            </not>
+        </preConditions>
+        <comment>Create Publishers table in backend schema.</comment>
+        <createTable tableName="Publishers" schemaName="backend">
+            <column name="ID" type="${smallid}" autoIncrement="true" startWith="80">
+                <constraints primaryKey="true" primaryKeyName="PK_Pub"/>
+            </column>
+            <column name="Name" type="varchar(50)"/>
+            <column name="Status" type="char(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ContentBaseDirectory" type="varchar(100)"/>
+            <column name="ArchiveUploadDirectory" type="varchar(100)"/>
+            <column name="ContentFTPDirectory" type="varchar(100)"/>
+            <column name="BIFileDirectory" type="varchar(100)"/>
+            <column name="DSDFileName" type="varchar(100)"/>
+            <column name="ScheduleCommand" type="varchar(100)"/>
+            <column name="dateCreated" type="${datetime}"/>
+            <column name="lastmodified" type="${datetime}"/>
+        </createTable>
+    </changeSet>
+</databaseChangeLog>

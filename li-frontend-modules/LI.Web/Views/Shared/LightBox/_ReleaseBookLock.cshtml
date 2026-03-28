@@ -1,0 +1,46 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using LI.Web.Core.Extension
+
+@Html.LightBoxHeader(TextResources.BookReadingLockReleaseHeader, "popup-icon ic-unlock popup-icon-add font-size-23")
+@Html.AntiForgeryToken()
+@Html.CustomAntiForgeryToken()
+@model string
+
+<div>
+    <div class="popup-data">
+        <div class="popup-form">
+            <div class="popup-form-row">
+                <label class="title">@TextResources.BookReadingLockReleaseMessage</label>
+            </div>
+            <div class="popup-button form-page">
+                <input type="button" class="button bg-secondary c-secondary" value="@TextResources.BookReadingLockRelease" onclick="releaseBookLock();" />
+            </div>
+            <div class="clear"></div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+  var releaseBookLockUrl = "@Url.Action("ReleaseBookLock", "Documents")";
+    function releaseBookLock() {
+      $.ajax({
+      type: 'POST',
+      cache: false,
+      url: window.releaseBookLockUrl,
+      data: addRequestVerificationToken({source: '@Html.Raw(Model.JavaScriptEscapeSingleQuote())'}),
+      dataType: 'json',
+      success: function (result) {
+        if (result.success) {
+          closeLightBox('divReleaseBookLock');
+          window.close();
+        }
+      },
+      error: function (xhr, textStatus, errorThrown) {
+        showAjaxRequestFailMessage(xhr, errorThrown);
+      }
+    });
+  }
+
+</script>
+

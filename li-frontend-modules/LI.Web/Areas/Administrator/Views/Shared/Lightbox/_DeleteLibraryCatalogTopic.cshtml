@@ -1,0 +1,40 @@
+﻿@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.Library.LibraryCatalogTopicViewModel
+@using (Html.BeginForm("DeleteLibraryCatalogTopic", "LibraryCatalogs", null, FormMethod.Post, new { @id = "frmDeleteTopicLightBox" }))
+{
+  @Html.LightBoxHeader("Delete Topic", "popup-icon-delete")
+    <div id="actionMessages">
+      @{
+        if (Model.FrontEndActionMessageViewModel != null)
+        {
+          @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+        }
+      }
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+  <div class="popup-data">
+    <div>
+      <div class="popup-row-border">
+        @TextResources.HelpCenterTopicDelete
+      </div>
+    </div>
+    <div class="popup-data-content">
+      @Html.CustomAntiForgeryToken()
+      <div class="popup-row-border">
+        <p class="font12">
+          @Model.Topic
+          @Html.HiddenFor(model => model.TopicId)
+        </p>
+        <div class="clear"></div>
+      </div>
+    </div>
+    <div class="popup-button float-right">
+      <input type="button" class="button bg-secondary c-secondary  margin-right-small" value="@TextResources.Close" id="btnCloseTopic" onclick="closeAllLightBox()" />
+      <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Delete" id="btnDeleteTopic" onclick="deleteLibraryCatalogTopic();"/>
+    </div>
+  </div>
+  <div class="clear"></div>
+}
+

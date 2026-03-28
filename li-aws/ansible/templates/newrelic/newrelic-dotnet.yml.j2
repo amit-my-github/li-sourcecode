@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<!-- For more information, see: https://newrelic.com/docs/dotnet/dotnet-agent-configuration -->
+<configuration xmlns="urn:newrelic-config" agentEnabled="true" maxStackTraceLines="300">
+    <service licenseKey="{{ newrelic_license_key }}" />
+    <application>
+        <name>{{ aws_env | upper }} - {{ newrelic_dotnet_appname }}</name>
+    </application>
+    <distributedTracing enabled="true" excludeNewrelicHeader="false"/>
+    <instrumentation log="true">
+        <applications>
+{% for fe_service in fe_new_relic_services %}
+            <application name="{{ fe_service }}" />
+{% endfor %}
+        </applications>
+    </instrumentation>
+    <log level="info" />
+    <requestParameters enabled="true">
+        <ignore>credit_card</ignore>
+    </requestParameters>
+    <parameterGroups>
+        <identityParameters enabled="false">
+    <ignore>username</ignore>
+        </identityParameters>
+        <responseHeaderParameters enabled="true" />
+        <customParameters enabled="true" />
+    </parameterGroups>
+    <transactionTracer enabled="true" transactionThreshold="0.001" stackTraceThreshold="500" recordSql="raw" explainEnabled="true" explainThreshold="500" />
+    <slowSql enabled="true"/>
+    <crossApplicationTracer enabled="true" />
+    <errorCollector enabled="true">
+        <ignoreErrors>
+    <exception>System.IO.FileNotFoundException</exception>
+    <exception>System.Threading.ThreadAbortException</exception>
+    <exception>System.Messaging.MessageQueueException</exception>
+        </ignoreErrors>
+        <ignoreStatusCodes>
+    <code>401</code>
+    <code>404</code>
+        </ignoreStatusCodes>
+    </errorCollector>
+    <browserMonitoring autoInstrument="true" />
+</configuration>

@@ -1,0 +1,36 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.2">
+        <tagDatabase tag="pre-frontend-release-12.2.2"/>
+    </changeSet>
+	<changeSet id="remove-column-constraint-UserPreferences-IsShowLibraryCatalogWidgetOnPhp" author="kiranjeet.damana" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="IsShowLibraryCatalogWidgetOnPhp"/>
+        </preConditions>
+		<comment>LEGI-10025</comment>
+		<sql>
+            Exec usp_RemoveColumnConstraint 'UserPreferences','IsShowLibraryCatalogWidgetOnPhp';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="alter-column-IsShowLibraryCatalogWidgetOnPhp-table-UserPreferences" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+			<columnExists tableName="UserPreferences" columnName="IsShowLibraryCatalogWidgetOnPhp"/>
+        </preConditions>
+		<comment>LEGI-10025</comment>
+		<addDefaultValue tableName="UserPreferences" columnName="IsShowLibraryCatalogWidgetOnPhp" columnDataType="${bool}" defaultValueBoolean="false"/> 
+		<rollback/>
+    </changeSet>
+	<changeSet id="update-column-IsShowLibraryCatalogWidgetOnPhp-table-UserPreferences" author="kiranjeet.damana" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<columnExists tableName="UserPreferences" columnName="IsShowLibraryCatalogWidgetOnPhp"/>
+        </preConditions>
+		<comment>LEGI-10025</comment>
+        <sql>UPDATE UserPreferences SET IsShowLibraryCatalogWidgetOnPhp=0 WHERE IsShowLibraryCatalogWidgetOnPhp=1</sql>
+		<rollback />
+    </changeSet>
+</databaseChangeLog>

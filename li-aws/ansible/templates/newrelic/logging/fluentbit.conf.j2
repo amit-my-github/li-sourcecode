@@ -1,0 +1,26 @@
+# This block represents an individual input type
+# In this situation, we are tailing a single file with multiline log entries
+# Path_Key enables decorating the log messages with the source file name
+# ---- Note the value of Path_Key == the attribute name in NR1, it does not have to be 'On'
+# Key enables updating from the default 'log' to the NR1-friendly 'message'
+{% if fluentbit_log_files is defined %}
+{% for logfile in fluentbit_log_files %}
+[INPUT]
+  Name                tail
+  Path                {{ logfile.path }}
+  Path_Key            filePath
+  Key                 message
+  Tag                 {{ logfile.tag }}
+  Multiline           On
+  Parser_Firstline    {{ logfile.parser }}
+
+# This block identifies the Parser to use with the associated Tag from the [INPUT] block(s)
+[FILTER]
+  Name             parser
+  Match            {{ logfile.tag }}
+  Key_Name         message
+  Parser           {{ logfile.parser }}
+  Reserve_Data     On
+  Preserve_Key     On
+{% endfor %}
+{% endif %}

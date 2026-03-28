@@ -1,0 +1,114 @@
+﻿@using System.Globalization
+@using System.Web.Optimization
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.General
+@using LI.Web.Core.Resources
+@using LI.Web.ViewModel.PublicPage
+@model LI.Web.ViewModel.AppErrorViewModel
+@{
+    Layout = LayoutPath.Layout;
+}
+@section css
+{
+    @Styles.Render(CssBundleConfig.GoogleFontBundle)
+    @Styles.Render(CssBundleConfig.PublicPagesThemeBundle)
+}
+@section scripts
+{
+    <script>
+        var cultureCodeUrl = '@Url.Action("SetCultureCode", "Home")';
+    </script>
+    @Scripts.Render(ScriptBundleConfig.LanguageBundle)
+}
+<!--Header Start Here-->
+<header class="header box-sizing" id="header">
+    <div class="header-container box-sizing">
+        <div class="brand-logo">
+            <a href="@(SessionManager.UserId.HasValue ? Url.Action("Index", "PersonalHome", null) : Url.Action("Index", "Home", null))">
+                @if (SessionManager.UserId.HasValue && SessionManager.CompanyId.HasValue && Html.Action("IsCompanyLogoExist", "Logo", new { companyId = SessionManager.CompanyId, modifiedOn = SessionManager.ModifiedOn.HasValue ? SessionManager.ModifiedOn.Value.ToString(CultureInfo.InvariantCulture) : string.Empty, subSiteCode = SubSiteManager.GetSubSiteCode(), v = AppSettingManager.ContentVersion }).ToHtmlString() == "True")
+                {
+                    <img alt="" class="brand-logo-img" src="@(Url.Action("GetCompanyLogo", "Logo", new {companyId = SessionManager.CompanyId, modifiedOn = SessionManager.ModifiedOn.HasValue ? SessionManager.ModifiedOn.Value.ToString(CultureInfo.InvariantCulture) : string.Empty, subSiteCode = SubSiteManager.GetSubSiteCode(), v = AppSettingManager.ContentVersion}))" />
+                }
+                else
+                {
+                    <img src="~/Content/Themes/Red/Images/logo.svg" alt="" class="brand-logo-img">
+                }
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- Main Container Start Here -->
+<section id="wrapper" class="main-container message-container box-sizing">
+    <div class="inner-container box-sizing">
+        <div class="container box-sizing">
+            <div class="main-block">
+                <div class="text-container">
+                  <div id="action-message-bar-error" class="custom-msg-error msg-item-error error-padding font-family-openSans">
+                    <h2>@Model.MessageMain</h2>
+                    @if (Model.ShowHomepageLink)
+                    {
+                      <div class="info-bottom">@Html.Raw(TextResources.ErrorPageMessage.Replace(ResourcePlaceholderKey.Homepage, string.Format("<a href='{0}'>{1}</a>", Url.Action("Index", "Home", null), TextResources.ErrorPageSubMessageHomepage)))</div>
+                    }
+                    else
+                    {
+                      <div class="info-block">@Model.MessageSub</div>
+                    }
+                    <span class="info-block">@TextResources.HelpdeskMessage</span><br />
+                    <span>@TextResources.Timestamp: @CultureManager.GetLongDateTime(DateTime.Now)</span><br />
+                    <span>@TextResources.ErrorType: @(!string.IsNullOrWhiteSpace(Model.ErrorType) ? Model.ErrorType : string.Empty)@(!string.IsNullOrWhiteSpace(Model.ErrorSubtype) ? string.Concat(" - ", Model.ErrorSubtype) : string.Empty)</span><br />
+                    @if (!string.IsNullOrWhiteSpace(Model.ErrorId))
+                    {
+                      <span>@TextResources.ErrorId: @Model.ErrorId</span><br />
+                    }
+                    @if (Model.BrowserInformationViewModel != null)
+                    {
+                      @Html.Partial(PartialViewPath.BrowserInformation, Model.BrowserInformationViewModel)
+                    }
+                    @Html.Partial(PartialViewPath.GroupButton, new GroupButtonViewModel() { ButtonText = TextResources.ToHome, CallToActionUrl = "~" })
+                    <div class="clear"></div>
+                  </div>
+                    <div class="clear"></div>
+                </div>
+                <div class="clear"></div>
+            </div>
+        </div>
+    </div>
+    <div class="clear"></div>
+</section>
+@section footer
+{
+    <footer class="footer bg-dark-gray ptb-50 box-sizing font-family-openSans">
+      <div class="footer-container box-sizing">
+        @if (!@SessionManager.UserId.HasValue)
+        {
+            <div class="form-select float-l">
+               @if (BrowserManager.IsInternetExplorer)
+               {
+                 <label class="culturecode-IE">
+                   @Html.DropDownList("CultureCode", CommonFunction.GetLanguages(), new {onchange = "cultureCodeFunction();"})
+                 </label>
+               }
+               else
+               {
+                 <label>
+                   @Html.DropDownList("CultureCode", CommonFunction.GetLanguages(), new {onchange = "cultureCodeFunction();"})
+                 </label>
+               }
+            </div>
+        }
+        <div class="footer-widget mb-0 float-r box-sizing">
+          <span class="d-block text-tag text-uppercase"> @TextResources.HelpRequired</span>
+          @TextResources.ServiceAvailability
+          <div class="d-block">
+            <a href="tel:@TextResources.OrganizationTelephone.Replace(" ", "")">@TextResources.OrganizationTelephone</a>
+          </div>
+          <div class="d-block">
+            <a href="mailto:@AppSettingManager.OrganizationInfoEmailAddress">@AppSettingManager.OrganizationInfoEmailAddress</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+}

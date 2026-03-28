@@ -1,0 +1,45 @@
+---
+# BASE ADDRESS OF LI API
+api_base_address: "http://li-app-{{ build_env }}03.int.{{ aws_env }}:9100"
+# INSTALL NEWRELIC AGENTS
+install_newrelic_infra_agent: true
+# GIT CONFIG
+li_database_config_branch: master
+# DEPLOYMENT PARAMETERS
+fe_version: 1301
+fe_version_dir: LI-ACC
+# SHARED FILE LOCATION
+fe_shared_drive: "\\\\amznfsx8elwntvn.wkrainier.com\\share"
+# FE DOMAIN SETTINGS
+fe_domain: "legalintelligence.com"
+fe_web_domain: "www.{{ fe_domain }}"
+# USERS FOR MANAGING PROD WINDOWS SERVERS
+windows_users:
+  - {
+      name: "gaurav.khandekar",
+      rdp: "true",
+      groups: "Administrators",
+      password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/gaurav.khandekar/password', region=aws_region) }}",
+      state: "present",
+    }
+  - {
+      name: "ramesh.reddy",
+      rdp: "true",
+      groups: "Administrators",
+      password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/ramesh.reddy/password', region=aws_region) }}",
+      state: "present",
+    }
+  - {
+      name: "mahesh.shabad",
+      rdp: "true",
+      groups: "Administrators",
+      password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/mahesh.shabad/password', region=aws_region) }}",
+      state: "present",
+    }
+  - {
+      name: "andrea.costanzo",
+      rdp: "true",
+      groups: "Administrators",
+      password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/andrea.costanzo/password', region=aws_region) }}",
+      state: "present",
+    }

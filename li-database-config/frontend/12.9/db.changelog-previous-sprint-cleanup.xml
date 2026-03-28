@@ -1,0 +1,48 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-12.9">
+        <tagDatabase tag="pre-frontend-release-12.9-cleanup"/>
+    </changeSet>	
+	<changeSet id="remove-Contents-name-WijzigWachtwoord_Pilot_TopText-en" author="yesha.shah" dbms="mssql" context="frontend">	
+		<comment>LEGI-10251</comment>
+		<delete tableName="Contents">
+			<where>Name='WijzigWachtwoord_Pilot_TopText' AND CultureCode='en-US'</where>
+		</delete>
+		<rollback>
+			<insert tableName="Contents">
+				<column name="Name" value="WijzigWachtwoord_Pilot_TopText"/>
+				<column name="Content" value="Change password for trial user"/>
+				<column name="Description" value="Change password for trial user content"/>
+				<column name="SiteID" value="NULL"/>
+				<column name="CultureCode" value="en-US"/>
+			</insert>
+		</rollback>
+	</changeSet>
+	<changeSet id="remove-Contents-name-WijzigWachtwoord_Pilot_TopText-nl" author="yesha.shah" dbms="mssql" context="frontend">	
+		<comment>LEGI-10251</comment>
+		<delete tableName="Contents">
+			<where>Name='WijzigWachtwoord_Pilot_TopText' AND CultureCode='nl-NL'</where>
+		</delete>
+		<rollback>
+			<insert tableName="Contents">
+				<column name="Name" value="WijzigWachtwoord_Pilot_TopText"/>
+				<column name="Content" value="Wachtwoord wijzigen voor proef gebruiker"/>
+				<column name="Description" value="Contents displayed at change paasword for pilot user"/>
+				<column name="SiteID" value="NULL"/>
+				<column name="CultureCode" value="nl-NL"/>
+			</insert>
+		</rollback>
+	</changeSet>
+	<changeSet id="drop-table-AwarenessSentHistory" author="jainik.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="AwarenessSentHistory"/>
+        </preConditions>
+        <comment>LEGI-10222</comment>
+		<dropTable tableName="AwarenessSentHistory"/>
+        <rollback/>
+    </changeSet>
+</databaseChangeLog>

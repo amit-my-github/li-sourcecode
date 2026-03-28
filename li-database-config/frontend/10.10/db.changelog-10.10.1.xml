@@ -1,0 +1,74 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.10">
+        <tagDatabase tag="pre-frontend-release-10.10.1"/>
+    </changeSet>    
+	<changeSet id="create-table-HelpCenterTopic" author="jaimin.patel" context="frontend">
+        <comment>LEGI-8465</comment>
+        <createTable tableName="HelpCenterTopic">
+		    <column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_HelpCenterTopic"/>
+            </column>
+			<column name="Title" type="varchar(300)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Description" type="${longvarchar}"/>
+			<column name="Icon" type="${longvarchar}"/>
+			<column name="SortingPriority" type="${int}" valueNumeric="0">
+				<constraints nullable="false"/>
+			</column>
+			<column name="IsEnabled" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+    </changeSet>
+	<changeSet id="create-table-HelpCenterSubtopic" author="jaimin.patel" context="frontend">
+        <comment>LEGI-8465</comment>
+        <createTable tableName="HelpCenterSubtopic">
+		    <column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_HelpCenterSubtopic"/>
+            </column>
+			<column name="TopicId" type="${id}">
+				<constraints nullable="false" foreignKeyName="FK_HelpCenterSubtopic_HelpCenterTopic" references="HelpCenterTopic(Id)"/>
+			</column>
+			<column name="Title" type="varchar(300)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Description" type="${longvarchar}"/>
+			<column name="Icon" type="${longvarchar}"/>
+			<column name="SortingPriority" type="${int}" valueNumeric="0">
+				<constraints nullable="false"/>
+			</column>
+			<column name="IsEnabled" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+    </changeSet>
+	<changeSet id="create-table-HelpCenterStep" author="jaimin.patel" context="frontend">
+        <comment>LEGI-8465</comment>
+        <createTable tableName="HelpCenterStep">
+		    <column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_HelpCenterStep"/>
+            </column>
+			<column name="SubtopicId" type="${id}">
+				<constraints nullable="false" foreignKeyName="FK_HelpCenterStep_HelpCenterSubtopic" references="HelpCenterSubtopic(Id)"/>
+			</column>
+			<column name="Description" type="${longvarchar}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="StepImage" type="${blob}"/>
+			<column name="StepImageContentType" type="varchar(200)"/>
+			<column name="SortingPriority" type="${int}" valueNumeric="0">
+				<constraints nullable="false"/>
+			</column>
+			<column name="IsEnabled" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+</databaseChangeLog>

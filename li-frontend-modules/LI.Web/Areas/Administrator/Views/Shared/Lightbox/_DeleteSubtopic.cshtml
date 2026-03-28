@@ -1,0 +1,38 @@
+﻿@model LI.Web.Areas.Administrator.ViewModel.HelpCenterSubtopicsDetailsViewModel
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+
+@using (Html.BeginForm("Delete", "Subtopics", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader("Delete Subtopics", "popup-icon-delete")
+  <div class="popup-data">
+    <div>
+      <div class="popup-row-border">
+        @(Model.StepsCount == 0 ? TextResources.HelpCenterSubtopicDelete : TextResources.HelpCenterSubtopicUnableDelete)
+      </div>
+    </div>
+    <div class="popup-data-content">
+      @Html.AntiForgeryToken()
+      <div class="popup-row-border">
+        <p class="font12">
+          @Model.Description
+          @Html.HiddenFor(model => model.SubtopicId)
+        </p>
+        <div class="clear"></div>
+      </div>
+    </div>
+    @if (@Model.StepsCount > 0)
+    {
+      <div class="popup-button float-right">
+        <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Cancel" id="btnCancel" onclick=javascript:closeAllLightBox(); />
+      </div>
+    }
+    else
+    {
+      <div class="popup-button float-right">
+        <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Delete" id="btnDeleteTopic" onclick="deleteSubtopic();" />
+      </div>
+    }
+  </div>
+  <div class="clear"></div>
+}

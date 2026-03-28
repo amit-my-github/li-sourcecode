@@ -1,0 +1,730 @@
+﻿@using LI.Core.Common.Constants.Report
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using System.Web.Optimization
+@model LI.Web.Areas.Administrator.ViewModel.Reports.NpsReportViewModel
+
+@{
+	Layout = LayoutPath.LayoutAdministrator;
+}
+
+@Styles.Render(CssBundleConfig.Select2Bundle)
+
+@section scripts
+{
+	@Scripts.Render(ScriptBundleConfig.HighChartStockBundle)
+	@Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+	@Scripts.Render(ScriptBundleConfig.AutoCompleteBundle)
+	@Scripts.Render(ScriptBundleConfig.NpsReportViewModelBundle)
+	@Scripts.Render(ScriptBundleConfig.PagingBundle)
+	@Scripts.Render(ScriptBundleConfig.LightBoxBundle)
+	@Scripts.Render(ScriptBundleConfig.Select2Bundle)
+	@Scripts.Render(ScriptBundleConfig.NumeralBundle)
+	@Scripts.Render(ScriptBundleConfig.PrintBundle)
+	@Scripts.Render(ScriptBundleConfig.ReportExportScheduleViewModelBundle)
+	<script type="text/javascript">
+		var allPlaceholderText = '@TextResources.All';
+		var nonePlaceholderText = '@TextResources.None';
+		var reportBackToOverviewUrl = "@Url.Action("Index", "LIAdminReport")";
+		$(document).ready(function () {
+			$('body').addClass('reports-gray-bg');
+			$("#top-navigation .reports").parent().addClass("active");
+			datePickerBinding();
+			window.multipleSelectOfNpsResponsesCompanyElement = $("#select-multiple-nps-responses-company-ids");
+			window.multipleSelectOfNpsResponsesCompanyElement.select2({ placeholder: allPlaceholderText });
+			window.multipleSelectOfNpsResponsesCustomerSegmentElement = $("#select-multiple-nps-responses-customer-segment-ids");
+			window.multipleSelectOfNpsResponsesCustomerSegmentElement.select2({ placeholder: allPlaceholderText });
+			window.multipleSelectOfNpsResponsesCustomerSubsegmentElement = $("#select-multiple-nps-responses-customer-sub-segment-ids");
+			window.multipleSelectOfNpsResponsesCustomerSubsegmentElement.select2({ placeholder: allPlaceholderText });
+			window.multipleSelectOfNpsScoreCompanyElement = $("#select-multiple-nps-score-company-ids");
+			window.multipleSelectOfNpsScoreCompanyElement.select2({ placeholder: allPlaceholderText });
+			window.multipleSelectOfNpsScoreCustomerSegmentElement = $("#select-multiple-nps-score-customer-segment-ids");
+			window.multipleSelectOfNpsScoreCustomerSegmentElement.select2({ placeholder: allPlaceholderText });
+			window.multipleSelectOfNpsScoreCustomerSubsegmentElement = $("#select-multiple-nps-score-customer-sub-segment-ids");
+			window.multipleSelectOfNpsScoreCustomerSubsegmentElement.select2({ placeholder: allPlaceholderText });
+			window.multipleSelectOfNpsMonthlyDataCompanyElement = $("#select-multiple-nps-monthly-data-company-ids");
+			window.multipleSelectOfNpsMonthlyDataCompanyElement.select2({ placeholder: allPlaceholderText });
+			window.multipleSelectOfNpsMonthlyDataCustomerSegmentElement = $("#select-multiple-nps-monthly-data-customer-segment-ids");
+			window.multipleSelectOfNpsMonthlyDataCustomerSegmentElement.select2({ placeholder: allPlaceholderText });
+			window.multipleSelectOfNpsMonthlyDataCustomerSubsegmentElement = $("#select-multiple-nps-monthly-data-customer-sub-segment-ids");
+			window.multipleSelectOfNpsMonthlyDataCustomerSubsegmentElement.select2({ placeholder: allPlaceholderText });
+			reportType.CurrentPeriod = "@SearchReportGroup.CurrentPeriod";
+			reportType.PreviousYear = "@SearchReportGroup.PreviousYear";
+			reportTitle.CurrentPeriod = "@Html.Raw(TextResources.CurrentPeriod)";
+			reportTitle.PreviousYear = "@Html.Raw(TextResources.PreviousPeriod)";
+			window.emptyDateMessage = "@TextResources.ReportBlankDateMessage";
+			window.noDataFoundForReport = "@Html.Raw(TextResources.AdminReportNotFoundMessage)";
+			window.invalidDateMessage = '@TextResources.ReportDateNotValidMessage';
+			window.invalidStartAndEndDatePeriod = '@Html.Raw(@TextResources.ReportDateDifferenceMessage)';
+			window.maxDaysForReporting = '@ConfigurationParameter.MaxDaysForReportExport';
+			window.maximumDateMessage = '@Html.Raw(TextResources.SearchReportMaximumDateMessage)';
+			window.invalidReportPeriodSelectMessage = "@Html.Raw(TextResources.InvalidReportPeriodSelectMessage)";
+			window.npsScoreChartHeaderText = '@TextResources.NpsScore';
+			window.sendEmailMessage = "@Html.Raw(TextResources.ReportExportRequestSuccess)";
+			window.incorrectDateErrorMessage = "@Html.Raw(TextResources.IncorrectDateErrorMessage)";
+			window.sendNpsScoreReportDataUrl = "@Url.Action("SendNpsScoreReportData", "NpsReport")";
+			window.getNpsScoreReportDataUrl = "@Url.Action("GetNpsScoreReportData", "NpsReport")";
+			window.Year = "@LI.Core.Common.Constants.ReportPeriod.Year";
+			window.getNpsDriverReportDataUrl = "@Url.Action("GetNpsDriversChart", "NpsReport")";
+			window.multipleSelectNpsDriverCompany = $("#nps-driver-company-id");
+			$(window.multipleSelectNpsDriverCompany).select2({ placeholder: allPlaceholderText });
+			window.multipleSelectNpsDriverCustomerSegment = $("#nps-driver-customer-segment-id");
+			$(window.multipleSelectNpsDriverCustomerSegment).select2({ placeholder: allPlaceholderText });
+			window.multipleSelectNpsDriverCustomerSubsegment = $("#nps-driver-customer-sub-segment-id");
+			$(window.multipleSelectNpsDriverCustomerSubsegment).select2({ placeholder: allPlaceholderText });
+			window.npsDriverChartHeaderText = '@TextResources.NpsDriverReportHeader';
+			window.npsReportExportUrl = "@Url.Action("NpsReportExport", "NpsReport")";
+			window.getNpsMonthlyReportDataUrl = "@Url.Action("GetNpsMonthlyReportData", "NpsReport")";
+			window.npsScoreReport = "@NpsReportType.NpsScore";
+			window.npsMonthlyDataReport = "@NpsReportType.NpsMonthlyData";
+			window.npsDriverReport = "@NpsReportType.NpsDrivers";
+			window.tooltipText = '@TextResources.Count';
+			window.multipleSelectNpsUsageTypeCompany = $("#nps-usage-type-company-id");
+			$(window.multipleSelectNpsUsageTypeCompany).select2({ placeholder: allPlaceholderText });
+			window.multipleSelectNpsUsageTypeCustomerSegment = $("#nps-usage-type-customer-segment-id");
+			$(window.multipleSelectNpsUsageTypeCustomerSegment).select2({ placeholder: allPlaceholderText });
+			window.multipleSelectNpsUsageTypeCustomerSubsegment = $("#nps-usage-type-customer-sub-segment-id");
+			$(window.multipleSelectNpsUsageTypeCustomerSubsegment).select2({ placeholder: allPlaceholderText });
+			window.npsUsageTypeReport = "@NpsReportType.NpsUsageType";
+			window.getNpsUsageTypeReportDataUrl = "@Url.Action("GetNpsUsageTypeChart", "NpsReport")";
+			window.npsUsageTypeChartHeader = '@TextResources.NpsUsageTypeReportHeader';
+			reportTitle.First = "@Html.Raw(TextResources.NpsUsageTypeFirst)";
+			reportTitle.Intermediate = "@Html.Raw(TextResources.NpsUsageTypeIntermediate)";
+			reportTitle.Mature = "@Html.Raw(TextResources.NpsUsageTypeMature)";
+			window.npsReponseReport = "@NpsReportType.NpsResponses";
+			window.getNpsResponsesReportDataUrl = "@Url.Action("GetNpsResponsesReportData", "NpsReport")";
+			window.getNpsResponseUserDetailsUrl = "@Url.Action("GetNpsResponseUserDetails", "NpsReport")";
+			window.increaseCharMaxLengthBy = parseInt('@ConfigurationParameter.IncreaseCharMaxLengthBy');
+			window.getReportSchedulesUrl = "@Url.Action("GetExportSchedules", "NpsReport")";
+			window.saveReportExportScheduleUrl = "@Url.Action("SaveReportExportSchedule", "NpsReport")";
+			window.loadSaveExportScheduleUrl = "@Url.Action("LoadSaveExportSchedule", "ReportExportSchedule")";
+		});
+	</script>
+}
+
+@using (Html.BeginForm())
+{
+	<div id="actionMessages">
+		@Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+		@Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+	</div>
+	@Html.CustomAntiForgeryToken()
+	<section id="admin-reports" class="content reports-gray-bg">
+		<section class="page-info-center" data-section="content-section">
+			<div class="reports-page-content">
+				<h1 class="reports-page-title">@TextResources.NpsDashboardHeader</h1>
+				<span>@TextResources.NpsReportTitle </span>
+			</div>
+		</section>
+		<section class="page-info-center reports-content-section" data-section="content-section">
+			<div id="nps-score-filters" class="content-row">
+				<p>
+					<a href="javascript:window.location=reportBackToOverviewUrl" class="page-back-link">
+						<span class="ic-arrow-left arrow-left"></span>
+						<span class="report-margin-left">@TextResources.ReportBackToOverview</span>
+					</a>
+				</p>
+				<div class="reports-content reports-title">
+					<h2>@TextResources.NpsScore</h2>
+				</div>
+				<div class="reports-content">
+					<div class="reports-common-row">
+						<div class="common-form-row">
+							<div class="half-width">
+								<span>@Html.LabelFor(model => model.StartDate)</span>
+								@Html.TextBox("start-date", Model.StartDate, new { @class = "textbox reports-date" })
+							</div>
+							<div class="half-width">
+								<span>@Html.LabelFor(model => model.EndDate)</span>
+								@Html.TextBox("end-date", Model.EndDate, new { @class = "textbox reports-date" })
+							</div>
+						</div>
+						<div class="common-form-row">
+							<div class="half-width">
+								<span class="form-caption">@Html.LabelFor(model => model.ReportPeriod)</span>
+								<div class="form-select">
+									<label>
+										@Html.DropDownList("report-period", new SelectList(Model.ReportPeriods, "Value", "Text", Model.ReportPeriod))
+										@Html.HiddenFor(model => model.ReportPeriod)
+									</label>
+								</div>
+							</div>
+						</div>
+						<div class="reports-form-data-row">
+							<label class="reports-form-caption-select2">@TextResources.Customer</label>
+							<div class="form-select full-length">
+								<label>
+									@Html.DropDownList("select-multiple-nps-score-company-ids", new SelectList(Model.Companies, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onNpsScoreCompanyChange()" })
+								</label>
+							</div>
+							<div class="clear"></div>
+						</div>
+						<div class="reports-form-data-row">
+							<label class="reports-form-caption-select2">@TextResources.CustomerSegment</label>
+							<div class="form-select full-length">
+								<label>
+									@Html.DropDownList("select-multiple-nps-score-customer-segment-ids", new SelectList(Model.CustomerSegmentUnits, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onNpsScoreCustomerSegmentChange()" })
+								</label>
+							</div>
+							<div class="clear"></div>
+						</div>
+						<div class="reports-form-data-row">
+							<label class="reports-form-caption-select2">@TextResources.CustomerSubsegment</label>
+							<div class="form-select full-length">
+								<label>
+									@Html.DropDownList("select-multiple-nps-score-customer-sub-segment-ids", new SelectList(Model.CustomerSegments, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onNpsScoreCustomerSubSegmentChange()" })
+								</label>
+							</div>
+							<div class="clear"></div>
+						</div>
+					</div>
+					<div class="reports-common-row">
+						<div class="common-form-row">
+							<div class="report-type">
+								<p class="checkboxradio">
+									<input type="radio" name="report-option" id="nps-score-current-period" checked="checked" value="@SearchReportGroup.CurrentPeriod" />
+									<label for="nps-score-current-period">@TextResources.SearchTextFilterCurrentPeriodOption</label>
+								</p>
+								<p class="clear"></p>
+								<p class="checkboxradio">
+									<input type="radio" name="report-option" id="nps-score-compare-with-previous-year" value="@SearchReportGroup.PreviousYear" />
+									<label for="nps-score-compare-with-previous-year">@TextResources.SearchTextFilterPreviousYearOption</label>
+								</p>
+								<p class="clear"></p>
+							</div>
+						</div>
+						<div class="common-form-row">
+							<div class="report-action-button-panel">
+								<div class="generate-report">
+									<input type="button" class="button bg-secondary c-secondary" onclick="showNpsScoreReport()" value="@TextResources.Show" aria-invalid="false">
+								</div>
+								<div class="float-right">
+									<input type="button" id="print-nps-score-filter" class="button bg-secondary c-secondary reports-button-disabled" onclick="doNpsScoreReportPrint();" value="@TextResources.Print">&nbsp;&nbsp;
+									<input type="button" class="button bg-secondary c-secondary" onclick="openSaveReportSchedule('@NpsReportType.NpsScore', '@LI.Core.Security.DataValidator.GetHash(NpsReportType.NpsScore)');" value="@TextResources.ConfigureReportExportText">&nbsp;&nbsp;
+									<input type="button" id="email-nps-score-filter" class="button bg-secondary c-secondary" onclick="sendNpsReport(this)" report-container="@NpsReportType.NpsScore" report-name="@NpsReportType.NpsScore" value="@TextResources.EmailExport">
+								</div>
+								<div class="clear"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- ko if:actionMessage != "" && actionMessage().length > 0 -->
+				<div>
+					<div id="error-nps-score" class="message-bar" data-bind="visible: isDisplayNpsScoreMessage" style="display: none">
+						<div class="message-bar">
+							<img id="error-nps-score-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="warning-image" />
+							<span id="error-nps-score-action-message" class="message-font" data-bind="text:actionMessage"></span>
+						</div>
+					</div>
+				</div>
+				<!-- /ko -->
+				<div class="clear"></div>
+			</div>
+		</section>
+		<!-- ko if:showNpsScoreReport()-->
+		<div id="nps-score-chart-parent">
+			<div id="nps-score-chart-child" class="reports-chart">
+				<div id="nps-score-chart-containers"></div>
+			</div>
+			<div class="clear"></div>
+		</div>
+		<!-- /ko -->
+		<div class="clear"></div>
+		<span class="data-loading"></span>
+		<section class="page-info-center reports-content-section" data-section="content-section">
+			<div id="nps-score-filters" class="content-row">
+				<div class="reports-content reports-title">
+					<h2>@TextResources.NpsMonthlyData</h2>
+				</div>
+				<div class="reports-content">
+					<div class="reports-common-row">
+						<div class="reports-form-data-row">
+							<label class="reports-form-caption-select2">@TextResources.Customer</label>
+							<div class="form-select full-length">
+								<label>
+									@Html.DropDownList("select-multiple-nps-monthly-data-company-ids", new SelectList(Model.Companies, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onNpsMonthlyDataCompanyChange()" })
+								</label>
+							</div>
+							<div class="clear"></div>
+						</div>
+						<div class="reports-form-data-row">
+							<label class="reports-form-caption-select2">@TextResources.CustomerSegment</label>
+							<div class="form-select full-length">
+								<label>
+									@Html.DropDownList("select-multiple-nps-monthly-data-customer-segment-ids", new SelectList(Model.CustomerSegmentUnits, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onNpsMonthlyDataCustomerSegmentChange()" })
+								</label>
+							</div>
+							<div class="clear"></div>
+						</div>
+						<div class="reports-form-data-row">
+							<label class="reports-form-caption-select2">@TextResources.CustomerSubsegment</label>
+							<div class="form-select full-length">
+								<label>
+									@Html.DropDownList("select-multiple-nps-monthly-data-customer-sub-segment-ids", new SelectList(Model.CustomerSegments, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onNpsMonthlyDataCustomerSubSegmentChange()" })
+								</label>
+							</div>
+							<div class="clear"></div>
+						</div>
+						<div class="common-form-row">
+							<div class="half-width">
+								<span class="form-caption">@Html.LabelFor(model => model.ReportYear)</span>
+								<div class="form-select">
+									<label>
+										@Html.DropDownList("report-year", new SelectList(Model.Years, "Value", "Text", Model.ReportYear))
+										@Html.HiddenFor(model => model.ReportYear)
+									</label>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="reports-common-row">
+						<div class="common-form-row">
+							<div class="report-action-button-panel">
+								<div class="generate-report">
+									<input type="button" class="button bg-secondary c-secondary" onclick="showNpsMonthlyDataReport()" value="@TextResources.Show" aria-invalid="false">
+								</div>
+								<div class="float-right">
+									<input type="button" id="print-nps-monthly-data-filter" class="button bg-secondary c-secondary reports-button-disabled" onclick="doNpsMonthlyDataReportPrint();" value="@TextResources.Print">&nbsp;&nbsp;
+									<input type="button" class="button bg-secondary c-secondary" onclick="openSaveReportSchedule('@NpsReportType.NpsMonthlyData', '@LI.Core.Security.DataValidator.GetHash(NpsReportType.NpsMonthlyData)');" value="@TextResources.ConfigureReportExportText">&nbsp;&nbsp;
+									<input type="button" id="email-nps-monthly-data-filter" class="button bg-secondary c-secondary" onclick="sendNpsReport(this)" report-container="@NpsReportType.NpsMonthlyData" report-name="@NpsReportType.NpsMonthlyData" value="@TextResources.EmailExport">
+								</div>
+								<div class="clear"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- ko if:actionMessageForMonthlyData != "" && actionMessageForMonthlyData().length > 0 -->
+				<div>
+					<div id="error-nps-monthly-data" class="message-bar" data-bind="visible: isDisplayNpsMonthlyDataMessage" style="display: none">
+						<div class="message-bar">
+							<img id="error-nps-monthly-data-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="warning-image" />
+							<span id="error-nps-monthly-data-action-message" class="message-font" data-bind="text:actionMessageForMonthlyData"></span>
+						</div>
+					</div>
+				</div>
+				<!-- /ko -->
+				<div class="clear"></div>
+			</div>
+		</section>
+		<div id="nps-monthly-data" class="page-info-center content-row reports-content-section reports-content" style="display: none;">
+			<div class="reports-common-row">
+				<div class="admin-list-table">
+					<!--ko if: $root.monthlyReportData() != null && $root.monthlyReportData().length > 0 -->
+					<table class="table-normal">
+						<thead>
+							<tr>
+								<th>@TextResources.NpsMonthlyDataReportTableHeaderMonth</th>
+								<th class="text-align-right">@TextResources.NpsMonthlyDataReportTableHeaderNps</th>
+								<th class="text-align-right">@TextResources.NpsMonthlyDataReportTableHeaderImpressions</th>
+								<th class="text-align-right">@TextResources.NpsMonthlyDataReportTableHeaderResponses</th>
+								<th class="text-align-right">@TextResources.NpsMonthlyDataReportTableHeaderPromoters</th>
+								<th class="text-align-right">@TextResources.NpsMonthlyDataReportTableHeaderPassives</th>
+								<th class="text-align-right">@TextResources.NpsMonthlyDataReportTableHeaderDetractors</th>
+								<th class="text-align-right">@TextResources.NpsMonthlyDataReportTableHeaderFirstUsers</th>
+								<th class="text-align-right">@TextResources.NpsMonthlyDataReportTableHeaderIntermediateUsers</th>
+								<th class="text-align-right">@TextResources.NpsMonthlyDataReportTableHeaderMaturedUsers</th>
+							</tr>
+						</thead>
+						<tbody data-bind="foreach: $root.monthlyReportData">
+							<tr>
+								<td data-label="Month"><span data-bind="text: Month"></span></td>
+								<td data-label="NPS" class="text-align-right"><span data-bind="text: Score"></span></td>
+								<td data-label="Impressions" class="text-align-right"><span data-bind="text: Impressions"></span></td>
+								<td data-label="Responses" class="text-align-right"><span data-bind="text: Responses"></span></td>
+								<td data-label="Promoters" class="text-align-right"><span data-bind="text: Promoters"></span></td>
+								<td data-label="Passives" class="text-align-right"><span data-bind="text: Passives"></span></td>
+								<td data-label="Detractors" class="text-align-right"><span data-bind="text: Detractors"></span></td>
+								<td data-label="FirstUsers" class="text-align-right"><span data-bind="text: FirstUsers"></span></td>
+								<td data-label="IntermediateUsers" class="text-align-right"><span data-bind="text: IntermediateUsers"></span></td>
+								<td data-label="MatureUsers" class="text-align-right"><span data-bind="text: MatureUsers"></span></td>
+							</tr>
+						</tbody>
+					</table>
+					<!-- /ko -->
+				</div>
+				<div class="clear"></div>
+			</div>
+			<div class="clear"></div>
+		</div>
+		<div class="clear"></div>
+		<span class="data-loading"></span>
+		<section class="page-info-center reports-content-section" data-section="content-section">
+			<div id="nps-driver-filters" class="content-row">
+				<div class="reports-content reports-title">
+					<h2>@TextResources.NpsDriverReportHeader</h2>
+				</div>
+				<div class="reports-content">
+					<div class="reports-common-row">
+						<div class="common-form-row">
+							<div class="half-width">
+								<span>@Html.LabelFor(model => model.StartDate)</span>
+								@Html.TextBox("nps-driver-start-date", Model.StartDate, new { @class = "textbox reports-date" })
+							</div>
+							<div class="half-width">
+								<span>@Html.LabelFor(model => model.EndDate)</span>
+								@Html.TextBox("nps-driver-end-date", Model.EndDate, new { @class = "textbox reports-date" })
+							</div>
+						</div>
+						<div class="reports-form-data-row">
+							<label class="reports-form-caption-select2">@TextResources.Customer</label>
+							<div class="form-select full-length">
+								<label>
+									@Html.DropDownList("nps-driver-company-id", new SelectList(Model.Companies, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onNpsDriverCompanyChange()" })
+								</label>
+							</div>
+							<div class="clear"></div>
+						</div>
+						<div class="reports-form-data-row">
+							<label class="reports-form-caption-select2">@TextResources.CustomerSegment</label>
+							<div class="form-select full-length">
+								<label>
+									@Html.DropDownList("nps-driver-customer-segment-id", new SelectList(Model.CustomerSegmentUnits, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onNpsDriverCustomerSegmentChange()" })
+								</label>
+							</div>
+							<div class="clear"></div>
+						</div>
+						<div class="reports-form-data-row">
+							<label class="reports-form-caption-select2">@TextResources.CustomerSubsegment</label>
+							<div class="form-select full-length">
+								<label>
+									@Html.DropDownList("nps-driver-customer-sub-segment-id", new SelectList(Model.CustomerSegments, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onNpsDriverCustomerSubSegmentChange()" })
+								</label>
+							</div>
+							<div class="clear"></div>
+						</div>
+						<div class="common-form-row">
+							<div class="half-width">
+								<span class="form-caption">@Html.LabelFor(model => model.UsageType)</span>
+								<div class="form-select">
+									<label>
+										@Html.DropDownList("nps-driver-report-usage-type", new SelectList(ReportsHelper.GetNpsUsageTypes(false), "Value", "Text", Model.UsageType))
+									</label>
+								</div>
+							</div>
+							<div class="half-width">
+								<span class="form-caption">@Html.LabelFor(model => model.UserType)</span>
+								<div class="form-select">
+									<label>
+										@Html.DropDownList("nps-driver-report-user-type", new SelectList(ReportsHelper.GetNpsUserTypes(false), "Value", "Text", Model.UserType))
+										@Html.HiddenFor(model => model.UserType)
+									</label>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="reports-common-row">
+						<div class="common-form-row">
+							<div class="report-action-button-panel">
+								<div class="generate-report">
+									<input type="button" class="button bg-secondary c-secondary" onclick="showNpsDriversReport()" value="@TextResources.Show" aria-invalid="false">
+								</div>
+								<div class="float-right">
+									<input type="button" id="print-nps-drivers-chart" class="button bg-secondary c-secondary reports-button-disabled" onclick="doNpsDriverReportPrint();" value="@TextResources.Print">&nbsp;&nbsp;
+									<input type="button" id="email-nps-drivers-chart" class="button bg-secondary c-secondary" onclick="sendNpsReport(this)" report-container="@NpsReportType.NpsDrivers" report-name="@NpsReportType.NpsDrivers" value="@TextResources.EmailExport">
+								</div>
+								<div class="clear"></div>
+							</div>
+						</div>
+					</div>
+					<div class="reports-common-row">
+						<div class="common-form-row">
+							<div class="report-action-button-panel">
+								<div class="float-right">
+									<label>@TextResources.Note:@TextResources.NpsDriverExportMessage</label>
+								</div>
+								<div class="clear"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- ko if:actionMessageForNpsDrivers != "" && actionMessageForNpsDrivers().length > 0 -->
+				<div>
+					<div id="error-nps-driver" class="message-bar" data-bind="visible: isDisplayNpsDriverMessage" style="display: none">
+						<div class="message-bar">
+							<img id="error-nps-driver-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="warning-image" />
+							<span id="error-nps-driver-action-message" class="message-font" data-bind="text:actionMessageForNpsDrivers"></span>
+						</div>
+					</div>
+				</div>
+				<!-- /ko -->
+				<div class="clear"></div>
+			</div>
+		</section>
+		<!-- ko if:showNpsDriversReport()-->
+		<div id="nps-driver-chart-parent">
+			<div id="nps-driver-chart-child" class="reports-chart">
+				<div id="nps-driver-chart-containers"></div>
+			</div>
+			<div class="clear"></div>
+		</div>
+		<!-- /ko -->
+		<div class="clear"></div>
+		<section class="page-info-center reports-content-section" data-section="content-section">
+			<div id="nps-responses-filters" class="content-row">
+				<div class="reports-content reports-title">
+					<h2>@TextResources.NpsResponses</h2>
+				</div>
+				<div class="reports-content">
+					<div class="reports-common-row">
+						<div class="common-form-row">
+							<div class="half-width">
+								<span>@Html.LabelFor(model => model.StartDate)</span>
+								@Html.TextBox("nps-responses-start-date", Model.StartDate, new { @class = "textbox reports-date" })
+							</div>
+							<div class="half-width">
+								<span>@Html.LabelFor(model => model.EndDate)</span>
+								@Html.TextBox("nps-responses-end-date", Model.EndDate, new { @class = "textbox reports-date" })
+							</div>
+						</div>
+						<div class="reports-form-data-row">
+							<label class="reports-form-caption-select2">@TextResources.Customer</label>
+							<div class="form-select full-length">
+								<label>
+									@Html.DropDownList("select-multiple-nps-responses-company-ids", new SelectList(Model.Companies, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onNpsResponsesCompanyChange()" })
+								</label>
+							</div>
+							<div class="clear"></div>
+						</div>
+						<div class="reports-form-data-row">
+							<label class="reports-form-caption-select2">@TextResources.CustomerSegment</label>
+							<div class="form-select full-length">
+								<label>
+									@Html.DropDownList("select-multiple-nps-responses-customer-segment-ids", new SelectList(Model.CustomerSegmentUnits, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onNpsResponsesCustomerSegmentChange()" })
+								</label>
+							</div>
+							<div class="clear"></div>
+						</div>
+						<div class="reports-form-data-row">
+							<label class="reports-form-caption-select2">@TextResources.CustomerSubsegment</label>
+							<div class="form-select full-length">
+								<label>
+									@Html.DropDownList("select-multiple-nps-responses-customer-sub-segment-ids", new SelectList(Model.CustomerSegments, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onNpsResponsesCustomerSubSegmentChange()" })
+								</label>
+							</div>
+							<div class="clear"></div>
+						</div>
+					</div>
+					<div class="reports-common-row">
+						<div class="common-form-row">
+							<div class="half-width">
+								<span class="form-caption">@Html.LabelFor(model => model.UsageType)</span>
+								<div class="form-select">
+									<label>
+										@Html.DropDownList("nps-responses-report-usage-type", new SelectList(ReportsHelper.GetNpsUsageTypes(true), "Value", "Text", Model.UsageType))
+										@Html.HiddenFor(model => model.UsageType)
+									</label>
+								</div>
+							</div>
+							<div class="half-width">
+								<span class="form-caption">@Html.LabelFor(model => model.UserType)</span>
+								<div class="form-select">
+									<label>
+										@Html.DropDownList("nps-responses-report-user-type", new SelectList(ReportsHelper.GetNpsUserTypes(true), "Value", "Text", Model.UserType))
+										@Html.HiddenFor(model => model.UserType)
+									</label>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="reports-common-row">
+						<div class="common-form-row">
+							<div class="report-action-button-panel">
+								<div class="generate-report">
+									<input type="button" class="button bg-secondary c-secondary" onclick="showNpsResponsesReport()" value="@TextResources.Show" aria-invalid="false">
+								</div>
+								<div class="float-right">
+									<input type="button" id="print-nps-responses-filter" class="button bg-secondary c-secondary reports-button-disabled" onclick="doNpsResponsesReportPrint();" value="@TextResources.Print">&nbsp;&nbsp;
+									<input type="button" id="email-nps-responses-filter" class="button bg-secondary c-secondary" onclick="sendNpsReport(this)" report-container="@NpsReportType.NpsResponses" report-name="@NpsReportType.NpsResponses" value="@TextResources.EmailExport">
+								</div>
+								<div class="clear"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- ko if:actionMessageForNpsResponses != "" && actionMessageForNpsResponses().length > 0 -->
+				<div>
+					<div id="error-nps-responses" class="message-bar" data-bind="visible: isDisplayNpsResponsesMessage" style="display: none">
+						<div class="message-bar">
+							<img id="error-nps-responses-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="warning-image" />
+							<span id="error-nps-responses-action-message" class="message-font" data-bind="text:actionMessageForNpsResponses"></span>
+						</div>
+					</div>
+				</div>
+				<!-- /ko -->
+				<div class="clear"></div>
+			</div>
+		</section>
+		<div id="nps-responses-report-data" class="data-info-center content-row reports-content-section report-data-content" style="display: none;">
+			<div class="reports-common-row">
+				<div class="admin-list-table nps-responses-table-width">
+					<!--ko if: $root.npsResponseDetails() != null && $root.npsResponseDetails().length > 0 -->
+					<table class="table-normal">
+						<thead>
+							<tr>
+								<th>@TextResources.Date</th>
+								<th>@TextResources.CompanyName</th>
+								<th>@TextResources.User</th>
+								<th>@TextResources.NpsDashboardHeader</th>
+								<th>@TextResources.Comments</th>
+								<th>@TextResources.NpsDriverReportHeader</th>
+								<th>@TextResources.Contact</th>
+								<th>@TextResources.Remarks</th>
+								<th>@TextResources.NpsUsageType</th>
+								<th>@TextResources.UserInfo</th>
+							</tr>
+						</thead>
+						<tbody data-bind="foreach: $root.npsResponseDetails">
+							<tr>
+								<td data-label="Date"><span data-bind="text: CampaignDate"></span></td>
+								<td data-label="CompanyName"><span data-bind="text: CompanyName"></span></td>
+								<td data-label="UserName"><span data-bind="text: UserName"></span></td>
+								<td data-label="Score"><span data-bind="text: Score"></span></td>
+								<td class="nps-tooltip nps-reponses-data-comment" data-label="Comments">
+									<p data-bind="attr: { id: 'cmt_' + $index() }, html: $parent.getDisplayText(Comment,$index(),'Comment')"></p>
+								</td>
+								<td class="nps-tooltip nps-reponses-data-drivers" data-label="SurveyDrivers">
+									<p data-bind="attr: { id: 'sd_' + $index() }, html: $parent.getDisplayText(SurveyDrivers,$index(),'SurveyDrivers')"></p>
+								</td>
+								<td class="wrap-text" data-label="Contact"><span data-bind="text: Contact"></span></td>
+								<td class="nps-tooltip nps-reponses-data-remarks" data-label="Remarks">
+									<p data-bind="attr: { id: 'rmk_' + $index() }, html: $parent.getDisplayText(Remarks,$index(),'Remarks')"></p>
+								</td>
+								<td data-label="NpsUsageType"><span data-bind="text: UsageType"></span></td>
+								<td>
+									<input type="button" class="button bg-secondary c-secondary" data-bind="attr: { id: 'u_'  + $index()  ,'uid': UserId}" onclick="getNpsResponseUserInfo(this);" value="@TextResources.User">&nbsp;&nbsp;
+								</td>
+							</tr>
+						</tbody>
+					</table>
+					<!-- /ko -->
+					<div id="nps-responses-report-paging-area" class="noprint"></div>
+				</div>
+				<div class="clear"></div>
+			</div>
+			<div class="clear"></div>
+		</div>
+		<div class="clear"></div>
+		<div class="clear"></div>
+		<span class="data-loading"></span>
+		<section class="page-info-center reports-content-section" data-section="content-section">
+			<div id="nps-usage-type-filters" class="content-row">
+				<div class="reports-content reports-title">
+					<h2>@TextResources.NpsUsageTypeReportHeader</h2>
+				</div>
+				<div class="reports-content">
+					<div class="reports-common-row">
+						<div class="common-form-row">
+							<div class="half-width">
+								<span>@Html.LabelFor(model => model.StartDate)</span>
+								@Html.TextBox("nps-usage-type-start-date", Model.StartDate, new { @class = "textbox reports-date" })
+							</div>
+							<div class="half-width">
+								<span>@Html.LabelFor(model => model.EndDate)</span>
+								@Html.TextBox("nps-usage-type-end-date", Model.EndDate, new { @class = "textbox reports-date" })
+							</div>
+						</div>
+						<div class="common-form-row">
+							<div class="half-width">
+								<span class="form-caption">@Html.LabelFor(model => model.ReportPeriod)</span>
+								<div class="form-select">
+									<label>
+										@Html.DropDownList("nps-usage-type-report-period", new SelectList(Model.ReportPeriods, "Value", "Text", Model.ReportPeriod))
+									</label>
+								</div>
+							</div>
+							<div class="half-width">
+								<span class="form-caption">@Html.LabelFor(model => model.UsageType)</span>
+								<div class="form-select">
+									<label>
+										@Html.DropDownList("nps-usage-report-usage-type", new SelectList(ReportsHelper.GetNpsUsageTypes(true), "Value", "Text", Model.UsageType))
+									</label>
+								</div>
+							</div>
+						</div>
+						<div class="reports-form-data-row">
+							<label class="reports-form-caption-select2">@TextResources.Customer</label>
+							<div class="form-select full-length">
+								<label>
+									@Html.DropDownList("nps-usage-type-company-id", new SelectList(Model.Companies, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onNpsUsageTypeCompanyChange()" })
+								</label>
+							</div>
+							<div class="clear"></div>
+						</div>
+						<div class="reports-form-data-row">
+							<label class="reports-form-caption-select2">@TextResources.CustomerSegment</label>
+							<div class="form-select full-length">
+								<label>
+									@Html.DropDownList("nps-usage-type-customer-segment-id", new SelectList(Model.CustomerSegmentUnits, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onNpsUsageTypeCustomerSegmentChange()" })
+								</label>
+							</div>
+							<div class="clear"></div>
+						</div>
+						<div class="reports-form-data-row">
+							<label class="reports-form-caption-select2">@TextResources.CustomerSubsegment</label>
+							<div class="form-select full-length">
+								<label>
+									@Html.DropDownList("nps-usage-type-customer-sub-segment-id", new SelectList(Model.CustomerSegments, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onNpsUsageTypeCustomerSubSegmentChange()" })
+								</label>
+							</div>
+							<div class="clear"></div>
+						</div>
+					</div>
+					<div class="reports-common-row">
+						<div class="common-form-row">
+							<div class="report-type">
+								<p class="checkboxradio">
+									<input type="radio" name="nps-usage-report-option" id="nps-usage-type-current-period" checked="checked" value="@SearchReportGroup.CurrentPeriod" />
+									<label for="nps-usage-type-current-period">@TextResources.SearchTextFilterCurrentPeriodOption</label>
+								</p>
+								<p class="clear"></p>
+								<p class="checkboxradio">
+									<input type="radio" name="nps-usage-report-option" id="nps-usage-type-compare-with-previous-year" value="@SearchReportGroup.PreviousYear" />
+									<label for="nps-usage-type-compare-with-previous-year">@TextResources.SearchTextFilterPreviousYearOption</label>
+								</p>
+								<p class="clear"></p>
+							</div>
+						</div>
+						<div class="common-form-row">
+							<div class="report-action-button-panel">
+								<div class="generate-report">
+									<input type="button" class="button bg-secondary c-secondary" onclick="showNpsUsageTypeReport()" value="@TextResources.Show" aria-invalid="false">
+								</div>
+								<div class="float-right">
+									<input type="button" id="print-nps-usage-type-chart" class="button bg-secondary c-secondary reports-button-disabled" onclick="doNpsUsageTypeReportPrint();" value="@TextResources.Print">&nbsp;&nbsp;
+									<input type="button" id="email-nps-usage-type-chart" class="button bg-secondary c-secondary" onclick="sendNpsReport(this)" report-container="@NpsReportType.NpsUsageType" report-name="@NpsReportType.NpsUsageType" value="@TextResources.EmailExport">
+								</div>
+								<div class="clear"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- ko if:actionMessageForUsageType != "" && actionMessageForUsageType().length > 0 -->
+				<div>
+					<div id="error-nps-usage-type" class="message-bar" data-bind="visible: isDisplayNpsUsageTypeMessage" style="display: none">
+						<div class="message-bar">
+							<img id="error-nps-usage-type-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="warning-image" />
+							<span id="error-nps-usage-type-action-message" class="message-font" data-bind="text:actionMessageForUsageType"></span>
+						</div>
+					</div>
+				</div>
+				<!-- /ko -->
+				<div class="clear"></div>
+			</div>
+		</section>
+		<!-- ko if:showNpsUsageTypeReport()-->
+		<div id="nps-usage-type-chart-parent">
+			<div id="nps-usage-type-chart-child" class="reports-chart">
+				<div id="nps-usage-type-chart-containers"></div>
+			</div>
+			<div class="clear"></div>
+		</div>
+		<!-- /ko -->
+		<div class="clear"></div>
+		<span class="data-loading"></span>
+	</section>
+}

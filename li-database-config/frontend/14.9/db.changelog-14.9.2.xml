@@ -1,0 +1,92 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-14.9">
+        <tagDatabase tag="pre-frontend-release-14.9.2"/>
+    </changeSet>			
+	<changeSet id="insert-feature-LAW_DOCUMENT_OPEN_PREFERENCE" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE code='LAW_DOCUMENT_OPEN_PREFERENCE'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12212</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="LAW_DOCUMENT_OPEN_PREFERENCE"/>
+			<column name="Name" value="Law document open preference"/>
+			<column name="Remarks" value="Feature used to open law document according to preference."/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='LAW_DOCUMENT_OPEN_PREFERENCE'</where>
+			</delete>
+		</rollback>
+	</changeSet>	
+	<changeSet id="add-column-WettenDocumentOpenPreference-table-UserPreferences" author="astharaje.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="UserPreferences" columnName="WettenDocumentOpenPreference"/>
+			</not>			
+		</preConditions>
+		<comment>LEGI-12211</comment>
+        <addColumn tableName="UserPreferences">
+			<column name="WettenDocumentOpenPreference" type="varchar(10)" defaultValue="INVIEW">
+				<constraints nullable="false"/>
+			</column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="UserPreferences" columnName="WettenDocumentOpenPreference"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-IsWettenDocumentOpenPreferenceSet-UserPreferences" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="UserPreferences" columnName="IsWettenDocumentOpenPreferenceSet" />
+			</not>
+		</preConditions>
+		<comment>LEGI-12220</comment>
+		<addColumn tableName="UserPreferences">
+			<column name="IsWettenDocumentOpenPreferenceSet" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="UserPreferences" columnName="IsWettenDocumentOpenPreferenceSet"/>
+		</rollback>
+	</changeSet>
+	<changeSet id="create-table-DocumentAnnotationDossierNoteMapping" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">		
+			<not>
+				<tableExists tableName="DocumentAnnotationDossierNoteMapping"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-11920</comment>
+		<createTable tableName="DocumentAnnotationDossierNoteMapping">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_DocumentAnnotationDossierNoteMapping"/>
+			</column>
+			<column name="UserId" type="${int}">
+				<constraints nullable="false" references="AppUser(UserID)" foreignKeyName="FK_DocumentAnnotationDossierNoteMapping_AppUser"/>
+			</column>
+			<column name="CreatedDate" type="${datetime}" defaultValue="${current_date}">
+				<constraints nullable="false"/> 
+			</column>
+			<column name="SourceId" type="${int}">
+				<constraints nullable="false"/>
+			</column>	
+			<column name="DossierNoteId" type="${id}">
+				<constraints nullable="false" references="DossierNote(ID)" foreignKeyName="FK_DocumentAnnotationDossierNoteMapping_DossierNote"/>
+			</column>
+			<column name="AnnotationId" type="varchar(36)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="PageNumber" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+</databaseChangeLog>

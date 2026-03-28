@@ -1,0 +1,89 @@
+﻿@using LI.Core.Security.Cryptography
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using System.Globalization
+@using System.Web.Optimization
+@using LI.Web.Core.Resources
+
+@model LI.Web.ViewModel.HomeViewModel
+
+@Scripts.Render(ScriptBundleConfig.SsoAccountValidationBundle)
+<script type="text/javascript">
+  accountValidationLink = '@Html.Raw(string.Format(CultureInfo.InvariantCulture, "{0}?{1}={2}", @Url.Action("SendAccountValidationMail", "Home"), GeneralQueryStringKey.UserEmail, HttpUtility.UrlEncode(CryptoServiceProvider.EncryptAES(Model.LogOn.UserName))))';
+</script>
+<div class="form-section">
+  <div class="item-left box-sizing">
+    <div class="login-form-wrapper">
+      @using (Html.BeginForm())
+      {
+        @Html.AntiForgeryToken()
+        @Html.CustomAntiForgeryToken()
+        <!-- Login Start -->
+      <div class="form-content">
+        <div class="new-login-box-validation">@Html.Raw(HttpUtility.HtmlDecode(Html.ValidationSummary(false, string.Empty).ToHtmlString()))</div>
+        <div id="action-message-bar-success" class="success-msg-text" style="display: none">
+          <span id="actionMessage-success"></span>
+        </div>
+        <div id="action-message-bar-error" class="error-msg-text" style="display: none">
+          <span id="actionMessage-error"></span>
+        </div>
+        @if (ViewBag.HideLoginBox == null || !ViewBag.HideLoginBox)
+        {
+          <div id="login">
+            <div class="item-form-element">
+              @Html.LabelFor(m => m.LogOn.UserName, new { @class = "email form-label" })@Html.CustomTextBoxFor(m => m.LogOn.UserName, new { @type = "email", @autocomplete = "off", @class = "textbox bdd-username box-sizing" })
+              <div class="clear"></div>
+            </div>
+            <div class="item-form-element">
+              @Html.LabelFor(m => m.LogOn.Password, new { @class = "email form-label" })@Html.CustomPasswordFor(m => m.LogOn.Password, new { @autocomplete = "off", @class = "textbox bdd-password box-sizing" })
+              <div class="clear"></div>
+            </div>
+            <div class="item-form-element">
+              <div class="item-checkbox-custom">
+                @Html.CheckBoxFor(m => m.LogOn.RememberMe, new { @class = "styled-checkbox" })@Html.LabelFor(m => m.LogOn.RememberMe, new { @class = "chklabel" })
+              </div>
+              <small class="forgot">
+                @Html.ActionLink(TextResources.HomeLogOnLinkForgotPassword, "Index", "ForgotPassword", null, new { @class = "forgot-password" })
+              </small>
+              <div class="clear"></div>
+            </div>
+            <div class="item-form-element">
+              <div class="item-checkbox-custom">
+                @Html.CheckBoxFor(m => m.LogOn.RememberMyEmail, new { @class = "styled-checkbox" })@Html.LabelFor(m => m.LogOn.RememberMyEmail, new { @class = "chklabel" })
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div id="submitbtn">
+              <button id="btnLogin" class="btn btn-red w-100 login-button-margin-bottom box-sizing" type="submit" value="@TextResources.HomeLogOn">@TextResources.HomeLogOn</button>
+            </div>
+            <div class="clear"></div>
+          </div>
+        }
+      </div>
+        <!-- Login End-->
+      }
+    </div>
+  </div>
+  <div class="item-right box-sizing">
+    <!-- Desktop & Mobile for Student Start -->
+    <div class="list mobile-item">
+      <div class="login-img float-l">
+        <img alt="" src="@Url.Content("~/Content/Images/Studentenmuts-rood.svg")" class="mr-3" />
+      </div>
+      <div class="login-text-std float-l">
+        <h2 class="mb-0 login-h2">@TextResources.UniversitiesUsers</h2>
+        <p class="d-none d-md-block mb-15">@TextResources.AccessFreeForUniversitiesUsers</p>
+        <a href='@AppSettingManager.PingFederateUrlForUniversities' class="btn btn-white mt-10 mb-10 mb-13">@TextResources.StudentLogOn</a>
+        <br>
+      </div>
+      <div class="ml-auto login-target-link float-r mobile-btn">
+        <small>
+          @Html.ActionLink(TextResources.LoggingProblem, "Index", "ForgotPassword", null, new { @class = "forgot-password" })
+        </small>
+      </div>
+    </div>
+    <!-- Desktop & Mobile for Student End-->
+  </div>
+</div>

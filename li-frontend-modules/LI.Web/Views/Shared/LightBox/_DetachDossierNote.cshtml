@@ -1,0 +1,24 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.DetachDossierNoteViewModel
+@using (Html.BeginForm("SaveDetachDossierNote", "DossierResults", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+ @Html.LightBoxHeader(TextResources.DetachDossierNoteHeader, "popup-icon-move")
+  <div class="popup-data">
+    <div class="popup-row-border"><p>
+                                    @TextResources.DetachDossierNoteConfirmationMessage
+                                  </p> 
+      @Html.HiddenFor(model=>model.DossierId)
+      @Html.HiddenFor(model=>model.NoteId)
+      @Html.HiddenFor(model=>model.Hash)
+    </div>
+    <div class="popup-row-border">
+      @Html.AntiForgeryToken()
+      <div><p class="float-left width150"> @Html.LabelFor(model=>model.Title)   </p> <p class="font12">@Html.Label("",Model.Title)</p></div>
+    </div>
+    <div class="popup-button">
+      <input type="button" class="button bg-secondary c-secondary" onclick="javascript: saveDetachDossierNote();" value="@TextResources.Save"/>
+    </div>
+  </div>
+  <div class="clear"></div>
+}

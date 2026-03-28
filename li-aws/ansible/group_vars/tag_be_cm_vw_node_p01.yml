@@ -1,0 +1,13 @@
+---
+# TET LICENSE
+tet_license_key: "{{ lookup('aws_ssm', '/{{ aws_env }}/license/tet_license_1', region=aws_region) }}"
+#
+# SCHEDULES, FTP CONFIGURATIONS AND CREDENTIALS FOR OUR TST CRAB SERVER
+backend_cfgs:
+  # CLEAN-UP
+  - cfg: com.legalintelligence.cleanup
+    key: cleanup.files.cron
+    val: 0 0 22 * * *
+  - cfg: com.legalintelligence.cleanup
+    key: cleanup.file.config
+    val: file:///usr/local/karaf/etc/com.legalintelligence.cleanup.files.cfg

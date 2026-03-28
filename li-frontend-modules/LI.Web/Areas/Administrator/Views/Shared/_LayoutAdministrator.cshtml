@@ -1,0 +1,345 @@
+﻿@using System.Globalization
+@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+
+@{
+  Layout = LayoutPath.Layout;
+}
+@section css
+{
+  @Styles.Render(CssBundleConfig.FrontEndBundle)
+  @Styles.Render(CssBundleConfig.FrontEndResponsiveBundle)
+  @Styles.Render(CssBundleConfig.IconBundle)
+  @Styles.Render(CssBundleConfig.ToastrBundle)
+  @HtmlControlHelper.AddTheme()
+}
+@section head
+{
+  @Html.Raw(Html.GetSiteStatScripts(StatisticsScriptKey.GTMTagScript))
+  @RenderSection("head", required: false)
+}
+@Scripts.Render(ScriptBundleConfig.FrontEndBundle)
+@Scripts.Render(ScriptBundleConfig.AutoCompleteBundle)
+@Scripts.Render(ScriptBundleConfig.ToastrBundle)
+@Scripts.Render(ScriptBundleConfig.ToastrBundleCustom)
+@section bodycss {@RenderSection("bodycss", required: false)}
+<script type="text/javascript">
+  newSearchResultUrl = "@Url.Action("Index", "Search", new {@area = string.Empty})";
+</script>
+<section class="page-wrap admin-pages">
+  <header>
+    <article class="top-bar bg-primary-mobile" id="top-bar">
+      <div class="desktop-logo-bar">
+        @if (SessionManager.UserRoles.Contains(UserRole.LibraryCatalogPublicPageAdministrator) && ViewBag.PublicLibraryCatalogAdmin ?? false)
+        {
+          if (Html.Action("IsCompanyLogoExist", "Logo", new { area = "", companyId = SessionManager.CompanyId, modifiedOn = SessionManager.ModifiedOn.HasValue ? SessionManager.ModifiedOn.Value.ToString(CultureInfo.InvariantCulture) : string.Empty, subSiteCode = SubSiteManager.GetSubSiteCode(), v = AppSettingManager.ContentVersion }).ToHtmlString() == "True")
+          {
+            <div class="desktop-logo" style="background: url(@Url.Action("GetCompanyLogo", "Logo", new { area = "", companyId = SessionManager.CompanyId, modifiedOn = SessionManager.ModifiedOn.HasValue ? SessionManager.ModifiedOn.Value.ToString(CultureInfo.InvariantCulture) : string.Empty, subSiteCode = SubSiteManager.GetSubSiteCode(), v = AppSettingManager.ContentVersion }))  no-repeat center left; "></div>
+          }
+          else
+          {
+            var logoUrl = Url.Content(Html.GetThemeBasedImageUrl("logo.svg")) + "?v=" + AppSettingManager.ContentVersion;
+            <div class="desktop-logo" style="background: url(@logoUrl) no-repeat center left; background-size: 203px 16px;"></div>
+          }
+        }
+        else if (Html.Action("IsCompanyLogoExist", "Logo", new { area = "", companyId = SessionManager.CompanyId, modifiedOn = SessionManager.ModifiedOn.HasValue ? SessionManager.ModifiedOn.Value.ToString(CultureInfo.InvariantCulture) : string.Empty, subSiteCode = SubSiteManager.GetSubSiteCode(), v = AppSettingManager.ContentVersion }).ToHtmlString() == "True")
+        {
+          @Html.ActionLink("Home", "Index", "PersonalHome", new { area = "" }, new { @class = "desktop-logo", style = "background: url('" + @Url.Action("GetCompanyLogo", "Logo", new { area = "", companyId = SessionManager.CompanyId, modifiedOn = SessionManager.ModifiedOn.HasValue ? SessionManager.ModifiedOn.Value.ToString(CultureInfo.InvariantCulture) : string.Empty, subSiteCode = SubSiteManager.GetSubSiteCode(), v = AppSettingManager.ContentVersion }) + "') no-repeat center left; " })
+        }
+        else
+        {
+          @Html.ActionLink("Home", "Index", "PersonalHome", new { area = "" }, new { @class = "desktop-logo", style = "background: url('" + @Url.Content(Html.GetThemeBasedImageUrl("logo.svg")) + "?v=" + AppSettingManager.ContentVersion + "') no-repeat center left; background-size: 203px 16px; " })
+        }
+      </div>
+      <div class="clear"></div>
+      @{
+        var menuVisibility = AdministratorMenuVisibilityManager.GetVisibilitySettings();
+      }
+      <div class="menu-top-bar bg-primary">
+        <div class="left-top-bar bg-primary">
+          @if (SessionManager.UserRoles.Contains(UserRole.LibraryCatalogPublicPageAdministrator) && ViewBag.PublicLibraryCatalogAdmin ?? false)
+          {
+            <div class="@string.Format("ic-{0}-icon-logo new-logo", Html.GetSiteCode()).ToLower()"></div>
+          }
+          else
+          {
+            @Html.MenuActionLink("", "Index", "PersonalHome", new { area = "" }, new { @class = string.Format("ic-{0}-icon-logo new-logo", Html.GetSiteCode()).ToLower() })
+          }
+          <a href="javascript:void(0);" title="Toggle Button" class="topmenu-mobile"><img src="@Url.Content(CommonFunction.GetCommonImageRelativePath("top-menu-icon.png"))" alt="" /></a>
+          <nav id="top-navigation">
+            <ul>
+              @if (menuVisibility.ShowPublicLibraryCatalog && ViewBag.PublicLibraryCatalogAdmin ?? false)
+              {
+                <li title="@TextResources.AdministratorMenuLibraryCatalog">@Html.MenuActionLink(TextResources.AdministratorMenuLibraryCatalog, "Index", "PublicLibraryCatalogHome", new { @area = "Administrator" }, new { @class = "library-catalog ic-library", @id = "menu-public-library-catalog" })</li>
+              }
+              else
+              {
+                if (menuVisibility.ShowSalesReports)
+                {
+                  <li>@Html.ActionLink(TextResources.AdminMenuNewReportsSales, "Index", "SalesReport", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                }
+                else
+                {
+                  if (menuVisibility.ShowCompanies)
+                  {
+                    <li title="@TextResources.Customers">@Html.ActionLink(TextResources.Customers, "Index", "Companies", new { @area = "Administrator" }, new { @class = "customers", @id = "menu-customers" })</li>
+                  }
+                  if (menuVisibility.ShowUsers)
+                  {
+                    <li title="@TextResources.Users">@Html.ActionLink(TextResources.Users, "AllCompanyUsers", "Users", null, new { @class = "users", @id = "menu-users" })</li>
+                  }
+                  else if (menuVisibility.ShowCompanyUsers)
+                  {
+                    <li title="@TextResources.Users">@Html.ActionLink(TextResources.Users, "Index", "Users", new { @area = "Administrator" }, new { @class = "users", @id = "menu-users" })</li>
+                  }
+                  if (menuVisibility.ShowReports)
+                  {
+                    if (SessionManager.IsPublisherLogOn.HasValue && SessionManager.IsPublisherLogOn.Value && SessionManager.UserRoles.Contains(UserRole.CompanyAdministrator, StringComparer.OrdinalIgnoreCase))
+                    {
+                      if (SessionManager.AllowAccessOfSourceUsageReportToPublisherAdmin)
+                      {
+                        <li title="@TextResources.Reports">@Html.ActionLink(TextResources.Reports, "SourceUsage", "Reports", null, new { @class = "reports", @id = "submenu-sourceUsage" })</li>
+                      }
+                      else
+                      {
+                        <li title="@TextResources.Reports">@Html.ActionLink(TextResources.Reports, "PublicationAccess", "Reports", null, new { @id = "submenu-publication-access", @class = "reports" })</li>
+                      }
+                    }
+                    else if (SessionManager.UserRoles.Contains(UserRole.AcademicEBookshopAdministrator, StringComparer.OrdinalIgnoreCase))
+                    {
+                      <li title="@TextResources.Reports">@Html.ActionLink(TextResources.Reports, "Index", "BookshopReport", null, new { @class = "reports", @id = "submenu-academic-bookshop" })</li>
+                    }
+                    else
+                    {
+                      if (SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator, StringComparer.OrdinalIgnoreCase) || SessionManager.UserRoles.Contains(UserRole.CompanyAdministrator, StringComparer.OrdinalIgnoreCase))
+                      {
+                        <li class="report-dropdown">
+                          <a id="report-info" href="javascript:void(0);" class="reports">@TextResources.Reports</a>
+                          <div class="topnav-dropdown" id="report-topnav-dropdown">
+                            <ul>
+                              <li>
+                                <span class="topnav-arrow bg-primary"></span>
+                                <p class="topnav-close bg-primary-mobile">
+                                  <span class="popup-title-info">Info</span>
+                                  <span class="topnav-close-icon"></span>
+                                </p>
+                                <div class="clear"></div>
+                              </li>
+                              <li>@Html.ActionLink(TextResources.AdminMenuClassicReports, "ApplicationUsage", "Reports", null, new { @class = "bg-primary-link" })</li>
+                              @if ((SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator, StringComparer.OrdinalIgnoreCase) && SessionManager.UserRoles.Contains(UserRole.SalesAdministrator, StringComparer.OrdinalIgnoreCase)) ||
+                              (SessionManager.UserRoles.Contains(UserRole.CompanyAdministrator, StringComparer.OrdinalIgnoreCase) &&
+                              SessionManager.UserRoles.Contains(UserRole.SalesAdministrator, StringComparer.OrdinalIgnoreCase)))
+                              {
+                                <li>@Html.ActionLink(TextResources.AdminMenuNewReportsSales, "Index", "SalesReport", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                              }
+                              @if (SessionManager.UserRoles.Contains(UserRole.CompanyAdministrator, StringComparer.OrdinalIgnoreCase))
+                              {
+                                <li>@Html.ActionLink((menuVisibility.IsOnlyCompanyAdmin ? TextResources.AdminMenuNewReports : TextResources.AdminMenuNewReportsCompanyAdmin), "Index", "CompanyAdminReport", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                              }
+                              @if (SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator, StringComparer.OrdinalIgnoreCase))
+                              {
+                                <li>@Html.ActionLink(TextResources.AdminMenuNewReportsLIAdmin, "Index", "LIAdminReport", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                              }
+                            </ul>
+                          </div>
+                        </li>
+                      }
+                      else
+                      {
+                        <li title="@TextResources.Reports">@Html.ActionLink(TextResources.Reports, "ApplicationUsage", "Reports", null, new { @class = "reports", @id = "menu-reports" })</li>
+                      }
+                    }
+                  }
+                  if (menuVisibility.ShowSettings)
+                  {
+                    if (SessionManager.UserRoles.Contains(UserRole.AcademicEBookshopAdministrator, StringComparer.OrdinalIgnoreCase))
+                    {
+                      <li title="@TextResources.Settings">@Html.ActionLink(TextResources.Settings, "Index", "OpenAccessBooks", null, new { @class = "settings", @id = "menu-settings", @area = "Administrator" })</li>
+                    }
+                    else
+                    {
+                      @Html.Hidden("isOnlySettingsMenu", !menuVisibility.ShowCompanies && !menuVisibility.ShowUsers && !menuVisibility.ShowReports ? "1" : "0", new { @id = "isOnlySettingsMenu" })
+                      <li class="settings-dropdown" title="@TextResources.Settings">
+                        <a class="settings" href="javascript:void(0);" id="menu-settings">@TextResources.Settings</a>
+                        <div class="topnav-dropdown" id ="settings-topnav-dropdown">
+                          <ul>
+                            <li>
+                              <span class="topnav-arrow topnav-arrow-setting-menu bg-primary"></span>
+                              <p class="topnav-close bg-primary-mobile">
+                                <span class="popup-title-info">Settings</span>
+                                <span class="topnav-close-icon"></span>
+                              </p>
+                              <div class="clear"></div>
+                            </li>
+                          </ul>
+                          <ul class="topnav-admin-setting-menu-columns">
+                              @if (menuVisibility.SettingsMenu.ShowBatchJobSetting)
+                              {
+                                  <li>@Html.ActionLink(TextResources.AdministratorMenuBatchJobSetting, "Index", "BatchJob", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                              }
+                              @if (menuVisibility.SettingsMenu.ShowFallbackSetting)
+                              {
+                                  <li>@Html.ActionLink(TextResources.AdministratorMenuFallbackSetting, "Index", "FallbackSettings", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                              }
+                              @if (menuVisibility.SettingsMenu.ShowWebsiteText)
+                              {
+                                  <li>@Html.ActionLink(TextResources.AdministratorMenuWebsiteTexts, "Index", "WebsiteTexts", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                              }
+                              @if (menuVisibility.SettingsMenu.ShowPublisherSso)
+                              {
+                                  <li>@Html.ActionLink(TextResources.AdministratorMenuPublisherSso, "Index", "PublisherSso", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                              }
+                              @if (menuVisibility.SettingsMenu.ShowEmailPlaceholder)
+                              {
+                                  <li>@Html.ActionLink(TextResources.AdministratorMenuEmailPlaceholder, "Index", "EmailPlaceholders", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                              }
+                              @if (menuVisibility.SettingsMenu.ShowEmailTemplate)
+                              {
+                                  <li>@Html.ActionLink(TextResources.AdministratorMenuEmailTemplate, "Index", "EmailTemplates", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                              }
+                              @if (menuVisibility.SettingsMenu.ShowUploadFile)
+                              {
+                                  <li>@Html.ActionLink(TextResources.AdministratorMenuUploadFile, "Index", "UploadFile", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                              }
+                              @if (menuVisibility.SettingsMenu.ShowNewsText)
+                              {
+                                  <li>@Html.ActionLink(TextResources.News, "Index", "News", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                              }
+                              @if (menuVisibility.SettingsMenu.ShowSourceSubSiteMapping)
+                              {
+                                  <li>@Html.ActionLink(TextResources.AccessRights, "Index", "PaidAccessCodeSubSiteMapping", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                              }
+                              @if (menuVisibility.SettingsMenu.ShowFeatureText)
+                              {
+                                  <li>@Html.ActionLink(TextResources.AdminMenuFeatureAccessSetting, "Index", "FeatureAccessSettings", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                              }
+                              @if (menuVisibility.SettingsMenu.ShowLawConversion)
+                              {
+                                  <li>@Html.ActionLink(TextResources.AdminLawConversion, "Index", "LawConversion", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                              }
+                              @if (menuVisibility.SettingsMenu.ShowWebsiteTour)
+                              {
+                                  <li>@Html.ActionLink(TextResources.AdminMenuWebsiteTour, "Index", "WebsiteTours", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                              }
+                              @if (menuVisibility.SettingsMenu.ShowHelpCenter)
+                              {
+                                  <li>@Html.ActionLink(TextResources.AdministratorMenuHelpCenter, "Index", "Topics", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                              }
+                              @if (menuVisibility.SettingsMenu.ShowAcademicBookshopOpenAccessBook)
+                              {
+                                  <li>@Html.ActionLink(TextResources.AdministratorMenuAcademicBookshopOpenAccessBook, "Index", "OpenAccessBooks", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                              }
+                              @if (menuVisibility.SettingsMenu.ShowQueryAssistantConfiguration)
+                              {
+                                  <li>@Html.ActionLink(TextResources.QueryAssistantConfiguration, "Index", "QueryAssistantConfiguration", new { @area = "Administrator" }, new { @class = "bg-primary-link" })</li>
+                              }
+                          </ul>
+                        </div>
+                      </li>
+                    }
+                  }
+                  else if (menuVisibility.ShowCompanySettings)
+                  {
+                    <li>@Html.ActionLink(TextResources.Settings, "Index", "CompanySetting", new { @area = "Administrator" }, new { @class = "settings bg-primary-link", @id = "menu-settings" })</li>
+                  }
+                  if (menuVisibility.ShowNews)
+                  {
+                    <li title="@TextResources.News">@Html.ActionLink(TextResources.News, "Index", "News", new { @area = "Administrator" }, new { @class = "news bg-primary-link", @id = "menu-news" })</li>
+                  }
+                  if (menuVisibility.ShowContent)
+                  {
+                    <li title="@TextResources.AdministratorMenuContent">@Html.MenuActionLink(TextResources.AdministratorMenuContent, "Index", "InternalContent", new { @area = "Administrator" }, new { @class = "contents bg-primary-link ic-note", @id = "menu-content" })</li>
+                  }
+                  if (menuVisibility.ShowLibraryCatalog)
+                  {
+                    <li title="@TextResources.AdministratorMenuLibraryCatalog">@Html.MenuActionLink(TextResources.AdministratorMenuLibraryCatalog, "Index", "LibraryCatalogs", new { @area = "Administrator" }, new { @class = "library-catalog ic-library", @id = "menu-library-catalog" })</li>
+                  }
+                  if (menuVisibility.ShowPublisherMenu || menuVisibility.ShowDigibiebShop || (SessionManager.AllowAllUsersAccessToLibraryShop && !SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator)))
+                  {
+                    if (menuVisibility.ShowPublisherMenu && SessionManager.IsPublisherLogOn.HasValue && SessionManager.IsPublisherLogOn.Value)
+                    {
+                      <li class="menu-item" title="@TextResources.AdministratorMenuDigibiebShop">@Html.MenuActionLink(TextResources.AdministratorMenuDigibiebShop, "LoadPublisher", "Library", null, new { @area = "Administrator", @class = "ic-cart-empty", @id = "menu-digibieb" })</li>
+                    }
+                    else
+                    {
+                      <li class="menu-item" title="@TextResources.AdministratorMenuDigibiebShop">@Html.MenuActionLink(TextResources.AdministratorMenuDigibiebShop, "Order", "Library", null, new { @area = "Administrator", @class = "ic-cart-empty", @id = "menu-digibieb-shop-order" })</li>
+                    }
+                  }
+                  if (menuVisibility.ShowPublisherMenu && SessionManager.IsPublisherLogOn.HasValue && SessionManager.IsPublisherLogOn.Value && CommonFunction.IsAllowPublisherToIncludeBookInAcademicBookshop())
+                  {
+                    <li class="menu-item" title="@TextResources.AdministratorMenuAcademicBookshopFreeAccess">@Html.MenuActionLink(TextResources.AdministratorMenuAcademicBookshopFreeAccess, "Index", "OpenAccessBooks", null, new { @area = "Administrator", @class = "ic-cart-empty", @id = "menu-free-access" })</li>
+                  }
+                }
+              }
+            </ul>
+          </nav>
+          <div class="take-to-top" style="display: none;">
+            <a class="top" href="javascript:backToTop();"></a>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div>
+          <div id="info-panel-main" class="info-panel-float">
+            <a class="info-panel-main-menu" onclick="showSupportPanel()" title="@TextResources.InfoPanelTooltip" href="javascript:void(0);"><span class="ic-question"></span></a>
+          </div>
+          <div class="user-login-info" id="login-info">
+            <a href="javascript:void(0);" class="user-details brdc-left-primary brdc-right-primary" id="user-details" onclick="hideSupportPanel()">
+              <span class="user-image login-user-icon">&nbsp;</span>
+              @if (!string.IsNullOrWhiteSpace(SessionManager.UserFullName))
+              {
+                <div class="user-name" title="@SessionManager.UserFullName.Trim()">@SessionManager.UserFullName.Trim()</div>
+              }
+              else
+              {
+                <div class="user-name">&nbsp;</div>
+              }
+              <span class="close-user-info"></span>
+            </a>
+            <div class="user-details-dropdown" id="user-details-options">
+              @{ Html.RenderAction("Index", "UserMenu", new { area = "" }); }
+            </div>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+      </div>
+    </article>
+    @RenderSection("header", required: false)
+    <div class="dummy-div"></div>
+    @RenderSection("headerbottom", required: false)
+  </header>
+  <!-- content section start -->
+  <section class="content">
+    @RenderBody()
+    @RenderSection("scripts", required: false)
+    <script type="text/javascript">
+      pageSize = '@ConfigurationParameter.AdministratorPageSize';
+      previousButtonText = "@TextResources.Previous";
+      nextButtonText = "@TextResources.Next";
+    </script>
+    <div id="loading-middle"><img alt="" src="@Url.Content("~/Content/Images/loader30.gif")" /></div>
+
+    <!-- new design result preview loader -->
+    <div id="dummyLoad" style="display: none;"></div>
+    <div id="dataLoading" class="document-metadata-loading"></div>
+    @Html.Partial(PartialViewPath.InfoPanel)
+  </section>
+  <!-- content section ends -->
+  <div class="clear"></div>
+</section>
+<footer class="site-footer">
+  <span class="loader" id="paging-loader" style="display: none"><img src="@Url.Content("~/Content/Images/loader.gif")" alt="" /></span>
+  <span class="footer-logo">
+    <img class="new-footer-logo" src="@Url.Content(Html.GetThemeBasedImageUrl("logo.svg"))" alt="" />
+  </span>
+</footer>
+@RenderSection("beforebodyclose", required: false)
+<script>
+  infoPanelTopic = "@InformationPanelTopic.Administrator";
+</script>

@@ -1,0 +1,46 @@
+---
+# SOLR
+solr_version: 8.11.2
+solr_previous_version: 8.11.1
+solr_xms: 16g
+solr_xmx: 40g
+solr_node_count: 3
+disable_shardsWhitelist: true
+solr_home: "/data/solr-home"
+solr_data_dir: "/data/solr"
+solr_max_booleanClauses: 100000
+solr_cloud_client_stallTime: 115000
+# INFRA-1048
+zkClientTimeout: 90000
+distribUpdateSoTimeout: 1800000
+distribUpdateConnTimeout: 180000
+#
+solr_collections:
+  - { name: "Citation", shards: "1", replicas: "{{ solr_node_count }}" }
+  - { name: "Autocomplete", shards: "1", replicas: "{{ solr_node_count }}" }
+  - { name: "AwarenessBox", shards: "1", replicas: "{{ solr_node_count }}" }
+  - { name: "Legal", shards: "1", replicas: "{{ solr_node_count }}" }
+  - { name: "Logging", shards: "1", replicas: "{{ solr_node_count }}" }
+  - { name: "Logging_History", shards: "1", replicas: "{{ solr_node_count }}" }
+  - { name: "SecurityLog", shards: "1", replicas: "{{ solr_node_count }}" }
+  - { name: "KlwrDocAttrs", shards: "1", replicas: "{{ solr_node_count }}" }
+  - { name: "KlwrDocSources", shards: "1", replicas: "{{ solr_node_count }}" }
+solr_extra_home_jars:
+  - "https://repo.wolterskluwer.io/nexus/content/repositories/central/com/ibm/icu/icu4j/62.1/icu4j-62.1.jar"
+  - "https://repo.wolterskluwer.io/nexus/content/repositories/central/org/apache/opennlp/opennlp-tools/1.5.3/opennlp-tools-1.5.3.jar"
+  - "https://repo.wolterskluwer.io/nexus/content/repositories/central/org/apache/opennlp/opennlp-maxent/3.0.3/opennlp-maxent-3.0.3.jar"
+  - "https://repo.wolterskluwer.io/nexus/content/repositories/central/org/apache/commons/commons-lang3/3.11/commons-lang3-3.11.jar"
+  - "https://repo.wolterskluwer.io/nexus/content/repositories/releases/com/microsoft/sqljdbc/3.0.1301.101/sqljdbc-3.0.1301.101.jar"
+  - "https://repo.wolterskluwer.io/nexus/content/repositories/releases/io/openindex/lucene/io.openindex.lucene/8.6-0.3.10-li-java8/io.openindex.lucene-8.6-0.3.10-li-java8.jar"
+  - "https://repo.wolterskluwer.io/nexus/content/repositories/releases/io/openindex/fecha/io.openindex.fecha/0.5.3-java8/io.openindex.fecha-0.5.3-java8.jar"
+  - "https://repo.wolterskluwer.io/nexus/content/repositories/releases/io/openindex/skjinner/io.openindex.skjinner/0.0.1-java8/io.openindex.skjinner-0.0.1-java8.jar"
+  - "https://repo.wolterskluwer.io/nexus/content/repositories/releases/com/legalintelligence/base/lucene-all-osgi/6.0.41/lucene-all-osgi-6.0.41.jar"
+  - "https://repo.wolterskluwer.io/nexus/content/repositories/releases/com/legalintelligence/etiketta/sentence-splitter/6.0.41/sentence-splitter-6.0.41.jar"
+  - "https://repo.wolterskluwer.io/nexus/content/repositories/releases/com/legalintelligence/etiketta/li-lucene/6.0.73/li-lucene-6.0.73.jar"
+  - "https://repo.wolterskluwer.io/nexus/content/repositories/releases/com/legalintelligence/etiketta/thesaurus-filter/6.0.41/thesaurus-filter-6.0.41.jar"
+  - "https://repo.wolterskluwer.io/nexus/content/repositories/releases/com/legalintelligence/etiketta/thesaurus-docref/6.0.73/thesaurus-docref-6.0.73.jar"
+  - "https://repo.wolterskluwer.io/nexus/content/repositories/releases/com/legalintelligence/etiketta/li-solr/6.0.51/li-solr-6.0.51.jar"
+  - "https://repo.wolterskluwer.io/nexus/content/repositories/releases/com/legalintelligence/etiketta/li-solr-plugins/6.0.41/li-solr-plugins-6.0.41.jar"
+# LINUX
+baseline_extra_packages:
+  - git

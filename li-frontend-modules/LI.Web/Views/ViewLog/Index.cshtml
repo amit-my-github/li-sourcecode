@@ -1,0 +1,83 @@
+﻿@using LI.Web.Core.Optimization
+@using System.Web.Optimization
+@using LI.Web.Core.Resources
+
+@model LI.Web.ViewModel.ViewLogModel
+@{
+  Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="viewport" content="width=device-width" />
+  <title>Viewlog</title>
+  @Scripts.Render(ScriptBundleConfig.JqueryBundle)
+  <style type="text/css">
+    table, th, td {
+      border: 1px solid black;
+    }
+
+    table {
+      border-collapse: collapse;
+    }
+  </style>
+</head>
+<body>
+  @if (Model != null)
+  {
+    <div>
+      @using (Html.BeginForm("Index", "ViewLog", null, FormMethod.Post, new { @id = "frmViewLog" }))
+      {
+
+        @Html.AntiForgeryToken()
+        <div>
+          @Html.LabelFor(m => m.Token) @Html.EditorFor(m => m.Token)
+          @Html.LabelFor(model => model.ViewLogType) @Html.DropDownListFor(x => x.ViewLogType, new SelectList(Model.ViewLogTypeOptions, "Value", "Text", Model.ViewLogType))
+          @Html.HiddenFor(model => model.ViewFile)
+          <input type="submit" id="btnVerify" value="@TextResources.ViewLogVerifyButtonText" />
+        </div>
+
+        <hr />
+        if (!string.IsNullOrWhiteSpace(Model.Message))
+        {
+          <div><pre style="word-wrap: break-word; white-space: pre-wrap;">@Html.Raw(Model.Message)</pre></div>
+        }
+
+        <br />
+        if (Model.LogFiles != null && Model.LogFiles.Count > 0)
+        {
+
+          <table id="LogFiles">
+            <tr id="loadingdiv" style="display: none; background-color: #484848; color: white">
+              <td colspan="4">Loading...</td>
+            </tr>
+            @foreach (var item in Model.LogFiles)
+            {
+              <tr>
+                <td>@item.FileName</td>
+                <td>(@item.FileSize KB)</td>
+                <td>@item.DateLastWrite</td>
+                <td><button type="button" class="btnView" style="margin: 4px" file="@item.FileName">View</button></td>
+              </tr>
+            }
+          </table>
+        }
+      }
+    </div>
+  }
+</body>
+</html>
+<script type="text/javascript">
+  $(document).ready(function () {
+    $(".btnView").click(function () {
+      $("#loadingdiv").show();
+      $(window).scrollTop(0);
+      var viewFile = $(this).attr("file");
+      if (viewFile !== null && viewFile !== undefined && viewFile.length > 0) {
+        $("#ViewLogType").val(null);
+        $("#ViewFile").val($(this).attr("file"));
+        $('#frmViewLog').submit();
+      }
+    });
+  });
+</script>

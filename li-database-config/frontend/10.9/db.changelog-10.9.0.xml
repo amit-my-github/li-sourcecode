@@ -1,0 +1,651 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.9">
+        <tagDatabase tag="pre-frontend-release-10.9.0"/>
+    </changeSet>
+    <changeSet id="delete-data-SiteStatistics" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <columnExists tableName="SiteStatistics" columnName="ProductID"/>
+        </preConditions>
+		<comment>LEGI-8106</comment>
+		<delete tableName="SiteStatistics">
+                <where>ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM')</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="drop-column-SiteStatistics-ProductID-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="SiteStatistics" columnName="ProductID"/>
+        </preConditions>
+		<comment>LEGI-8106</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'SiteStatistics','ProductID';
+            Exec usp_RemoveIndex 'SiteStatistics','ProductID';
+            Exec usp_RemoveColumnConstraint 'SiteStatistics','ProductID';
+            Exec usp_RemoveForeignKeyConstraint 'SiteStatistics','ProductID';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-SiteStatistics-ProductID" author="harshad.rathod" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="SiteStatistics" columnName="ProductID"/>
+        </preConditions>
+        <comment>LEGI-8106</comment>
+        <dropColumn tableName="SiteStatistics" columnName="ProductID"/>
+        <rollback/>
+    </changeSet>	
+	<changeSet id="delete-data-NewsSecurityRole" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="News" columnName="ProductID"/>
+		</preConditions>
+		<comment>LEGI-8107</comment>
+		<delete tableName="NewsSecurityRole">
+                <where>NewsId IN (SELECT ID FROM News WHERE ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete> 
+		<rollback/>		
+    </changeSet>
+	<changeSet id="delete-data-NewsAccessCode" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="News" columnName="ProductID"/>
+		</preConditions>
+		<comment>LEGI-8107</comment>
+		<delete tableName="NewsAccessCode">
+                <where>NewsId IN (SELECT ID FROM News WHERE ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-data-News" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="News" columnName="ProductID"/>
+		</preConditions>
+		<comment>LEGI-8107</comment>
+		<delete tableName="News">
+                <where>ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM')</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="drop-column-News-ProductID-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="News" columnName="ProductID"/>
+        </preConditions>
+		<comment>LEGI-8107</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'News','ProductID';
+            Exec usp_RemoveIndex 'News','ProductID';
+            Exec usp_RemoveColumnConstraint 'News','ProductID';
+            Exec usp_RemoveForeignKeyConstraint 'News','ProductID';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-News-ProductID" author="harshad.rathod" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="News" columnName="ProductID"/>
+        </preConditions>
+        <comment>LEGI-8107</comment>
+        <dropColumn tableName="News" columnName="ProductID"/>
+        <rollback/>
+    </changeSet>	
+	<changeSet id="delete-data-FallbackDetails" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="FallbackDetails" columnName="ProductID"/>
+		</preConditions>
+		<comment>LEGI-8108</comment>
+		<delete tableName="FallbackDetails">
+                <where>ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM')</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="drop-column-FallbackDetails-ProductID-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="FallbackDetails" columnName="ProductID"/>
+        </preConditions>
+		<comment>LEGI-8108</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'FallbackDetails','ProductID';
+            Exec usp_RemoveIndex 'FallbackDetails','ProductID';
+            Exec usp_RemoveColumnConstraint 'FallbackDetails','ProductID';
+            Exec usp_RemoveForeignKeyConstraint 'FallbackDetails','ProductID';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-FallbackDetails-ProductID" author="harshad.rathod" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="FallbackDetails" columnName="ProductID"/>
+        </preConditions>
+        <comment>LEGI-8108</comment>
+        <dropColumn tableName="FallbackDetails" columnName="ProductID"/>
+        <rollback/>
+    </changeSet>		
+	<changeSet id="alter-storedProcedure-usp_GetSolrInstanceForUser" author="harshad.rathod" dbms="mssql" context="frontend">
+		<comment>LEGI-8111</comment>
+		<createProcedure procedureName="usp_GetSolrInstanceForUser">	
+			<![CDATA[
+			ALTER PROCEDURE [dbo].[usp_GetSolrInstanceForUser]
+				@CompID int, 
+				@UserID int
+				AS
+				BEGIN				
+				IF @CompID=0
+				BEGIN
+				SELECT @CompID=CompID FROM AppUser WHERE UserID=@UserID
+				END
+				SELECT CompanySolrInstanceAccess.SolrInstanceID,SolrInstance.Name,SolrInstance.URL,SolrInstance.Type,IsNULL(SolrInstance.UseForAlert,0) AS UseForAlert,IsNULL(SolrInstance.UseForIntradayAlert,0) AS UseForIntradayAlert,SolrInstance.CompID AS SCompID 
+				FROM CompanySolrInstanceAccess INNER JOIN SolrInstance ON SolrInstance.ID=CompanySolrInstanceAccess.SolrInstanceID 
+				WHERE CompanySolrInstanceAccess.CompID=@CompID AND SolrInstance.IsMaster=0 AND 
+				(CompanySolrInstanceAccess.IsAccessToAllUsers=1  OR CompanySolrInstanceAccess.SolrInstanceID IN (SELECT SolrInstanceID FROM UserSolrInstanceAccess WHERE UserID=@UserID AND IsAccess=1))
+				AND CompanySolrInstanceAccess.SolrInstanceID NOT IN (SELECT SolrInstanceID FROM UserSolrInstanceAccess WHERE UserID=@UserID AND IsAccess=0)
+				AND (SolrInstance.CompID IS NULL OR SolrInstance.CompID IN (SELECT CompID FROM Company WHERE ISNULL(IsShowCompanyContentOutsideOfSsoNetwork,0)=1 AND CompID=@CompID)) AND IsEnabled=1
+				END
+			]]>
+		</createProcedure>
+	    <rollback>
+			<createProcedure procedureName="usp_GetSolrInstanceForUser">
+				<![CDATA[
+				ALTER PROCEDURE [dbo].[usp_GetSolrInstanceForUser]
+					@CompID int, 
+					@UserID int,
+					@ProductID int
+					AS
+					BEGIN					
+					IF @CompID=0
+					BEGIN
+					SELECT @CompID=CompID FROM AppUser WHERE UserID=@UserID
+					END
+					SELECT CompanySolrInstanceAccess.SolrInstanceID,SolrInstance.Name,SolrInstance.URL,SolrInstance.Type,IsNULL(SolrInstance.UseForAlert,0) AS UseForAlert,IsNULL(SolrInstance.UseForIntradayAlert,0) AS UseForIntradayAlert,SolrInstance.CompID AS SCompID 
+					FROM CompanySolrInstanceAccess INNER JOIN SolrInstance ON SolrInstance.ID=CompanySolrInstanceAccess.SolrInstanceID 
+					WHERE CompanySolrInstanceAccess.CompID=@CompID AND SolrInstance.IsMaster=0 AND SolrInstance.ID IN (Select SolrInstanceID From SolrInstanceProductMapping WHERE ProductID IS NULL OR ProductID=@ProductID) AND 
+					(CompanySolrInstanceAccess.IsAccessToAllUsers=1  OR CompanySolrInstanceAccess.SolrInstanceID IN (SELECT SolrInstanceID FROM UserSolrInstanceAccess WHERE UserID=@UserID AND IsAccess=1))
+					AND CompanySolrInstanceAccess.SolrInstanceID NOT IN (SELECT SolrInstanceID FROM UserSolrInstanceAccess WHERE UserID=@UserID AND IsAccess=0)
+					AND (SolrInstance.CompID IS NULL OR SolrInstance.CompID IN (SELECT CompID FROM Company WHERE ISNULL(IsShowCompanyContentOutsideOfSsoNetwork,0)=1 AND CompID=@CompID)) AND IsEnabled=1
+					END
+				]]>
+			</createProcedure>
+		</rollback>
+	</changeSet>
+	<changeSet id="drop-table-SolrInstanceProductMapping" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="SolrInstanceProductMapping"/>
+		</preConditions>
+		<comment>LEGI-8111</comment>
+		<dropTable tableName="SolrInstanceProductMapping"/>
+		<rollback/>
+	</changeSet>	
+	<changeSet id="delete-data-CompanySSOSAMLData" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="SSODetails" columnName="ProductID"/>
+		</preConditions>
+		<comment>LEGI-8109</comment>
+		<delete tableName="CompanySSOSAMLData">
+                <where>SSOID IN (SELECT ID FROM SSODetails WHERE ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-data-PublisherSSOURLPrefix" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="SSODetails" columnName="ProductID"/>
+		</preConditions>
+		<comment>LEGI-8109</comment>
+		<delete tableName="PublisherSSOURLPrefix">
+                <where>SSOID IN (SELECT ID FROM SSODetails WHERE ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-data-SSOSAMLData" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="SSODetails" columnName="ProductID"/>
+		</preConditions>
+		<comment>LEGI-8109</comment>
+		<delete tableName="SSOSAMLData">
+                <where>SSOID IN (SELECT ID FROM SSODetails WHERE ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-data-CompanySSO" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="SSODetails" columnName="ProductID"/>
+		</preConditions>
+		<comment>LEGI-8109</comment>
+		<delete tableName="CompanySSO">
+                <where>SSOID IN (SELECT ID FROM SSODetails WHERE ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-data-SSODetails" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="SSODetails" columnName="ProductID"/>
+		</preConditions>
+		<comment>LEGI-8109</comment>
+		<delete tableName="SSODetails">
+                <where>ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM')</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="drop-column-SSODetails-ProductID-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="SSODetails" columnName="ProductID"/>
+        </preConditions>
+		<comment>LEGI-8109</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'SSODetails','ProductID';
+            Exec usp_RemoveIndex 'SSODetails','ProductID';
+            Exec usp_RemoveColumnConstraint 'SSODetails','ProductID';
+            Exec usp_RemoveForeignKeyConstraint 'SSODetails','ProductID';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-SSODetails-ProductID" author="harshad.rathod" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="SSODetails" columnName="ProductID"/>
+        </preConditions>
+        <comment>LEGI-8109</comment>
+        <dropColumn tableName="SSODetails" columnName="ProductID"/>
+        <rollback/>
+    </changeSet>		
+	<changeSet id="delete-data-AccessRightsProfileDetails" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="AccessRightsProfile" columnName="ProductID"/>
+		</preConditions>
+		<comment>LEGI-8110</comment>
+		<delete tableName="AccessRightsProfileDetails">
+                <where>ProfileID IN (SELECT ID FROM AccessRightsProfile WHERE ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-data-AccessRightsProfile" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			 <columnExists tableName="AccessRightsProfile" columnName="ProductID"/>
+		</preConditions>
+		<comment>LEGI-8110</comment>
+		<delete tableName="AccessRightsProfile">
+                <where>ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM')</where>
+        </delete>  
+		<rollback/>
+    </changeSet>	
+	<changeSet id="drop-column-AccessRightsProfile-ProductID" author="harshad.rathod" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="AccessRightsProfile" columnName="ProductID"/>
+        </preConditions>
+        <comment>LEGI-8110</comment>
+        <dropColumn tableName="AccessRightsProfile" columnName="ProductID"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="update-Alert-MarkDeleted" author="harshad.rathod" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="Company" columnName="ProductID"/>
+		</preConditions>
+		<comment>LEGI-8112</comment>
+		<sql>
+			<![CDATA[
+				UPDATE Alert SET MarkDeleted=1, DeletedOn=getdate() WHERE MarkDeleted=0 AND UserID IN (SELECT UserID FROM AppUser WHERE CompID IN (SELECT CompID FROM Company WHERE ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM')))
+			]]>
+		</sql>		
+	</changeSet>	
+	<changeSet id="update-Dossier-MarkDeleted" author="harshad.rathod" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="Company" columnName="ProductID"/>
+		</preConditions>
+		<comment>LEGI-8112</comment>
+		<sql>
+			<![CDATA[
+				UPDATE Dossier SET MarkDeleted=1, DeletedOn=getdate() WHERE MarkDeleted=0 AND UserID IN (SELECT UserID FROM AppUser WHERE CompID IN (SELECT CompID FROM Company WHERE ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM')))
+			]]>
+		</sql>		
+	</changeSet>
+	<changeSet id="update-PreSelectionProfiles-MarkDeleted" author="harshad.rathod" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="Company" columnName="ProductID"/>
+		</preConditions>
+		<comment>LEGI-8112</comment>
+		<sql>
+			<![CDATA[
+				UPDATE PreSelectionProfiles SET MarkDeleted=1, DeletedOn=getdate() WHERE MarkDeleted=0 AND UserID IN (SELECT UserID FROM AppUser WHERE CompID IN (SELECT CompID FROM Company WHERE ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM')))
+			]]>
+		</sql>		
+	</changeSet>
+	<changeSet id="update-AppUser-MarkDeleted" author="harshad.rathod" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="Company" columnName="ProductID"/>
+		</preConditions>
+		<comment>LEGI-8112</comment>
+		<sql>
+			<![CDATA[
+				UPDATE AppUser SET MarkDeleted='Y', DeletedOn=getdate() WHERE MarkDeleted<>'Y' AND CompID IN (SELECT CompID FROM Company WHERE ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))
+			]]>
+		</sql>		
+	</changeSet>
+	<changeSet id="update-Company-MarkDeleted" author="harshad.rathod" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="Company" columnName="ProductID"/>
+		</preConditions>
+		<comment>LEGI-8112</comment>
+		<sql>
+			<![CDATA[
+				UPDATE Company SET MarkDeleted='Y', DeletedOn=getdate() WHERE MarkDeleted<>'Y' AND ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM')
+			]]>
+		</sql>		
+	</changeSet>	
+	<changeSet id="drop-column-Company-ProductID-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="ProductID"/>
+        </preConditions>
+		<comment>LEGI-8112</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','ProductID';
+            Exec usp_RemoveIndex 'Company','ProductID';
+            Exec usp_RemoveColumnConstraint 'Company','ProductID';
+            Exec usp_RemoveForeignKeyConstraint 'Company','ProductID';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-ProductID" author="harshad.rathod" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="ProductID"/>
+        </preConditions>
+        <comment>LEGI-8112</comment>
+        <dropColumn tableName="Company" columnName="ProductID"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="update-data-Alert-siteId" author="harshad.rathod" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>	
+		<comment>LEGI-8113</comment>
+		<sql>
+			<![CDATA[
+				UPDATE Alert SET MarkDeleted=1, DeletedOn=getdate(), SiteID=1 WHERE SiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))
+			]]>
+		</sql>		
+	</changeSet>
+	<changeSet id="delete-data-CompanyAccess-siteId" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>	
+		<comment>LEGI-8113</comment>
+		<delete tableName="CompanyAccess">
+                <where>SiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-data-CompanyData-siteId" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>	
+		<comment>LEGI-8113</comment>
+		<delete tableName="CompanyData">
+                <where>SiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-data-CompanySiteAccess-siteId" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>	
+		<comment>LEGI-8113</comment>
+		<delete tableName="CompanySiteAccess">
+                <where>SiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>	
+	<changeSet id="delete-data-Contents-siteId" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>	
+		<comment>LEGI-8113</comment>
+		<delete tableName="Contents">
+                <where>SiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="update-data-Dossier-siteId" author="harshad.rathod" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>	
+		<comment>LEGI-8113</comment>
+		<sql>
+			<![CDATA[
+				UPDATE Dossier SET MarkDeleted=1, DeletedOn=getdate(), SiteID=1 WHERE SiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))
+			]]>
+		</sql>		
+	</changeSet>
+	<changeSet id="delete-data-EmailPlaceholders-siteId" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>	
+		<comment>LEGI-8113</comment>
+		<delete tableName="EmailPlaceholders">
+                <where>SiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-data-ExcludedPublicSources-siteId" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>	
+		<comment>LEGI-8113</comment>
+		<delete tableName="ExcludedPublicSources">
+                <where>SiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-data-HomepageBronnen-siteId" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>	
+		<comment>LEGI-8113</comment>
+		<delete tableName="HomepageBronnen">
+                <where>SiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-data-HomepageTemplateSource-siteId" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>	
+		<comment>LEGI-8113</comment>
+		<delete tableName="HomepageTemplateSource">
+                <where>SiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-data-News-siteId" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>	
+		<comment>LEGI-8113</comment>
+		<delete tableName="News">
+                <where>SiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-data-PreSelectionProfileSiteMapping-siteId" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>	
+		<comment>LEGI-8113</comment>
+		<delete tableName="PreSelectionProfileSiteMapping">
+                <where>SiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-data-PublicSourcesAccess-siteId" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>	
+		<comment>LEGI-8113</comment>
+		<delete tableName="PublicSourcesAccess">
+                <where>SiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-data-PublisherContract-siteId" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>	
+		<comment>LEGI-8113</comment>
+		<delete tableName="PublisherContract">
+                <where>SiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-data-PubTitleContract-siteId" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>	
+		<comment>LEGI-8113</comment>
+		<delete tableName="PubTitleContract">
+                <where>SiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-data-SiteAccessCodeMapping-siteId" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>	
+		<comment>LEGI-8113</comment>
+		<delete tableName="SiteAccessCodeMapping">
+                <where>SiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-data-UserAccess-siteId" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>	
+		<comment>LEGI-8113</comment>
+		<delete tableName="UserAccess">
+                <where>SiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	
+	<changeSet id="update-data-UserPreferences-LastVisitedSiteID" author="harshad.rathod" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>
+		<comment>LEGI-8114</comment>
+		<sql>
+			<![CDATA[
+				UPDATE UserPreferences SET LastVisitedSiteID=NULL where LastVisitedSiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))
+			]]>
+		</sql>		
+	</changeSet>
+	<changeSet id="update-data-UserPreferences-SRULastVisitedSiteID" author="harshad.rathod" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product" />
+		</preConditions>
+		<comment>LEGI-8114</comment>
+		<sql>
+			<![CDATA[
+				UPDATE UserPreferences SET SRULastVisitedSiteID=NULL where SRULastVisitedSiteID in (select ID from SiteInformation where ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM'))
+			]]>
+		</sql>		
+	</changeSet>	
+	<changeSet id="delete-data-SiteInformation" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="SiteInformation" columnName="ProductID"/>
+		</preConditions>
+		<comment>LEGI-8117</comment>
+		<delete tableName="SiteInformation">
+                <where>ProductID IN (SELECT ID FROM PRODUCT WHERE Code='PRD_KM')</where>
+        </delete>  
+		<rollback/>
+    </changeSet>
+	<changeSet id="drop-column-SiteInformation-ProductID-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="SiteInformation" columnName="ProductID"/>
+        </preConditions>
+		<comment>LEGI-8117</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'SiteInformation','ProductID';
+            Exec usp_RemoveIndex 'SiteInformation','ProductID';
+            Exec usp_RemoveColumnConstraint 'SiteInformation','ProductID';
+            Exec usp_RemoveForeignKeyConstraint 'SiteInformation','ProductID';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-SiteInformation-ProductID" author="harshad.rathod" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="SiteInformation" columnName="ProductID"/>
+        </preConditions>
+        <comment>LEGI-8117</comment>
+        <dropColumn tableName="SiteInformation" columnName="ProductID"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-Product" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Product"/>
+		</preConditions>
+		<comment>LEGI-8118</comment>
+		<dropTable tableName="Product"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="alter-view-VW_getCompanyWithEmployeeList-8112" author="harshad.rathod" dbms="mssql" context="frontend">
+		<comment>LEGI-8112</comment>
+		<createView replaceIfExists="true" viewName="VW_getCompanyWithEmployeeList">			
+			<![CDATA[
+				SELECT  dbo.AppUser.UserID, ISNULL(dbo.AppUser.FullName, '') AS FullName, dbo.AppUser.Email, dbo.AppUser.Telephone, CONVERT(varchar, dbo.AppUser.LastLogIn, 105) AS LastLoginDate, 
+				CONVERT(varchar, dbo.AppUser.CurrentLogIn, 105) AS CurrentLoginDate, ISNULL(dbo.AppUser.IsFree, 0) AS IsFree, 
+				CASE WHEN CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) > CAST(CONVERT(varchar, appuser.EndDate, 101) AS datetime) THEN 'VERSTREKEN' WHEN CAST(CONVERT(varchar, appuser.StartDate, 101) AS datetime) > CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) 
+				THEN 'NOG NIET ACTIEF' ELSE CASE AppUser.Status WHEN 'N' THEN 'NIEUW' WHEN 'B' THEN 'GEBLOKKEERD' WHEN 'V' THEN 'GELDIG' WHEN 'U' THEN 'VRIJGEGEVEN' WHEN 'F' THEN  'NOG NIET ACTIEF' WHEN 
+				'D' THEN 'GEDEACTIVEERD' WHEN 'S' THEN 'ONBEVESTIGD' END END AS AdminStatus, CASE WHEN CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) > CAST(CONVERT(varchar, appuser.EndDate, 101) AS datetime) THEN 'VERSTREKEN' 
+				WHEN CAST(CONVERT(varchar, appuser.StartDate, 101) AS datetime) > CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) THEN 'NOG NIET ACTIEF' ELSE CASE AppUser.Status WHEN 'N' THEN 'NIEUW' WHEN 'B' THEN 'GEBLOKKEERD' WHEN 'V' THEN 'GELDIG' WHEN 'U' THEN 'VRIJGE
+				GEVEN' WHEN 'F' THEN 'NOG NIET ACTIEF' WHEN 'D' THEN 'GEDEACTIVEERD' WHEN 'S' THEN 'ONBEVESTIGD' END END AS AdminStatusOri, 
+				CASE AppUser.ActiveStatus WHEN 'A' THEN 'INGELOGD' WHEN 'A_R' THEN 'INGELOGD' WHEN 'A_S_O' THEN 'INGELOGD' WHEN 'A_S_X' THEN 'INGELOGD' WHEN 'D' THEN 'NIET INGELOGD' END AS SessionStatus, 
+				CASE ISNULL(appuser.IsIgnoreSSO, 0) WHEN 1 THEN 'IGNORE' ELSE '' END AS SSOStatusDisplay, dbo.AppUser.MarkDeleted, dbo.AppUser.CompID AS CompanyID, dbo.Company.Name AS CompanyName, 
+				dbo.Company.ConPerName, dbo.Company.Address AS CompAddress,dbo.AppUser.Department, dbo.AppUser.StartDate, dbo.AppUser.EndDate, (SELECT COUNT(*) AS Expr1 FROM dbo.AppUser AS U WHERE (MarkDeleted = 'N') AND (CompID = dbo.Company.CompID) AND (IsFree = 0)
+				) AS ActualUsers, dbo.Company.MaxUsers, (SELECT COUNT(*) AS Expr1 FROM dbo.AppUser WHERE (MarkDeleted = 'N') AND (CompID = dbo.Company.CompID)) AS ActiveUser, dbo.Company.IsHelpdesk, dbo.Company.HelpdeskEmail, dbo.Company.FeedbackText, 
+				ISNULL(dbo.AppUser.IsIgnoreSSO,0) AS IsIgnoreSSO, dbo.AppUser.SSOStatus, ISNULL(dbo.AppUser.IncludeInMailings, 0) AS IncludeInMailings, dbo.AppUser.FunctionArea AS func, dbo.AppUser.Status AS AdminStatusFlag, 
+				dbo.AppUser.BlockedOnDate, dbo.AppUser.DeactivationDate, dbo.AppUser.AlternativeUserID, ISNULL(dbo.AppUser.IsEmailVerified, 0) AS IsEmailVerified, 
+				ISNULL((SELECT UseAlternativeUserIdentification FROM dbo.CustomerSSODetail WHERE (CompID = dbo.Company.CompID)), 0) AS UseAlternativeUserIdentification, dbo.Company.MarkDeleted AS CompMarkDeleted, dbo.AppUser.CurrentLogIn AS CurrentLoginDateOri, 
+				dbo.AppUser.LastActivityOn, dbo.AppUser.UserGUID, dbo.AppUser.IsSsoPasswordGenerated, dbo.Company.CompanyType, ISNULL(dbo.Company.AllowSelfService, 0) 
+				AS AllowSelfService, ISNULL(dbo.AppUser.IsAllowUserLevelPasswordGeneration, 0) AS IsAllowUserLevelPasswordGeneration FROM dbo.AppUser INNER JOIN dbo.Company ON dbo.AppUser.CompID = dbo.Company.CompID				
+				]]>
+		</createView>
+		<rollback>
+			<createView replaceIfExists="true" viewName="VW_getCompanyWithEmployeeList">				
+				<![CDATA[
+				SELECT  dbo.AppUser.UserID, ISNULL(dbo.AppUser.FullName, '') AS FullName, dbo.AppUser.Email, dbo.AppUser.Telephone, CONVERT(varchar, dbo.AppUser.LastLogIn, 105) AS LastLoginDate, 
+				CONVERT(varchar, dbo.AppUser.CurrentLogIn, 105) AS CurrentLoginDate, ISNULL(dbo.AppUser.IsFree, 0) AS IsFree, 
+				CASE WHEN CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) > CAST(CONVERT(varchar, appuser.EndDate, 101) AS datetime) THEN 'VERSTREKEN' WHEN CAST(CONVERT(varchar, appuser.StartDate, 101) AS datetime) > CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) 
+				THEN 'NOG NIET ACTIEF' ELSE CASE AppUser.Status WHEN 'N' THEN 'NIEUW' WHEN 'B' THEN 'GEBLOKKEERD' WHEN 'V' THEN 'GELDIG' WHEN 'U' THEN 'VRIJGEGEVEN' WHEN 'F' THEN  'NOG NIET ACTIEF' WHEN 
+				'D' THEN 'GEDEACTIVEERD' WHEN 'S' THEN 'ONBEVESTIGD' END END AS AdminStatus, CASE WHEN CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) > CAST(CONVERT(varchar, appuser.EndDate, 101) AS datetime) THEN 'VERSTREKEN' 
+				WHEN CAST(CONVERT(varchar, appuser.StartDate, 101) AS datetime) > CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) THEN 'NOG NIET ACTIEF' ELSE CASE AppUser.Status WHEN 'N' THEN 'NIEUW' WHEN 'B' THEN 'GEBLOKKEERD' WHEN 'V' THEN 'GELDIG' WHEN 'U' THEN 'VRIJGE
+				GEVEN' WHEN 'F' THEN 'NOG NIET ACTIEF' WHEN 'D' THEN 'GEDEACTIVEERD' WHEN 'S' THEN 'ONBEVESTIGD' END END AS AdminStatusOri, 
+				CASE AppUser.ActiveStatus WHEN 'A' THEN 'INGELOGD' WHEN 'A_R' THEN 'INGELOGD' WHEN 'A_S_O' THEN 'INGELOGD' WHEN 'A_S_X' THEN 'INGELOGD' WHEN 'D' THEN 'NIET INGELOGD' END AS SessionStatus, 
+				CASE ISNULL(appuser.IsIgnoreSSO, 0) WHEN 1 THEN 'IGNORE' ELSE '' END AS SSOStatusDisplay, dbo.AppUser.MarkDeleted, dbo.AppUser.CompID AS CompanyID, dbo.Company.Name AS CompanyName, 
+				dbo.Company.ConPerName, dbo.Company.Address AS CompAddress,dbo.AppUser.Department, dbo.AppUser.StartDate, dbo.AppUser.EndDate, (SELECT COUNT(*) AS Expr1 FROM dbo.AppUser AS U WHERE (MarkDeleted = 'N') AND (CompID = dbo.Company.CompID) AND (IsFree = 0)
+				) AS ActualUsers, dbo.Company.MaxUsers, (SELECT COUNT(*) AS Expr1 FROM dbo.AppUser WHERE (MarkDeleted = 'N') AND (CompID = dbo.Company.CompID)) AS ActiveUser, dbo.Company.IsHelpdesk, dbo.Company.HelpdeskEmail, dbo.Company.FeedbackText, 
+				ISNULL(dbo.AppUser.IsIgnoreSSO,0) AS IsIgnoreSSO, dbo.AppUser.SSOStatus, ISNULL(dbo.AppUser.IncludeInMailings, 0) AS IncludeInMailings, dbo.AppUser.FunctionArea AS func, dbo.AppUser.Status AS AdminStatusFlag, 
+				dbo.AppUser.BlockedOnDate, dbo.AppUser.DeactivationDate, dbo.AppUser.AlternativeUserID, ISNULL(dbo.AppUser.IsEmailVerified, 0) AS IsEmailVerified, 
+				ISNULL((SELECT UseAlternativeUserIdentification FROM dbo.CustomerSSODetail WHERE (CompID = dbo.Company.CompID)), 0) AS UseAlternativeUserIdentification, dbo.Company.MarkDeleted AS CompMarkDeleted, dbo.AppUser.CurrentLogIn AS CurrentLoginDateOri, 
+				dbo.Company.ProductID, dbo.AppUser.LastActivityOn, dbo.AppUser.UserGUID, dbo.AppUser.IsSsoPasswordGenerated, dbo.Company.CompanyType, ISNULL(dbo.Company.AllowSelfService, 0) 
+				AS AllowSelfService, ISNULL(dbo.AppUser.IsAllowUserLevelPasswordGeneration, 0) AS IsAllowUserLevelPasswordGeneration FROM dbo.AppUser INNER JOIN dbo.Company ON dbo.AppUser.CompID = dbo.Company.CompID
+				]]>
+			</createView>
+		</rollback>
+	</changeSet>
+	<changeSet id="alter-view-VW_UserListWithUniStuff-8112" author="harshad.rathod" dbms="mssql" context="frontend">
+		<comment>LEGI-8112</comment>
+		<createView replaceIfExists="true" viewName="VW_UserListWithUniStuff">			
+			<![CDATA[
+				Select tbl.*,dbo.ufn_CheckEmailForUniversity(Email,AlternativeUserID,UseAlternativeUserIdentification,IsEmailVerified) as FinalEmail, 
+				dbo.ufn_GetVerifiedEmailAddress(Email,UseAlternativeUserIdentification,IsEmailVerified) as VerifiedEmail 
+				from VW_getCompanyWithEmployeeList as tbl				
+				]]>
+		</createView>
+		<rollback>
+			<createView replaceIfExists="true" viewName="VW_UserListWithUniStuff">				
+				<![CDATA[
+				Select tbl.*,dbo.ufn_CheckEmailForUniversity(Email,AlternativeUserID,UseAlternativeUserIdentification,IsEmailVerified) as FinalEmail, 
+				dbo.ufn_GetVerifiedEmailAddress(Email,UseAlternativeUserIdentification,IsEmailVerified) as VerifiedEmail 
+				from VW_getCompanyWithEmployeeList as tbl
+				]]>
+			</createView>
+		</rollback>
+	</changeSet>	  	
+</databaseChangeLog>

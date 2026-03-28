@@ -1,0 +1,55 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.6">
+        <tagDatabase tag="pre-frontend-release-10.6.0"/>
+    </changeSet>
+	<changeSet id="delete-Contents-Onboarding_Message" author="moon.verma" context="frontend" dbms="mssql">
+	    <comment>LEGI-8155</comment>
+		<delete tableName="Contents">
+			<where>Name='Onboarding_Message'</where>
+		</delete>
+        <rollback/>
+	</changeSet>
+	<changeSet id="drop-column-UserPreferences-IsPhpOnBoardingMessageRead-remove-dependency" author="moon.verma" dbms="mssql" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="IsPhpOnBoardingMessageRead"/>
+        </preConditions>
+		<comment>LEGI-8155</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'UserPreferences','IsPhpOnBoardingMessageRead';
+            Exec usp_RemoveIndex 'UserPreferences','IsPhpOnBoardingMessageRead';
+            Exec usp_RemoveColumnConstraint 'UserPreferences','IsPhpOnBoardingMessageRead';
+            Exec usp_RemoveForeignKeyConstraint 'UserPreferences','IsPhpOnBoardingMessageRead';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-UserPreferences-IsPhpOnBoardingMessageRead" author="moon.verma" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="IsPhpOnBoardingMessageRead"/>
+        </preConditions>
+        <comment>LEGI-8155</comment>
+        <dropColumn tableName="UserPreferences" columnName="IsPhpOnBoardingMessageRead"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="insert-feature-nsp-special-feature" author="nilesh.bhadane" context="frontend">
+        <comment>LEGI-8169</comment>
+        <insert tableName="Feature">
+            <column name="Code" value="NSP_SPECIAL_FEATURE"/>
+            <column name="Name" value="Special feature"/>
+            <column name="Remarks" value="Feature to get document links by special feature field."/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+        </insert>
+        <rollback>
+            <delete tableName="Feature">
+                <where>Code='NSP_SPECIAL_FEATURE'</where>
+            </delete>
+        </rollback>
+	</changeSet>
+</databaseChangeLog>

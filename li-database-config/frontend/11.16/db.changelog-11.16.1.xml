@@ -1,0 +1,215 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-11.16">
+        <tagDatabase tag="pre-frontend-release-11.16.1"/>
+    </changeSet>	
+	<changeSet id="update-BatchJob-AWARENESSBOX_CLEANUP" author="jaimin.patel" context="frontend">
+        <comment>LEGI-9810</comment>
+        <update tableName="BatchJob">
+            <column name="Description" value="AwarenessBox cleanup service"/>
+            <where>
+              JobCode='AWARENESSBOX_CLEANUP'
+            </where>
+        </update>
+        <rollback/>
+    </changeSet>
+	<changeSet id="Modifydatatype-DocumentFallback-Source-Column" author="pankti.dave" context="frontend">
+		<comment>LEGI-9809</comment>
+		<modifyDataType columnName="Source" newDataType="nvarchar(300)" tableName="DocumentFallback"/>
+		<rollback/>
+	</changeSet>
+    <changeSet id="Modifydatatype-AwarenessSent-Source-Column" author="pankti.dave" context="frontend">
+		<comment>LEGI-9809</comment>
+		<modifyDataType columnName="Source" newDataType="nvarchar(300)" tableName="AwarenessSent"/>
+		<rollback/>
+	</changeSet>
+    <changeSet id="Modifydatatype-SourceAccessRightsChange-Source-Column" author="pankti.dave" context="frontend">
+		<comment>LEGI-9809</comment>
+		<modifyDataType columnName="Source" newDataType="nvarchar(300) NOT NULL" tableName="SourceAccessRightsChange"/>
+		<rollback/>
+	</changeSet>
+    <changeSet id="Modifydatatype-SourceAccessRightsChange-Title-Column" author="pankti.dave" context="frontend">
+		<comment>LEGI-9809</comment>
+		<modifyDataType columnName="Title" newDataType="nvarchar(1000)" tableName="SourceAccessRightsChange"/>
+		<rollback/>
+	</changeSet>
+    <changeSet id="Modifydatatype-AwarenessSentHistory-Source-Column" author="pankti.dave" context="frontend">
+		<comment>LEGI-9809</comment>
+		<modifyDataType columnName="Source" newDataType="nvarchar(300)" tableName="AwarenessSentHistory"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="remove-DisplayCode-dependency" author="pankti.dave" dbms="mssql" context="frontend">
+			<preConditions onFail="MARK_RAN">
+				<tableExists tableName="InternalDocumentSources"/>
+			</preConditions>
+			<comment>LEGI-9809</comment>
+			<sql>
+				Exec usp_RemoveIndex 'InternalDocumentSources','DisplayCode';
+			</sql>
+			<rollback/>
+	</changeSet>
+    <changeSet id="Modifydatatype-InternalDocumentSources-DisplayCode-Column" author="pankti.dave" context="frontend">
+		<comment>LEGI-9809</comment>
+		<modifyDataType columnName="DisplayCode" newDataType="nvarchar(300) NOT NULL" tableName="InternalDocumentSources"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="create-non-clustered-index-InternalDocumentSources-DisplayCode-CompID" author="pankti.dave"  dbms="mssql"  context="frontend">
+			<preConditions onFail="MARK_RAN">
+				<columnExists tableName="InternalDocumentSources" columnName="CompID"/>
+				<columnExists tableName="InternalDocumentSources" columnName="DisplayCode"/>
+			</preConditions>
+			<comment>LEGI-9809</comment>
+			<sql>
+					<![CDATA[
+						CREATE NONCLUSTERED INDEX [indx_InternalDocumentSources_CompID_DisplayCode] ON [dbo].[InternalDocumentSources] ([CompID] ASC) INCLUDE ([DisplayCode])
+					]]>
+			</sql>
+			<rollback/>
+	</changeSet> 
+	<changeSet id="add-column-AllowToGenerateAutoLoginToken-table-AppUser" author="manish.solanki" context="frontend">
+        <comment>LEGI-9812</comment>
+        <addColumn tableName="AppUser">
+            <column name="AllowToGenerateAutoLoginToken" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="AppUser" columnName="AllowToGenerateAutoLoginToken"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-AllowToCreateAccountViaAPI-table-AppUser" author="manish.solanki" context="frontend">
+        <comment>LEGI-9812</comment>
+        <addColumn tableName="AppUser">
+            <column name="AllowToCreateAccountViaAPI" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="AppUser" columnName="AllowToCreateAccountViaAPI"/>
+		</rollback>
+    </changeSet>	
+	<changeSet id="add-column-AllowToLoginViaAutoLoginToken-table-Company" author="manish.solanki" context="frontend">
+        <comment>LEGI-9812</comment>
+        <addColumn tableName="Company">
+            <column name="AllowToLoginViaAutoLoginToken" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="AllowToLoginViaAutoLoginToken"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="insert-event-250" author="manish.solanki" context="frontend" dbms="mssql">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=250</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9812</comment>		
+		<insert tableName="Event">
+			<column name="EventID" valueNumeric="250"/>
+			<column name="Name" value="Generate auto login token for user"/>
+			<column name="Description" value="Log when generate auto login token for user to access LI application."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" valueNumeric="3"/>
+		</insert>
+		<rollback>
+			<delete tableName="Event">
+				<where>EventID=250</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-event-251" author="manish.solanki" context="frontend" dbms="mssql">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=251</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9812</comment>		
+		<insert tableName="Event">
+			<column name="EventID" valueNumeric="251"/>
+			<column name="Name" value="Invalid auto login token"/>
+			<column name="Description" value="Log when auto login token is either invalid or expired."/>
+			<column name="Type" value="S"/>
+			<column name="AppID" valueNumeric="1"/>
+		</insert>
+		<rollback>
+			<delete tableName="Event">
+				<where>EventID=251</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-event-252" author="manish.solanki" context="frontend" dbms="mssql">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=252</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9812</comment>		
+		<insert tableName="Event">
+			<column name="EventID" valueNumeric="252"/>
+			<column name="Name" value="Invalid website access via auto login token"/>
+			<column name="Description" value="Log when user wants to access non LI website URL via auto login token."/>
+			<column name="Type" value="S"/>
+			<column name="AppID" valueNumeric="1"/>
+		</insert>
+		<rollback>
+			<delete tableName="Event">
+				<where>EventID=252</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-event-253" author="manish.solanki" context="frontend" dbms="mssql">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=253</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9812</comment>		
+		<insert tableName="Event">
+			<column name="EventID" valueNumeric="253"/>
+			<column name="Name" value="User successfully auto login via token"/>
+			<column name="Description" value="Log when user has been successfully logged in to LI application via token."/>
+			<column name="Type" value="S"/>
+			<column name="AppID" valueNumeric="1"/>
+		</insert>
+		<rollback>
+			<delete tableName="Event">
+				<where>EventID=253</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-event-254" author="manish.solanki" context="frontend" dbms="mssql">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=254</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9812</comment>		
+		<insert tableName="Event">
+			<column name="EventID" valueNumeric="254"/>
+			<column name="Name" value="Unauthorized login attempt via auto login token"/>
+			<column name="Description" value="Log when user attempt login via auto login token but unauthorized to avail this feature."/>
+			<column name="Type" value="S"/>
+			<column name="AppID" valueNumeric="1"/>
+		</insert>
+		<rollback>
+			<delete tableName="Event">
+				<where>EventID=254</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-feature-juridisch-economisch-lexicon" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE code='JURIDISCH_ECONOMISCH_LEXICON'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9788</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="JURIDISCH_ECONOMISCH_LEXICON"/>
+			<column name="Name" value="Juridisch Economisch Lexicon"/>
+			<column name="Remarks" value="Feature used for Juridisch Economisch Lexicon"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+                <where>Code='JURIDISCH_ECONOMISCH_LEXICON'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+</databaseChangeLog>

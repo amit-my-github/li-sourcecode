@@ -1,0 +1,205 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+   <changeSet id="tag-database-initial-stage" author="frontend-release-10.6">
+        <tagDatabase tag="pre-frontend-release-10.6.2"/>
+    </changeSet>	
+	<changeSet id="alter-table-Alert-add-DeletedOn" author="nilesh.bhadane" context="frontend">
+        <comment>LEGI-8104</comment>
+		<addColumn tableName="Alert">
+		 	<column name="DeletedOn" type="datetime">
+				<constraints nullable="true"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="Alert" columnName="DeletedOn"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="alter-table-Dossier-add-DeletedOn" author="nilesh.bhadane" context="frontend">
+        <comment>LEGI-8104</comment>
+		<addColumn tableName="Dossier">
+			<column name="DeletedOn" type="datetime">
+				<constraints nullable="true"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="Dossier" columnName="DeletedOn"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="alter-table-PreSelectionProfiles-add-DeletedOn" author="nilesh.bhadane" context="frontend">
+        <comment>LEGI-8104</comment>
+		<addColumn tableName="PreSelectionProfiles">
+			<column name="DeletedOn" type="datetime">
+				<constraints nullable="true"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="PreSelectionProfiles" columnName="DeletedOn"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="alter-table-KnowhowCustomer-add-DeletedOn" author="nilesh.bhadane" context="frontend">
+        <comment>LEGI-8104</comment>
+		<addColumn tableName="KnowhowCustomer">
+			<column name="DeletedOn" type="datetime">
+				<constraints nullable="true"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="KnowhowCustomer" columnName="DeletedOn"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="alter-table-CustomerSSOConfiguration-add-DeletedOn" author="nilesh.bhadane" context="frontend">
+        <comment>LEGI-8104</comment>
+		<addColumn tableName="CustomerSSOConfiguration">
+			<column name="DeletedOn" type="datetime">
+				<constraints nullable="true"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="CustomerSSOConfiguration" columnName="DeletedOn"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="Update-DeletedOn-table-Alert" author="nilesh.bhadane" dbms="mssql" context="frontend">
+        <comment>LEGI-8104</comment>
+        <update tableName="Alert">
+            <column name="DeletedOn" type="${datetime}" value="${current_date}" />
+            <where>MarkDeleted=1</where>
+        </update>
+		<rollback />
+    </changeSet>
+	<changeSet id="Update-DeletedOn-table-Dossier" author="nilesh.bhadane" dbms="mssql" context="frontend">
+        <comment>LEGI-8104</comment>
+        <update tableName="Dossier">
+            <column name="DeletedOn" type="${datetime}" value="${current_date}" />
+            <where>MarkDeleted=1</where>
+        </update>
+		<rollback />
+    </changeSet>
+	<changeSet id="Update-DeletedOn-table-PreSelectionProfiles" author="nilesh.bhadane" dbms="mssql" context="frontend">
+        <comment>LEGI-8104</comment>
+        <update tableName="PreSelectionProfiles">
+            <column name="DeletedOn" type="${datetime}" value="${current_date}" />
+            <where>MarkDeleted=1</where>
+        </update>
+		<rollback />
+    </changeSet>
+	<changeSet id="Update-DeletedOn-table-KnowhowCustomer" author="nilesh.bhadane" dbms="mssql" context="frontend">
+        <comment>LEGI-8104</comment>
+        <update tableName="KnowhowCustomer">
+            <column name="DeletedOn" type="${datetime}" value="${current_date}" />
+            <where>MarkDeleted=1</where>
+        </update>
+		<rollback />
+    </changeSet>
+	<changeSet id="Update-DeletedOn-table-CustomerSSOConfiguration" author="nilesh.bhadane" dbms="mssql" context="frontend">
+        <comment>LEGI-8104</comment>
+        <update tableName="CustomerSSOConfiguration">
+            <column name="DeletedOn" type="${datetime}" value="${current_date}" />
+            <where>MarkDeleted=1</where>
+        </update>
+		<rollback />
+    </changeSet>    
+	<changeSet id="create-table-NewsletterExternalRecipient" author="moon.verma" context="frontend">
+        <comment>LEGI-7990</comment>
+        <createTable tableName="NewsletterExternalRecipient">
+		    <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_Newsletter_External_Recipient"/>
+            </column>
+			<column name="DossierId" type="${id}">
+				<constraints nullable="false" foreignKeyName="FK_Dossier" references="Dossier(ID)"/>
+			</column>
+			<column name="Email" type="varchar(100)" >
+				<constraints nullable="false"/>
+			</column>
+        </createTable>
+    </changeSet>
+	<changeSet id="add-column-CompanyId-table-SourceAccessRightsChange" author="harshad.rathod" context="frontend">
+        <comment>LEGI-6845</comment>
+        <addColumn tableName="SourceAccessRightsChange">			
+			<column name="CompanyId" type="${int}">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="SourceAccessRightsChange" columnName="CompanyId"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="update-SourceAccessRightsChange-companyId" author="harshad.rathod" dbms="mssql" context="frontend">
+		<comment>LEGI-6845</comment>
+		<sql>
+			<![CDATA[
+				UPDATE SourceAccessRightsChange SET SourceAccessRightsChange.companyId = AppUser.CompId FROM SourceAccessRightsChange JOIN AppUser on AppUser.Userid = SourceAccessRightsChange.UserId 
+			]]>
+		</sql>		
+	</changeSet>
+	<changeSet id="Cleanup-SourceAccessRightsChange" author="harshad.rathod" dbms="mssql" context="frontend">
+		<comment>LEGI-6845</comment>
+		<sql>
+			<![CDATA[
+				DELETE FROM SourceAccessRightsChange WHERE Id NOT IN 
+				(SELECT SourceAccessRightsChangeTemp.id FROM 
+				(SELECT id, DENSE_RANK() OVER(PARTITION BY companyid ORDER BY runid DESC) AS RankNo
+				FROM SourceAccessRightsChange) AS SourceAccessRightsChangeTemp
+				WHERE SourceAccessRightsChangeTemp.RankNo < 7);
+			]]>
+		</sql>		
+	</changeSet>
+	<changeSet id="add-column-IsAllowToGenerateSourceAccessChangeReport-table-Company" author="harshad.rathod" context="frontend">
+        <comment>LEGI-6845</comment>
+        <addColumn tableName="Company">
+            <column name="IsAllowToGenerateSourceAccessChangeReport" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="IsAllowToGenerateSourceAccessChangeReport"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="Update-Company-IsAllowToGenerateSourceAccessChangeReport" author="harshad.rathod" dbms="mssql" context="frontend">
+		<comment>LEGI-6845</comment>
+		<sql>
+			<![CDATA[
+				update Company set IsAllowToGenerateSourceAccessChangeReport=1 where CompID in (select distinct companyid from SourceAccessRightsChange)
+			]]>
+		</sql>		
+	</changeSet>
+	<changeSet author="harshad.rathod" id="addForeignKeyConstraint-SourceAccessRightsChange" context="frontend">
+		<comment>LEGI-6845</comment>
+		<addForeignKeyConstraint baseColumnNames="CompanyId"
+            baseTableName="SourceAccessRightsChange"
+            constraintName="fk_SourceAccessRightsChange_companyid"            
+            referencedColumnNames="CompId"
+            referencedTableName="Company"/>
+		<rollback/>
+	</changeSet>
+	<changeSet author="harshad.rathod" id="addNotNullConstraint-SourceAccessRightsChange" context="frontend">
+		<comment>LEGI-6845</comment>
+		<addNotNullConstraint columnDataType="${int}" columnName="CompanyId" tableName="SourceAccessRightsChange"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-SourceAccessRightsChange-UserId-remove-dependency" author="harshad.rathod" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="SourceAccessRightsChange" columnName="UserId"/>
+        </preConditions>
+		<comment>LEGI-6845</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'SourceAccessRightsChange','UserId';
+            Exec usp_RemoveIndex 'SourceAccessRightsChange','UserId';
+            Exec usp_RemoveColumnConstraint 'SourceAccessRightsChange','UserId';
+            Exec usp_RemoveForeignKeyConstraint 'SourceAccessRightsChange','UserId';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-SourceAccessRightsChange-UserId" author="harshad.rathod" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="SourceAccessRightsChange" columnName="UserId"/>
+        </preConditions>
+        <comment>LEGI-6845</comment>
+        <dropColumn tableName="SourceAccessRightsChange" columnName="UserId"/>
+        <rollback/>
+    </changeSet>	
+</databaseChangeLog>
+

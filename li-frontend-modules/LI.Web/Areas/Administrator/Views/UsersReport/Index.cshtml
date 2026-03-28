@@ -1,0 +1,233 @@
+﻿@using LI.Core.Common.Constants.Report
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using System.Web.Optimization
+
+@model LI.Web.Areas.Administrator.ViewModel.Reports.UsersReportViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+@Styles.Render(CssBundleConfig.Select2Bundle)
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.HighChartStockBundle)
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.AutoCompleteBundle)
+  @Scripts.Render(ScriptBundleConfig.UsersReportViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.Select2Bundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+  @Scripts.Render(ScriptBundleConfig.ReportExportScheduleViewModelBundle)
+  <script type="text/javascript">
+    var allPlaceholderText = '@TextResources.All';
+    var nonePlaceholderText = '@TextResources.None';
+    var reportBackToOverviewUrl = "@Url.Action("Index", "LIAdminReport")";
+    $(document).ready(function () {
+      $('body').addClass('reports-gray-bg');
+      $("#top-navigation .reports").parent().addClass("active");
+      $("#select-multiple-others,#unique-users-select-multiple-others").select2({ placeholder: nonePlaceholderText });
+      datePickerBinding();
+      window.multipleSelectOfCompanyElement = $("#select-multiple-company-ids");
+      $(window.multipleSelectOfCompanyElement).select2({ placeholder: allPlaceholderText });
+      window.multipleSelectOfCustomerSegmentElement = $("#select-multiple-customer-segment-ids");
+      $(window.multipleSelectOfCustomerSegmentElement).select2({ placeholder: allPlaceholderText });
+      window.multipleSelectOfCustomerSubsegmentElement = $("#select-multiple-customer-sub-segment-ids");
+      $(window.multipleSelectOfCustomerSubsegmentElement).select2({ placeholder: allPlaceholderText });
+      reportType.CurrentPeriod = "@SearchReportGroup.CurrentPeriod";
+      reportType.PreviousYear = "@SearchReportGroup.PreviousYear";
+      reportTitle.CurrentPeriod = "@Html.Raw(TextResources.CurrentPeriod)";
+      reportTitle.PreviousYear = "@Html.Raw(TextResources.PreviousPeriod)";
+      window.emptyDateMessage = "@TextResources.ReportBlankDateMessage";
+      window.noDataFoundForReport = "@Html.Raw(TextResources.AdminReportNotFoundMessage)";
+      window.invalidDateMessage = '@TextResources.ReportDateNotValidMessage';
+      window.invalidStartAndEndDatePeriod = '@Html.Raw(@TextResources.ReportDateDifferenceMessage)';
+      window.maxDaysForReporting = '@ConfigurationParameter.MaxDaysForReportExport';
+      window.maximumDateMessage = '@Html.Raw(TextResources.SearchReportMaximumDateMessage)';
+      window.invalidReportPeriodSelectMessage = "@Html.Raw(TextResources.InvalidReportPeriodSelectMessage)";
+      window.usersChartHeaderText = '@TextResources.Users';
+      window.sendEmailMessage = "@Html.Raw(TextResources.ReportExportRequestSuccess)";
+      window.incorrectDateErrorMessage = "@Html.Raw(TextResources.IncorrectDateErrorMessage)";
+      window.sendReportDataUrl = "@Url.Action("SendReportData", "UsersReport")";
+      window.getReportDataUrl = "@Url.Action("GetReportData", "UsersReport")";
+      window.Year = "@LI.Core.Common.Constants.ReportPeriod.Year";
+      window.sendUserActivityMetricsUrl = "@Url.Action("SendUserActivityMetrics", "UsersReport")";
+      window.loadSaveExportScheduleUrl = "@Url.Action("LoadSaveExportSchedule", "ReportExportSchedule")";
+      window.saveUserActivityMetricsExportScheduleUrl = "@Url.Action("SaveUserActivityMetricsExportSchedule", "UsersReport")";
+      window.getReportSchedulesUrl = "@Url.Action("GetUserActivityMetricsExportSchedule", "UsersReport")";
+    });
+  </script>
+}
+
+@using (Html.BeginForm())
+{
+  <div id="actionMessages">
+    @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+  </div>
+  @Html.CustomAntiForgeryToken()
+  <section id="admin-reports" class="content reports-gray-bg">
+    <section class="page-info-center" data-section="content-section">
+      <div class="reports-page-content">
+        <h1 class="reports-page-title">@TextResources.Users</h1>
+        <span>@TextResources.UsersReportTitle </span>
+      </div>
+    </section>
+    <section class="page-info-center reports-content-section" data-section="content-section">
+      <div id="users-filters" class="content-row">
+        <p>
+          <a href="javascript:window.location=reportBackToOverviewUrl" class="page-back-link">
+            <span class="ic-arrow-left arrow-left"></span>
+            <span class="report-margin-left">@TextResources.ReportBackToOverview</span>
+          </a>
+        </p>
+        <div class="reports-content reports-title">
+          <h2>@TextResources.Users</h2>
+        </div>
+        <div class="reports-content">
+          <div class="reports-common-row">
+            <div class="common-form-row">
+              <div class="half-width">
+                <span>@Html.LabelFor(model => model.StartDate)</span>
+                @Html.TextBox("startingDate", Model.StartDate, new { @class = "textbox reports-date" })
+              </div>
+              <div class="half-width">
+                <span>@Html.LabelFor(model => model.EndDate)</span>
+                @Html.TextBox("endingDate", Model.EndDate, new { @class = "textbox reports-date" })
+              </div>
+            </div>
+            <div class="common-form-row">
+              <div class="half-width">
+                <span class="form-caption">@Html.LabelFor(model => model.ReportPeriod)</span>
+                <div class="form-select">
+                  <label>
+                    @Html.DropDownList("report-period", new SelectList(Model.ReportPeriods, "Value", "Text", Model.ReportPeriod))
+                    @Html.HiddenFor(model => model.ReportPeriod)
+                  </label>
+                </div>
+              </div>
+              <div class="half-width">
+                <span class="form-caption">@Html.LabelFor(model => model.SubSiteId)</span>
+                <div class="form-select">
+                  <label>
+                    @Html.DropDownListFor(model => model.SubSiteId, new SelectList(Model.SubSites, "Id", "Name", Model.SubSiteId))
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="reports-form-data-row">
+              <label class="reports-form-caption-select2">@TextResources.Customer</label>
+              <div class="form-select full-length">
+                <label>
+                  @Html.DropDownList("select-multiple-company-ids", new SelectList(Model.Companies, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onCompanyChange()" })
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div class="reports-form-data-row">
+              <label class="reports-form-caption-select2">@TextResources.CustomerSegment</label>
+              <div class="form-select full-length">
+                <label>
+                  @Html.DropDownList("select-multiple-customer-segment-ids", new SelectList(Model.CustomerSegmentUnits, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onCustomerSegmentChange()" })
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div class="reports-form-data-row">
+              <label class="reports-form-caption-select2">@TextResources.CustomerSubsegment</label>
+              <div class="form-select full-length">
+                <label>
+                  @Html.DropDownList("select-multiple-customer-sub-segment-ids", new SelectList(Model.CustomerSegments, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onCustomerSubSegmentChange()" })
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+          </div>
+          <div class="reports-common-row">
+            <div class="common-form-row">
+              <div class="report-type">
+                <p class="checkboxradio">
+                  <input type="radio" name="report-option" id="current-period" checked="checked" value="@SearchReportGroup.CurrentPeriod" />
+                  <label for="current-period">@TextResources.SearchTextFilterCurrentPeriodOption</label>
+                </p>
+                <p class="clear"></p>
+                <p class="checkboxradio">
+                  <input type="radio" name="report-option" id="compare-with-previous-year" value="@SearchReportGroup.PreviousYear" />
+                  <label for="compare-with-previous-year">@TextResources.SearchTextFilterPreviousYearOption</label>
+                </p>
+                <p class="clear"></p>
+              </div>
+            </div>
+            <div class="common-form-row">
+              <div class="report-action-button-panel">
+                <div class="generate-report">
+                  <input type="button" class="button bg-secondary c-secondary" onclick="showReport()" value="@TextResources.Show" aria-invalid="false">
+                </div>
+                <div class="float-right">
+                  <input type="button" id="print-users-filter" class="button bg-secondary c-secondary reports-button-disabled" onclick="doUsersReportPrint();" value="@TextResources.Print">&nbsp;&nbsp;
+                  <input type="button" id="email-users-filter" class="button bg-secondary c-secondary" onclick="sendReport()" value="@TextResources.EmailExport">
+                </div>
+                <div class="clear"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ko if:actionMessage != "" && actionMessage().length > 0 -->
+        <div>
+          <div id="error-users" class="message-bar" data-bind="visible: isDisplayUsersMessage" style="display: none">
+            <div class="message-bar">
+              <img id="error-users-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="warning-image" />
+              <span id="error-users-action-message" class="message-font" data-bind="text:actionMessage"></span>
+            </div>
+          </div>
+        </div>
+        <!-- /ko -->
+        <div class="clear"></div>
+      </div>
+    </section>
+    <!-- ko if:showReport()-->
+    <div id="users-chart-parent">
+      <div id="users-chart-child" class="reports-chart">
+        <div id="users-chart-containers"></div>
+      </div>
+      <div class="clear"></div>
+    </div>
+    <!-- /ko -->
+    <section class="page-info-center reports-content-section" data-section="content-section">
+      <div class="content-row">
+        <div class="reports-content reports-title">
+          <h2>@TextResources.UserActivityMetricsReportTitle</h2>
+        </div>
+        <div class="reports-content">
+          <div class="reports-common-row">
+            <div class="common-form-row">
+              <div class="report-action-button-panel">
+                <div class="float-right">
+                  <input type="button" class="button bg-secondary c-secondary" onclick="openSaveReportSchedule('@UsersReportType.UserActivityMetrics', '@LI.Core.Security.DataValidator.GetHash(UsersReportType.UserActivityMetrics)');" value="@TextResources.ConfigureReportExportText">&nbsp;&nbsp;
+                  <input type="button" class="button bg-secondary c-secondary" onclick="sendUserActivityMetrics()" value="@TextResources.EmailExport">
+                </div>
+                <div class="clear"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ko if:actionMessageForUserActivityMetrics != "" && actionMessageForUserActivityMetrics().length > 0 -->
+        <div style="display: none;" data-bind="visible:true">
+          <div class="message-bar">
+            <div class="message-bar">
+              <img src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="warning-image" />
+              <span class="message-font" data-bind="text:actionMessageForUserActivityMetrics"></span>
+            </div>
+          </div>
+        </div>
+        <!-- /ko -->
+        <div class="clear"></div>
+      </div>
+    </section>
+    <div class="clear"></div>
+    <span class="data-loading"></span>
+  </section>
+}

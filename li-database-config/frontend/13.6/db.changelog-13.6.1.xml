@@ -1,0 +1,161 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-13.6">
+        <tagDatabase tag="pre-frontend-release-13.6.1"/>
+    </changeSet>
+	<changeSet id="insert-event-271" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=271</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11022</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="271"/>
+			<column name="Name" value="Order checkout initiated"/>
+			<column name="Description" value="Event logged when order checkout initiated."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=271</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-273" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=273</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11023</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="273"/>
+			<column name="Name" value="Order payment initiated"/>
+			<column name="Description" value="Event logged when order payment initiated."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=273</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-274" author="amit.gupta" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=274</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11015</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="274"/>
+			<column name="Name" value="Order page visit"/>
+			<column name="Description" value="Event logged when user visit Order page."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=274</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-275" author="amit.gupta" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=275</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11016</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="275"/>
+			<column name="Name" value="Product added to cart"/>
+			<column name="Description" value="Event logged when product added to cart."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=275</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-276" author="amit.gupta" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=276</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11018</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="276"/>
+			<column name="Name" value="Search preformed from Bookshop Order Page"/>
+			<column name="Description" value="Event logged when search is performed from book shop order page."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=276</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-277" author="amit.gupta" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=277</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11019</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="277"/>
+			<column name="Name" value="Filter applied from book shop order page"/>
+			<column name="Description" value="Event logged when filter is applied from book shop order page."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=277</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-278" author="amit.gupta" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=278</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11020</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="278"/>
+			<column name="Name" value="Continue shopping"/>
+			<column name="Description" value="Event logged when user click on continue shopping button."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=278</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-279" author="amit.gupta" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=279</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11021</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="279"/>
+			<column name="Name" value="Go To Cart "/>
+			<column name="Description" value="Event logged when user click on goto cart button."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=279</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="delete-Invalid-Source-HomepageBronnen" author="amit.gupta" context="frontend" dbms="mssql">
+        <comment>LEGI-10588</comment>
+		<delete tableName="HomepageBronnen ">
+			<where>TitleId=0</where>
+		</delete>
+        <rollback/>
+    </changeSet>		
+</databaseChangeLog>

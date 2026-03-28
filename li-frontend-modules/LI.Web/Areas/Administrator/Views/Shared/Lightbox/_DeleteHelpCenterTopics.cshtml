@@ -1,0 +1,37 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.TopicsViewModel
+@using (Html.BeginForm("Delete", "Topics", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader("Delete Topic", "popup-icon-delete")
+  <div class="popup-data">
+    <div>
+      <div class="popup-row-border">
+        @(Model.Count == 0 ? TextResources.HelpCenterTopicDelete : TextResources.HelpCenterTopicUnableDelete)
+      </div>
+    </div>
+    <div class="popup-data-content">
+      @Html.AntiForgeryToken()
+      <div class="popup-row-border">
+        <p class="font12">
+          @Model.Title
+          @Html.HiddenFor(model => model.Id)
+        </p>
+        <div class="clear"></div>
+      </div>
+    </div>
+    @if (@Model.Count == 0)
+    {
+      <div class="popup-button float-right">
+        <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Delete" id="btnDeleteTopic" onclick="deleteTopic();" />
+      </div>
+    }
+    else
+    {
+      <div class="popup-button float-right">
+        <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Cancel" id="btnDeleteTopic" onclick="cancelSubmit()" />
+      </div>
+    }
+  </div>
+  <div class="clear"></div>
+}

@@ -1,0 +1,104 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-8.18" context="frontend">
+        <tagDatabase tag="pre-frontend-release-8.18.1"/>
+    </changeSet>
+    <changeSet id="alter-table-homepagebronnen" author="amit.dimri" context="frontend">
+        <comment>LI-5596</comment>
+        <addColumn tableName="HomepageBronnen">
+            <column name="IsDeleted" type="${bool}"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="alter-table-homepageawareness" author="amit.dimri" context="frontend">
+        <comment>LI-5596</comment>
+        <addColumn tableName="HomepageAwareness">
+            <column name="IsDeleted" type="${bool}"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="alter-table-homepagedossier" author="amit.dimri" context="frontend">
+        <comment>LI-5596</comment>
+        <addColumn tableName="HomepageDossier">
+            <column name="IsDeleted" type="${bool}"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="alter-table-UserPreferences" author="hardik.kasundra" context="frontend">
+        <comment>LI-5611</comment>
+        <addColumn tableName="UserPreferences">
+            <column name="IsShowPhpSuggestion" type="${bool}"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="alter-table-customerssodetail" author="amit.gupta" context="frontend">
+        <comment>LI-5403</comment>
+        <addColumn tableName="CustomerSSODetail">
+            <column name="SSOPasswordGeneration" type="varchar(8)"/>
+        </addColumn>        
+    </changeSet>
+    <changeSet id="update-customerssodetail-company" author="amit.gupta" context="frontend">
+        <comment>LI-5403</comment>
+        <update tableName="CustomerSSODetail">
+            <column name="SSOPasswordGeneration" type="varchar(8)" value="COMPANY"/>
+            <where>
+              AllowPasswordGeneration=${bool_true} AND (UseUserLevelPasswordGeneration=${bool_false} OR UseUserLevelPasswordGeneration IS NULL)
+            </where>
+        </update>
+        <rollback>
+          <update tableName="CustomerSSODetail">
+            <column name="SSOPasswordGeneration" type="varchar(8)"/>
+            <where>
+              AllowPasswordGeneration=${bool_true} AND (UseUserLevelPasswordGeneration=${bool_false} OR UseUserLevelPasswordGeneration IS NULL)
+            </where>
+          </update>
+        </rollback>
+    </changeSet>
+    <changeSet id="update-customerssodetail-user" author="amit.gupta" context="frontend">
+        <comment>LI-5403</comment>
+        <update tableName="CustomerSSODetail">
+            <column name="SSOPasswordGeneration" type="varchar(8)" value="USER"/>
+            <where>
+              AllowPasswordGeneration=${bool_true} AND UseUserLevelPasswordGeneration=${bool_true}
+            </where>
+        </update>
+        <rollback>
+          <update tableName="CustomerSSODetail">
+            <column name="SSOPasswordGeneration" type="varchar(8)"/>
+            <where>
+              AllowPasswordGeneration=${bool_true} AND UseUserLevelPasswordGeneration=${bool_true}
+            </where>
+          </update>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-176" author="ankita.shah" context="frontend">
+        <comment>LI-5362</comment>
+        <insert tableName="Event">
+          <column name="EventID" valueNumeric="176"/>
+          <column name="Name" value="Document opened with search text"/>
+          <column name="Description" value="When document opened after searching with text"/>
+          <column name="Type" value="U"/>
+          <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+          <delete tableName="Event">
+            <where>EventID=176</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-177" author="ankita.shah" context="frontend">
+        <comment>LI-5362</comment>
+        <insert tableName="Event">
+          <column name="EventID" valueNumeric="177"/>
+          <column name="Name" value="Document opened with search text"/>
+          <column name="Description" value="When document opened after searching with text"/>
+          <column name="Type" value="U"/>
+          <column name="AppID" valueNumeric="2"/>
+        </insert>
+        <rollback>
+          <delete tableName="Event">
+            <where>EventID=177</where>
+          </delete>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

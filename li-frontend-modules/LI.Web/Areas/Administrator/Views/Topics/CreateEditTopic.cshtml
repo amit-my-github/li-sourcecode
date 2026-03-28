@@ -1,0 +1,158 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using System.Web.Optimization
+@using LI.Web.Core.General
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.HelpCenterTopicDetailViewModel
+
+@{
+    Layout = LayoutPath.LayoutAdministrator;
+}
+
+<script type="text/javascript">
+  var CKEDITOR_BASEPATH = "@Url.Content("~/Content/ckeditor/")";
+</script>
+
+@section scripts{
+  @Scripts.Render(ScriptBundleConfig.CkEditorBundle)
+  @Scripts.Render(ScriptBundleConfig.CkEditorAdapterBundle)
+  @Scripts.Render(ScriptBundleConfig.CreateEditTopicBundle)
+
+  <script type="text/javascript">
+    window.deleteTopicIcon = "@Url.Action("DeleteTopicIcon","Topics")";
+    window.topicListUrl = "@Url.Action("Index", "Topics")";
+    window.iconWarningMessage = "@TextResources.HelpCenterTopicIconWarningMessage";
+    window.descriptionWarningMessage = "@TextResources.HelpCenterDescriptionWarningMessage";
+    window.uploadImageRequireMessage = "@TextResources.HelpCenterUploadImageRequireMessage";
+    window.fileType = "@ContentType.Svg";
+    function redirectToSubtopics() {
+      window.location = topicListUrl + "/@Model.Id/subtopics";
+    }
+  </script>
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Settings</span> </li>
+        <li><span>@TextResources.AdministratorMenuHelpCenter</span> </li>
+        <li class="c-primary">@TextResources.HelpCenterTopicOverview</li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+
+@using (Html.BeginForm("Save", "Topics", FormMethod.Post, new { enctype = "multipart/form-data", id = "frmTopic" }))
+{
+    <div>@Html.ValidationSummary(false, string.Empty) </div>
+    @Html.AntiForgeryToken()
+    @Html.CustomAntiForgeryToken()
+    <div id="actionMessage">
+      @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+      {
+          @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+      }
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+    <section class="main-container" id="page-content">
+      <div id="topics-wrapper" class="admin-wrapper">
+        <div class="admin-container">
+          <div class="single-block-ui">
+            <div class="form-title c-primary">
+              @TextResources.HelpCenterTopicPageTitle
+            </div>
+            <div>
+              <div>
+                <div class="form-row">
+                  <div class="form-col-left">
+                    <div class="form-data">
+                      <div class="form-data-row">
+                        <label class="form-caption"> @Html.LabelFor(model => model.Title)</label>
+                        @Html.TextBoxFor(model => model.Title, new { @class = "textbox", @placeholder = TextResources.Title })
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.CultureCode)</label>
+                        <div class="form-select">
+                          <label>
+                            @Html.DropDownListFor(model => model.CultureCode, new SelectList(Model.Languages, "CultureCode", "Name", Model.CultureCode))
+                          </label>
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption"> @Html.LabelFor(model => model.Description)</label>
+                        @Html.CKEditorFor(model => model.Description, new { @placeholder = TextResources.Description }, "{ \"enterMode\": 2, \"format_tags\": \"p;h2\", \"height\": \"251\", \"language\": \"" + CultureManager.GetCurrentTwoLetterIsoLanguageName() + "\" }")
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption"> @Html.LabelFor(model => model.SortingPriority)</label>
+                        @Html.TextBoxFor(model => model.SortingPriority, new { @class = "textbox help-center-sorting-field", @placeholder = TextResources.HelpCenterSortingPriority })
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.IsEnabled)</label>
+                        <p class="checkboxradio width50">
+                          @Html.CheckBoxFor(m => m.IsEnabled)
+                          <label></label>
+                        </p>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@TextResources.HelpCenterTopicIcon</label>
+                        @Html.TextBoxFor(m => m.File, new { @class = "upload-image", type = "file", @onchange = "validateImage()", @accept = @ContentType.Svg })
+                        <div class="clear"></div>
+                        <div>
+                          <label class="form-caption file-message">&nbsp;</label>
+                          <label class="delete-topics-logo-note">@TextResources.HelpCenterTopicIconNote</label>
+                          <div class="clear"></div>
+                        </div>
+                      </div>
+                      @if (!string.IsNullOrWhiteSpace(Model.Icon))
+                      {
+                          <div class="form-data-row">
+                            <label class="form-caption">&nbsp;</label>
+                            <div>
+                              <img id="view-topics-logo_@Model.Id" class="helpcenter-image" src="data:image/svg+xml;base64,@Model.Icon" alt="" />
+                            </div>
+                            <div class="admin-logo"></div>
+                            <div class="clear"></div>
+                          </div>
+                      }
+                      <div class="clear"></div>
+                      @Html.HiddenFor(model => model.Icon)
+                      @Html.HiddenFor(model => model.Id)
+                      @Html.SetFocusTo(model => model.Title)
+                    </div>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+              </div>
+            </div>
+            <div class="clear"></div>
+            <div id="topics-button-block">
+              <div class="admin-button-area">
+                @if (Model.Id > 0)
+                {
+                    <input type="button" id="goToSubtopics" class="button bg-secondary c-secondary delete-button" onclick="redirectToSubtopics();" value="@TextResources.HelpCenterGotoSubtopics" />
+                }
+                &nbsp;
+                <input type="button" id="btnBack" class="button bg-secondary c-secondary" value="@TextResources.Back"/>
+                &nbsp;
+                <input type="submit" id="btnSave" class="button bg-secondary c-secondary" value="@TextResources.Save"/>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+}

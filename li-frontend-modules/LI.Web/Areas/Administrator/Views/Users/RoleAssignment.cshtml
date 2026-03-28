@@ -1,0 +1,106 @@
+﻿@using LI.Core.Common.Constants
+@using System.Web.Optimization
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Areas.Administrator.ViewModel
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model UserRoleAssignmentViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+  var isCompanyAdmin = SessionManager.UserRoles.Contains(UserRole.CompanyAdministrator);
+}
+<script type="text/javascript">
+  var roles = @Html.Raw(JsonConvert.SerializeObject(Model.Roles));
+  var superAdministartors = @Html.Raw(JsonConvert.SerializeObject(Model.SuperAdministrators));
+  var companyAdministrators = @Html.Raw(JsonConvert.SerializeObject(Model.CompanyAdministrators));
+  var liAdminRole = '@UserRole.LegalIntelligenceAdministrator';
+  var companyAdminRole = '@UserRole.CompanyAdministrator';
+  var isUserEditingSelf = '@(SessionManager.UserId == Model.UserId)' == 'True';
+  var saveUserRoleAssignmentDetailsUrl = '@Url.Action("SaveRole","Users")';
+  var successResponse = '@ResponseStatus.Success';
+  var successMessage = '@TextResources.UserRoleAssignmentSaveSuccess';
+  var invalidResponse = '@ResponseStatus.Invalid';
+  var invalidMessage = '@TextResources.UserRoleAssignmentSaveInvalidData';
+  var compnyAdmin = '@isCompanyAdmin';
+  var academicEBookshopAdminRole = '@UserRole.AcademicEBookshopAdministrator';
+  var ssoAdministratorRole = '@UserRole.SsoAdministrator';
+  $(document).ready(function () {
+    $("#top-navigation .users").parent().addClass("active");
+    $(".page-navigation #submenu-roleassignment").parent().addClass("active bg-primary-active");
+    $("#submenu-general").removeClass('disable-submenu');
+    $("#submenu-roleassignment").removeClass('disable-submenu');
+  });
+</script>
+
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.UserRoleAssignmentBundle)
+  @Scripts.Render(ScriptBundleConfig.UserRoleAssignmentViewModelBundle)
+}
+
+@section header
+{
+	<article class="top-bar2" id="top-content"> 
+		<div class="breadcrumb c-primary">
+			<ul>
+				<li><span>@TextResources.Users</span></li>
+				<li class="c-primary"><span>@TextResources.UserRoleAssignmentBreadcrumb</span></li>
+			</ul>
+			<div class="clear"></div>
+		</div>
+		<div class="page-navigation">
+		@Html.Partial(PartialViewPath.AdministratorUserSubmenu, new UserSubmenuViewModel{CompanyId = Model.CompanyId,UserId = Model.UserId})
+		</div>
+	</article>
+}
+@Html.CustomAntiForgeryToken()
+@Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+@Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+<section class="main-container" id="page-content">
+  <div class="admin-wrapper">
+    <div class="admin-container">
+      <div class="single-block-ui">
+        <div class="form-title c-primary">
+              <span>@Model.CompanyName / @Model.UserName</span>
+        </div>
+        <div id="user-role-assignment">
+          <div>
+            <br />
+            <div>
+              <div data-bind="foreach: roles">
+                <p class="checkboxradio">
+                  @{
+                    if (isCompanyAdmin)
+                    {
+                      <input name="role-assignment" type="checkbox" onclick="manipulateCheckboxesState(this);" data-bind="  attr: {name: Code, id: Code, codeRef: Code, checked: IsAssigned, 'data-group': Group, disabled: ((Group == 4) ? true : (Group == 3) ? true : (Group == 1) ? true : (Group == 2) ? (userRoleListVM.disableCompanyAdminGroup() && !IsAssigned || (isUserEditingSelf && Code == '@UserRole.CompanyAdministrator')) : (userRoleListVM.disableOtherGroup() && !IsAssigned))  }" />
+                    }
+                    else
+                    {
+                      <input name="role-assignment" type="checkbox" onclick="manipulateCheckboxesState(this);" data-bind="  attr: {name: Code, id: Code, codeRef: Code, checked: IsAssigned, 'data-group': Group, disabled: ((Group == 4) ? (userRoleListVM.disableSsoAdmin() && !IsAssigned) : (Group == 3) ? (userRoleListVM.disableAcademicEBookshopAdminGroup() && !IsAssigned) : (Group == 1) ? (userRoleListVM.disableSuperAdminGroup() && !IsAssigned) : (Group == 2) ? (userRoleListVM.disableCompanyAdminGroup() && !IsAssigned) : (userRoleListVM.disableOtherGroup() && !IsAssigned)) }" />
+                    }
+                  }
+                  <label class="role-name-top-align" data-bind="attr:{ for:Code}, text: Name + ' ('+ Code + ')'"></label><br /><span class="role-description gray-normal-desc" data-bind="text:Description"></span>  
+                </p>
+              </div>
+            </div>
+            <div class="clear"></div>
+            <div class="admin-button-area">
+              @Html.ActionLink(TextResources.Back, "Edit", null, new { @class = "redBtn add-link bg-secondary c-secondary margin-right-small" })
+              @{
+                if (Model.Roles.Any())
+                {
+                  <a class="redBtn add-link bg-secondary c-secondary" onclick="saveUserRoleAssignmentDetails();">@TextResources.Save</a>
+                }
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

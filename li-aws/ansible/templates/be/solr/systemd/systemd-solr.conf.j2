@@ -1,0 +1,20 @@
+[Unit]
+Description=solr server
+After=syslog.target network.target
+[Service]
+Type=forking
+User=solr
+Group=solr
+EnvironmentFile=/etc/sysconfig/solr
+ExecStart={{ solr_install_dir }}/bin/solr start
+ExecStatus={{ solr_install_dir }}/bin/solr status
+ExecStop={{ solr_install_dir }}/bin/solr stop
+Restart=on-failure
+RestartSec=5s
+LimitNOFILE=65536
+LimitNPROC=65536
+TimeoutSec=300
+SyslogIdentifier=solr
+SuccessExitStatus=143 0
+[Install]
+WantedBy=multi-user.target

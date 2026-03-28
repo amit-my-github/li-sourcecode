@@ -1,0 +1,1447 @@
+<databaseChangeLog 
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-14.0">
+        <tagDatabase tag="pre-frontend-release-14.0.1"/>
+    </changeSet>	
+	<changeSet id="update_NotNullable_PublicationTitleId_LibraryCollectionAccess" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="LibraryCollectionAccess" columnName="PublicationTitleId"/>
+		</preConditions>
+		<comment>LEGI-11586</comment>
+		<addNotNullConstraint tableName="LibraryCollectionAccess" columnName="PublicationTitleId" columnDataType="${int}"/>
+    </changeSet>
+	<changeSet id="insert-feature-thumbnail-on-dossier-result-page" author="amit.gupta" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='THUMBNAIL_ON_DOSSIER_RESULT_PAGE'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11592</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="THUMBNAIL_ON_DOSSIER_RESULT_PAGE"/>
+			<column name="Name" value="Thumbnail on dossier result page"/>
+			<column name="Remarks" value="Feature used for showing thumbnail/cover images on dossier result page"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='THUMBNAIL_ON_DOSSIER_RESULT_PAGE'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-feature-ALUMNI_COMPANY" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='ALUMNI_COMPANY'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11585</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="ALUMNI_COMPANY"/>
+			<column name="Name" value="Alumni company"/>
+			<column name="Remarks" value="When enabled, university users can move their LI account from university company to alumni company."/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='ALUMNI_COMPANY'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-content-UserProfile_MoveToAlumniCompany_Text-nl-NL" author="jaimin.patel" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='UserProfile_MoveToAlumniCompany_Text' and CultureCode='nl-NL'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-11569</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="UserProfile_MoveToAlumniCompany_Text"/>
+          <column name="Content">
+			<![CDATA[<p>Verplaats je account naar de alumni omgeving. Meer informatie hierover kun je in het Helpcentrum vinden: <a class="form-link c-primary c-primary-link" href="https://www.legalintelligence.com/helpcenter/topics/56/subtopics/352/steps" target="_blank">https://www.legalintelligence.com/helpcenter/topics/56/subtopics/352/steps</a></p>]]> 
+			</column>  
+			<column name="Description" value="Text for move to alumni company lightbox"/>
+			<column name="CultureCode" value="nl-NL"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='UserProfile_MoveToAlumniCompany_Text' and CultureCode='nl-NL' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-UserProfile_MoveToAlumniCompany_Text-nl-BE" author="jaimin.patel" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='UserProfile_MoveToAlumniCompany_Text' and CultureCode='nl-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-11569</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="UserProfile_MoveToAlumniCompany_Text"/>
+          <column name="Content">
+			<![CDATA[<p>Verplaats je account naar de alumni omgeving. Meer informatie hierover kun je in het Helpcentrum vinden: <a class="form-link c-primary c-primary-link" href="https://www.legalintelligence.com/helpcenter/topics/56/subtopics/352/steps" target="_blank">https://www.legalintelligence.com/helpcenter/topics/56/subtopics/352/steps</a></p>]]> 
+			</column>  
+			<column name="Description" value="Text for move to alumni company lightbox"/>
+			<column name="CultureCode" value="nl-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='UserProfile_MoveToAlumniCompany_Text' and CultureCode='nl-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-UserProfile_MoveToAlumniCompany_Text-en-US" author="jaimin.patel" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='UserProfile_MoveToAlumniCompany_Text' and CultureCode='en-US'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-11569</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="UserProfile_MoveToAlumniCompany_Text"/>
+          <column name="Content">
+			<![CDATA[<p>Move your account to the alumni environment. More information about this can be found in the Help Center: <a class="form-link c-primary c-primary-link" href="https://www.legalintelligence.com/helpcenter/topics/56/subtopics/352/steps" target="_blank">https://www.legalintelligence.com/helpcenter/topics/56/subtopics/352/steps</a></p>]]> 
+			</column>  
+			<column name="Description" value="Text for move to alumni company lightbox"/>
+			<column name="CultureCode" value="en-US"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='UserProfile_MoveToAlumniCompany_Text' and CultureCode='en-US' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-UserProfile_MoveToAlumniCompany_Text-fr-BE" author="jaimin.patel" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='UserProfile_MoveToAlumniCompany_Text' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-11569</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="UserProfile_MoveToAlumniCompany_Text"/>
+          <column name="Content">
+			<![CDATA[<p>Ici, vous pouvez déplacer votre compte vers l'environnement des anciens. Vous trouverez plus d'informations ici dans le centre d'aide: <a class="form-link c-primary c-primary-link" href="https://www.legalintelligence.com/helpcenter/topics/56/subtopics/352/steps" target="_blank">https://www.legalintelligence.com/helpcenter/topics/56/subtopics/352/steps</a></p>]]> 
+			</column>  
+			<column name="Description" value="Text for move to alumni company lightbox"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='UserProfile_MoveToAlumniCompany_Text' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="add-column-Level-table-UserField" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="UserField" columnName="Level"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-11569</comment>
+        <addColumn tableName="UserField">
+            <column name="Level" type="nvarchar(100)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="UserField" columnName="Level"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="modifyDataType-UserField-Field-Column-Type" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="UserField" columnName="Field"/>
+        </preConditions>
+		<comment>LEGI-11569</comment>
+		<modifyDataType columnName="Field" newDataType="nvarchar(100) NOT NULL" tableName="UserField"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="create-table-AlumniUserMoveQueue" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">		
+			<not>
+				<tableExists tableName="AlumniUserMoveQueue"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-11569</comment>
+		<createTable tableName="AlumniUserMoveQueue">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_AlumniUserMoveQueue"/>
+			</column>
+			<column name="UserId" type="${int}">
+				<constraints nullable="false" references="AppUser(UserID)" foreignKeyName="FK_AlumniUserMoveQueue_AppUser"/>
+			</column>
+			<column name="EmailAddress" type="varchar(100)">
+				<constraints nullable="false"/>
+			</column>	
+			<column name="TriggerType" type="varchar(10)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Status" type="varchar(50)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="ScheduleDate" type="${datetime}">
+				<constraints nullable="true" /> 
+			</column>
+			<column name="OtherInformation" type="${longunicode}">
+				<constraints nullable="true"/>
+			</column>
+			<column name="RequestedOn" type="${datetime}" defaultValue="${current_date}">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="insert-EmailTemplate-User_MoveToAlumniCompany_Validation-en-US" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailTemplates WHERE Name='User_MoveToAlumniCompany_Validation' and CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11569</comment>
+		<insert tableName="EmailTemplates">
+			<column name="Name" value="User_MoveToAlumniCompany_Validation"/>
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">You have requested to move your account to an alumni company. To complete the move process, please click on the following link</td>
+														</tr>
+														<tr>
+															<td valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="text-align: center;"><a href="{$MoveToAlumniCompanyValidationLink}" style="font-family: Arial, Helvetica, sans-serif; display: inline-block; background-color: {$SITE_COLOR}; color: #ffffff; padding: 14px 25px; text-align: center; text-decoration: none; font-size: 14px; margin-top: 20px;" target="_blank">Click here to complete the process</a></td>
+														</tr>
+														<tr>
+															<td valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;">The link in this email is valid for 24 hours.</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>
+]]></column>
+			<column name="Description" value="This template is used to validate email address for move to alumni company process."/>
+			<column name="Subject" value="Validate your email address"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailTemplates">
+				<where>Name='User_MoveToAlumniCompany_Validation' and CultureCode='en-US'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-EmailTemplate-User_MoveToAlumniCompany_Validation-nl-NL" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailTemplates WHERE Name='User_MoveToAlumniCompany_Validation' and CultureCode='nl-NL'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11569</comment>
+		<insert tableName="EmailTemplates">
+			<column name="Name" value="User_MoveToAlumniCompany_Validation"/>
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Je hebt gevraagd om je account te verplaatsen naar een alumnibedrijf. Klik op de volgende link om het verhuisproces te voltooien</td>
+														</tr>
+														<tr>
+															<td valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>														
+														<tr>
+															<td style="text-align: center;"><a href="{$MoveToAlumniCompanyValidationLink}" style="font-family: Arial, Helvetica, sans-serif; display: inline-block; background-color: {$SITE_COLOR}; color: #ffffff; padding: 14px 25px; text-align: center; text-decoration: none; font-size: 14px; margin-top: 20px;" target="_blank">Klik hier om het proces te voltooien</a></td>
+														</tr>
+														<tr>
+															<td valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;">De link in deze e-mail is 24 uur geldig.</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>]]></column>
+			<column name="Description" value="This template is used to validate email address for move to alumni company process."/>
+			<column name="Subject" value="Valideer uw e-mailadres"/>
+			<column name="CultureCode" value="nl-NL"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailTemplates">
+				<where>Name='User_MoveToAlumniCompany_Validation' and CultureCode='nl-NL'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-EmailTemplate-User_MoveToAlumniCompany_Validation-nl-BE" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailTemplates WHERE Name='User_MoveToAlumniCompany_Validation' and CultureCode='nl-BE'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11569</comment>
+		<insert tableName="EmailTemplates">
+			<column name="Name" value="User_MoveToAlumniCompany_Validation"/>
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Je hebt gevraagd om je account te verplaatsen naar een alumnibedrijf. Klik op de volgende link om het verhuisproces te voltooien</td>
+														</tr>
+														<tr>
+															<td valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="text-align: center;"><a href="{$MoveToAlumniCompanyValidationLink}" style="font-family: Arial, Helvetica, sans-serif; display: inline-block; background-color: {$SITE_COLOR}; color: #ffffff; padding: 14px 25px; text-align: center; text-decoration: none; font-size: 14px; margin-top: 20px;" target="_blank">Klik hier om het proces te voltooien</a></td>
+														</tr>
+														<tr>
+															<td valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;">De link in deze e-mail is 24 uur geldig.</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>]]></column>
+			<column name="Description" value="This template is used to validate email address for move to alumni company process."/>
+			<column name="Subject" value="Valideer uw e-mailadres"/>
+			<column name="CultureCode" value="nl-BE"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailTemplates">
+				<where>Name='User_MoveToAlumniCompany_Validation' and CultureCode='nl-BE'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-EmailTemplate-User_MoveToAlumniCompany_Validation-fr-BE" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailTemplates WHERE Name='User_MoveToAlumniCompany_Validation' and CultureCode='fr-BE'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11569</comment>
+		<insert tableName="EmailTemplates">
+			<column name="Name" value="User_MoveToAlumniCompany_Validation"/>
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Vous avez demandé à transférer votre compte vers une entreprise d'anciens élèves. Cliquez sur le lien suivant pour terminer le processus de transfert</td>
+														</tr>
+														<tr>
+															<td valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="text-align: center;"><a href="{$MoveToAlumniCompanyValidationLink}" style="font-family: Arial, Helvetica, sans-serif; display: inline-block; background-color: {$SITE_COLOR}; color: #ffffff; padding: 14px 25px; text-align: center; text-decoration: none; font-size: 14px; margin-top: 20px;" target="_blank">Cliquez ici pour terminer le processus</a></td>
+														</tr>
+														<tr>
+															<td valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;">Le lien contenu dans cet e-mail est valable 24 heures.</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>
+]]></column>
+			<column name="Description" value="This template is used to validate email address for move to alumni company process."/>
+			<column name="Subject" value="Validez votre adresse e-mail"/>
+			<column name="CultureCode" value="fr-BE"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailTemplates">
+				<where>Name='User_MoveToAlumniCompany_Validation' and CultureCode='fr-BE'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-event-296" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=296</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11569</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="296"/>
+			<column name="Name" value="Move to alumni company - Email address is verified"/>
+			<column name="Description" value="Event is logged when an email address is verified for move to alumni company process."/>
+			<column name="Type" value="S"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=296</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-297" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=297</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11569</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="297"/>
+			<column name="Name" value="Move to alumni company - Email address verification is failed"/>
+			<column name="Description" value="Event is logged when an email address verification is failed for move to alumni company process."/>
+			<column name="Type" value="S"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=297</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-298" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=298</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11569</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="298"/>
+			<column name="Name" value="User is moved successfully to the alumni company"/>
+			<column name="Description" value="Event is logged when the user is moved successfully to the alumni company."/>
+			<column name="Type" value="S"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=298</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="add-column-OldEmailAddress-table-AppUser" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="AppUser" columnName="OldEmailAddress"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-11569</comment>
+        <addColumn tableName="AppUser">
+            <column name="OldEmailAddress" type="varchar(100)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="AppUser" columnName="OldEmailAddress"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-OldSAMLSubject-table-AppUser" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="AppUser" columnName="OldSAMLSubject"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-11569</comment>
+        <addColumn tableName="AppUser">
+            <column name="OldSAMLSubject" type="varchar(100)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="AppUser" columnName="OldSAMLSubject"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-UniversityCompanyId-table-AppUser" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="AppUser" columnName="UniversityCompanyId"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-11569</comment>
+        <addColumn tableName="AppUser">
+            <column name="UniversityCompanyId" type="${smallid}">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="AppUser" columnName="UniversityCompanyId"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-AccountMovedOn-table-AppUser" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="AppUser" columnName="AccountMovedOn"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-11569</comment>
+        <addColumn tableName="AppUser">
+            <column name="AccountMovedOn" type="${datetime}">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="AppUser" columnName="AccountMovedOn"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="insert-EmailTemplate-User_MoveToAlumniCompany_AccountMoved-en-US" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailTemplates WHERE Name='User_MoveToAlumniCompany_AccountMoved' and CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11569</comment>
+		<insert tableName="EmailTemplates">
+			<column name="Name" value="User_MoveToAlumniCompany_AccountMoved"/>
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">As per your request, your Legal Intelligence account has been transferred to the alumni environment successfully. You will receive a new password in separate mail shortly.</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>
+]]></column>
+			<column name="Description" value="This template is used to send notification when account has been transferred to the alumni environment."/>
+			<column name="Subject" value="Your Legal Intelligence account has been transferred"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailTemplates">
+				<where>Name='User_MoveToAlumniCompany_AccountMoved' and CultureCode='en-US'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-EmailTemplate-User_MoveToAlumniCompany_AccountMoved-nl-NL" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailTemplates WHERE Name='User_MoveToAlumniCompany_AccountMoved' and CultureCode='nl-NL'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11569</comment>
+		<insert tableName="EmailTemplates">
+			<column name="Name" value="User_MoveToAlumniCompany_AccountMoved"/>
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Op uw verzoek is uw Legal Intelligence-account succesvol overgezet naar de alumni-omgeving. U ontvangt binnenkort een nieuw wachtwoord in een aparte mail.</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>]]></column>
+			<column name="Description" value="This template is used to send notification when account has been transferred to the alumni environment."/>
+			<column name="Subject" value="Uw Legal Intelligence-account is overgezet"/>
+			<column name="CultureCode" value="nl-NL"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailTemplates">
+				<where>Name='User_MoveToAlumniCompany_AccountMoved' and CultureCode='nl-NL'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-EmailTemplate-User_MoveToAlumniCompany_AccountMoved-nl-BE" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailTemplates WHERE Name='User_MoveToAlumniCompany_AccountMoved' and CultureCode='nl-BE'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11569</comment>
+		<insert tableName="EmailTemplates">
+			<column name="Name" value="User_MoveToAlumniCompany_AccountMoved"/>
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Op uw verzoek is uw Legal Intelligence-account succesvol overgezet naar de alumni-omgeving. U ontvangt binnenkort een nieuw wachtwoord in een aparte mail.</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>]]></column>
+			<column name="Description" value="This template is used to send notification when account has been transferred to the alumni environment."/>
+			<column name="Subject" value="Uw Legal Intelligence-account is overgezet"/>
+			<column name="CultureCode" value="nl-BE"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailTemplates">
+				<where>Name='User_MoveToAlumniCompany_AccountMoved' and CultureCode='nl-BE'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-EmailTemplate-User_MoveToAlumniCompany_AccountMoved-fr-BE" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailTemplates WHERE Name='User_MoveToAlumniCompany_AccountMoved' and CultureCode='fr-BE'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11569</comment>
+		<insert tableName="EmailTemplates">
+			<column name="Name" value="User_MoveToAlumniCompany_AccountMoved"/>
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Conformément à votre demande, votre compte Legal Intelligence a été transféré avec succès vers l'environnement des anciens. Vous recevrez sous peu un nouveau mot de passe dans un courrier séparé.</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>
+]]></column>
+			<column name="Description" value="This template is used to send notification when account has been transferred to the alumni environment."/>
+			<column name="Subject" value="Votre compte Legal Intelligence a été transféré"/>
+			<column name="CultureCode" value="fr-BE"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailTemplates">
+				<where>Name='User_MoveToAlumniCompany_AccountMoved' and CultureCode='fr-BE'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="add-column-IsNpsDisabled-table-UserPreferences" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="UserPreferences" columnName="IsNpsDisabled"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-11567</comment>
+		<addColumn tableName="UserPreferences">
+			<column name="IsNpsDisabled" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="UserPreferences" columnName="IsNpsDisabled"/>
+		</rollback>
+	</changeSet>	
+</databaseChangeLog>

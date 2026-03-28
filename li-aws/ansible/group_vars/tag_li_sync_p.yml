@@ -1,0 +1,37 @@
+---
+# EFS
+efs_mount_target: "contentrepos.efs.int.{{ aws_env }}"
+efs_mounts:
+  - {
+      src: "/ContentRepos",
+      path: "{{ content_data_file_share }}",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0755",
+      state: "directory",
+    }
+content_data_file_share: "/data/ContentRepos"
+#
+baseline_linux_users:
+  - {
+      comment: "Karaf user",
+      groups: "",
+      home: "/home/karaf",
+      name: "karaf",
+      state: present,
+      uid: "1050",
+    }
+# FILESYSTEMS
+log_volume_size: "10.00 GB"
+data_volume_size: "4.00 TB"
+sysprep_linux_filesystems:
+  - {
+      fstype: "xfs",
+      dev: "{{ data_volume }}",
+      uuid: "{{ data_uuid | default ()}}",
+      path: "/data/sync",
+      opts: "defaults,noatime",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0755",
+    }

@@ -1,0 +1,40 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-13.5">
+        <tagDatabase tag="pre-frontend-release-13.5-cleanup"/>
+    </changeSet>
+	<changeSet id="delete-NEW_FUNCTION_MENU_DESIGN-feature-flag-FeatureRoleAccess" author="deval.dholariya" context="frontend" dbms="mssql">
+        <comment>LEGI-10854</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='NEW_FUNCTION_MENU_DESIGN')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-NEW_FUNCTION_MENU_DESIGN-feature-flag-FeatureUserAccess" author="deval.dholariya" context="frontend" dbms="mssql">
+        <comment>LEGI-10854</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='NEW_FUNCTION_MENU_DESIGN')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-NEW_FUNCTION_MENU_DESIGN-feature-flag" author="deval.dholariya" context="frontend" dbms="mssql">
+        <comment>LEGI-10854</comment>
+		<delete tableName="Feature">
+			<where>Code='NEW_FUNCTION_MENU_DESIGN'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="NEW_FUNCTION_MENU_DESIGN"/>
+				<column name="Name" value="New function menu design"/>
+				<column name="Remarks" value="This feature flag is used to activate new function menu design in result page."/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_false}"/>
+			</insert>
+        </rollback>
+	</changeSet>
+</databaseChangeLog>

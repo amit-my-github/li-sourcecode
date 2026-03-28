@@ -1,0 +1,47 @@
+# /etc/bashrc
+# BUILD AND AWS ENVIRONMENT VARS
+export BUILD_ENV={{ build_env }}
+export AWS_ENV={{ aws_env }}
+#
+# VIRTUAL ENV
+if [ -f ~/.venv/aws/bin/activate ]; then
+	export VIRTUAL_ENV_DISABLE_PROMPT=1
+	source ~/.venv/aws/bin/activate
+fi
+# ADD COLORS TO LS OUTPUT
+alias ls='ls --color'
+alias ll='ls -larth --color'
+#
+# CREATE FUNCTION TO GET GIT BRANCH IN PROMPT
+parse_git_branch() {
+     git branch 2> /dev/null | sed -e '/^[^*]/d' -e 's/* \(.*\)/[branch:\1]/'
+}
+#
+#	LS COLORS
+eval $(dircolors -b /etc/dircolors)
+#
+{% if env_bashrc is defined %}
+{{ env_bashrc }}
+{% endif %}
+#
+# PROMPT
+if [ "[${VIRTUAL_ENV##*/}]" != "[]" ]
+then
+  export VIRTUAL_ENV="\e[96m[venv:${VIRTUAL_ENV##*/}]"
+fi
+# SHOW ENV IN PROMPT
+export LI_ENV="\e[38;5;166m[${AWS_ENV^^}]"
+# PRD WILL BE RED!
+if [ "${AWS_ENV}" == "prd" ];
+then
+  export LI_ENV="\e[38;5;196m[${AWS_ENV^^}]"
+fi
+# CUSTOM PROMPT
+PS1="${LI_ENV}\e[38;5;75m[\h]${VIRTUAL_ENV}\e[38;5;148m[${USER}]\e[38;5;202m\$(parse_git_branch)\[\e[00m\]:\[\033[38;5;60m\]\w\[\033[00m\]\n"
+# AWS VARIABLES
+MACADDRESS=$(curl -s curl http://169.254.169.254/latest/meta-data/mac)
+export EC2_AVAIL_ZONE=`curl -s http://169.254.169.254/latest/meta-data/placement/availability-zone`
+export AWS_REGION="`echo \"$EC2_AVAIL_ZONE\" | sed 's/[a-z]$//'`"
+export PUBLIC_IP=$(curl -s http://169.254.169.254/latest/meta-data/public-ipv4)
+export PRIVATE_IP=$(curl -s http://169.254.169.254/latest/meta-data/local-ipv4)
+export PACKER_SUBNET=$(curl -s curl http://169.254.169.254/latest/meta-data/network/interfaces/macs/${MACADDRESS}/subnet-id)

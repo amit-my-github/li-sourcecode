@@ -1,0 +1,239 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">	  
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-10.0">
+        <tagDatabase tag="pre-frontend-release-10.0.2"/>
+    </changeSet>	
+	<changeSet id="insert-website-tour-source" author="monika.patel" context="frontend">
+        <comment>LEGI-7477</comment>
+        <insert tableName="WebsiteTour">
+            <column name="Code" value="SOURCES"/>
+			<column name="Category" value="SOURCES"/>
+            <column name="Title" value="Introductie"/>
+            <column name="Description" value="Een korte uitleg over de Bronnen pagina."/>
+			<column name="IsNewFeature" value="${bool_false}"/>
+			<column name="AutoTrigger" value="${bool_true}"/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="StartDate" value="${current_date}"/>			
+        </insert>
+        <rollback>
+            <delete tableName="WebsiteTour">
+                <where>Code='SOURCES'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+   	<changeSet id="update-EmailTemplates-Alert-OwnerDeleteAlertAndShareAccess" author="poonam.vishwakarma" context="frontend" dbms="mssql">
+        <comment>LEGI-7645</comment>
+        <update tableName="EmailTemplates">
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {
+      *, td, * td { -webkit-text-size-adjust: none !important; }
+    }
+
+    div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_USERGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">De eigenaar van onderstaande attendering heeft de attendering verwijderd.</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Dit betekent dat de toegang is opgeheven en het attendering niet meer te openen is.</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+															<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																<tbody>
+																	<tr>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																		<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+																		<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																			<tbody>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">Attendering</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>{$AlertName}</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">Toegang</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>Verwijderd</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">Beheerder</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>{$OwnerName}</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																			</tbody>
+																		</table>
+																		</td>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																	</tr>
+																</tbody>
+															</table>
+															</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>]]></column>			        
+            <where>Name='Alert_OwnerDeleteAlertAndShareAccess'</where>
+        </update>
+        <rollback/> 
+    </changeSet>
+	<changeSet id="alter-table-HomepageRssFeed-add-column-Name" author="poonam.vishwakarma" context="frontend">
+       <comment>LEGI-7387</comment>
+       <addColumn tableName="HomepageRssFeed">
+            <column name="Name" type="varchar(100)">
+            </column>
+       </addColumn>
+	   <rollback>
+            <dropColumn tableName="HomepageRssFeed" columnName="Name"/>
+       </rollback>
+	</changeSet>
+	<changeSet id="insert-website-tour-PersonalHomepage" author="deval.dholariya" context="frontend">
+		<comment>LEGI-7492</comment>
+		<insert tableName="WebsiteTour">
+			<column name="Code" value="PERSONAL_HOMEPAGE"/>
+			<column name="Category" value="GENERAL"/>
+			<column name="Title" value="Persoonlijke Homepagina"/>
+			<column name="Description" value="Een korte uitleg hoe de Persoonlijke Homepagina werkt."/>
+			<column name="IsNewFeature" value="${bool_false}"/>
+			<column name="AutoTrigger" value="${bool_true}"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="StartDate" value="${current_date}"/>			
+		</insert>
+		<rollback>
+			<delete tableName="WebsiteTour">
+				<where>Code='PERSONAL_HOMEPAGE'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+</databaseChangeLog>
+

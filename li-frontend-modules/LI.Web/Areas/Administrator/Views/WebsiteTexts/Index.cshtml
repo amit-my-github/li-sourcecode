@@ -1,0 +1,123 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+
+@model LI.Web.Areas.Administrator.ViewModel.TextContentsViewModel
+
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+<script type="text/javascript">
+  $(document).ready(function () {
+    $("#top-navigation .settings").parent().addClass("active");
+    $(".page-navigation #submenu-overview").parent().addClass("active bg-primary-active");
+    websiteContentListVM.Viewwebsitecontent();
+  });
+
+  var getViewwebsitecontentListUrl = "@Url.Action("GetContents", "WebsiteTexts")";
+  var deleteWebsiteUrl = '@Url.Action("LoadDeleteLightBox", "WebsiteTexts")';
+  var AddWebsiteContentUrl = "@Url.Action("Create", "WebsiteTexts")";
+  var noWebsiteFound = '@TextResources.AdminWebSiteContentNotFound';
+  var contentListUrl = "@Url.Action("Index", "WebsiteTexts")";
+</script>
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.WebsiteTextContentListViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.HistoryBundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Settings</span></li>
+        <li class="c-primary"><span>@TextResources.AdminWebsiteContentTextSubmenuOverview</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+<section class="main-container content-auto" id="page-content">
+  <div class="admin-wrapper">
+    <div id="divWebsitecontent" class="admin-container">
+      <div class="single-block-ui" id="result-list">
+        <div data-valmsg-summary="true" class="validation-summary-valid validation-summary-errors-administrator">
+          <ul></ul>
+        </div>
+        <div class="client-details-block">
+          <div class="add-client-block">
+            <span>@TextResources.AdminWebsiteContentTextListAddNewWebsiteText</span>
+          </div>
+          <span class="admin-button-area"><a href="javascript:void(0);" class="redBtn add-link bg-secondary c-secondary" onclick="return addWebsiteContentButton();">@TextResources.AddText</a></span>
+        </div>
+        <div class="accordion-block" id="divWebsiteContentList">
+          <div class="accordion-title active c-primary">
+            <a class="c-primary c-primary-link" href="#">@TextResources.AdminWebsiteContentPageTitle</a>
+          </div>
+          <div class="accordion-container active">
+            <div class="half-width">
+              <div class="common-form-row">
+                <div class="form-data-row">
+                  <label class="form-caption">@TextResources.Language</label>
+                  <div class="form-select">
+                    <label>
+                      @Html.DropDownListFor(model => model.CultureCode, new SelectList(Model.Languages, "CultureCode", "Name"), new { Onchange = "return changeWebContentCriteria();" })
+                    </label>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+              </div>
+            </div>
+            <div class="half-width">
+              <div class="common-form-row">
+                <div class="form-data-row">
+                  <label class="form-caption">@Html.LabelFor(model => model.Site)</label>
+                  <div class="form-select">
+                    <label>
+                      @Html.DropDownListFor(model => model.SubSiteId, new SelectList(Model.SubSiteInformation, "Id", "Name", Model.SubSiteId), new { Onchange = "return changeWebContentCriteria();" })
+                    </label>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+              </div>
+            </div>
+            <div class="admin-list-table">
+              <table class="table-normal">
+                <thead>
+                  <tr>
+                    <th>@TextResources.Name</th>
+                    <th>@TextResources.Description</th>
+                    <th>@TextResources.CultureCode</th>
+                    <th>@TextResources.Action</th>
+                  </tr>
+                </thead>
+                <tbody data-bind="foreach: websitecontenttextlist">
+                  <tr data-bind="">
+                    <td class="company-name-column" data-label="@TextResources.Name"><a data-bind="text: Name, attr: { href: contentListUrl + '/' + $data.Id }"></a></td>
+                    <td data-label="@TextResources.Description"></td>
+                    <td data-label="@TextResources.CultureCode"><span data-bind="text: CultureCode"></span></td>
+                    <td data-label="@TextResources.Delete">
+                      <a data-bind="click: $parent.deleteWebsiteText.bind($data)" title="@TextResources.Delete" href="javascript:void(0)" class="delete-icon"></a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="paging-area" class="noprint"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="dummyLoad" style="display: none;"></div>

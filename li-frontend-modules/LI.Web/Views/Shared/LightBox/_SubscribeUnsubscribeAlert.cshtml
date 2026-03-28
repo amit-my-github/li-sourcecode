@@ -1,0 +1,57 @@
+﻿@using LI.Web.Core.General
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+
+@model LI.Web.ViewModel.SubscribeUnsubscribeAlertViewModel
+
+@using (Html.BeginForm("SaveSubscribeUnsubscribeAlert", "Awareness", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(Model.TitleText, "popup-icon-subscribe-alert")
+  <div class="popup-data">
+    <div id="action-message-bar" class="message-bar">
+      <img src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="" />
+      <span id="actionmessage">
+        @if (Model.TitleText.Equals(TextResources.SubscribeUnsubscribeHeaderSubscribe))
+        {
+          @TextResources.SubscribeUnsubscribeAlertSubscriptionMessage
+        }
+        else if (Model.TitleText.Equals(TextResources.SubscribeUnsubscribeHeaderAlreadyUnsubscribed))
+        {
+          @TextResources.SubscribeUnsubscribeAlertAlreadyUnsubscribedMessage
+        }
+        else if (Model.TitleText.Equals(TextResources.SubscribeUnsubscribeHeaderUnsubscribe) && Model.IsSubscribe.Equals(null))
+        {
+          @TextResources.SubscribeUnsubscribeAlertAlertNotFoundMessage
+        }
+        else
+        {
+          @TextResources.SubscribeUnsubscribeAlertUnsubscribeMessage
+        }
+      </span>
+    </div>
+    <div class="popup-form">
+      @Html.AntiForgeryToken()
+      <div class="popup-form-row">
+        @Html.HiddenFor(model=>model.AlertId)
+        @Html.HiddenFor(model=>model.IsSubscribe)
+       <p>@Html.LabelFor(model => model.Name, new {@class = "title"})</p>  @Html.DisplayFor(model => model.Name)
+        <div class="clear"></div>
+      </div>
+    </div>
+   
+      @if (Model.IsSubscribe!=null &&(Model.TitleText.Equals(TextResources.SubscribeUnsubscribeHeaderSubscribe) || Model.TitleText.Equals(TextResources.SubscribeUnsubscribeHeaderUnsubscribe)))
+      {
+       <div class="popup-button">
+        @if (Model.IsSubscribe.Value)
+        {
+          <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.SubscribeUnsubscribeButtonSubscribe"/>
+        }
+        else
+        {
+          <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.SubscribeUnsubscribeButtonUnsubscribe"/>
+        }
+         </div>
+      }
+    </div>
+  <div class="clear"></div>
+}

@@ -1,0 +1,68 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-13.3">
+        <tagDatabase tag="pre-frontend-release-13.3-cleanup"/>
+    </changeSet>
+	<changeSet id="drop-column-AppUser-IsPasswordMigrated-remove-dependency" author="manish.solanki" dbms="mssql" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <columnExists tableName="AppUser" columnName="IsPasswordMigrated"/>
+        </preConditions>
+		<comment>LEGI-10426</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'AppUser','IsPasswordMigrated';
+            Exec usp_RemoveIndex 'AppUser','IsPasswordMigrated';
+            Exec usp_RemoveColumnConstraint 'AppUser','IsPasswordMigrated';
+            Exec usp_RemoveForeignKeyConstraint 'AppUser','IsPasswordMigrated';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-AppUser-IsPasswordMigrated" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="AppUser" columnName="IsPasswordMigrated"/>
+        </preConditions>
+        <comment>LEGI-10426</comment>
+        <dropColumn tableName="AppUser" columnName="IsPasswordMigrated"/>
+        <rollback/>
+    </changeSet>	
+	<changeSet id="drop-column-AccessCodes-SolrInstanceID-remove-dependency" author="manish.solanki" dbms="mssql" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <columnExists tableName="AccessCodes" columnName="SolrInstanceID"/>
+        </preConditions>
+		<comment>LEGI-10684</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'AccessCodes','SolrInstanceID';
+            Exec usp_RemoveIndex 'AccessCodes','SolrInstanceID';
+            Exec usp_RemoveColumnConstraint 'AccessCodes','SolrInstanceID';
+            Exec usp_RemoveForeignKeyConstraint 'AccessCodes','SolrInstanceID';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-AccessCodes-SolrInstanceID" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="AccessCodes" columnName="SolrInstanceID"/>
+        </preConditions>
+        <comment>LEGI-10684</comment>
+        <dropColumn tableName="AccessCodes" columnName="SolrInstanceID"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-UserSolrInstanceAccess" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="UserSolrInstanceAccess"/>
+		</preConditions>
+		<comment>LEGI-10684</comment>
+		<dropTable tableName="UserSolrInstanceAccess"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-CompanySolrInstanceAccess" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="CompanySolrInstanceAccess"/>
+		</preConditions>
+		<comment>LEGI-10684</comment>
+		<dropTable tableName="CompanySolrInstanceAccess"/>
+		<rollback/>
+	</changeSet>
+</databaseChangeLog>

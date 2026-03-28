@@ -1,0 +1,66 @@
+﻿@using System.Globalization
+@using System.Web.Optimization
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.Document.PdfDocumentViewModel
+@{
+    Layout = null;
+}
+@Scripts.Render(ScriptBundleConfig.PrintDocumentTreeBundle)
+@Html.LightBoxHeader(TextResources.Print, "popup-icon-print")
+@Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+@using (Html.BeginForm("ExportToPdf", "Documents", null, FormMethod.Post, new { @id = "frmPdfGenerator" }))
+{
+  @Html.AntiForgeryToken()
+  @Html.CustomAntiForgeryToken()
+  <div class="popup-scroll-container-print-law">
+    <div id="print-tree-box" class="scroll-container-print-tree"></div>
+    <div id="selected-documents" style="display: none;" class="scroll-container-print-tree LocalContentArea"></div>
+  </div>
+  <div class="print-tree-line"></div>
+  <div class="clear"></div>
+  <div class="popup-button">
+    <input type="button" id="openDocumentsPopup" class="law-print-button button bg-secondary c-secondary" value="@TextResources.Print" title="@TextResources.Print" onclick="printDocuments()"/>
+    <input type="button" id="pdf-Generator" class="law-print-button button bg-secondary c-secondary" value="@TextResources.Pdf" title="@TextResources.Pdf"/>
+  </div>
+    @Html.HiddenFor(x => x.Documents)
+    @Html.HiddenFor(x => x.DocumentHeader)
+    @Html.HiddenFor(x => x.LawDate)
+}
+<script type="text/javascript">
+  $(document).ready(function () {
+    if (window.selectedPrintOption == printType.Pdf) {
+      $("#div-print-tree .popup-heading .popup-icon").removeClass("popup-icon-print").addClass("popup-icon-pdf");
+      $("#div-print-tree .popup-heading .popup-icon-text").html('@TextResources.Pdf');
+    }
+      loadToc();
+  });
+  $("#pdf-Generator").click(function () {
+    clearActionMessages();
+    var documentsIds = [];
+    var selectedDocuments = $("#toc-tree .jstree-checked, #toc-tree .jstree-undetermined").not(".jstree-last.jstree-open");
+    if (selectedDocuments.length > window.maxExportOrPrintDocSize) {
+      displayErrorMessage(maxDocumentExportWarningMessage);
+      $(window).scrollTop();
+      return;
+    }
+    for (var i = 0; i < selectedDocuments.length; i++) {
+      if ($(selectedDocuments[i]).attr("documentid") != null) {
+        documentsIds.push($(selectedDocuments[i]).attr("documentid"));
+      }
+    }
+    if (documentsIds.length > 0) {
+      $("#frmPdfGenerator #Documents").val(documentsIds);
+      $("#frmPdfGenerator #DocumentHeader").val($.trim($(".display-sourcename").text()));
+      $("#frmPdfGenerator #LawDate").val($(".lawdate").text());
+      $("#frmPdfGenerator").submit();
+    }
+  });
+  var noNodeSelectedMessage = '@TextResources.PrintDocumentTreeNoNodeSelectedMessage';
+  var maxDocumentPrintWarningMessage = '@string.Format(TextResources.MaxDocumentPrintWarningMessage, ConfigurationParameter.MaxExportOrPrintDocSize, CultureInfo.InvariantCulture)';
+  var maxDocumentExportWarningMessage = '@string.Format(TextResources.MaxDocumentExportWarningMessage, ConfigurationParameter.MaxExportOrPrintDocSize, CultureInfo.InvariantCulture)';
+  var maxExportOrPrintDocSize = @ConfigurationParameter.MaxExportOrPrintDocSize;
+</script>

@@ -1,0 +1,71 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.7">
+        <tagDatabase tag="pre-frontend-release-10.7.3"/>
+    </changeSet>
+	<changeSet id="insert-event-230" author="nilesh.bhadane" context="frontend" dbms="mssql">
+		<comment>LEGI-8216</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="230"/>
+            <column name="Name" value="Autocomplete"/>
+            <column name="Description" value="Log an event when user click on autocomplete listitem"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=230</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="update-content-WijzigWachtwoord_TopText" author="deval.dholariya" context="frontend">
+        <comment>LEGI-8207</comment>
+		<update tableName="Contents">
+			<column name="Content">
+			<![CDATA[ Geef hieronder een nieuw wachtwoord op van ten minste zes tekens. Het wachtwoord mag niet gelijk zijn aan uw gebruikersnaam. Bevestig vervolgens het wachtwoord, en klik op Opslaan. ]]> 	
+			</column>
+			<where>Name='WijzigWachtwoord_TopText'</where>
+        </update>
+        <rollback/> 
+    </changeSet>
+	<changeSet id="update-content-WachtwoordVergeten_TopText3" author="deval.dholariya" context="frontend">
+        <comment>LEGI-8213</comment>
+		<update tableName="Contents">
+			<column name="Content">
+			<![CDATA[ <ol>
+                  <li>Vul het e-mailadres in dat is gekoppeld aan je Legal Intelligence account</li>
+                  <li>Klik op "Wachtwoord resetten"</li>
+                  <li>Je ontvangt een mail om een nieuw Wachtwoord aan te maken. Dit kan even duren. vraag ondertussen alstublieft niet opnieuw een wachtwoord aan.</li>
+                </ol>]]> 	
+			</column>
+			<where>Name='WachtwoordVergeten_TopText3'</where>
+        </update>
+        <rollback/> 
+    </changeSet>
+	<changeSet id="update-content-RegistrationContentMessage" author="deval.dholariya" context="frontend">
+        <comment>LEGI-8206</comment>
+		<update tableName="Contents">
+			<column name="Content">
+			<![CDATA[ <ol>
+                  <li>Vul onderstaande gegevens in en klik vervolgens op registereren.</li>
+                  <li>Je ontvangt een e-mail, klik op de bevestigingslink om de registratie te voltooien.</li>
+                  <li>Meer informatie? Bekijk <a href="https://www.legalintelligence.com/files/QRC_LI_rijksoverheid.pdf">hier</a> de volledige handleiding voor Rijksoverheid.</li>
+                </ol>]]> 	
+			</column>
+			<where>Name='RegistrationContentMessage'</where>
+        </update>
+        <rollback/> 
+    </changeSet>
+	<changeSet author="deval.dholariya" id="delete-ConfirmRegistration_TopText-Contents" context="frontend" dbms="mssql">
+		<comment>LEGI-8206</comment>
+		<delete tableName="Contents">
+			<where>Name = 'ConfirmRegistration_TopText' </where>
+		</delete>
+		<rollback/>
+	</changeSet>
+</databaseChangeLog>

@@ -1,0 +1,24 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+        <changeSet id="BACK-3966-repository-size-type-bigint-1" author="werner.meyer" context="backend">
+          <comment>BACK-3966- add collumn to replace size with new type</comment>
+          <addColumn schemaName="CONTENTREPOS" tableName="Repository">
+            <column name="new_size" type="${bigint}"/>
+          </addColumn>
+        </changeSet>
+
+        <changeSet id="BACK-3966-repository-size-type-bigint-2" author="werner.meyer" context="backend">
+          <comment>BACK-3966 set new collumn same as old collumn</comment>
+          <sql>update CONTENTREPOS.Repository set new_size = size</sql>
+        </changeSet>
+
+        <changeSet id="BACK-3966-repository-size-type-bigint-3" author="werner.meyer" context="backend">
+          <comment>BACK-3966 drop the old collumn and rename new collumn</comment>
+          <dropColumn schemaName="CONTENTREPOS" tableName="Repository" columnName="SIZE"/>
+          <renameColumn schemaName="CONTENTREPOS" tableName="Repository" oldColumnName="NEW_SIZE" newColumnName="SIZE" columnDataType="${bigint}"/>
+        </changeSet>
+
+</databaseChangeLog>

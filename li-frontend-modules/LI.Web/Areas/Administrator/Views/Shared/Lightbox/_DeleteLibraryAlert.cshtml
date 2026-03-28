@@ -1,0 +1,34 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.Digibieb.DeleteLibraryAlertViewModel
+@using (Html.BeginForm("RemoveLibraryAlerts", "LibraryAlert", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.DeleteAlertHeader, "popup-icon-delete")
+  <div class="popup-data">
+    <div class="popup-row-border">
+      @Model.Message
+    </div>
+    <div class="popup-data-content">
+      @if (Model.SelectedAlerts != null)
+      {
+        foreach (var item in Model.SelectedAlerts)
+        {
+          <div class="popup-row-border">
+            <p class="font12">
+              @{
+                var selectedItem = item;
+              }
+              @Html.DisplayFor(model => selectedItem.Value)
+            </p>
+            @Html.HiddenFor(model => selectedItem.Key)
+            <div class="clear"></div>
+          </div>
+        }
+      }
+    </div>
+    <div class="popup-button">
+      <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Delete" onclick="deleteLibraryAlert();" />
+    </div>
+  </div>
+  <div class="clear"></div>
+}

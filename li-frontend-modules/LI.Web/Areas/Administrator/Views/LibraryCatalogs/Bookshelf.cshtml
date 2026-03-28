@@ -1,0 +1,218 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Common.Constants.Library
+@using LI.Core.Database.Tables
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Areas.Administrator.ViewModel.Library
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+
+@model BookshelfViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.LibraryCatalogBookshelfBundle)
+  @Scripts.Render(ScriptBundleConfig.AutoCompleteBundle)
+  <script type="text/javascript">
+    cancelSaveUrl = "@Url.Action("Cancel", "LibraryCatalogs")";
+    var updateBorrowStatusUrl = "@Url.Action("UpdateBorrowStatus", "LibraryCatalogs")";
+    var checkDuplicateBookCodeUrl = "@Url.Action("CheckDuplicateBookCode", "LibraryCatalogs")";
+    var loadCatalogUserSelectionUrl = "@Url.Action("LoadCatalogUserSelection", "LibraryCatalogs")";
+    var checkoutIdUrl = "@Url.Action("GetCheckoutId", "LibraryCatalogs")";
+    var updateCheckInStatus = "@Url.Action("UpdateCheckInStatus", "LibraryCatalogs")";
+    var autocompleteAdminUserUrl = '@Url.Action("AutoCompleteUserCatalogList", "LibraryCatalogs")';
+    var loadCatalogCheckInConfirmationUrl = "@Url.Action("LoadCatalogCheckInConfirmation", "LibraryCatalogs")";
+    var bookCodeValidationMessage = "@TextResources.AdminLibraryCatalogDuplicateBookCodeMessage";
+    var catalogAdminInformation= "@LibraryCatalogCheckInConfirmationAction.CatalogAdminInformation";
+    var checkOut = "@CatalogFilter.Checkout";
+    var checkIn = "@CatalogFilter.CheckIn";
+    var companyId = @Model.CompanyId;
+    var libraryCatalogId = @Model.Id;
+    var vm = libraryCatalogVM;
+    var modelLibraryCatalogInformation = '@Html.Raw(JsonConvert.SerializeObject(Model.LibraryCatalogInformation).JavaScriptEscapeSingleQuote())';
+    var modelLibraryCatalogMaterials = '@Html.Raw(JsonConvert.SerializeObject(Model.Materials).JavaScriptEscapeSingleQuote())';
+    if (modelLibraryCatalogInformation !== 'null') {
+      vm.libraryCatalogInformation(JSON.parse(modelLibraryCatalogInformation));
+    }
+    if (modelLibraryCatalogMaterials !== 'null' && modelLibraryCatalogMaterials !== '[]') {
+      vm.materials(JSON.parse(modelLibraryCatalogMaterials));
+    }
+  </script>
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.AdministratorMenuLibraryCatalog</span></li>
+        <li class="c-primary"><span>@TextResources.AdministratorLocationInformation</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.AdministratorLibraryCatalogSubmenu, new LibraryCatalogSubmenuViewModel { Id = Model.Id })
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@using (Html.BeginForm("Bookshelf", "LibraryCatalogs", FormMethod.Post, new { id = "frmSave" }))
+{
+  @Html.AntiForgeryToken()
+  @Html.CustomAntiForgeryToken()
+  @Html.ValidationSummary(false, string.Empty)
+  @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorValidationMessageBar", @class = "validation-summary-errors" })
+  if (Model != null && Model.FrontEndActionMessageViewModel != null)
+  {
+    <div id="actionMessages">
+      <div id="success-msg">
+        @{
+          if (Model.FrontEndActionMessageViewModel != null)
+          {
+            @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+          }
+        }
+      </div>
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+  }
+  <section class="main-container" id="page-content">
+    <div id="catalog-bookshelf-form" class="admin-wrapper">
+      <div class="admin-container">
+        <div class="single-block-ui">
+          <div class="form-title c-primary">@TextResources.AdministratorLocationInformation</div>
+          <div>
+            @if (Model != null)
+            {
+              <div class="form-row">
+                <div>
+                  <table class="catalog-table">
+                    <thead>
+                      <tr>
+                        <th class="th-col1">@TextResources.PlaceCode</th>
+                        <th class="th-col2">@TextResources.Material</th>
+                        @if (Model.IsAllowToBorrowLibraryCatalog.Equals(true))
+                        {
+                          <th class="th-col3">@TextResources.Location</th>
+                          <th class="th-col3">@TextResources.LibraryCatalogPlaceTitle</th>
+                          <th class="th-col3">@TextResources.LibraryCatalogDepotTitle</th>
+                        }
+                        else
+                        {
+                          <th class="th-alternative-col3">@TextResources.Location</th>
+                          <th class="th-alternative-col3">@TextResources.LibraryCatalogPlaceTitle</th>
+                          <th class="th-alternative-col3">@TextResources.LibraryCatalogDepotTitle</th>
+                        }
+                        <th class="th-col4">@TextResources.BookCode</th>
+                        @if (Model.IsAllowToBorrowLibraryCatalog.Equals(true))
+                        {
+                          <th class="th-col5">@TextResources.UserName</th>
+                          <th class="th-col6">@TextResources.DocumentOpenLibraryCatalogCheckoutDate</th>
+                          <th class="th-col7">@TextResources.DocumentOpenLibraryCatalogCheckIn</th>
+                        }
+                        @if (Model.IsAllowToBorrowLibraryCatalog.Equals(true))
+                        {
+                          <th class="th-col8"></th>
+                        }
+                        else
+                        {
+                          <th class="th-alternative-col8"></th>
+                        }
+                      </tr>
+                    </thead>
+                    <tbody data-bind="foreach: libraryCatalogInformation">
+                      <tr>
+                        <td><input class="textbox" maxlength="@LibraryCatalogInformation.PlaceCode" type="text" data-bind="value: PlaceCode, attr: { id: 'LibraryCatalogInformation_' + $index() + '__PlaceCode', name: 'LibraryCatalogInformation[' + $index() + '].PlaceCode' }"></td>
+                        <td>
+                          <div class="form-select">
+                            <label>
+                              <select data-bind="options: $root.materials, optionsText: 'Text', optionsValue: 'Value', value: Material,attr: { id: 'LibraryCatalogInformation_' + $index() + '__Material', name: 'LibraryCatalogInformation[' + $index() + '].Material' }"></select>
+                            </label>
+                          </div>
+                        </td>
+                        <td><input class="textbox" maxlength="@LibraryCatalogInformation.Location" type="text" data-bind="value: Location, attr: { id: 'LibraryCatalogInformation_' + $index() + '__Location', name: 'LibraryCatalogInformation[' + $index() + '].Location' }"></td>
+                        <td><input class="textbox" maxlength="@LibraryCatalogInformation.Place" type="text" data-bind="value: Place, attr: { id: 'LibraryCatalogInformation_' + $index() + '__Place', name: 'LibraryCatalogInformation[' + $index() + '].Place' }"></td>
+                        <td class="depot-checkbox checkbox-column"><p class="checkboxradio"><input class="checkbox children" type="checkbox" data-bind="checked: Depot, attr: { id: 'LibraryCatalogInformation_' + $index() + '__Depot', name: 'LibraryCatalogInformation[' + $index() + '].Depot' }"><label></label></p>
+                        @if(!Model.IsAllowToAutoGenerateBookCode)
+                        {
+                            <td><input class="textbox" maxlength="@LibraryCatalogInformation.BookCode" type="text" data-bind="value: BookCode, attr: { id: 'LibraryCatalogInformation_' + $index() + '__BookCode', name: 'LibraryCatalogInformation[' + $index() + '].BookCode' }"></td>
+                        }
+                        else
+                        {
+                            <td><input class="textbox" readonly="readonly" placeholder="Auto fill book code" maxlength="@LibraryCatalogInformation.BookCode" type="text" data-bind="value: BookCode, attr: { id: 'LibraryCatalogInformation_' + $index() + '__BookCode', name: 'LibraryCatalogInformation[' + $index() + '].BookCode' }"></td>   
+                        }
+                        @if (Model.IsAllowToBorrowLibraryCatalog.Equals(true))
+                        {
+                          <td>
+                            <div data-bind="if: UserName">
+                              <p data-bind="text: UserName"> <br />
+                              <p data-bind="text: Email">
+                            </div>
+                            <div data-bind="if:! UserName && Id > 0" class="catalog-btn-div">
+                              <!-- ko if: HideCheckInAndCheckout -->
+                                <input id="$index()" type="button" class="catalog-button" value="@TextResources.DocumentOpenLibraryCatalogCheckout" data-bind="click: $root.checkout.bind($data)">
+                              <!-- /ko -->
+                            </div>
+                          </td>
+                          <td>
+                            <div data-bind="if: BorrowedOn">
+                              <P data-bind="text: getMomentShortDate(BorrowedOn)">
+                            </div>
+                          </td>
+                          <td>
+                            <div class="pad-left" data-bind="if: UserName">
+                              <!-- ko if: HideCheckInAndCheckout -->
+                                <input id="$index()" type="button" class="catalog-button" value="@TextResources.DocumentOpenLibraryCatalogCheckIn" data-bind="click: $root.CheckInConfirmation.bind($data)">
+                              <!-- /ko -->
+                            </div>
+                          </td>
+                        }
+                        <td><a data-bind="click: $root.delete.bind($data)" title="@TextResources.Delete" href="javascript:void(0);" class="ic-trash"></a><input type="hidden" data-bind="value: Id, attr: { id: 'LibraryCatalogInformation_' + $index() + '__Id', name: 'LibraryCatalogInformation[' + $index() + '].Id' }"></td>
+                      </tr>
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        @if (Model.IsAllowToBorrowLibraryCatalog.Equals(true))
+                        {
+                          <td></td>
+                          <td></td>
+                          <td></td>
+                        }
+                        <td><a data-bind="click: $root.add.bind($data)" title="@TextResources.Add" href="javascript:void(0);" class="ic-plus"></a></td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+                <div class="archive-note-message">
+                  @TextResources.LibraryCatalogBookshelfNote
+                </div>
+                <div class="clear"></div>
+              </div>
+            }
+          </div>
+          <div class="catalog-form-button">
+            <div class="admin-button-area">
+              <input type="button" onclick="return cancelSaveCatalog();" class="button bg-secondary c-secondary" value="@TextResources.Cancel" />
+              <input type="submit" onclick="return validateSaveCatalog();" class="button bg-secondary c-secondary" value="@TextResources.Save" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}

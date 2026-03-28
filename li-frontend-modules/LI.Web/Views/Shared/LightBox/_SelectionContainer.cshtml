@@ -1,0 +1,64 @@
+﻿@using LI.Web.Core.General
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.SelectionContainerViewModel
+@{
+    Layout = null;
+}
+
+@using (Html.BeginForm("", "", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+    @Html.LightBoxHeader(TextResources.SelectionContainerHeader, "popup-icon-selection-container")
+    @Html.AntiForgeryToken()
+    <div id="selectionContainer"  class="popup-data">
+        <!-- ko if: sourceVM.containerItems().length <= 0   -->
+        <div id="message-bar" class="message-bar">
+            <img src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="" />
+            <span id="message">@TextResources.SelectionContainerNoItemMessage</span>
+        </div>
+        <!-- /ko -->
+        <!-- ko if: sourceVM.containerItems != null && sourceVM.containerItems().length > 0  -->
+        <div>
+            @if (Model != null && Model.AlertId.HasValue)
+            {
+                <div id="warning-message-bar" class="message-bar">
+                    <img src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="" />
+                    <span id="warningMessage">@TextResources.SelectionContainerInformationMessage</span>
+                </div>
+            }
+        </div>
+        <a href="javascript:void(0)" class="empty-link bg-secondary c-secondary" onclick="emptyContainer()">@TextResources.SelectionContainerLinkEmpty</a>
+        <div class="clear"></div>
+        <div class="popup-data-content" id="container" data-bind="foreach: containerItems">
+            <div class="popup-row-border">
+                <div class="list-col-title">
+                    <p data-bind="text: Title"></p>     
+                    <p class="font12" data-bind="text: $root.getSubTitle($data)"></p>
+                </div>
+                <div class="tag-action">
+                    <a href="javascript:void(0)" class="popup-remove-icon" data-bind="click: $root.removeSource.bind($data)"></a>
+                </div>
+                <div class="clear"></div>
+            </div>
+        </div>
+        <div class="popup-button">
+            <!--ko if: $root.isAlertReplayOrExecutionEnabled() -->
+            @if (CommonFunction.IsNonVerifiedEmailAddress)
+            {
+                <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Alert" onclick="redirectToUserProfile()" />
+            }
+            else
+            {
+                <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Alert" id="btnsaveAlert" onclick="openSaveAlert('SS')" />
+            }
+            <!-- /ko -->
+            <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Search" id="btnSearch" onclick="openSearchPageFromMultipleSourceItem()" />
+            <input type="button" class="button bg-secondary c-secondary" value="@TextResources.SourceBookshelfOrDossier" id="btnCollection" onclick="saveMultipleRecordsInDossier(fromPage.SourceResults)" />
+        </div>
+        <div class="clear"></div>
+        <!-- /ko -->
+    </div>
+    <div class="clear"></div>
+}
+
+

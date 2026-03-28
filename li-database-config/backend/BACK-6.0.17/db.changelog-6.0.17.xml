@@ -1,0 +1,25 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet id="BACK-3985-store-changed-date-for-documents" author="Jamie van Bezooijen" context="backend">
+        <createTable tableName="DocumentMetadata">
+            <column name="DocumentId" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_DocumentMetadata"/>
+            </column>
+            <column name="ModificationDate" type="${datetime}"/>
+            <column name="DeletionDate" type="${datetime}"/>
+            <column name="ContentHash" type="char(64)"/>
+        </createTable>
+
+        <createIndex indexName="IX_ModificationDate" tableName="DocumentMetadata">
+            <column name="ModificationDate"/>
+        </createIndex>
+
+        <createIndex indexName="IX_DeletionDate" tableName="DocumentMetadata">
+            <column name="DeletionDate"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

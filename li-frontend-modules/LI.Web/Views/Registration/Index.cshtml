@@ -1,0 +1,88 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+
+@model LI.Web.ViewModel.RegistrationViewModel
+@{
+    Layout = LayoutPath.LayoutWithoutLogOn;
+}
+<div class="inner-container register-user box-sizing">
+  <div class="container box-sizing">
+    <div class="main-block">
+      <div class="header-block">
+        <header class="section-header">
+           @Html.Partial(PartialViewPath.Breadcrumb, TextResources.GovernmentRegistration)
+        </header>
+      </div>
+      <div class="text-container">
+        @if (ViewData[GeneralViewDataKeyName.RegistrationContentMessageKey] != null)
+        {
+          @Html.Raw(ViewData[GeneralViewDataKeyName.RegistrationContentMessageKey])
+        }
+        @if (Model.PublicActionMessage != null)
+        {
+            @Html.Partial(PartialViewPath.ActionMessage, Model.PublicActionMessage)
+        }
+        <div class="clear"></div>
+        @if (Model.IsRegistrationProcessed)
+        {
+          <div>
+            @if (ViewData[GeneralViewDataKeyName.RegistrationProcessedContent] != null)
+            {
+              @Html.Raw(ViewData[GeneralViewDataKeyName.RegistrationProcessedContent])
+            }
+          </div>
+          <div class="clear"></div>
+        }
+      </div>
+      <div class="clear"></div>
+      <div class="form-section box-sizing">
+        <div class="item-left box-sizing">
+          <div class="form-wrapper">
+              @using (Html.BeginForm())
+              {
+                @Html.AntiForgeryToken()
+                <div class="new-login-box-validation">@Html.ValidationSummary(false, string.Empty)</div>
+                <div class="form-content">
+                  <div>
+                    @if (!Model.IsRegistrationProcessed)
+                    {
+                      <div class="item-form-element">
+                        @Html.LabelFor(m => m.FullName, new {@class = "form-label"})@Html.CustomTextBoxFor(m => m.FullName, new {@class = "textbox box-sizing"})
+                        <div class="clear"></div>
+                      </div>
+                      <div class="item-form-element">
+                        @Html.LabelFor(m => m.Email, new {@class = "form-label"})@Html.CustomTextBoxFor(m => m.Email, new { @autocomplete = "off", @class = "textbox box-sizing"})
+                        <div class="clear"></div>
+                      </div>
+                      <div class="item-form-capatcha">
+                        @Html.LabelFor(m => m.Captcha.CaptchaCode, new {@class = "form-label"})
+                        @Html.EditorFor(m => m.Captcha)
+                      </div>
+                      <div id="submitbtn" class="button-wrapper">
+                        <button id="btnRegister" class="btn btn-red w-100 box-sizing prevent_doubleclick" type="submit" value="@TextResources.Registration">@TextResources.Registration</button>
+                        <div class="clear"></div>
+                      </div>
+                      @Html.SetFocusTo(m => m.FullName)
+                    }
+                    else
+                    {
+                      <div class="processmessage">
+                        @Html.ActionLink(TextResources.RegistrationButtonNewRegister, "Index", "Registration", null, new { @class = "btn btn-red w-100 box-sizing prevent_doubleclick_nopg" })
+                      </div>
+                    }
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              }
+            </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="clear"></div>
+@(ViewData.ModelState.ContainsKey(ModelStateErrorKey.InvalidCaptcha) ? Html.SetFocusTo(m => m.Captcha.CaptchaCode) : Html.SetFocusTo(m => m.FullName))
+<script type="text/javascript">
+  refreshCaptcha('@Url.Action("RefreshCaptcha", "Captcha",new {pageName=CaptchaCodeSupportPageNames.Registration})');
+</script>

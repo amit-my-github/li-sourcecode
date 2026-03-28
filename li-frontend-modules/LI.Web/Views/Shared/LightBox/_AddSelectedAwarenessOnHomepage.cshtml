@@ -1,0 +1,81 @@
+﻿@model LI.Web.ViewModel.AddSelectedAwarenessOnHomepageViewModel
+@using LI.Core.Common.Constants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using (Html.BeginForm("AddSelectedAlertsOnHomepage", "Awareness", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.AddItemsOnPersonalHomepage, "popup-icon-add-to-home")
+  <div class="popup-data">
+    <div class="add-homepage-item-popup-data">
+      @Html.AntiForgeryToken()
+      @if (Model != null && string.Equals(Model.Status, ResponseStatus.MaxLimitReached))
+      {
+        @Html.MessageBar(MessageType.Error, TextResources.AddItemsOnHomepageMaxLimitReach, new { @id = "errorActionMessageBar", @class = "message-bar" })
+      }
+      else if (Model != null && string.Equals(Model.Status, ResponseStatus.NoAccess))
+      {
+        @Html.MessageBar(MessageType.Error, TextResources.NoAccess, new { @id = "errorActionMessageBar", @class = "message-bar" })
+      }
+      else
+      {
+        if (Model != null && @Model.AllReadyAddedAwarenessItems != null && @Model.AllReadyAddedAwarenessItems.Count > 0)
+        {
+
+          @Html.MessageBar(MessageType.Error, TextResources.AddItemsOnHomepageAlreadyAdded, new { @id = "errorActionMessageBar1", @class = "popup-row-border" })
+
+          foreach (var item in @Model.AllReadyAddedAwarenessItems)
+          {
+            <div class="popup-row-border">
+              <p class="font12">
+                @{
+                  var selectedItem = item;
+                }
+                @Html.DisplayFor(model => selectedItem.Value)
+              </p>
+              <div class="clear"></div>
+            </div>
+          }
+        }
+        <div class="clear"></div>
+        <div>
+          @if (Model != null && @Model.NewAwarenessItems != null && @Model.NewAwarenessItems.Count > 0)
+          {
+            if (@Model.AllReadyAddedAwarenessItems != null && @Model.AllReadyAddedAwarenessItems.Count > 0)
+            {
+              <div class="pad-top10"></div>
+            }
+            @Html.MessageBar(MessageType.Error, TextResources.AddItemsOnHomepageConfirmation, new { @id = "errorActionMessageBar2", @class = "popup-row-border" })
+
+            foreach (var item in @Model.NewAwarenessItems)
+            {
+              <div id="addNewCustomFilterItems" style="display: none;">
+                @{
+                  var addItem = item;
+                }
+                @Html.HiddenFor(model => addItem.Key)
+              </div>
+              <div class="popup-row-border">
+                <p class="font12">
+                  @{
+                    var selectedItem = item;
+                  }
+                  @Html.DisplayFor(model => selectedItem.Value)
+                </p>
+                <div class="clear"></div>
+              </div>
+            }
+          }
+          <div class="clear"></div>
+        </div>
+      }
+    </div>
+    @if (Model != null && !string.Equals(Model.Status, ResponseStatus.MaxLimitReached) && @Model.NewAwarenessItems != null && @Model.NewAwarenessItems.Count > 0)
+    {
+      <div class="popup-button">
+        <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Save" onclick="addAlertOnHomePage()" />
+      </div>
+    }
+  </div>
+  <div class="clear"></div>
+}

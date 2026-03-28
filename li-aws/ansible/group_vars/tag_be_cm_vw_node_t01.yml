@@ -1,0 +1,116 @@
+---
+tet_license_key: "{{ lookup('aws_ssm', '/{{ aws_env }}/license/tet_license_1', region=aws_region) }}"
+#
+# ETIKETTA NEEDS A MASTER
+etiketta_storage_master: false
+#
+# SCHEDULES, FTP CONFIGURATIONS AND CREDENTIALS FOR OUR TST CRAB SERVER
+backend_cfgs:
+  # CLEAN-UP
+  - cfg: com.legalintelligence.cleanup
+    key: cleanup.files.cron
+    val: 0 0 22 * * *
+  - cfg: com.legalintelligence.cleanup
+    key: cleanup.file.config
+    val: file:///usr/local/karaf/etc/com.legalintelligence.cleanup.files.cfg
+  # RANKING
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.usage.aggregation.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.usage.processing.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.usage.aggregation.from.year
+    val: 2017
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.usage.aggregation.from.month
+    val: 1
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.usage.index.field
+    val: UsageBoostFactor
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.logging.solr.url
+    val: http://alb.int.{{ aws_env }}/solr/Logging
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.usage.aggregation.logging.max.time
+    val: 60
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.usage.aggregation.logging.max.threads
+    val: 10
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.usage.aggregation.maxaggregationsperrun
+    val: 500
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.usage.aggregation.maxdocumentsperrun
+    val: 100000
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.aggregation.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.aggregation.from.year
+    val: 1807
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.aggregation.from.month
+    val: 1
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.year.based.aggregation.before
+    val: 2000
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.processing.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.processing.aggregation.limit
+    val: 2000
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.processing.maxdocumentsperrun
+    val: 200000
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.index.field
+    val: CitationBoostFactor
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.aggregation.max.time
+    val: 60
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.citation.aggregation.max.threads
+    val: 8
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.new.document.processing.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.new.document.processing.batch.size
+    val: 500
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.new.document.processing.max.time
+    val: 1
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.new.document.processing.max.threads
+    val: 8
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.fill.empty.field.cron
+    val: "OFF"
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.fill.empty.field.only.for
+    val: CitationBoostFactor
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.fill.empty.field.process.limit
+    val: 200000
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.valid.book.types
+    val: BOOK,REF_GUIDE,COMMENT,DIGIBIEB,BOOK_KIOSK
+  - cfg: com.legalintelligence.crab.ranking
+    key: ranking.invalid.source.types
+    val: WEBSITE,MODEL,TOOL,INTERNAL
+
+  #
+  # Law Conversion
+  #
+  - cfg: com.legalintelligence.crab.lawconversion
+    key: crab.lawconversion.transporter.webdav.location
+    val: https://files.legalintelligence.com/remote.php/webdav/lawconversions/excel/
+  - cfg: com.legalintelligence.crab.lawconversion
+    key: crab.lawconversion.transporter.webdav.username
+    val: li_law_conversion_t
+  - cfg: com.legalintelligence.crab.lawconversion
+    key: crab.lawconversion.transporter.webdav.password
+    val: MJp3R8FERugIKehLi3MkrWbXhrFn4a+I37wadGrGKEE=

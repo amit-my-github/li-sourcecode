@@ -1,0 +1,204 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-14.3">
+        <tagDatabase tag="pre-frontend-release-14.3.2"/>
+    </changeSet>			
+	<changeSet id="insert-BatchJob-jobcode-UPDATE_LIBRARY_CATALOG_DOCUMENTIDS_SERVICE" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='UPDATE_LIBRARY_CATALOG_DOCUMENTIDS_SERVICE'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-11725</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="UPDATE_LIBRARY_CATALOG_DOCUMENTIDS_SERVICE"/>
+            <column name="Description" value="Service to update library catalog document ids."/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='UPDATE_LIBRARY_CATALOG_DOCUMENTIDS_SERVICE'</where>
+            </delete>
+        </rollback>
+	</changeSet>
+	<changeSet id="create-table-InternalContent" author="manish.solanki" context="frontend">
+		<comment>LEGI-11268</comment>
+		<createTable tableName="InternalContent">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_InternalContent"/>
+			</column>
+			<column name="CompanyId" type="${int}">
+				<constraints nullable="false" references="Company(CompID)" foreignKeyName="FK_InternalContent_Company"/>
+			</column>	
+			<column name="UploadedByUserId" type="${int}">
+				<constraints nullable="true"/>
+			</column>
+			<column name="UniqueId" type="varchar(50)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="DocumentId" type="varchar(50)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="Title" type="nvarchar(500)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="DocumentType" type="nvarchar(100)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="Topic" type="nvarchar(100)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="PublicationDate" type="${datetime}">
+				<constraints nullable="true"/>
+			</column>
+			<column name="EnactmentDate" type="${datetime}">
+				<constraints nullable="true"/>
+			</column>
+			<column name="Language" type="varchar(20)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="Text" type="${longunicode}">
+				<constraints nullable="true"/>
+			</column>
+			<column name="RelationType" type="varchar(20)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="LawName" type="nvarchar(4000)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="SearchNumber" type="varchar(100)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="Institution" type="nvarchar(300)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="IsOpenInViewer" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="UploadedFileName" type="varchar(250)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="FileLocation" type="varchar(3000)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="IsFileUploaded" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="IsUploadedToBackEnd" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="MarkDeleted" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="DateCreated" type="${datetime}" defaultValue="${current_date}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="DateModified" type="${datetime}">
+				<constraints nullable="true"/>
+			</column>
+			<column name="DateDeleted" type="${datetime}">
+				<constraints nullable="true"/>
+			</column>
+			<column name="Version" type="varchar(10)">
+                <constraints nullable="true"/>
+            </column>
+		</createTable>
+	</changeSet>	
+	<changeSet id="create-table-InternalContentAuthor" author="manish.solanki" context="frontend">
+		<comment>LEGI-11268</comment>
+		<createTable tableName="InternalContentAuthor">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_InternalContentAuthor"/>
+			</column>
+			<column name="InternalContentId" type="${id}">
+				<constraints nullable="false" foreignKeyName="FK_InternalContentAuthor_InternalContent" references="InternalContent(Id)"/>
+			</column>
+			<column name="Author" type="nvarchar(200)">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>	
+	<changeSet id="create-table-InternalContentLawArea" author="manish.solanki" context="frontend">
+		<comment>LEGI-11268</comment>
+		<createTable tableName="InternalContentLawArea">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_InternalContentLawArea"/>
+			</column>
+			<column name="InternalContentId" type="${id}">
+				<constraints nullable="false" foreignKeyName="FK_InternalContentLawArea_InternalContent" references="InternalContent(Id)"/>
+			</column>
+			<column name="LawArea" type="nvarchar(200)">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="create-table-InternalContentKeyword" author="manish.solanki" context="frontend">
+		<comment>LEGI-11268</comment>
+		<createTable tableName="InternalContentKeyword">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_InternalContentKeyword"/>
+			</column>
+			<column name="InternalContentId" type="${id}">
+				<constraints nullable="false" foreignKeyName="FK_InternalContentKeyword_InternalContent" references="InternalContent(Id)"/>
+			</column>
+			<column name="Keyword" type="nvarchar(200)">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="insert-event-290" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID = 290</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11268</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="290"/>
+			<column name="Name" value="Added new internal content document"/>
+			<column name="Description" value="Event logged when user added new internal content document in company."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=290</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-291" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID = 291</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11268</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="291"/>
+			<column name="Name" value="Updated internal content document"/>
+			<column name="Description" value="Event logged when user updated existing internal content document in company."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=291</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-292" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID = 292</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11268</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="292"/>
+			<column name="Name" value="Deleted internal content document"/>
+			<column name="Description" value="Event logged when user deleted existing internal content document in company."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=292</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+</databaseChangeLog>

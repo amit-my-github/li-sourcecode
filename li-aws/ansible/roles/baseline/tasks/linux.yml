@@ -1,0 +1,403 @@
+---
+# file: roles/baseline/tasks/linux.yml
+#
+- name: "BASELINE LINUX | SET TIMEZONE TO {{ linux_timezone }}"
+  timezone:
+    name: "{{ linux_timezone }}"
+  become: true
+
+- name: "BASELINE LINUX | SET ULIMITS"
+  community.general.pam_limits:
+    domain: "{{ item.domain }}"
+    limit_type: "{{ item.limit_type }}"
+    limit_item: "{{ item.limit_item }}"
+    value: "{{ item.value }}"
+  with_items:
+    - "{{ linux_ulimits }}"
+  when: linux_ulimits is defined
+  become: true
+  tags:
+    - ulimits
+
+- name: "BASELINE LINUX | CREATE BASELINE USERS"
+  ansible.builtin.user:
+    comment: "{{ item.comment }}"
+    groups: "{{ item.groups }}"
+    home: "{{ item.home }}"
+    name: "{{ item.name }}"
+    uid: "{{ item.uid }}"
+    state: "{{ item.state }}"
+  when: baseline_linux_users is defined
+  with_items:
+    - "{{ baseline_linux_users | default ([]) }}"
+  become: true
+  tags:
+    - create_baseline_users
+    - authorized_keys
+
+- name: "BASELINE LINUX | ADD PUBLIC KEYS TO AUTHORIZED KEYS"
+  authorized_key:
+    user: "{{ item.user }}"
+    state: "{{ item.state }}"
+    key: "{{ item.key }}"
+  with_items:
+    - "{{ authorized_keys }}"
+  become: true
+  when: authorized_keys is defined
+  tags:
+    - authorized_keys
+
+- name: "BASELINE LINUX | CREATE DIRECTORIES"
+  file:
+    path: "{{ item.path }}"
+    mode: "{{ item.mode }}"
+    owner: "{{ item.owner }}"
+    group: "{{ item.group }}"
+    state: "{{ item.state }}"
+  with_items:
+    - "{{ baseline_linux_directories + baseline_linux_instance_directories | default ([]) }}"
+  become: true
+  tags:
+    - baseline_create_directories
+
+- name: "BASELINE LINUX | INSTALL AMAZON-LINUX-EXTRAS"
+  shell: /usr/bin/amazon-linux-extras install -y {{ item.package_name }}
+  args:
+    creates: "{{ item.creates }}"
+  when: amazon_linux_extras is defined
+  with_items:
+    - "{{ amazon_linux_extras }}"
+  become: true
+  tags:
+    - install_amazon_linux_extras
+
+- name: "BASELINE LINUX | ENABLE AMAZON-LINUX-EXTRAS SERVICES"
+  service:
+    name: "{{ item.name }}"
+    state: "{{ item.state }}"
+    enabled: "{{ item.enabled }}"
+  with_items:
+    - "{{ enable_amazon_linux_extras }}"
+  when: enable_amazon_linux_extras is defined
+  become: true
+  tags:
+    - enable_amazon_linux_extras
+    - install_amazon_linux_extras
+
+- name: "BASELINE LINUX | COPY FILES"
+  copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "{{ item.mode }}"
+    owner: "{{ item.owner }}"
+    group: "{{ item.group }}"
+  with_items:
+    - "{{ baseline_linux_files + baseline_linux_instance_files | default ([]) }}"
+  become: true
+  tags:
+    - baseline_files
+
+- name: "BASELINE LINUX | TEMPLATE CONFIG FILES"
+  template:
+    dest: "{{ item.dest }}"
+    group: "{{ item.group }}"
+    mode: "{{ item.mode }}"
+    owner: "{{ item.owner }}"
+    src: "{{ item.src }}"
+  with_items:
+    - "{{ baseline_linux_templates + baseline_linux_instance_templates | default ([]) }}"
+  become: true
+  tags:
+    - baseline_templates
+
+- name: "BASELINE LINUX | NEWRELIC INFRA AGENT"
+  block:
+    - name: "BASELINE LINUX | NEWRELIC INFRA AGENT REPO"
+      yum_repository:
+        baseurl: "https://download.newrelic.com/infrastructure_agent/linux/yum/el/7/x86_64"
+        gpgcheck: yes
+        gpgkey: https://download.newrelic.com/infrastructure_agent/gpg/newrelic-infra.gpg
+        name: "New-Relic-Infrastructure"
+        repo_gpgcheck: yes
+        state: present
+        description: New Relic Infrastructure
+        enabled: yes
+      become: true
+  when: install_newrelic_infra_agent
+  tags:
+    - newrelic_infra_agent_agent
+
+- name: "BASELINE LINUX | NEWRELIC JAVA AGENT"
+  block:
+    - name: "BASELINE LINUX | DOWNLOAD NEWRELIC JAVA AGENT"
+      get_url:
+        url: "{{ newrelic_java_agent_url }}"
+        dest: "{{ newrelic_java_agent_dir }}/newrelic-java-agent-{{ newrelic_java_agent_version }}.jar"
+        checksum: "{{ newrelic_java_agent_checksum }}"
+        owner: "{{ newrelic_java_agent_file_owner }}"
+        mode: 0440
+      register: newrelic_java_agent_download
+      become: true
+
+    - name: "BASELINE LINUX | SYMLINK JAVA AGENT"
+      file:
+        src: "{{ newrelic_java_agent_dir }}/newrelic-java-agent-{{ newrelic_java_agent_version }}.jar"
+        dest: "{{ newrelic_java_agent_dir }}/newrelic-java-agent.jar"
+        state: link
+      become: true
+
+    - name: "BASELINE LINUX | CLEAN-UP"
+      file:
+        path: "{{ item }}"
+        state: absent
+      with_items:
+        - "/etc/newrelic-java/newrelic-java-agent-6.5.4.jar"
+        - "/etc/newrelic-java/newrelic-java-agent-6.4.2.jar"
+        - "/etc/newrelic/newrelic-java-agent-6.4.2.jar"
+      become: true
+
+  when:
+    - newrelic_java_agent is defined
+  tags:
+    - newrelic_java_agent
+
+- debug: var=baseline_extra_packages
+  tags: linux_baseline_packages
+
+- name: "BASELINE LINUX | INSTALL PACKAGES"
+  yum:
+    name: "{{ linux_baseline_packages + baseline_extra_packages | default ([]) | unique }}"
+    state: present
+  become: true
+  tags:
+    - linux_baseline_packages
+
+- name: "BASELINE LINUX | UPGRADE ALL PACKAGES"
+  yum:
+    name: "*"
+    state: latest
+    lock_timeout: 30
+  when: yum_update_all|bool
+  become: true
+  tags:
+   - yum_update_all
+
+# GBS AGENTS
+# FALCON
+- name: "BASELINE LINUX | FALCON SENSOR"
+  block:
+    - name: "BASELINE LINUX | DOWNLOAD FALCON SENSOR"
+      amazon.aws.aws_s3:
+        bucket: "{{ s3_install_bucket }}"
+        object: "{{ falcon_linux_s3_path }}/{{ falcon_linux_s3_filename }}"
+        dest: "{{ falcon_linux_install_file }}"
+        mode: get
+        overwrite: different
+      register: falcon_download
+      delegate_to: localhost
+      run_once: true
+
+    - name: "BASELINE LINUX | UPLOAD FALCON SENSOR"
+      copy:
+        src: "{{ falcon_linux_install_file }}"
+        dest: "{{ falcon_linux_install_file }}"
+      register: falcon_upload
+
+    - name: "BASELINE LINUX | INSTALL FALCON SENSOR"
+      ansible.builtin.yum:
+        name: "{{ falcon_linux_install_file }}"
+        state: installed
+      when: falcon_upload.changed
+      become: true
+      register: falcon_install
+
+    - name: "BASELINE LINUX | DEBUG: INSTALL FALCON SENSOR"
+      debug:
+        msg: "{{ falcon_install }}"
+        verbosity: 2
+
+    - name: "BASELINE LINUX | CONFIGURE FALCON SENSOR"
+      shell: /opt/CrowdStrike/falconctl -s -f --cid="{{ falcon_cid }}"
+      when: falcon_upload.changed
+      become: true
+      no_log: false
+      register: falcon_configure
+
+    - name: "BASELINE LINUX | DEBUG: CONFIGURE FALCON SENSOR"
+      debug:
+        msg: "{{ falcon_configure }}"
+        verbosity: 2
+
+    - name: "BASELINE LINUX | ENABLE FALCON SENSOR"
+      service:
+        name: falcon-sensor
+        enabled: true
+      become: true
+
+  ignore_errors: true
+  when: install_wk_agents is defined
+  tags:
+    - falcon_sensor
+
+- name: "BASELINE LINUX | OPSRAMP AGENT"
+  block:
+    - name: "BASELINE LINUX | DOWNLOAD OPSRAMP AGENT"
+      amazon.aws.aws_s3:
+        bucket: "{{ s3_install_bucket }}"
+        object: "{{ opsramp_linux_s3_path }}/{{ opsramp_linux_s3_filename }}"
+        dest: "{{ opsramp_linux_install_file }}"
+        mode: get
+        overwrite: different
+      register: opsramp_download
+      delegate_to: localhost
+      run_once: true
+
+    - name: "BASELINE LINUX | UPLOAD OPSRAMP AGENT"
+      copy:
+        src: "{{ opsramp_linux_install_file }}"
+        dest: "{{ opsramp_linux_install_file }}"
+      register: opsramp_upload
+
+    - name: "BASELINE LINUX | INSTALL OPSRAMP"
+      yum:
+        name: "{{ opsramp_linux_install_file }}"
+        state: present
+      register: opsramp_install
+      # when: opsramp_upload.changed
+      become: true
+
+    - debug:
+        msg: "{{ opsramp_install }}"
+        verbosity: 2
+
+    - name: "BASELINE LINUX | CONFIGURE OPSRAMP"
+      shell: "./configure --clientid={{ opsramp_client_id }} --key={{ opsramp_api_key }} --secret={{ opsramp_api_secret }} --server=wk.api.opsramp.com"
+      args:
+        chdir: /opt/opsramp/agent/bin
+      register: opsramp_configure
+      # when: opsramp_upload.changed
+      become: true
+
+    - debug:
+        msg: "{{ opsramp_configure }} {{ opsramp_api_secret }}"
+        verbosity: 2
+
+  ignore_errors: true
+  when: install_wk_agents is defined
+  tags:
+    - opsramp_agent
+
+# SNOW
+- name: "BASELINE LINUX | SNOW"
+  block:
+    - name: "BASELINE LINUX | DOWNLOAD SNOW AGENT"
+      amazon.aws.aws_s3:
+        bucket: "{{ s3_install_bucket }}"
+        object: "{{ snowagent_linux_s3_path }}/{{ snowagent_linux_s3_filename }}"
+        dest: "{{ snowagent_linux_install_file }}"
+        mode: get
+        overwrite: different
+      register: snow_download
+      run_once: true
+      delegate_to: localhost
+
+    - name: "BASELINE LINUX | UPLOAD SNOW AGENT"
+      copy:
+        src: "{{ snowagent_linux_install_file }}"
+        dest: "{{ snowagent_linux_install_file }}"
+      register: snow_upload
+
+    - name: "BASELINE LINUX | INSTALL SNOW AGENT"
+      yum:
+        name: "{{ snowagent_linux_install_file }}"
+        state: installed
+      when: snow_upload.changed
+      become: true
+
+  ignore_errors: true
+  when: install_wk_agents is defined
+  tags:
+    - snow_agent
+
+# RAPID7
+- name: "BASELINE LINUX | RAPID7 AGENT"
+  block:
+    - name: "BASELINE LINUX | DOWNLOAD RAPID7 AGENT"
+      amazon.aws.aws_s3:
+        bucket: "{{ s3_install_bucket }}"
+        object: "{{ rapid7_linux_s3_path }}/{{ rapid7_linux_s3_filename }}"
+        dest: "{{ rapid7_linux_install_file }}"
+        mode: get
+        overwrite: different
+      register: rapid7_download
+      delegate_to: localhost
+
+    - name: "BASELINE LINUX | CREATE UNPACK DIRECTORY"
+      file:
+        path: "{{ rapid7_linux_unpack_path }}"
+        state: directory
+        mode: 0755
+        owner: ec2-user
+        group: ec2-user
+      become: true
+
+    - name: "BASELINE LINUX | UPLOAD RAPID7 AGENT"
+      copy:
+        src: "{{ rapid7_linux_install_file }}"
+        dest: "{{ rapid7_linux_install_file }}"
+      register: rapid7_upload
+
+    - name: "BASELINE LINUX | UNPACK RAPID7"
+      ansible.builtin.unarchive:
+        src: "{{ rapid7_linux_install_file }}"
+        dest: "{{ rapid7_linux_unpack_path }}"
+      register: rapid7_unpack
+      become: true
+      when: rapid7_upload.changed
+
+    - name: "BASELINE LINUX | INSTALL RAPID7"
+      shell: sh ./agent_installer.sh reinstall_start --attributes "Division=GBS, Division_Managed=GBS, Busines_Unit=GBS_Information_Security, Customer_Unit=GBS_Technology,Hosting_Provider=AWS, Cloud_Subscription=GBS-GIS-VMS-A-Prod"
+      args:
+        chdir: "{{ rapid7_linux_unpack_path }}"
+      register: rapid7_install
+      become: true
+      when: rapid7_upload.changed
+
+    - name: "BASELINE LINUX | DEBUG INSTALL RAPID7"
+      debug:
+        msg: "{{ rapid7_install }}"
+        verbosity: 2
+
+  ignore_errors: true
+  when: install_wk_agents is defined
+  tags:
+    - rapid7_agent
+
+# SIEM
+- name: "BASELINE LINUX | RESTART RSYSLOG FOR SIEM"
+  service:
+    name: rsyslog
+    state: restarted
+  become: true
+
+# CLEAN-UP
+- name: "BASELINE LINUX | CLEAN-UP"
+  block:
+    - name: "BASELINE LINUX | NEWRELIC EXAMPLE FILES"
+      find:
+        paths: /etc/newrelic-infra/logging.d
+        patterns: ".*.example"
+        file_type: file
+        use_regex: yes
+      register: newrelic_example_files
+
+    - name: "BASELINE LINUX | CLEAN-UP"
+      file:
+        path: "{{ item.path }}"
+        state: absent
+      with_items:
+        - "{{ newrelic_example_files.files }}"
+      become: true
+
+  tags:
+    - baseline_clean_up

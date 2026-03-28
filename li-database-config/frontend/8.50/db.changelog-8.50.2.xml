@@ -1,0 +1,127 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">	  
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-8.50">
+        <tagDatabase tag="pre-frontend-release-8.50.2"/>
+    </changeSet>
+	<changeSet id="create-table-WebsiteTour" author="jaimin.patel" context="frontend">
+        <comment>LEGI-7420</comment>
+        <createTable tableName="WebsiteTour">
+		    <column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_WebsiteTour"/>
+            </column>            
+			<column name="Code" type="varchar(50)">
+				<constraints nullable="false" unique="true" uniqueConstraintName="UK_WebsiteTour_Code" />
+			</column>
+			<column name="Category" type="varchar(150)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Title" type="varchar(300)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Description" type="varchar(500)"/>
+			<column name="IsNewFeature" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="AutoTrigger" type="${bool}" defaultValue="${bool_true}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="IsEnabled" type="${bool}" defaultValue="${bool_true}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="StartDate" type="${datetime}" defaultValue="${current_date}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="ModifiedBy" type="${int}"/>
+            <column name="DateModified" type="${datetime}"/>
+		</createTable>
+	</changeSet>
+	<changeSet id="create-table-WebsiteTourVisit" author="jaimin.patel" context="frontend">
+        <comment>LEGI-7420</comment>
+        <createTable tableName="WebsiteTourVisit">
+		    <column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_WebsiteTourVisit"/>
+            </column>            
+			<column name="WebsiteTourId" type="${id}">
+				<constraints nullable="false" foreignKeyName="FK_WebsiteTourVisit_WebsiteTour" references="WebsiteTour(Id)"/>
+			</column>
+			<column name="UserId" type="${int}">
+				<constraints nullable="false" foreignKeyName="FK_WebsiteTourVisit_AppUser" references="AppUser(UserId)"/>
+			</column>
+			<column name="StartDate" type="${datetime}"/>
+			<column name="EndDate" type="${datetime}"/>
+			<column name="RemindMe" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>			
+		</createTable>
+    </changeSet>
+	<changeSet id="alter-table-UserPreferences-add-WebsiteTourPageLastVisitedOn" author="jaimin.patel" context="frontend">
+        <comment>LEGI-7420</comment>
+        <addColumn tableName="UserPreferences">
+			<column name="WebsiteTourPageLastVisitedOn" type="${datetime}"/>			
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="UserPreferences" columnName="WebsiteTourPageLastVisitedOn"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="insert-website-tour-main-page" author="jaimin.patel" context="frontend">
+        <comment>LEGI-7420</comment>
+        <insert tableName="WebsiteTour">
+            <column name="Code" value="MAIN_PAGE"/>
+			<column name="Category" value="GENERAL"/>
+            <column name="Title" value="Basis"/>
+            <column name="Description" value="Een introductie van de basis functies."/>
+			<column name="IsNewFeature" value="${bool_false}"/>
+			<column name="AutoTrigger" value="${bool_false}"/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="StartDate" value="${current_date}"/>			
+        </insert>
+        <rollback>
+            <delete tableName="WebsiteTour">
+                <where>Code='MAIN_PAGE'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="alter-appuser-apisecretkey-column-size" author="amit.gupta" context="frontend" dbms="mssql">
+        <comment>LEGI-7311</comment>
+		<modifyDataType 
+            columnName="ApiSecretKey"
+            newDataType="varchar(256)"
+            tableName="AppUser"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="insert-websiteTourOverviewIntroductionText-Contents" author="poonam.vishwakarma" context="frontend">
+        <comment>LEGI-7430</comment>
+         <insert tableName="Contents">
+            <column name="Name" value="WebsiteTourOverviewIntroduction_Text"/>
+            <column name="Content"><![CDATA[<p>Hieronder vindt u een complete lijst van alle website tours die beschikbaar zijn, geordend per categorie. Deze tours helpen u op weg met verschillende functionaliteiten en zijn geschikt voor zowel beginners als ervaren gebruikers.</p>
+          <p>Een tour kan gestart worden door op de link te klikken. Tevens kan de link gekopieerd worden om te delen met anderen met de rechtermuisknop.</p>
+          <p>Een tour die nog niet gestart is, staat gemarkeerd in het rood. Wanneer een tour gevolgd is tot het einde, dan wordt dit aaangegeven met een groen vinkje. Indien de tour niet is afgerond, dan is het vinkje grijs.</p>
+		  <p>Wanneer een nieuwe tour beschikbaar is, dan wordt dit aangegeven via een icoon bij de Info-knop in het menu boven in het scherm.</p>]]></column>
+         </insert>
+         <rollback>
+            <delete tableName="Contents">
+                <where>Name='WebsiteTourOverviewIntroduction_Text'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+    <changeSet id="insert-feature-primary-secondary-document-title" author="amit.gupta" context="frontend">
+        <comment>LEGI-7410</comment>
+        <insert tableName="Feature">
+            <column name="Code" value="PRI_SEC_DOC_TITLE"/>
+            <column name="Name" value="Primary secondary document title"/>
+            <column name="Remarks" value="Primary and secondary title for document"/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+        </insert>
+        <rollback>
+            <delete tableName="Feature">
+                <where>Code='PRI_SEC_DOC_TITLE'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>  

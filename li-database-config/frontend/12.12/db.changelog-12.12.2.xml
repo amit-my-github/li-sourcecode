@@ -1,0 +1,71 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.12">
+        <tagDatabase tag="pre-frontend-release-12.12.2"/>
+    </changeSet>
+	<changeSet id="insert-event-264" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=264</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10413</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="264"/>
+			<column name="Name" value="Library book purchase"/>
+			<column name="Description" value="Event logged when library book is purchased or license extended."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=264</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="BookPurchase-table-update-AddedFrom" author="yesha.shah" context="frontend">	
+		<comment>LEGI-10413</comment>
+		<update tableName="BookPurchase">
+			<column name="AddedFrom"><![CDATA[COLLECTION_ACCESS]]></column>        
+            <where>AddedFrom=' COLLECTION_ACCESS'</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="add-column-IsUploadMethod-table-News" author="jainik.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="News" columnName="IsUploadMethod" />
+			</not>
+        </preConditions>
+        <comment>LEGI-10521</comment>
+        <addColumn tableName="News">
+            <column name="IsUploadMethod" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="News" columnName="IsUploadMethod"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="create-table-NewsUserMapping" author="jainik.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<tableExists tableName="NewsUserMapping"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-10521</comment>
+        <createTable tableName="NewsUserMapping">
+		    <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_NewsUserMapping"/>
+            </column>
+			<column name="NewsId" type="${int}">
+				<constraints nullable="false" foreignKeyName="FK_NewsUserMapping_News" references="News(Id)"/>
+			</column>
+			<column name="UserId" type="${int}">
+				<constraints references="AppUser(UserID)" foreignKeyName="FK_NewsUserMapping_AppUser" nullable="false"/>
+			</column>			
+        </createTable>
+    </changeSet>	
+</databaseChangeLog>

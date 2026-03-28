@@ -1,0 +1,722 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Core.Common.Constants.Report
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+
+@model LI.Web.Areas.Administrator.ViewModel.Reports.SourceUsageReportViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+  var isCompanyAdmin = SessionManager.UserRoles.Contains(UserRole.CompanyAdministrator) && Model.IsFromSalesReportPage.HasValue && !Model.IsFromSalesReportPage.Value;
+  var isLiAdmin = SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator, StringComparer.OrdinalIgnoreCase) && Model.IsFromSalesReportPage.HasValue && !Model.IsFromSalesReportPage.Value;
+}
+@Styles.Render(CssBundleConfig.Select2Bundle)
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.HighChartStockBundle)
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.AutoCompleteBundle)
+  @Scripts.Render(ScriptBundleConfig.SourceUsageReportViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.Select2Bundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+  @Scripts.Render(ScriptBundleConfig.ReportExportScheduleViewModelBundle)
+
+  <script type="text/javascript">
+    var allPlaceholderText = '@TextResources.All';
+    var nonePlaceholderText = '@TextResources.None';
+    var reportBackToOverviewUrl = "@Model.IsFromSalesReportPage" == "True"
+      ? "@Url.Action("Index", "SalesReport")"
+      : "@isCompanyAdmin" == "True" ? "@Url.Action("Index", "CompanyAdminReport")" : "@Url.Action("Index", "LIAdminReport")";
+    window.isLiAdmin = "@isLiAdmin" == "True";
+    window.isFromSalesReportPage = "@Model.IsFromSalesReportPage" == "True";
+    $(document).ready(function () {
+      $('body').addClass('reports-gray-bg');
+      $("#top-navigation .reports").parent().addClass("active");
+      $("#select-multiple-others,#unique-users-select-multiple-others").select2({ placeholder: nonePlaceholderText });
+      window.getPublishersUrl = "@Url.Action("GetPublishers", "SourceUsageReport")";
+      window.getPublicationTitlesUrl = "@Url.Action("GetPublications", "SourceUsageReport")";
+      window.getReportDataUrl = "@Url.Action("GetReportData", "SourceUsageReport")";
+      window.getTotalUsagesPerSegmentReportUrl = "@Url.Action("GetTotalUsagesPerSegmentReport", "SourceUsageReport")";
+      window.multipleUniqueUsersSelectOfCompanyElement = "@isLiAdmin" == "True" ? $("#unique-users-select-multiple-company-ids"): $("#select-multiple-company-ids");
+      $(window.multipleUniqueUsersSelectOfCompanyElement).select2({ placeholder: allPlaceholderText });
+      window.multipleUniqueUsersSelectOfCustomerSegmentElement = "@isLiAdmin" == "True" ? $("#unique-users-select-multiple-customer-segment-ids"): $("#select-multiple-customer-segment-ids");
+      $(window.multipleUniqueUsersSelectOfCustomerSegmentElement).select2({ placeholder: allPlaceholderText });
+      window.multipleUniqueUsersSelectOfCustomerSubsegmentElement = "@isLiAdmin" == "True" ? $("#unique-users-select-multiple-customer-sub-segment-ids"): $("#select-multiple-customer-sub-segment-ids");
+      $(window.multipleUniqueUsersSelectOfCustomerSubsegmentElement).select2({ placeholder: allPlaceholderText });
+      window.uniqueUsersSubSite = "@isLiAdmin" == "True" || "@isCompanyAdmin" == "True" ? $("#unique-users-subsite") : $("#SubSiteId");
+      window.uniqueUsersApplication = "@isLiAdmin" == "True" || "@isCompanyAdmin" == "True" ? $("#unique-users-application") : $("#ApplicationId");
+      window.uniqueUsersStartDate = "@isLiAdmin" == "True" || "@isCompanyAdmin" == "True" ? $("#unique-users-startingDate") : $("#startingDate");
+      window.uniqueUsersEndDate = "@isLiAdmin" == "True" || "@isCompanyAdmin" == "True" ? $("#unique-users-endingDate") : $("#endingDate");
+      datePickerBinding();
+      window.multipleSelectOfCompanyElement = $("#select-multiple-company-ids");
+      $(window.multipleSelectOfCompanyElement).select2({ placeholder: allPlaceholderText });
+      window.multipleSelectOfCustomerSegmentElement = $("#select-multiple-customer-segment-ids");
+      $(window.multipleSelectOfCustomerSegmentElement).select2({ placeholder: allPlaceholderText });
+      window.multipleSelectOfCustomerSubsegmentElement = $("#select-multiple-customer-sub-segment-ids");
+      $(window.multipleSelectOfCustomerSubsegmentElement).select2({ placeholder: allPlaceholderText });
+      window.multipleSelectOfPublisherElement = $("#select-multiple-publishers");
+      window.multipleUniqueUsersSelectOfPublisherElement = $("#unique-users-select-multiple-publishers");
+      $(window.multipleSelectOfPublisherElement).select2({ placeholder: allPlaceholderText });
+      $(window.multipleUniqueUsersSelectOfPublisherElement).select2({ placeholder: allPlaceholderText });
+      window.multipleSelectOfPublicationTitles = $("#select-multiple-publications");
+      window.multipleUniqueUsersSelectOfPublicationTitles = $("#unique-users-select-multiple-publications");
+      $(window.multipleSelectOfPublicationTitles).select2({ placeholder: allPlaceholderText });
+      $(window.multipleUniqueUsersSelectOfPublicationTitles).select2({ placeholder: allPlaceholderText });
+      sourceUsageReportViewModel.availablePublishers(JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.Publishers).JavaScriptEscapeSingleQuote())'));
+      sourceUsageReportViewModel.availablePublishersForUniqueUsers(JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.Publishers).JavaScriptEscapeSingleQuote())'));
+      reportType.CurrentPeriod = "@SearchReportGroup.CurrentPeriod";
+      reportType.PreviousYear = "@SearchReportGroup.PreviousYear";
+      reportTitle.CurrentPeriod = "@Html.Raw(TextResources.CurrentPeriod)";
+      reportTitle.PreviousYear = "@Html.Raw(TextResources.PreviousPeriod)";
+      reportTitle.SourceSearch = "@TextResources.ChartReportViewsText";
+      reportTitle.UniqueUser = "@TextResources.SearchReportUniqueUser";
+      window.emptyDateMessage = "@TextResources.ReportBlankDateMessage";
+      window.noDataFoundForReport = "@Html.Raw(TextResources.AdminReportNotFoundMessage)";
+      window.invalidDateMessage = '@TextResources.ReportDateNotValidMessage';
+      window.invalidStartAndEndDatePeriod = '@Html.Raw(@TextResources.ReportDateDifferenceMessage)';
+      window.maxDaysForReporting = '@ConfigurationParameter.MaxDaysForReportExport';
+      window.maximumDateMessage = '@Html.Raw(TextResources.SearchReportMaximumDateMessage)';
+      window.invalidReportPeriodSelectMessage = "@Html.Raw(TextResources.InvalidReportPeriodSelectMessage)";
+      window.totalSourceUsageChartTitle = '@TextResources.TotalUsageReportTitle';
+      window.uniqueUserChartTitle = '@TextResources.UniqueUsersReportChartHeaderText';
+      window.salesReportPublisherName.push("@PublisherName.GetKluwerPublisherNames()");
+      window.totalUsageSegmentChartText = "@Html.Raw(TextResources.SearchReportTotalSearchSegmentChartText.JavaScriptEscapeDoubleQuote())";
+      window.customerSegment = '@Html.Raw(TextResources.CustomerSegment)';
+      window.sendReportDataUrl = "@Url.Action("SendReportData", "SourceUsageReport")";
+      window.sendEmailMessage = "@Html.Raw(TextResources.ReportExportRequestSuccess)";
+      window.sourceUsageReportSegmentSectionHeader = "@TextResources.SourceUsageReportSegmentSectionHeader";
+      window.incorrectDateErrorMessage = "@Html.Raw(TextResources.IncorrectDateErrorMessage)";
+      if (window.isFromSalesReportPage) {
+        getPublicationsForUniqueUsers();
+        getPublications();
+        window.multipleSelectOfAccountManagerElement = $("#select-multiple-account-managers");
+        $(window.multipleSelectOfAccountManagerElement).select2({ placeholder: allPlaceholderText });
+      }
+      window.multipleSelectOfSourceTypeElement = $("#select-multiple-source-types");
+      $(window.multipleSelectOfSourceTypeElement).select2({ placeholder: allPlaceholderText });
+      window.multipleUniqueUsersSelectOfSourceTypeElement = $("#unique-users-select-multiple-source-types");
+      $(window.multipleUniqueUsersSelectOfSourceTypeElement).select2({ placeholder: allPlaceholderText });
+      window.loadSaveExportScheduleUrl = "@Url.Action("LoadSaveExportSchedule", "ReportExportSchedule")";
+      window.getReportSchedulesUrl = "@Url.Action("GetExportSchedules", "SourceUsageReport")";
+      window.saveReportExportScheduleUrl = "@Url.Action("SaveReportExportSchedule", "SourceUsageReport")";
+    });
+  </script>
+
+  @if (isLiAdmin)
+  {
+    <script type="text/javascript">
+    $(document).ready(function () {
+        var allPlaceholderText = '@TextResources.All';
+        window.multipleSelectOfEmailDomainsElement = $("#select-multiple-emaildomains");
+        window.multipleUniqueUsersSelectOfEmailDomainsElement = $("#unique-users-select-multiple-emaildomains");
+        $(window.multipleSelectOfEmailDomainsElement).select2({ placeholder: allPlaceholderText, tokenSeparators: [";", ","],tags: true, "language": {"noResults": function () { return ''; }}});
+        $(window.multipleUniqueUsersSelectOfEmailDomainsElement).select2({ placeholder: allPlaceholderText, tokenSeparators: [";", ","],tags: true, "language": {"noResults": function () { return ''; }} });
+        window.isAllowEmailDomain = true;
+    });
+    </script>
+  }
+}
+
+@using (Html.BeginForm())
+{
+  <div id="actionMessages">
+    @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+  </div>
+  @Html.CustomAntiForgeryToken()
+<section id="admin-reports" class="content reports-gray-bg">
+  <section class="page-info-center" data-section="content-section">
+    <div class="reports-page-content">
+      <h1 class="reports-page-title">@TextResources.SourceUsageReportTitle</h1>
+      <span>@TextResources.SourceUsageReportDescription</span>
+    </div>
+  </section>
+  @Html.HiddenFor(model => model.SalesReportPageHashCode)
+  @if (SessionManager.UserRoles.Contains(UserRole.SalesAdministrator, StringComparer.OrdinalIgnoreCase) && Model.IsFromSalesReportPage.HasValue && Model.IsFromSalesReportPage.Value)
+  {
+    <section class="page-info-center reports-content-section" data-section="content-section">
+      <div id="report-main-filters" class="content-row">
+        <p>
+          <a href="javascript:window.location=reportBackToOverviewUrl" class="page-back-link">
+            <span class="ic-arrow-left arrow-left"></span>
+            <span class="report-margin-left">@TextResources.ReportBackToOverview</span>
+          </a>
+        </p>
+        <div class="reports-content reports-title">
+          <h2>@TextResources.SearchReportMainFiltersHeaderText</h2>
+        </div>
+        <div class="reports-content">
+          <div class="reports-common-row">
+            <div class="common-form-row">
+              <div>
+                <h3 class="font12">@TextResources.SearchReportMainFiltersDescription</h3>
+                <div class="clear"></div>
+              </div>
+            </div>
+            <div class="common-form-row">
+              <div class="half-width">
+                <span class="form-caption">@Html.LabelFor(model => model.SubSiteId)</span>
+                <div class="form-select">
+                  <label>
+                    @Html.DropDownListFor(model => model.SubSiteId, new SelectList(Model.SubSites, "Id", "Name", Model.SubSiteId))
+                  </label>
+                </div>
+              </div>
+              <div class="half-width">
+                <span class="form-caption">@Html.LabelFor(model => model.ApplicationId)</span>
+                <div class="form-select">
+                  <label>
+                    @Html.DropDownListFor(model => model.ApplicationId, new SelectList(Model.Applications, "Id", "ApplicationName", Model.ApplicationId))
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="reports-form-data-row">
+              <label class="reports-form-caption-select2">@TextResources.Customer</label>
+              <div class="form-select full-length">
+                <label>
+                  @Html.DropDownList("select-multiple-company-ids", new SelectList(Model.Companies, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onCompanyChange()" })
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div class="reports-form-data-row">
+              <label class="reports-form-caption-select2">@TextResources.CustomerSegment</label>
+              <div class="form-select full-length">
+                <label>
+                  @Html.DropDownList("select-multiple-customer-segment-ids", new SelectList(Model.CustomerSegmentUnits, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onCustomerSegmentChange()" })
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div class="reports-form-data-row">
+              <label class="reports-form-caption-select2">@TextResources.CustomerSubsegment</label>
+              <div class="form-select full-length">
+                <label>
+                  @Html.DropDownList("select-multiple-customer-sub-segment-ids", new SelectList(Model.CustomerSegments, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onCustomerSubSegmentChange()" })
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div class="reports-form-data-row">
+              <label class="reports-form-caption-select2">@TextResources.AccountManager</label>
+              <div class="form-select full-length">
+                <label>
+                  @Html.DropDownList("select-multiple-account-managers", new SelectList(Model.AccountManagers, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onAccountManagerChange()" })
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div class="reports-form-data-row">
+              <label class="reports-form-caption-select2">@TextResources.SourceUsageReportSourceTypeHeader</label>
+              <div class="form-select full-length">
+                <label>
+                  @Html.DropDownList("select-multiple-source-types", new SelectList(Model.SourceTypesDisplay, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select" })
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div class="common-form-row">
+              <div class="half-width">
+                <span>@Html.LabelFor(model => model.StartDate)</span>
+                @Html.TextBox("startingDate", Model.StartDate, new { @class = "textbox reports-date" })
+                @Html.HiddenFor(model => model.StartDate)
+              </div>
+              <div class="half-width">
+                <span>@Html.LabelFor(model => model.EndDate)</span>
+                @Html.TextBox("endingDate", Model.EndDate, new { @class = "textbox reports-date" })
+                @Html.HiddenFor(model => model.EndDate)
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="clear"></div>
+    </section>
+  }
+  <section class="page-info-center reports-content-section" data-section="content-section">
+    <div id="total-source-usage-filters" class="content-row">
+      @if (isLiAdmin || isCompanyAdmin)
+      {
+        <p>
+          <a href="javascript:window.location=reportBackToOverviewUrl" class="page-back-link">
+            <span class="ic-arrow-left arrow-left"></span>
+            <span class="report-margin-left">@TextResources.ReportBackToOverview</span>
+          </a>
+        </p>
+      }
+      <div class="reports-content reports-title">
+        <h2>@TextResources.TotalUsageReportTitle</h2>
+      </div>
+      <div class="reports-content">
+        @if (isLiAdmin || isCompanyAdmin)
+        {
+          <div class="reports-common-row">
+            <div class="common-form-row">
+              <div class="half-width">
+                <span class="form-caption">@Html.LabelFor(model => model.SubSiteId)</span>
+                <div class="form-select">
+                  <label>
+                    @Html.DropDownListFor(model => model.SubSiteId, new SelectList(Model.SubSites, "Id", "Name", Model.SubSiteId))
+                  </label>
+                </div>
+              </div>
+              <div class="half-width">
+                <span class="form-caption">@Html.LabelFor(model => model.ApplicationId)</span>
+                <div class="form-select">
+                  <label>
+                    @Html.DropDownListFor(model => model.ApplicationId, new SelectList(Model.Applications, "Id", "ApplicationName", Model.ApplicationId))
+                  </label>
+                </div>
+              </div>
+            </div>
+            @if (isLiAdmin)
+            {
+              <div class="reports-form-data-row">
+                <label class="reports-form-caption-select2">@TextResources.Customer</label>
+                <div class="form-select full-length">
+                  <label>
+                    @Html.DropDownList("select-multiple-company-ids", new SelectList(Model.Companies, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onCompanyChange()" })
+                  </label>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div class="reports-form-data-row">
+                <label class="reports-form-caption-select2">@TextResources.ReportEmailDomainLabel</label>
+                <div class="form-select full-length">
+                  <label>
+                    @Html.DropDownList("select-multiple-emaildomains", new List<SelectListItem>(), new { multiple = "true", @class = "multiple-select-emaildomains" })
+                  </label>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div class="reports-form-data-row">
+                <label class="reports-form-caption-select2">@TextResources.CustomerSegment</label>
+                <div class="form-select full-length">
+                  <label>
+                    @Html.DropDownList("select-multiple-customer-segment-ids", new SelectList(Model.CustomerSegmentUnits, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onCustomerSegmentChange()" })
+                  </label>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div class="reports-form-data-row">
+                <label class="reports-form-caption-select2">@TextResources.CustomerSubsegment</label>
+                <div class="form-select full-length">
+                  <label>
+                    @Html.DropDownList("select-multiple-customer-sub-segment-ids", new SelectList(Model.CustomerSegments, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onCustomerSubSegmentChange()" })
+                  </label>
+                </div>
+                <div class="clear"></div>
+              </div>
+            }
+
+            <div class="common-form-row">
+              <div class="half-width">
+                <span>@Html.LabelFor(model => model.StartDate)</span>
+                @Html.TextBox("startingDate", Model.StartDate, new { @class = "textbox reports-date" })
+              </div>
+              <div class="half-width">
+                <span>@Html.LabelFor(model => model.EndDate)</span>
+                @Html.TextBox("endingDate", Model.EndDate, new { @class = "textbox reports-date" })
+              </div>
+            </div>
+          </div>
+        }
+        <div class="reports-common-row">
+          <div class="common-form-row">
+            <div class="half-width">
+              <span class="form-caption">@Html.LabelFor(model => model.ReportPeriod)</span>
+              <div class="form-select">
+                <label>
+                  @Html.DropDownList("report-period", new SelectList(Model.ReportPeriods, "Value", "Text", Model.ReportPeriod))
+                  @Html.HiddenFor(model => model.ReportPeriod)
+                </label>
+              </div>
+            </div>
+          </div>
+          @if (isLiAdmin || isCompanyAdmin)
+          {
+            <div class="reports-form-data-row">
+              <label class="reports-form-caption-select2">@TextResources.SourceUsageReportSourceTypeHeader</label>
+              <div class="form-select full-length">
+                <label>
+                  @Html.DropDownList("select-multiple-source-types", new SelectList(Model.SourceTypesDisplay, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select" })
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+          }
+          <div class="reports-form-data-row">
+            <span class="reports-form-caption-select2"><label>@TextResources.Publishers</label></span>
+            @if (SessionManager.UserRoles.Contains(UserRole.SalesAdministrator, StringComparer.OrdinalIgnoreCase) && Model.IsFromSalesReportPage.HasValue && Model.IsFromSalesReportPage.Value)
+            {
+              <div id="source-usage-publisher-column">
+                <label id="publisher">@TextResources.PublisherWoltersKluwer</label>
+              </div>
+            }
+            else if (SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator, StringComparer.OrdinalIgnoreCase) || isCompanyAdmin)
+            {
+              <div class="form-select full-length">
+                <label id="publisher-data">
+                  <select multiple="multiple" class="report-multiple-select" name="select-multiple-publishers" id="select-multiple-publishers" data-bind="options: availablePublishers" onchange=" onPublisherChange()"></select>
+                </label>
+              </div>
+            }
+            <div class="clear"></div>
+          </div>
+          <div class="reports-form-data-row">
+            <span class="reports-form-caption-select2"><label>@TextResources.Publications</label></span>
+            <div class="form-select full-length">
+              <label id="publication-data">
+                @if (SessionManager.UserRoles.Contains(UserRole.SalesAdministrator, StringComparer.OrdinalIgnoreCase) && Model.IsFromSalesReportPage.HasValue && Model.IsFromSalesReportPage.Value)
+                {
+                  <select multiple="multiple" class="report-multiple-select" name="select-multiple-publications" id="select-multiple-publications" data-bind="options: availablePublications, optionsText: 'data', optionsValue: 'value'"></select>
+                }
+                else if (SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator, StringComparer.OrdinalIgnoreCase) || isCompanyAdmin)
+                {
+                  <select disabled="disabled" multiple="multiple" class="report-multiple-select" name="select-multiple-publications" id="select-multiple-publications" data-bind="options: availablePublications, optionsText: 'data', optionsValue: 'value'" onchange=" onPublicationChange()"></select>
+                }
+              </label>
+            </div>
+            <div class="clear"></div>
+          </div>
+          @if (isLiAdmin)
+          {
+            <div class="reports-form-data-row">
+              <span class="reports-form-caption-select2"><label>@TextResources.Other</label></span>
+              <div class="form-select full-length">
+                <label>
+                  @Html.DropDownList("select-multiple-others", new SelectList(Model.OtherFilters, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onOtherChange()" })
+                </label>
+              </div>
+            </div>
+          }
+          <div class="common-form-row">
+            <div class="report-type">
+              <p class="checkboxradio">
+                <input type="radio" name="report-option" id="current-period" checked="checked" value="@SearchReportGroup.CurrentPeriod" />
+                <label for="current-period">@TextResources.SearchTextFilterCurrentPeriodOption</label>
+              </p>
+              <p class="clear"></p>
+              <p class="checkboxradio">
+                <input type="radio" name="report-option" id="compare-with-previous-year" value="@SearchReportGroup.PreviousYear" />
+                <label for="compare-with-previous-year">@TextResources.SearchTextFilterPreviousYearOption</label>
+              </p>
+              <p class="clear"></p>
+            </div>
+          </div>
+          <div class="common-form-row">
+            <div class="report-action-button-panel">
+              <div class="generate-report">
+                <input type="button" class="button bg-secondary c-secondary" onclick="showReport()" value="@TextResources.Show" aria-invalid="false">
+              </div>
+              <div class="float-right">
+                <input type="button" id="print-total-usage-filter" class="button bg-secondary c-secondary reports-button-disabled" onclick="doTotalUsageReportPrint();" value="@TextResources.Print">&nbsp;&nbsp;
+                @if (isLiAdmin || isCompanyAdmin)
+                {
+                  <input type="button" class="button bg-secondary c-secondary" onclick="openSaveReportSchedule('@SourceUsageReportType.TotalUsage', '@LI.Core.Security.DataValidator.GetHash(SourceUsageReportType.TotalUsage)');" value="@TextResources.ConfigureReportExportText">
+                  <input type="button" id="email-total-usage-filter" class="button bg-secondary c-secondary" onclick="sendReport()" value="@TextResources.EmailExport">
+                }
+                else
+                {
+                  <input type="button" id="sales-email-total-usage-filter" class="button bg-secondary c-secondary reports-button-disabled" value="@TextResources.EmailExport">
+                }
+              </div>
+              <div class="clear"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- ko if:actionMessage != "" && actionMessage().length > 0 -->
+      <div>
+        <div id="error-source-search" class="message-bar" data-bind="visible: isDisplayTotalSourceMessage" style="display: none">
+          <div class="message-bar">
+            <img id="error-source-search-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="warning-image" />
+            <span id="error-source-search-action-message" class="message-font" data-bind="text:actionMessage"></span>
+          </div>
+        </div>
+      </div>
+      <!-- /ko -->
+      <div class="clear"></div>
+    </div>
+  </section>
+  <!-- ko if:showReport()-->
+  <div id="source-usage-chart-parent">
+    <div id="source-usage-chart-child" class="reports-chart">
+      <div id="source-usage-chart-containers"></div>
+    </div>
+    <div class="clear"></div>
+  </div>
+  <!-- /ko -->
+
+  <section class="page-info-center reports-content-section" data-section="content-section">
+    <div id="unique-users-filters" class="content-row">
+      <div class="reports-content reports-title">
+        <h2>@TextResources.UniqueUsersReportChartHeaderText</h2>
+      </div>
+      <div class="reports-content">
+        @if (isLiAdmin || isCompanyAdmin && !Model.IsFromSalesReportPage.Value)
+        {
+          <div class="reports-common-row">
+            <div class="common-form-row">
+              <div class="half-width">
+                <span class="form-caption">@Html.LabelFor(model => model.SubSiteId)</span>
+                <div class="form-select">
+                  <label>
+                    @Html.DropDownListFor(model => model.SubSiteId, new SelectList(Model.SubSites, "Id", "Name", Model.SubSiteId), new { @id = "unique-users-subsite" })
+                  </label>
+                </div>
+              </div>
+              <div class="half-width">
+                <span class="form-caption">@Html.LabelFor(model => model.ApplicationId)</span>
+                <div class="form-select">
+                  <label>
+                    @Html.DropDownListFor(model => model.ApplicationId, new SelectList(Model.Applications, "Id", "ApplicationName", Model.ApplicationId), new { @id = "unique-users-application" })
+                  </label>
+                </div>
+              </div>
+            </div>
+            @if (isLiAdmin)
+            {
+              <div class="reports-form-data-row">
+                <label class="reports-form-caption-select2">@TextResources.Customer</label>
+                <div class="form-select full-length">
+                  <label>
+                    @Html.DropDownList("unique-users-select-multiple-company-ids", new SelectList(Model.Companies, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onCompanyChangeForUniqueUsers()" })
+                  </label>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div class="reports-form-data-row">
+                <label class="reports-form-caption-select2">@TextResources.ReportEmailDomainLabel</label>
+                <div class="form-select full-length">
+                  <label>
+                    @Html.DropDownList("unique-users-select-multiple-emaildomains", new List<SelectListItem>(), new { multiple = "true", @class = "multiple-select-emaildomains" })
+                  </label>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div class="reports-form-data-row">
+                <label class="reports-form-caption-select2">@TextResources.CustomerSegment</label>
+                <div class="form-select full-length">
+                  <label>
+                    @Html.DropDownList("unique-users-select-multiple-customer-segment-ids", new SelectList(Model.CustomerSegmentUnits, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onCustomerSegmentChangeForUniqueUsers()" })
+                  </label>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div class="reports-form-data-row">
+                <label class="reports-form-caption-select2">@TextResources.CustomerSubsegment</label>
+                <div class="form-select full-length">
+                  <label>
+                    @Html.DropDownList("unique-users-select-multiple-customer-sub-segment-ids", new SelectList(Model.CustomerSegments, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onCustomerSubSegmentChangeForUniqueUsers()" })
+                  </label>
+                </div>
+                <div class="clear"></div>
+              </div>
+            }
+            <div class="common-form-row">
+              <div class="half-width">
+                <span>@Html.LabelFor(model => model.StartDate)</span>
+                @Html.TextBox("unique-users-startingDate", Model.StartDate, new { @class = "textbox reports-date" })
+              </div>
+              <div class="half-width">
+                <span>@Html.LabelFor(model => model.EndDate)</span>
+                @Html.TextBox("unique-users-endingDate", Model.EndDate, new { @class = "textbox reports-date" })
+              </div>
+            </div>
+          </div>
+        }
+        <div class="reports-common-row">
+          <div class="common-form-row">
+            <div class="half-width">
+              <span class="form-caption">@Html.LabelFor(model => model.ReportPeriod)</span>
+              <div class="form-select">
+                <label>
+                  @Html.DropDownList("unique-users-report-period", new SelectList(Model.ReportPeriods, "Value", "Text", Model.ReportPeriod))
+                  @Html.HiddenFor(model => model.ReportPeriod)
+                </label>
+              </div>
+            </div>
+          </div>
+          @if (isLiAdmin || isCompanyAdmin)
+          {
+            <div class="reports-form-data-row">
+              <label class="reports-form-caption-select2">@TextResources.SourceUsageReportSourceTypeHeader</label>
+              <div class="form-select full-length">
+                <label>
+                  @Html.DropDownList("unique-users-select-multiple-source-types", new SelectList(Model.SourceTypesDisplay, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select" })
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+          }
+          <div class="reports-form-data-row">
+            <span class="reports-form-caption-select2"><label>@TextResources.Publishers</label></span>
+            @if (SessionManager.UserRoles.Contains(UserRole.SalesAdministrator, StringComparer.OrdinalIgnoreCase) && Model.IsFromSalesReportPage.HasValue && Model.IsFromSalesReportPage.Value)
+            {
+              <div id="source-usage-publisher-column">
+                <label id="unique-users-publisher">@TextResources.PublisherWoltersKluwer</label>
+              </div>
+            }
+            else if (SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator, StringComparer.OrdinalIgnoreCase) || isCompanyAdmin)
+            {
+              <div class="form-select full-length">
+                <label id="unique-users-publisher-data">
+                  <select multiple="multiple" class="report-multiple-select" name="unique-users-select-multiple-publishers" id="unique-users-select-multiple-publishers" data-bind="options: availablePublishersForUniqueUsers" onchange=" onPublisherChangeForUniqueUsers()"></select>
+                </label>
+              </div>
+            }
+            <div class="clear"></div>
+          </div>
+          <div class="reports-form-data-row">
+            <span class="reports-form-caption-select2"><label>@TextResources.Publications</label></span>
+            <div class="form-select full-length">
+              <label id="unique-users-publication-data">
+                @if (SessionManager.UserRoles.Contains(UserRole.SalesAdministrator, StringComparer.OrdinalIgnoreCase) && Model.IsFromSalesReportPage.HasValue && Model.IsFromSalesReportPage.Value)
+                {
+                  <select multiple="multiple" class="report-multiple-select" name="unique-users-select-multiple-publications" id="unique-users-select-multiple-publications" data-bind="options: availablePublicationsUniqueUsers, optionsText: 'data', optionsValue: 'value'"></select>
+                }
+                else if (SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator, StringComparer.OrdinalIgnoreCase) || isCompanyAdmin)
+                {
+                  <select disabled="disabled" multiple="multiple" class="report-multiple-select" name="unique-users-select-multiple-publications" id="unique-users-select-multiple-publications" data-bind="options: availablePublicationsUniqueUsers, optionsText: 'data', optionsValue: 'value'" onchange=" onPublicationChangeForUniqueUsers()"></select>
+                }
+              </label>
+            </div>
+            <div class="clear"></div>
+          </div>
+          @if (isLiAdmin)
+          {
+            <div class="reports-form-data-row">
+              <span class="reports-form-caption-select2"><label>@TextResources.Other</label></span>
+              <div class="form-select full-length">
+                <label>
+                  @Html.DropDownList("unique-users-select-multiple-others", new SelectList(Model.OtherFilters, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onOtherForUniqueUsers()" })
+                </label>
+              </div>
+            </div>
+          }
+          <div class="common-form-row">
+            <div class="report-type">
+              <p class="checkboxradio">
+                <input type="radio" name="unique-users-report-option" id="unique-users-current-period" checked="checked" value="@SearchReportGroup.CurrentPeriod" />
+                <label for="unique-users-current-period">@TextResources.SearchTextFilterCurrentPeriodOption</label>
+              </p>
+              <p class="clear"></p>
+              <p class="checkboxradio">
+                <input type="radio" name="unique-users-report-option" id="unique-users-compare-with-previous-year" value="@SearchReportGroup.PreviousYear" />
+                <label for="unique-users-compare-with-previous-year">@TextResources.SearchTextFilterPreviousYearOption</label>
+              </p>
+              <p class="clear"></p>
+            </div>
+          </div>
+          <div class="common-form-row">
+            <div class="report-action-button-panel">
+              <div class="generate-report">
+                <input type="button" class="button bg-secondary c-secondary" onclick="showUniqueUsersReport()" value="@TextResources.Show" aria-invalid="false">
+              </div>
+              <div class="float-right">
+                <input type="button" id="print-unique-users-filter" class="button bg-secondary c-secondary reports-button-disabled" onclick="doUniqueUsersReportPrint();" value="@TextResources.Print">&nbsp;&nbsp;
+                @if (isLiAdmin || isCompanyAdmin)
+                {
+                  <input type="button" class="button bg-secondary c-secondary" onclick="openSaveReportSchedule('@SourceUsageReportType.SourceUsageUniqueUsers', '@LI.Core.Security.DataValidator.GetHash(SourceUsageReportType.SourceUsageUniqueUsers)');" value="@TextResources.ConfigureReportExportText">
+                  <input type="button" id="email-unique-users-filter" class="button bg-secondary c-secondary" onclick="sendUniqueUsersReport();" value="@TextResources.EmailExport">
+                }
+                else
+                {
+                  <input type="button" id="sales-email-unique-users-filter" class="button bg-secondary c-secondary reports-button-disabled" value="@TextResources.EmailExport">
+                }
+              </div>
+              <div class="clear"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- ko if:actionMessageForUniqueUsers != "" && actionMessageForUniqueUsers().length > 0 -->
+      <div>
+        <div id="error-unique-users-search" class="message-bar" data-bind="visible: isDisplayUniqueUsersMessage" style="display: none">
+          <div class="message-bar">
+            <img id="error-unique-users-search-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="warning-image" />
+            <span id="error-unique-users-search-action-message" class="message-font" data-bind="text:actionMessageForUniqueUsers"></span>
+          </div>
+        </div>
+      </div>
+      <!-- /ko -->
+      <div class="clear"></div>
+    </div>
+  </section>
+  <!-- ko if:isShowUniqueUsersReport()-->
+  <div id="unique-users-chart-parent">
+    <div id="unique-users-chart-child" class="reports-chart">
+      <div id="unique-users-chart-containers"></div>
+    </div>
+    <div class="clear"></div>
+  </div>
+  <!-- /ko -->
+  <div class="clear"></div>
+  @if (SessionManager.UserRoles.Contains(UserRole.SalesAdministrator) && Model.IsFromSalesReportPage.HasValue && Model.IsFromSalesReportPage.Value)
+  {
+    <section class="page-info-center reports-content-section" data-section="content-section">
+      <div id="total-usage-segment-filters" class="content-row">
+        <div class="reports-content reports-title">
+          <h2>@TextResources.SourceUsageReportSegmentSectionHeader</h2>
+        </div>
+        <div class="reports-content">
+          <div class="reports-common-row">
+            <div class="common-form-row">
+              <div class="half-width">
+                <span class="form-caption">@TextResources.Publishers</span>
+                <div class="form-select">
+                  <label>
+                    @Html.DropDownListFor(m => m.Publisher, new[] { new SelectListItem { Text = PublisherName.GetKluwerPublisherNames().ElementAt(1) }, new SelectListItem { Text = TextResources.OtherPublishers } })
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="common-form-row">
+              <div class="report-action-button-panel">
+                <div class="generate-report">
+                  <input type="button" class="button bg-secondary c-secondary" onclick="showTotalUsagePerSegmentReportData()" value="@TextResources.Show" aria-invalid="false">
+                </div>
+                <div class="float-right">
+                  <input type="button" id="print-total-usage-segment-filters" class="button bg-secondary c-secondary reports-button-disabled" onclick="doTotalUsagePerSegmentReportPrint();" value="@TextResources.Print">&nbsp;&nbsp;
+                  <input type="button" id="email-total-usage-segment-filters" class="button bg-secondary c-secondary reports-button-disabled" value="@TextResources.EmailExport">
+                </div>
+                <div class="clear"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ko if:actionMessageForTotalUsagesPerSegmentReport != "" && actionMessageForTotalUsagesPerSegmentReport().length > 0 -->
+        <div>
+          <div id="error-total-usage-segment-filter-action-message-bar" class="message-bar" data-bind="visible: isDisplayTotalUsagesPerSegmentMessage" style="display: none">
+            <div class="message-bar">
+              <img id="total-usage-segment-filter-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="warning-image" />
+              <span id="error-total-usage-segment-filter-action-message" class="message-font" data-bind="text:actionMessageForTotalUsagesPerSegmentReport"></span>
+            </div>
+          </div>
+        </div>
+        <!-- /ko -->
+      </div>
+      <div class="clear"></div>
+    </section>
+    <!-- ko if:isShowTotalUsagesPerSegmentReport()-->
+    <div id="total-usage-segment-filter-chart">
+      <div id="total-usage-segment-filter">
+        <div id="total-usage-segment-filter-container"></div>
+      </div>
+      <div class="clear"></div>
+    </div>
+    <div class="clear"></div>
+    <!-- /ko -->
+  }
+  <span class="data-loading"></span>
+</section>
+}

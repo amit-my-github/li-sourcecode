@@ -1,0 +1,293 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<searchConfiguration>
+	<placeholders>
+		<include>Placeholders.xml</include>
+	</placeholders>
+
+	<parameter name="FixedSolrQueryParameters" value="defType=lilu&amp;cpb=1" />
+	<parameter name="SolrCloudSpellcheckUrl" value="{solr.cloud.search.core.url}/"/>
+	<parameter name="SpellcheckMaxWordFrequency" value="5"/>
+	<parameter name="SpellcheckMinAlternateFrequency" value="100"/>
+	<parameter name="TopResultBoost" value="1000.0"/>
+
+	<searchPlaceholders>
+		<!--
+			These placeholders are referred to in the <queryConstructor> below. In these placeholders, there may again
+			be $params that refer to queryParameters defined in the <queryConstructor>. That looks confusing,
+			it's done because these $params are just filled out in the URL sent to Solr (standard Solr feature)
+		-->
+		<placeholder name="textQueryWeightFunction" value="query($scaleQuery)" />
+		<placeholder name="dateBoostFunction" value="product(sum(10,query($scaleQuery)),product(if(exists(query($booksQ)),4,if(exists(query($legislationQ)),recip(div(max(0,ms(NOW,DatePublication)),86400000),0.03,100,15),if(exists(query($rechtspraakQ)),recip(div(max(0,ms(NOW,DateEnactment)),86400000),0.05,300,10),if(exists(query($newsQ)),recip(div(max(0,ms(NOW,DatePublication)),86400000),0.15,300,10),recip(div(max(0,ms(NOW,DatePublication)),86400000),0.05,250,10))))),0.045))" />
+		<placeholder name="lowRankFunction" value="map(query($lowRankQ),0,0,100,0.00001)" />
+		<placeholder name="rechtspraakBoostFunction" value="product(sum(10,query($scaleQuery)),product(if(exists(query($rechtspraakQ)),if(exists(query($annotatedQ)),3,if(exists(query($highCourtQ)),1,-1)),0),0.045))" />
+		<placeholder name="legislationBoostFunction" value="product(sum(10,query($scaleQuery)),product(if(exists(query($legislationBoostQ)),if(exists(query($expiredQ)),4,5),0),0.045))" />
+		<placeholder name="dateBoostFunction2" value="product(sum(10,query($scaleQuery)),product(sum(sum(5,div(100.0,sum(div(max(0,ms(NOW,DatePublication)),86400000),10.0))),if(exists(query($booksQ)),0,if(exists(query($legislationQ)),recip(div(max(0,ms(NOW,DatePublication)),86400000),0.03,10,15),if(exists(query($rechtspraakQ)),recip(div(max(0,ms(NOW,DateEnactment)),86400000),0.05,30,10),if(exists(query($newsQ)),recip(div(max(0,ms(NOW,DatePublication)),86400000),0.15,30,10),recip(div(max(0,ms(NOW,DatePublication)),86400000),0.05,25,10)))))),0.045))" />
+		<placeholder name="bibliometricBoostFunction" value="product(sum(10,query($scaleQuery)),product(sum(10,product(sub(10,div(100,sum(div(max(0,ms(NOW,DatePublication)),86400000),10))),sub(max(CitationBoostFactor,UsageBoostFactor),1))),0.045))" />
+		<placeholder name="opBoostFunction" value="if(exists(query($opBoostQ)),1,0)" />
+	</searchPlaceholders>
+
+	<queryConstructor>
+		<!-- Main query construction part -->
+		<!-- First, the main q= query parameter, always used -->
+		<queryParameter function="all" name="q" lang="nl-NL,en-US">
+			<![CDATA[
+			_query_:"\{!func\}{textQueryWeightFunction}" 
+			AND _query_:"\{!func\}{dateBoostFunction}" 
+			AND _query_:"\{!func\}{lowRankFunction}" 
+			AND _query_:"\{!func\}{rechtspraakBoostFunction}" 
+			AND _query_:"\{!func\}{legislationBoostFunction}"
+			]]>
+		</queryParameter>
+		<queryParameter function="all" name="q" lang="nl-BE">
+			<![CDATA[
+			_query_:"\{!func\}{textQueryWeightFunction}" 
+			AND _query_:"\{!func\}{dateBoostFunction}" 
+			AND _query_:"\{!func\}{lowRankFunction}" 
+			AND _query_:"\{!func\}{rechtspraakBoostFunction}" 
+			AND _query_:"\{!func\}{legislationBoostFunction}"
+			]]>
+		</queryParameter>
+		<queryParameter function="all" name="q" lang="fr-BE">
+			<![CDATA[
+			_query_:"\{!func\}{textQueryWeightFunction}" 
+			AND _query_:"\{!func\}{dateBoostFunction}" 
+			AND _query_:"\{!func\}{lowRankFunction}" 
+			AND _query_:"\{!func\}{rechtspraakBoostFunction}" 
+			AND _query_:"\{!func\}{legislationBoostFunction}"
+			]]>
+		</queryParameter>
+
+		<queryParameter function="all-with-citation-boost" name="q" lang="nl-NL,en-US">
+			<![CDATA[
+			_query_:"\{!func\}{textQueryWeightFunction}" 
+			AND _query_:"\{!func\}{dateBoostFunction2}" 
+			AND _query_:"\{!func\}{lowRankFunction}" 
+			AND _query_:"\{!func\}{rechtspraakBoostFunction}" 
+			AND _query_:"\{!func\}{legislationBoostFunction}" 
+			AND _query_:"\{!func\}{bibliometricBoostFunction}" 
+			AND _query_:"\{!func\}{opBoostFunction}"
+			]]>
+		</queryParameter>
+		<queryParameter function="all-with-citation-boost" name="q" lang="nl-BE">
+			<![CDATA[
+			_query_:"\{!func\}{textQueryWeightFunction}" 
+			AND _query_:"\{!func\}{dateBoostFunction2}" 
+			AND _query_:"\{!func\}{lowRankFunction}" 
+			AND _query_:"\{!func\}{rechtspraakBoostFunction}" 
+			AND _query_:"\{!func\}{legislationBoostFunction}" 
+			AND _query_:"\{!func\}{bibliometricBoostFunction}" 
+			AND _query_:"\{!func\}{opBoostFunction}"
+			]]>
+		</queryParameter>
+		<queryParameter function="all-with-citation-boost" name="q" lang="fr-BE">
+			<![CDATA[
+			_query_:"\{!func\}{textQueryWeightFunction}" 
+			AND _query_:"\{!func\}{dateBoostFunction2}" 
+			AND _query_:"\{!func\}{lowRankFunction}" 
+			AND _query_:"\{!func\}{rechtspraakBoostFunction}" 
+			AND _query_:"\{!func\}{legislationBoostFunction}" 
+			AND _query_:"\{!func\}{bibliometricBoostFunction}" 
+			AND _query_:"\{!func\}{opBoostFunction}"
+			]]>
+		</queryParameter>
+
+		<!-- These items are added to the main q= that was started in the previous block, depending on the function -->
+
+		<queryParameter function="simple-search" name="q">
+			<![CDATA[
+			AND _query_:"{!lithes v=$userQuery qf=$queryFields name=NL pf=$phraseField boost=2.0 q.op=$queryOperator}"
+			]]>
+		</queryParameter>
+
+		<queryParameter function="simple-search-without-ranking" name="q">
+			<![CDATA[
+		 _query_:"{!lithes v=$userQuery qf=$queryFields name=NL pf=$phraseField q.op=$queryOperator}"
+		 ]]>
+		</queryParameter>
+
+		<queryParameter function="advanced-search" name="q">
+			<![CDATA[
+			AND _query_:"{!lucene v=$userAdvanceQuery df=$plainTextField pf=$phraseField q.op=$queryOperator}"
+			]]>
+		</queryParameter>
+
+		<queryParameter function="boost-without-filter" name="q">
+			<![CDATA[
+			_query_:"\{!func\}scale(query($scaleQuery),0,35)"
+			]]>
+		</queryParameter>
+
+		<queryParameter function="boost-with-filter" name="q">
+			<![CDATA[
+			_query_:"\{!func\}scale(query($scaleQuery),0,35)" AND _query_:"{!lithes v=$userQuery qf=$queryFields name=NL pf=$phraseField boost=0.0 q.op=$queryOperator}"
+			]]>
+		</queryParameter>
+
+		<queryParameter function="not-search" name="fq">
+			<![CDATA[
+			{!lucene df=$plainTextField pf=$phraseField q.op=OR v=$notQuery}
+			]]>
+		</queryParameter>
+
+		<queryParameter function="author-search" name="q">
+			<![CDATA[
+			AND _query_:"{!lucene df=$authorField q.op=AND v=$authorQuery}"
+			]]>
+		</queryParameter>
+
+		<queryParameter function="title-search" name="q">
+			<![CDATA[
+			 AND _query_:"{!lucene v=$titleQuery df=$titleField pf=$phraseField q.op=AND}"
+			 ]]>
+		</queryParameter>
+
+		<!-- The following fq's are added for each search text filter when constructing a personal filter  -->
+
+		<queryParameter function="personalfilter-simple-search" name="fq">
+			<![CDATA[
+			 _query_:"{!lithes qf=$queryFields name=NL pf=$phraseField q.op=\{dynamic:$queryOperator\} v=\{dynamic:$userQuery\}}"
+			]]>
+		</queryParameter>
+
+		<queryParameter function="personalfilter-advanced-search" name="fq">
+			<![CDATA[
+			 _query_:"{!lucene v=\{dynamic:$userAdvanceQuery\} df=$plainTextField pf=$phraseField q.op=\{dynamic:$queryOperator\}}"
+			 ]]>
+		</queryParameter>
+
+		<queryParameter function="personalfilter-not-search" name="fq">
+			<![CDATA[
+		 _query_:"{!lucene df=$plainTextField pf=$phraseField q.op=OR v=\{dynamic:$notQuery\}}"
+			]]>
+		</queryParameter>
+
+		<queryParameter name="userAdvanceQuery" escape="true">
+			<![CDATA[\{app.userQuery\}]]>
+		</queryParameter>
+
+		<!-- Query parameters coming from the application, simple search -->
+		<queryParameter name="userQuery">
+			<![CDATA[\{app.userQuery\}]]>
+		</queryParameter>
+
+		<!-- Query parameters coming from the application, comprehensive search -->
+		<queryParameter name="authorQuery">
+			<![CDATA["\{app.authorQuery\}"*]]>
+		</queryParameter>
+		<queryParameter name="titleQuery" escape="true">
+			<![CDATA[\{app.titleQuery\}]]>
+		</queryParameter>
+		<queryParameter name="notQuery" escape="true">
+			<![CDATA[(*:* NOT (\{app.notQuery\}))]]>
+		</queryParameter>
+		<queryParameter name="queryOperator">
+			<![CDATA[\{app.queryOperator\}]]>
+		</queryParameter>
+
+		<!-- Query parameters used in the the various functions (placeholders above) -->
+		<queryParameter name="queryFields" lang="nl-NL,en-US">
+			<![CDATA[Text_Text_2 Title_Text_2^1.2 Summary_Text_2^1.1]]>
+		</queryParameter>
+		<queryParameter name="queryFields" lang="nl-BE">
+			<![CDATA[Text_Text_2_NL_BE Title_Text_2_NL_BE^1.2 Summary_Text_2_NL_BE^1.1]]>
+		</queryParameter>
+		<queryParameter name="queryFields" lang="fr-BE">
+			<![CDATA[Text_Text_2_FR_BE Title_Text_2_FR_BE^1.2 Summary_Text_2_FR_BE^1.1]]>
+		</queryParameter>
+
+		<queryParameter name="phraseField" lang="nl-NL,en-US">Text_Plain_3</queryParameter>
+		<queryParameter name="phraseField" lang="nl-BE">Text_Plain_3_NL_BE</queryParameter>
+		<queryParameter name="phraseField" lang="fr-BE">Text_Plain_3_FR_BE</queryParameter>
+
+		<queryParameter name="authorField">Authors_Search</queryParameter>
+
+		<queryParameter name="plainTextField" lang="nl-NL,en-US">Text_Plain_3</queryParameter>
+		<queryParameter name="plainTextField" lang="nl-BE">Text_Plain_3_NL_BE</queryParameter>
+		<queryParameter name="plainTextField" lang="fr-BE">Text_Plain_3_FR_BE</queryParameter>
+
+		<queryParameter name="titleField" lang="nl-NL,en-US">Title_Plain_3</queryParameter>
+		<queryParameter name="titleField" lang="nl-BE">Title_Plain_3_NL_BE</queryParameter>
+		<queryParameter name="titleField" lang="fr-BE">Title_Plain_3_FR_BE</queryParameter>
+		
+		<queryParameter name="scaleQuery">
+			<![CDATA[{!lithes v=$userQuery qf=$queryFields name=NL pf=$phraseField}]]>
+		</queryParameter>
+
+		<queryParameter name="rechtspraakQ">
+			<![CDATA[DocumentTypes:Rechtspraak]]>
+		</queryParameter>
+		<queryParameter name="newsQ">
+			<![CDATA[SourceType:NEWSLETTER]]>
+		</queryParameter>
+		<queryParameter name="annotatedQ">
+			<![CDATA[Annotated:true]]>
+		</queryParameter>
+		<queryParameter name="highCourtQ">
+			<![CDATA[IssuingInstitution:("Hoge Raad" OR "Raad van State" OR "Hof van Justitie EU" OR "Europees Hof voor de Rechten van de Mens")]]>
+		</queryParameter>
+		<queryParameter name="lowRankQ">
+			<![CDATA[Source:("DJ" OR "Lexplicatie" OR "JONDR" OR "JE") OR Categories_HF:"0|250_Signaleringen"]]>
+		</queryParameter>
+		<queryParameter name="legislationQ">
+			<![CDATA[Source:wetten.nl]]>
+		</queryParameter>
+		<queryParameter name="legislationBoostQ">
+			<![CDATA[DocumentTypes:"Wet"]]>
+		</queryParameter>
+		<queryParameter name="expiredQ">
+			<![CDATA[Status:"Vervallen"]]>
+		</queryParameter>
+		<queryParameter name="booksQ">
+			<![CDATA[SourceType:("REF_GUIDE" OR "COMMENT" OR "MODEL" OR "TOOL" OR "BOOK" OR "BOOK_KIOSK" OR "DIGIBIEB")]]>
+		</queryParameter>
+		<queryParameter name="textQueryWeightFunction">
+			<![CDATA[{textQueryWeightFunction}]]>
+		</queryParameter>
+		<queryParameter name="dateBoostFunction">
+			<![CDATA[{dateBoostFunction2}]]>
+		</queryParameter>
+		<queryParameter name="bibliometricBoostFunction">
+			<![CDATA[{bibliometricBoostFunction}]]>
+		</queryParameter>
+		<queryParameter name="opBoostQ">
+			<![CDATA[DocumentTypes:"Memorie van toelichting"]]>
+		</queryParameter>
+
+		<!-- Highlighting parameters -->
+		<highlightParameter name="hl.method">unified</highlightParameter>
+		<highlightParameter name="hl.offsetSource">POSTINGS_WITH_TERM_VECTORS</highlightParameter>
+		<highlightParameter name="hl.bs.type">WORD</highlightParameter>
+		<highlightParameter name="hl.q" function="simple-search"><![CDATA[_query_:"{!lithes v=$userQuery qf=$queryFields name=NL pf=$phraseField q.op=$queryOperator}"]]></highlightParameter>
+		<highlightParameter name="hl.q" function="advanced-search"><![CDATA[_query_:"{!lucene v=$userAdvanceQuery df=$plainTextField pf=$phraseField q.op=$queryOperator}"]]></highlightParameter>
+		<highlightParameter name="hl.maxAnalyzedChars">2147483646</highlightParameter>
+		<highlightParameter name="hl.fragsize">0</highlightParameter>
+		<highlightParameter name="hl.usePhraseHighlighter">true</highlightParameter>
+		<highlightParameter name="hl.highlightMultiTerm">true</highlightParameter>
+		<highlightParameter name="hl.fl" lang="nl-NL,en-US">Text_Text_2,Text_Plain_3,Title_Text_2,Title_Plain_3</highlightParameter>
+		<highlightParameter name="hl.fl" lang="nl-BE">Text_Text_2_NL_BE,Text_Plain_3_NL_BE,Title_Text_2_NL_BE,Title_Plain_3_NL_BE</highlightParameter>
+		<highlightParameter name="hl.fl" lang="fr-BE">Text_Text_2_FR_BE,Text_Plain_3_FR_BE,Title_Text_2_FR_BE,Title_Plain_3_FR_BE</highlightParameter>
+		<highlightParameter name="hl.requireFieldMatch">true</highlightParameter>
+
+		<!-- Spellcheck parameters -->
+		<spellcheckParameter name="spellcheck.count">20</spellcheckParameter>
+		<spellcheckParameter name="spellcheck.collate">false</spellcheckParameter>
+		<spellcheckParameter name="spellcheck.extendedResults">true</spellcheckParameter>
+		<spellcheckParameter name="spellcheck.dictionary">notnormalised</spellcheckParameter>
+		<spellcheckParameter name="spellcheck.onlyMorePopular">true</spellcheckParameter>
+
+		<!-- Morelikethis parameters -->
+		<moreLikeThisParameter name="mlt.fl" lang="nl-NL,en-US">Text_Text_2</moreLikeThisParameter>
+		<moreLikeThisParameter name="mlt.fl" lang="nl-BE">Text_Text_2_NL_BE</moreLikeThisParameter>
+		<moreLikeThisParameter name="mlt.fl" lang="fr-BE">Text_Text_2_FR_BE</moreLikeThisParameter>
+		<moreLikeThisParameter name="mlt.interestingTerms">list</moreLikeThisParameter>
+		<moreLikeThisParameter name="mlt.mintf">1</moreLikeThisParameter>
+		<moreLikeThisParameter name="mlt.maxqt">20</moreLikeThisParameter>
+		<moreLikeThisParameter name="mlt.match.include">false</moreLikeThisParameter>
+		<moreLikeThisParameter name="mlt.mindf">2</moreLikeThisParameter>
+		<moreLikeThisParameter name="mlt.maxdf">100000</moreLikeThisParameter>
+		<moreLikeThisParameter name="mlt.minwl">2</moreLikeThisParameter>
+		<moreLikeThisParameter name="mlt.maxwl">25</moreLikeThisParameter>
+
+	</queryConstructor>
+</searchConfiguration>
+

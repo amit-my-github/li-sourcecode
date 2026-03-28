@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="iso-8859-1" ?>
+<!-- LI Application Service Configuration -->
+<configuration>
+  <name>Legal Intelligence - Main server configuration</name>
+
+  <parameters>
+    <!--Document open content viewer file cache Path -->
+    <parameter name="DocumentOpen_FileCachePath" value="{{ documentopen_filecachepath }}"/>
+    <!--This key is used in sdu sso when sdu document open with oauth method -->
+    <parameter name="SduSsoUrl" value="https://cic-li.prod.ping.awssdu.nl/link-redirector?redirect_uri={0}&amp;access_token={1}"/>
+  	<!-- Database connection -->
+  	<parameter name="ConnString" value="Data Source={{ fe_ui_db_address }};user id={{ fe_ui_db_user }};password='{{ fe_ui_db_password }}';Initial Catalog={{ fe_ui_db_name }};Network Library=DBMSSOCN;Encrypt=false;TrustServerCertificate=true;Connect Timeout=150" />
+	<parameter name="EntityFrameworkDatabaseConnectionString" value="metadata=res://*/LegalIntelligence.csdl|res://*/LegalIntelligence.ssdl|res://*/LegalIntelligence.msl; provider=System.Data.SqlClient; provider connection string=&quot; data source='{{ fe_ui_db_address }}'; initial catalog={{ fe_ui_db_name }}; user id={{ fe_ui_db_user }}; password='{{ fe_ui_db_password }}'; MultipleActiveResultSets=False; Encrypt=false; TrustServerCertificate=true; Connect Timeout=150; App=EntityFramework&quot;"/>
+		
+  	<!-- MSMQ logging Queue -->
+  	<parameter name="MsmqLogPath" value=".\Private$\li_logging" />
+	
+  	<!-- Solr configuration -->  	
+	<parameter name="SolrFixedParams" value="q.op=AND&amp;echoParams=none"/>	
+    <!--This key is used in solr join query to specify score local param. Possible values are: none|avg|max|total. Local param will not be included if value is blank -->
+    <parameter name="SolrJoinScoreLocalParam" value="none"/>
+	
+	<!--Solr cloud search core URL-->
+	<parameter name="SolrCloudSearchCoreUrl" value="http://alb.int.{{ aws_env }}/solr/Legal/"/>
+	<!--Solr cloud usage log core URL-->
+    <parameter name="SolrCloudUsageLogCoreUrl" value="http://alb.int.{{ aws_env }}/solr/Logging/"/>
+    <!--Solr cloud security log core URL-->
+    <parameter name="SolrCloudSecurityLogCoreUrl" value="http://alb.int.{{ aws_env }}/solr/SecurityLog/"/>
+    <!--Solr cloud awareness box core URL-->
+    <parameter name="SolrCloudAwarenessBoxCoreUrl" value="http://alb.int.{{ aws_env }}/solr/AwarenessBox/"/>
+    <!--Solr cloud awareness box collection name-->
+    <parameter name="SolrCloudAwarenessBoxCollectionName" value="AwarenessBox"/>
+	<!--Logging index shards (Separated by ',')-->
+	<parameter name="LoggingIndexShards" value="localhost:8983/solr/Logging,localhost:8983/solr/Logging_History"/>
+	
+  	<!-- Front End settings -->
+  	<parameter name="WebsiteBaseURL" value="https://{{ fe_web_domain }}" />
+	
+  	<!-- Email settings -->
+  	<parameter name="InfoFromEmailAddress" value="info@{{ fe_domain }}" />
+  	<parameter name="InquiryEmailSendTo" value="sales@{{ fe_domain }}" />
+  	<parameter name="FromEmailName" value="Legal Intelligence" />
+  	<parameter name="FeedbackEmailSendTo" value="info@{{ fe_domain }}" />
+    <!--Sales email address-->
+    <parameter name="SalesEmailAddress" value="sales@{{ fe_domain }}" />
+    <!-- No reply email address, This address used in from address while sending mail in specific case -->
+  	<parameter name="NoReplyFromEmailAddress" value="noreply@{{ fe_domain }}" />
+    <!-- To email address for admin operation e.g. expiring accounts report, All-In access report. -->
+  	<parameter name="AdminOperationReport_ToEmailAddress" value="info@{{ fe_domain }}" />
+	<!-- Library book mismatch report Cc email addresses used while sending email from application -->
+    <parameter name="LibraryBookMismatchReport_CcEmailAddresses" value="Sjoerd.Smit@legalintelligence.com;Sjaak.Glasbergen@wolterskluwer.com"/>
+
+  	<!-- Various search related settings -->
+  	<parameter name="StopwordsFile" value="{{ fe_install_drive }}:\{{ fe_env }}\Scripts_Conf\ThesaurusSettings\StopWords_LITh.txt" />
+
+  	<parameter name="AccessCodeTemplate_Upload" value="Internal_@COMPID@_NW" />
+  	<parameter name="AccessCodeTemplate_DossierNote" value="DOSSIER_NOTE_@DOSSIERID@_@USERID@_NW" />
+
+  	<parameter name="AccessCodeTemplate_Annotation" value="ANNOTATION_\{0\}_\{1\}" />
+
+  	<!-- Dossier settings & Newsletter settings -->
+  	<parameter name="DocumentMetaDataCrabUrl" value="https://contentviewer.{{ aws_env }}.legalintelligence.com/content/viewer/meta/documents/\{0\}"/>
+
+    <!-- Admin operation report save path -->
+    <parameter name="AdminOperationReport_SavePath" value="{{ fe_install_drive }}:\{{ fe_env }}\Logs\FrontEnd\AdminOpsReport" />
+
+    <!--From email address for admin operation e.g. kluwer deviation report -->
+    <parameter name="AdminOperationReport_FromEmailAddress" value="noreply@{{ fe_domain }}"/>
+  	<!-- Admin page settings -->
+    <!-- Email address of IT department-->
+  	<parameter name="ITDepartmentEmailAddress" value="it@{{ fe_domain }}"/>
+
+	<!-- Kluwer access rights reports -->
+    <!-- Kluwer GA sso detail id -->
+  	<parameter name="KluwerGASSODetailsID" value="{{ fe_wolters_kluwer_sso_id }}" />
+    <!-- Comma separated values of Publishers.ID from database, for Kluwer -->
+  	<parameter name="KluwerPublisherIDs" value="{{ fe_wolters_kluwer_publisher_ids }}" />
+  	
+	<!-- Technical settings -->
+    <!-- -Local presentation health check url for health check status -->
+  	<parameter name="LocalPresentationHealthCheckUrl" value="https://contentviewer.{{ aws_env }}.legalintelligence.com/content/viewer/health.txt" />    
+  	<!-- Local content presetation backend service URL -->
+  	<parameter name="LocalPresentationServiceUrl" value="https://contentviewer.{{ aws_env }}.legalintelligence.com/content/viewer/formatted\{0\}" />
+    <!--This key is used to enable kluwer highlighting data logging. Set it to "true" to enable logging.-->
+    <parameter name="DocumentOpen_EnableKluwerHighlightingDataLogging" value="false"/>
+    <!-- Parameter to enable/disable trace log -->
+    <parameter name="DocumentOpen_EnableTrace" value="Yes"/>
+    <!--This Key is used for targetting the Kluwerlog folder for highlighing.-->
+    <parameter name="DocumentOpen_KluwerHighlightingDataLogFolder" value="{{ fe_install_drive }}:\{{ fe_env }}\Logs\FrontEnd\KluwerHighlight"/>
+    <!--Base URL of Crab Service-->
+    <parameter name="CrabServiceBaseURL" value="https://contentviewer.{{ aws_env }}.legalintelligence.com" />
+	<!--Document content viewer backend service URL-->
+    <parameter name="ContentViewerServiceUrl" value="https://contentviewer.{{ aws_env }}.legalintelligence.com/content/viewer/documents/{0}" />
+	<!--Library Book price update URL-->
+    <parameter name="LibraryBookPriceUpdateApiUrl" value="https://contentviewer.{{ aws_env }}.legalintelligence.com/content/upload/webdav/document/{0}/price" />
+	<!--Service URL for similar documents -->
+	<parameter name="SimilarDocumentsServiceUrl" value="{{ similar_documents_service_url }}"/>
+	
+    <!--Text search autocomplete api url-->
+    <parameter name="TextSearchAutoCompleteApiUrl" value="https://contentviewer.{{ aws_env }}.legalintelligence.com/autocomplete/api" />
+    <!--Text search autocomplete parameters-->
+	<parameter name="TextSearchAutoCompleteParams" value="maximumSuggestions=22&amp;groupLimit=3&amp;lithGroupLimit=4&amp;sortFields=score+desc%2CFreq+desc%2CAutoComplete+asc&amp;groupField=Type&amp;fields=AutoComplete%2CID%2CFreq%2CSearchBehavior%2CSourceID%2CSourceType%2CURL&amp;groupOrder=LITH%2CSOURCE%2CNL_LAW%2CNL_LAW_ARTICLE%2CINVIEW%2CAUTHOR%2CINSTITUTION"/>
+    <!--Author search autocomplete parameters-->
+    <parameter name="AuthorSearchAutoCompleteParams" value="requestType=AUTHOR&amp;lithGroupLimit=8&amp;sortFields=score+desc%2CFreq+desc%2CAutoComplete+asc&amp;fields=AutoComplete%2CID%2CFreq%2CSearchBehavior"/>
+	<!--Source autocomplete parameters-->
+    <parameter name="SourceAutoCompleteParams" value="requestType=SOURCE,SERIES&amp;maximumSuggestions=20&amp;lithGroupLimit=8&amp;sortFields=score+desc,Freq+desc,AutoComplete+asc&amp;groupField=Type&amp;fields=AutoComplete,ID,Freq,SearchBehavior"/>
+	<!--Law and Law article search autocomplete parameters-->
+	<parameter name="LawSearchAutoCompleteParams" value="requestType=NL_LAW%2CNL_LAW_ARTICLE&amp;lithGroupLimit=8&amp;sortFields=score+desc%2CFreq+desc%2CAutoComplete+asc&amp;groupField=Type&amp;fields=AutoComplete&amp;groupOrder=NL_LAW%2CNL_LAW_ARTICLE"/>
+	
+	<!--Switch for rechtspraak highlighting data logging (true to enable logger, false to disable logger -->
+    <parameter name="DocumentOpen_EnableRechtspraakHighlightingDataLogging" value="false"/>
+    <!--This Key is used for targetting the Rechtspraaklog folder for highlighing.-->
+    <parameter name="DocumentOpen_RechtspraakHighlightingDataLogFolder" value="{{ fe_install_drive }}:\{{ fe_env }}\Logs\FrontEnd\RechtspraakLog"/>
+    <!--Special feature request url-->
+    <parameter name="SpecialFeatureRequestUrl" value="https://contentviewer.{{ aws_env }}.legalintelligence.com/content/viewer/references" />
+
+    <!--Access code template for library catalog-->
+    <parameter name="AccessCodeTemplate_LibraryCatalog" value="LICATALOG_@COMPID@_NW" />
+    <!--Document URL template for library catalog-->
+    <parameter name="DocumentUrlTemplate_LibraryCatalog" value="https://{{ fe_web_domain }}/catalogs/@ID@" />
+
+	<!--This key is used in Create Jira issue -->
+    <parameter name="JiraAPIBaseUrl" value="https://jira.wolterskluwer.io/jira/rest/api/2/"/>
+    <!--This key is used in Create Jira issue -->
+    <parameter name="JiraAPIUserName" value="{{ jira_api_username }}"/>
+    <!--This key is used in Create Jira issue -->
+    <parameter name="JiraAPIPassword" value="{{ jira_api_password }}"/>
+	<!--Jira issue search request url-->
+    <parameter name="JiraSearchBaseUrl" value="https://jira.wolterskluwer.io/jira/issues/?jql="/>
+	
+	<!--This key is used to Post Message of HelpCenter Feedback in Microsoft Teams -->
+	<parameter name="MicrosoftTeamsUrlForHelpCenterFeedback" value="https://wolterskluwer.webhook.office.com/webhookb2/4422fbb4-0b8f-4721-804f-61507c9e7672@8ac76c91-e7f1-41ff-a89c-3553b2da2c17/IncomingWebhook/8c44aed5505c433dbd130e33dbbe5680/1b3c0ccf-73d1-4cb4-9478-b9bc651435c5"/>
+	
+	<!--This key is JuridischEconomischLexicon Api Url -->
+    <parameter name="JuridischEconomischLexiconApiUrl" value="https://www.lexicons.nl/api/lexicons?secret={{ lexicons_service_secret }}&amp;searchterm={0}"/>
+	
+	<!--Decaf request url-->
+    <parameter name="DecafRequestUrl" value="https://legalanalytics-topresults.api.wolterskluwer.cloud/Documents?id={0}"/>
+	<!--Decaf Token generate URL -->
+    <parameter name="Decaf_TokenUrl" value="https://login.wolterskluwer.eu/as/token.oauth2"/>
+    <!--Decaf clientId -->
+    <parameter name="Decaf_ClientId" value="{{ decaf_clientid }}"/>
+    <!--Decaf client secret -->
+    <parameter name="Decaf_ClientSecret" value="{{ decaf_clientsecret }}"/>
+    <!--Decaf scope -->
+    <parameter name="Decaf_Scope" value="openid"/>
+    <!--In view request url-->
+    <parameter name="InViewRequestUrl" value="https://legal.inview.nl/document/{0}?idp=LegalIntelligence"/>
+	
+	<!--Library bookshop - SFTP Url  -->
+    <parameter name="LibraryBookshopSftpUrl" value="{{ sftp_url_library_bookshop }}"/>
+    <!--Library bookshop - SFTP server user address -->
+    <parameter name="LibraryBookshopSftpUserName" value="{{ sftp_username_library_bookshop }}"/>
+    <!--Library bookshop - SFTP server password -->
+    <parameter name="LibraryBookshopSftpPassword" value="{{ sftp_password_library_bookshop }}"/>
+	
+	<!--NPS - SFTP Url  -->
+    <parameter name="NPSSftpUrl" value="{{ sftp_url_nps }}"/>
+    <!--NPS - SFTP server user address -->
+    <parameter name="NPSSftpUserName" value="{{ sftp_username_nps }}"/>
+    <!--NPS - SFTP server password -->
+    <parameter name="NPSSftpPassword" value="{{ sftp_password_nps }}"/>
+
+	<!--Academic bookshop - SFTP Url  -->
+    <parameter name="AcademicBookshopSftpUrl" value="{{ sftp_url_academic_bookshop }}"/>
+    <!--Academic bookshop - SFTP server user address -->
+    <parameter name="AcademicBookshopSftpUserName" value="{{ sftp_username_academic_bookshop }}"/>
+    <!--Academic bookshop - SFTP server password -->
+    <parameter name="AcademicBookshopSftpPassword" value="{{ sftp_password_academic_bookshop }}"/>
+	
+	<!--SCIM Token generate URL -->
+    <parameter name="SCIM_TokenUrl" value="https://euoneid.b2clogin.com/EUOneID.onmicrosoft.com/B2C_1A_CLIENT_CRED/oauth2/v2.0/token"/>
+    <!--SCIM get Id detail by email URL -->
+    <parameter name="SCIM_EmailUrl" value="https://oneidleo.wolterskluwer.eu/scimapi/scim/users?filter=email%20eq%20%22li{subject}@hybridkluwer.nl%22"/>
+    <!--SCIM clientId -->
+    <parameter name="SCIM_ClientId" value="{{ scim_clientid }}"/>
+    <!--SCIM client secret -->
+    <parameter name="SCIM_ClientSecret" value="{{ scim_clientsecret }}"/>
+	<!--SCIM scope -->
+	<parameter name="SCIM_Scope" value="https://EUOneID.onmicrosoft.com/apis/.default"/>
+	
+	<!--New relic base api URL -->
+	<parameter name="NewRelicApiBaseUrl" value="https://api.newrelic.com/" />
+	<!--New relic GraphQL endpoint -->
+	<parameter name="GraphQLEndpoint" value="graphql" />
+	<!--New relic account identifier -->
+	<parameter name="NewRelicAccountId" value="{{ newrelic_account_id }}" />
+	<!--New relic user key -->
+	<parameter name="NewRelicApiUserKey" value="{{ newrelic_api_user_key }}" />
+	
+	<!--Old Navigator URL collection -->
+	<parameter name="OldNavigatorUrlCollection" value="https://www.navigator.nl/#|http://www.navigator.nl/#|https://www.navigator.nl|http://www.navigator.nl|https://navigator.nl|http://navigator.nl"/>
+	<!--New Navigator URL -->
+	<parameter name="NewNavigatorUrl" value="https://new.navigator.nl"/>
+	
+	<!--Old Wolters kluwer platform URL collection -->
+	<parameter name="OldWoltersKluwerPlatformUrlCollection" value="https://www.navigator.nl/#|http://www.navigator.nl/#|https://www.navigator.nl|http://www.navigator.nl|https://navigator.nl|http://navigator.nl|https://new.navigator.nl|https://legal.inview.nl|http://legal.inview.nl"/>
+	<!--New InView URL -->
+	<parameter name="NewInViewUrl" value="https://inview.nl"/>
+	
+	<!--SDU publisher ids (comma separated)-->
+	<parameter name="SDUPublisherIDs" value="{{ fe_SDU_publisher_ids }}"/>	
+	
+	<!--Dedicated Solr shards for alert process (Separated by '|')-->
+	<parameter name="SolrShardsForAlertProcess" value=""/>
+	
+	<!--Base path of temp directory-->
+	<parameter name="TempDirectoryBasePath" value="{{ fe_install_drive }}:\{{ fe_env }}\Temp"/>
+	
+	<!--Intershop e-commerce service root url -->
+    <parameter name="IntershopServiceUrl" value="{{ intershop_service_url }}"/>
+	<parameter name="IntershopOrderStatusServiceAdminToken" value="{{ intershop_order_status_endpoint_admin_token }}"/>
+	
+	<!--Library Book price update service authorization token -->
+    <parameter name="LibraryBookPriceUpdateServiceAuthorizationToken" value="{{ library_book_price_update_service_authorization_token }}" />
+	
+	<!-- OwnCloud WebDAV Base Path For Batch Job Report  -->
+    <parameter name="OwnCloudWebDAVBasePathForBatchJobReport" value="https://files.legalintelligence.com/remote.php/dav/files/{{ owncloud_username_for_batchjob_report }}/BATCH_JOB_REPORT/{{ aws_env | upper }}"/>
+    <!-- OwnCloud WebDAV Base Url For Batch Job Report  -->
+    <parameter name="OwnCloudWebBaseUrlForBatchJobReport" value="https://files.legalintelligence.com/remote.php/webdav/BATCH_JOB_REPORT/{{ aws_env | upper }}"/>
+    <!-- OwnCloud Username For Batch Job Report  -->
+    <parameter name="OwnCloudUserNameForBatchJobReport" value="{{ owncloud_username_for_batchjob_report }}"/>
+    <!-- OwnCloud Password For Batch Job Report  -->
+    <parameter name="OwnCloudPasswordForBatchJobReport" value="{{ owncloud_password_for_batchjob_report }}"/>
+	
+	<!-- OwnCloud path for file upload  -->
+    <parameter name="OwnCloudPathForFileUpload" value="{{ owncloud_knowhow_catalog_file_upload_path }}"/>
+    <!-- OwnCloud username for file upload  -->
+    <parameter name="OwnCloudUserNameForFileUpload" value="{{ owncloud_knowhow_catalog_file_upload_username }}"/>
+    <!-- OwnCloud password for file upload  -->
+    <parameter name="OwnCloudPasswordForFileUpload" value="{{ owncloud_knowhow_catalog_file_upload_password }}"/>
+	
+	<!--Query assistant API URL -->
+	<parameter name="QueryAssistantApiUrl" value="{{ query_assistant_service_url }}"/>
+	<!--Query assistant subscription key -->
+	<parameter name="QueryAssistantSubscriptionKey" value="{{ query_assistant_subscription_key }}"/>
+	<!--Query assistant user identifier -->
+	<parameter name="QueryAssistantUserId" value="{{ query_assistant_user_id }}"/>
+	<!--Query assistant query regex -->
+	<parameter name="QueryAssistantQueryRegex" value="(?&lt;Query&gt;\([^\n]+\))"/>
+	<!--Query assistant law area regex -->
+	<parameter name="QueryAssistantLawAreaRegex" value="[\n]-\s(?&lt;LawArea&gt;[^\n]+)"/>
+	
+	<!-- Apryse PDF Net License -->
+	<parameter name="AprysePDFNetLicense" value="{{ apryse_pdfnet_license }}"/>
+	
+	<!-- Cleanup citation documents before hours -->
+	<parameter name="CleanupCitationDocumentsBeforeHours" value="72"/>
+  </parameters>
+</configuration>

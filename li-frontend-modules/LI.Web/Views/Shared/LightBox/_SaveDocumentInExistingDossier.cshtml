@@ -1,0 +1,134 @@
+﻿@using System.Globalization
+@using LI.Core.Common.Constants
+@using LI.Core.Extensions
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.SaveDocumentInDossierViewModel
+@{
+    Layout = null;
+}
+@using(Html.BeginForm("", "", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+    @Html.LightBoxHeader(TextResources.SaveDocumentInFileHeader, "popup-icon-add-doc-in-dossier")
+    <div id="saveInExistingFile">
+        <div class="popup-data">
+            <div id="actionMessages">
+                @{
+    if(Model.FrontEndActionMessageViewModel != null)
+    {
+                    @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+    }
+                }
+                @Html.ValidationSummary(false, string.Empty)
+                @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id="successActionMessageBar", @class="message-bar" })
+                @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar" , @class ="message-bar" })
+            </div>
+
+            <div class="popup-scroll-container-dossier form-page">
+                @if(Model.ExistingDossiers != null && (Model.ExistingDossiers.ExistingRecentDossiers.HasItem() || Model.ExistingDossiers.ExistingOtherDossiers.HasItem()))
+                {
+                    if(Model.ExistingDossiers.ExistingRecentDossiers.HasItem())
+                    {
+                    <div class="dossier-group save-in-existing-dossier"><span class="dossier-group-font">@TextResources.SaveDocumentInFileRecentDossiers</span></div>
+                    <ul class="pop-list">
+                        <li class="save-in-existing-dossier">
+                            @Html.AntiForgeryToken()
+                            <ul >
+                                @if(Model != null && Model.ExistingDossiers != null && Model.ExistingDossiers.ExistingRecentDossiers != null)
+                                {
+
+                                    foreach(var dossier in Model.ExistingDossiers.ExistingRecentDossiers)
+                                    {
+                                        var dossierName = dossier.Name.ToString(CultureInfo.InvariantCulture).JavaScriptEscapeDoubleQuote().JavaScriptEscapeSingleQuote();
+                            
+                                    <li class="save-in-existing-dossier-child">
+                                        @if(dossier.ExistingDossierList != null && dossier.ExistingDossierList.Count > 0)
+                                        {
+                                            <a class="add-dossier-arrow c-primary-imp" id="@dossier.DossierId"></a>
+                                            <a href="javascript:void(0)"  did="@dossier.DossierId" onclick="saveInExistingDocument(@dossier.DossierId, '@dossierName', '@dossier.DossierDocId', '@dossier.Hash')" class="click-effect c-primary-imp">@dossier.Name</a>
+                                        }
+                                        else
+                                        {
+                                            <a href="javascript:void(0)"  did="@dossier.DossierId" onclick="saveInExistingDocument(@dossier.DossierId,'@dossierName','@dossier.DossierDocId', '@dossier.Hash')" class="click-effect pop-list-hierarchy c-primary-imp">@dossier.Name</a>
+                                        }
+                                        <div class="clear"></div>
+                                        @if(dossier.ExistingDossierList != null && dossier.ExistingDossierList.Count > 0)
+                                        {
+                                            <ul parentId="@dossier.DossierId">
+                                                @Html.Partial(PartialViewPath.ExistingSubDossierChild, dossier)
+                                            </ul>
+                                        }
+                                    </li>
+                                    }
+                                }
+                            </ul>
+                        </li>
+                    </ul>
+                    }
+                    if(Model.ExistingDossiers.ExistingOtherDossiers.HasItem())
+                    {
+                    <div class="dossier-group"><span class="dossier-group-font">@string.Format(TextResources.SaveDocumentInFileOtherDossiers, DossierResourceManager.GetDossierCollectionDisplayText(Model.DossierType))</span></div>
+                    <ul class="pop-list">
+                        <li class="save-in-existing-dossier">
+                            @Html.AntiForgeryToken()
+                            <ul >
+                                @if(Model != null && Model.ExistingDossiers != null && Model.ExistingDossiers.ExistingOtherDossiers != null)
+                                {
+                                    foreach(var dossier in Model.ExistingDossiers.ExistingOtherDossiers)
+                                    {
+                                        var dossierName = dossier.Name.ToString(CultureInfo.InvariantCulture).JavaScriptEscapeDoubleQuote().JavaScriptEscapeSingleQuote();
+                                    <li class="save-in-existing-dossier-child">
+                                        @if(dossier.ExistingDossierList != null && dossier.ExistingDossierList.Count > 0)
+                                        {
+                                            <a class="add-dossier-arrow c-primary-imp" id="@dossier.DossierId"></a>
+                                            <a href="javascript:void(0)"  did="@dossier.DossierId" onclick="saveInExistingDocument(@dossier.DossierId,'@dossierName','@dossier.DossierDocId', '@dossier.Hash')" class="click-effect c-primary-imp">@dossier.Name</a>
+                                        }
+                                        else
+                                        {
+                                            <a href="javascript:void(0)"  did="@dossier.DossierId" onclick="saveInExistingDocument(@dossier.DossierId,'@dossierName','@dossier.DossierDocId', '@dossier.Hash')" class="click-effect pop-list-hierarchy c-primary-imp">@dossier.Name</a>
+                                        }
+                                        <div class="clear"></div>
+                                        @if(dossier.ExistingDossierList != null && dossier.ExistingDossierList.Count > 0)
+                                        {
+                                            <ul parentId="@dossier.DossierId">
+                                                @Html.Partial(PartialViewPath.ExistingSubDossierChild, dossier)
+                                            </ul>
+                                        }
+                                    </li>
+                                    }
+                                }
+                            </ul>
+                        </li>
+                    </ul>
+                    }
+                }
+                else
+                {
+                    <div class="popup-row-border form-page">
+                        <p class="font12">@DossierResourceManager.GetDossierCollectionNotExistsText(Model.DossierType)</p>
+                        <div class="clear"></div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div> 
+}
+
+@Html.HiddenFor(m => m.CurrentlyOpenedDossierId)
+<script type="text/javascript">
+    var documentExistButNoteAttached = '@ResponseStatus.DocumentExistButNoteAttached';
+    var saveDocumentInDossierDocumentAlreadyExistButNoteSaved = '@string.Format(TextResources.SaveDocumentInDossierDocumentAlreadyExistButNoteSaved, CommonFunction.GetDossierTypeDisplayText(Model.DossierType, DossierDisplayText.Text),  Model.DossierType == DossierType.Collection ? TextResources.SourcesSourceCountPlural : TextResources.Document)';
+    $(document).ready(function () {
+        $('ul[parentId]').hide();
+        $(".add-dossier-arrow").click(function () {
+            $("ul[parentId='" + this.id + "']").slideToggle();
+            $(this).parent().siblings().find("ul").slideUp();
+            $(this).parent().siblings().find("a.add-dossier-active-arrow").removeClass("add-dossier-active-arrow");
+            $(this).toggleClass("add-dossier-active-arrow");
+        });
+    });
+</script>

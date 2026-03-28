@@ -1,0 +1,272 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-13.11">
+        <tagDatabase tag="pre-frontend-release-13.11.1"/>
+    </changeSet>
+	<changeSet id="drop-index-SharedDossiers_DossierID" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<indexExists indexName="SharedDossiers_DossierID" tableName="SharedDossiers"/>
+		</preConditions>
+		<comment>LEGI-11393</comment>
+		<dropIndex indexName="SharedDossiers_DossierID" tableName="SharedDossiers"/>
+		<rollback>
+			<createIndex indexName="SharedDossiers_DossierID" tableName="SharedDossiers">
+				<column name="DossierID"/>
+			</createIndex>
+		</rollback>
+	</changeSet>
+	<changeSet id="drop-index-indx_BookPurchase_CompanyId_License_Remarks" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<indexExists indexName="indx_BookPurchase_CompanyId_License_Remarks" tableName="BookPurchase"/>
+		</preConditions>
+		<comment>LEGI-11393</comment>
+		<dropIndex indexName="indx_BookPurchase_CompanyId_License_Remarks" tableName="BookPurchase"/>
+		<rollback>
+			<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX indx_BookPurchase_CompanyId_License_Remarks ON [dbo].[BookPurchase] ([CompanyId],[License],[Remarks]) INCLUDE ([Price],[PurchasedDate],[AddedFrom],[Reference],[SourceId])  
+			]]>
+			</sql>
+		</rollback>
+	</changeSet>
+	<changeSet id="drop-index-UserAccess_UserID_AccessCodeID_IsAccess" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<indexExists indexName="UserAccess_UserID_AccessCodeID_IsAccess" tableName="UserAccess"/>
+		</preConditions>
+		<comment>LEGI-11393</comment>
+		<dropIndex indexName="UserAccess_UserID_AccessCodeID_IsAccess" tableName="UserAccess"/>
+		<rollback>
+			<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX UserAccess_UserID_AccessCodeID_IsAccess ON [dbo].[UserAccess] ([UserID] ASC) INCLUDE ([AccessCodeID],[IsAccess])  
+			]]>
+			</sql>
+		</rollback>
+	</changeSet>
+	<changeSet id="create-index-WebsiteTourVisit_WebsiteTourId_UserId" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="WebsiteTourVisit_WebsiteTourId_UserId" tableName="WebsiteTourVisit"/></not>
+			<columnExists tableName="WebsiteTourVisit" columnName="WebsiteTourId"/>
+			<columnExists tableName="WebsiteTourVisit" columnName="UserId"/>
+			<columnExists tableName="WebsiteTourVisit" columnName="StartDate"/>
+			<columnExists tableName="WebsiteTourVisit" columnName="EndDate"/>
+			<columnExists tableName="WebsiteTourVisit" columnName="RemindMe"/>
+			<columnExists tableName="WebsiteTourVisit" columnName="RemindMeOn"/>
+        </preConditions>
+		<comment>LEGI-11393</comment>
+		<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX [WebsiteTourVisit_WebsiteTourId_UserId] ON [dbo].[WebsiteTourVisit] ([WebsiteTourId] ASC,	[UserId] ASC) INCLUDE ([StartDate],[EndDate],[RemindMe],[RemindMeOn])
+			]]>
+		</sql>
+		<rollback/>
+    </changeSet>
+	<changeSet id="create-index-HomepageBronnen_UserId_SiteId_IsPinned_ModifiedDate_IsDeleted" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="HomepageBronnen_UserId_SiteId_IsPinned_ModifiedDate_IsDeleted" tableName="HomepageBronnen"/></not>
+			<columnExists tableName="HomepageBronnen" columnName="UserId"/>
+			<columnExists tableName="HomepageBronnen" columnName="SiteId"/>
+			<columnExists tableName="HomepageBronnen" columnName="IsPinned"/>
+			<columnExists tableName="HomepageBronnen" columnName="ModifiedDate"/>
+			<columnExists tableName="HomepageBronnen" columnName="IsDeleted"/>
+        </preConditions>
+		<comment>LEGI-11393</comment>
+		<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX [HomepageBronnen_UserId_SiteId_IsPinned_ModifiedDate_IsDeleted] ON [dbo].[HomepageBronnen] ([UserId] ASC, [SiteId] ASC, [IsPinned] ASC, [ModifiedDate] ASC, [IsDeleted] ASC)
+			]]>
+		</sql>
+		<rollback/>
+    </changeSet>
+	<changeSet id="create-index-DossierDoc_DossierId_DossierHeaderID" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="DossierDoc_DossierId_DossierHeaderID" tableName="DossierDoc"/></not>
+			<columnExists tableName="DossierDoc" columnName="DossierId"/>
+			<columnExists tableName="DossierDoc" columnName="DossierHeaderID"/>
+        </preConditions>
+		<comment>LEGI-11393</comment>
+		<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX [DossierDoc_DossierId_DossierHeaderID] ON [dbo].[DossierDoc] ([DossierId] ASC, [DossierHeaderID] ASC)
+			]]>
+		</sql>
+		<rollback/>
+    </changeSet>
+	<changeSet id="create-index-HomepageDossier_UserId_IsPinned_ModifiedDate_IsDeleted" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="HomepageDossier_UserId_IsPinned_ModifiedDate_IsDeleted" tableName="HomepageDossier"/></not>
+			<columnExists tableName="HomepageDossier" columnName="UserId"/>
+			<columnExists tableName="HomepageDossier" columnName="IsPinned"/>
+			<columnExists tableName="HomepageDossier" columnName="ModifiedDate"/>
+			<columnExists tableName="HomepageDossier" columnName="IsDeleted"/>
+        </preConditions>
+		<comment>LEGI-11393</comment>
+		<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX [HomepageDossier_UserId_IsPinned_ModifiedDate_IsDeleted] ON [dbo].[HomepageDossier] ([UserId] ASC, [IsPinned] ASC, [ModifiedDate] ASC, [IsDeleted] ASC)
+			]]>
+		</sql>
+		<rollback/>
+    </changeSet>
+	<changeSet id="create-index-DossierNote_DossierDocID_Uuid_Status" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="DossierNote_DossierDocID_Uuid_Status" tableName="DossierNote"/></not>
+			<columnExists tableName="DossierNote" columnName="DossierDocID"/>
+			<columnExists tableName="DossierNote" columnName="Uuid"/>
+			<columnExists tableName="DossierNote" columnName="Status"/>
+        </preConditions>
+		<comment>LEGI-11393</comment>
+		<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX [DossierNote_DossierDocID_Uuid_Status] ON [dbo].[DossierNote] ([DossierDocID] ASC) INCLUDE ([Uuid], [Status])
+			]]>
+		</sql>
+		<rollback/>
+    </changeSet>
+	<changeSet id="create-index-HomepageWidgetPosition_UserId" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="HomepageWidgetPosition_UserId" tableName="HomepageWidgetPosition"/></not>
+			<columnExists tableName="HomepageWidgetPosition" columnName="UserId"/>
+        </preConditions>
+		<comment>LEGI-11393</comment>
+		<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX [HomepageWidgetPosition_UserId] ON [dbo].[HomepageWidgetPosition] ([UserId] ASC)
+			]]>
+		</sql>
+		<rollback/>
+    </changeSet>
+	<changeSet id="create-index-SourceAccessRightsChange_CompanyId_RunId" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="SourceAccessRightsChange_CompanyId_RunId" tableName="SourceAccessRightsChange"/></not>
+			<columnExists tableName="SourceAccessRightsChange" columnName="CompanyId"/>
+			<columnExists tableName="SourceAccessRightsChange" columnName="RunId"/>
+        </preConditions>
+		<comment>LEGI-11393</comment>
+		<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX [SourceAccessRightsChange_CompanyId_RunId] ON [dbo].[SourceAccessRightsChange] ([CompanyId] ASC) INCLUDE ([RunId])
+			]]>
+		</sql>
+		<rollback/>
+    </changeSet>
+	<changeSet id="create-index-PreSelectionProfiles_UserID_MarkDeleted" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="PreSelectionProfiles_UserID_MarkDeleted" tableName="PreSelectionProfiles"/></not>
+			<columnExists tableName="PreSelectionProfiles" columnName="UserID"/>
+			<columnExists tableName="PreSelectionProfiles" columnName="MarkDeleted"/>
+        </preConditions>
+		<comment>LEGI-11393</comment>
+		<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX [PreSelectionProfiles_UserID_MarkDeleted] ON [dbo].[PreSelectionProfiles] ([UserID] ASC, [MarkDeleted] ASC)
+			]]>
+		</sql>
+		<rollback/>
+    </changeSet>
+	<changeSet id="create-index-AppUser_MarkDeleted_IsFree_CompID" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="AppUser_MarkDeleted_IsFree_CompID" tableName="AppUser"/></not>
+			<columnExists tableName="AppUser" columnName="IsFree"/>
+			<columnExists tableName="AppUser" columnName="MarkDeleted"/>
+			<columnExists tableName="AppUser" columnName="CompID"/>
+        </preConditions>
+		<comment>LEGI-11393</comment>
+		<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX AppUser_MarkDeleted_IsFree_CompID ON [dbo].[AppUser] ([MarkDeleted] ASC,[IsFree] ASC) INCLUDE ([CompID])
+			]]>
+		</sql>
+		<rollback/>
+    </changeSet>
+	<changeSet id="create-index-BookReadingLock_UserId_SourceId" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="BookReadingLock_UserId_SourceId" tableName="BookReadingLock"/></not>
+			<columnExists tableName="BookReadingLock" columnName="UserId"/>
+			<columnExists tableName="BookReadingLock" columnName="SourceId"/>
+			<columnExists tableName="BookReadingLock" columnName="LastVisitedDate"/>
+        </preConditions>
+		<comment>LEGI-11393</comment>
+		<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX [BookReadingLock_UserId_SourceId] ON [dbo].[BookReadingLock] ([UserId] ASC, [SourceId] ASC) INCLUDE([LastVisitedDate])
+			]]>
+		</sql>
+		<rollback/>
+    </changeSet>
+	<changeSet id="create-index-AwarenessSent_ViewId" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="AwarenessSent_ViewId" tableName="AwarenessSent"/></not>
+			<columnExists tableName="AwarenessSent" columnName="ViewId"/>
+        </preConditions>
+		<comment>LEGI-11393</comment>
+		<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX [AwarenessSent_ViewId] ON [dbo].[AwarenessSent] ([ViewId])
+			]]>
+		</sql>
+		<rollback/>
+    </changeSet>
+	<changeSet id="update-column-ToRecipients-table-BatchJob" author="deval.dholariya" context="frontend">
+        <comment>LEGI-11382</comment>
+        <update tableName="BatchJob">
+			<column name="ToRecipients" value= "info@legalintelligence.com" />        
+            <where>JobCode= 'PUBLISHER_CONTRACT_SERVICE'</where>
+        </update>
+        <rollback/>
+	</changeSet>
+	<changeSet id="update-column-ToRecipients-BatchJob" author="amit.gupta" context="frontend">
+        <comment>LEGI-11380</comment>
+        <update tableName="BatchJob">
+			<column name="ToRecipients" value= "info@legalintelligence.com" /> 
+			<column name="CcRecipients" value= "Sjoerd.Smit@legalintelligence.com;Sjaak.Glasbergen@wolterskluwer.com" />			
+            <where>JobCode= 'LIBRARY_BOOK_MISMATCH_DATA_PROVIDER_SERVICE'</where>
+        </update>
+        <rollback/>
+	</changeSet>
+	<changeSet id="update-column-ToRecipients-BatchJob-1" author="amit.gupta" context="frontend">
+        <comment>LEGI-11379</comment>
+        <update tableName="BatchJob">
+			<column name="ToRecipients" value= "info@legalintelligence.com" />        
+            <where>JobCode= 'KLUWER_ACCESS_RIGHTS_DEVIATION_REPORT_SERVICE'</where>
+        </update>
+        <rollback/>
+	</changeSet>
+	<changeSet id="update-ToRecipients-PilotUserMailingService-table-BatchJob" author="pankti.dave" context="frontend">
+        <comment>LEGI-11381</comment>
+        <update tableName="BatchJob">
+			<column name="ToRecipients" value= "info@legalintelligence.com" />
+            <where>JobCode= 'PILOT_USER_MAILING_SERVICE'</where>
+        </update>
+        <rollback/>
+	</changeSet>
+	<changeSet id="update-column-ToRecipients-BatchJob-SDU_PUBLICATION_TITLES_INFORMATION_REPORT_SERVICE" author="heta.sheth" context="frontend">
+        <comment>LEGI-11383</comment>
+        <update tableName="BatchJob">
+			<column name="ToRecipients" value= "contentservices@sdu.nl" /> 
+			<column name="CcRecipients" value= "info@legalintelligence.com" />			
+            <where>JobCode= 'SDU_PUBLICATION_TITLES_INFORMATION_REPORT_SERVICE'</where>
+			</update>
+        <rollback/>
+	</changeSet>	
+	<changeSet id="update-ToRecipients-ApplyBookContractService-table-BatchJob" author="pankti.dave" context="frontend">
+        <comment>LEGI-11375</comment>
+        <update tableName="BatchJob">
+			<column name="ToRecipients" value= "info@legalintelligence.com" />
+            <where>JobCode= 'BOOK_CONTRACT'</where>
+        </update>
+        <rollback/>
+	</changeSet>
+	<changeSet id="update-column-ToRecipients-BatchJob-GDPR_DATA_CLEANUP_SERVICE" author="heta.sheth" context="frontend">
+        <comment>LEGI-11378</comment>
+        <update tableName="BatchJob">
+			<column name="ToRecipients" value= "info@legalintelligence.com" /> 					
+            <where>JobCode= 'GDPR_DATA_CLEANUP_SERVICE'</where>
+			</update>
+        <rollback/>
+	</changeSet>
+</databaseChangeLog>

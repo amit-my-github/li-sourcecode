@@ -1,0 +1,111 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.SaveDocumentInDossierViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("", "", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+    @Html.LightBoxHeader(TextResources.SaveDocumentInFileHeader, "popup-icon-add-doc-in-dossier")
+    <div id="divSelection">
+        <div class="popup-data">
+            <div id="actionMessages">
+                @{
+                    if (Model.FrontEndActionMessageViewModel != null)
+                    {
+                                    @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+                    }
+                }
+                @Html.ValidationSummary(false, string.Empty)
+                @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+                @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+            </div>
+
+            <div class="popup-form" id="main-selection">
+                @if (Model.DossierDocuments != null && Model.DossierDocuments.Count == 1)
+                {
+                  if (Model.DossierDocuments[0].DocumentType != DossierDocumentType.Note && Model.DossierDocuments[0].DocumentType != DossierDocumentType.Source)
+                  {
+                    <div id="display-note">
+                      <div class="popup-form-row">
+                        @Html.CustomTextBoxFor(model => model.NoteTitle, new {@class = "textbox textbox-width-large", placeholder = Html.DisplayNameFor(x => x.NoteTitle)})
+                        <div class="clear"></div>
+                      </div>
+                      <div  class="popup-form-row">
+                        @Html.CustomTextAreaFor(model => model.NoteText, new {@class = "textareabox", placeholder = Html.DisplayNameFor(x => x.NoteText)})
+                        <div class="clear"></div>
+                      </div>
+                    </div>
+                    <div class="popup-form-row">
+                      <a id="display-note-text" class="slide-toggle c-primary c-primary-link" href="javascript:showAddNoteText();">@TextResources.SaveDocumentInDossierCheckBoxAddNote </a> 
+                      <div class="clear"></div>
+                    </div>
+                  }
+                }
+              @if ((Model.DossierDocuments != null && Model.DossierDocuments.Count > 0 ) || Model.IsShareViaLink || Model.IsCallFromLibraryViewer)
+              {
+                  if(Model.ExistingDossiersSummary.HasBookshelf && string.Equals(Model.DossierType, DossierType.Collection, StringComparison.OrdinalIgnoreCase)) 
+                  {
+                      <div class="popup-form-row">
+                          <a class="red-link-bold c-primary" id="linkExisting" href="javascript:openExistingFileBox(dossierType.Collection);">@DossierResourceManager.GetDossierCollectionDisplayTextForExistingFile(DossierType.Collection) </a>
+                          <div class="clear"></div>
+                      </div>
+                  }
+                  if(Model.ExistingDossiersSummary.HasDossier && !string.Equals(Model.DossierType, DossierType.Collection, StringComparison.OrdinalIgnoreCase))
+                  {
+                      <div class="popup-form-row">
+                          <a class="red-link-bold c-primary" id="linkExisting" href="javascript:openExistingFileBox('');">@DossierResourceManager.GetDossierCollectionDisplayTextForExistingFile(DossierType.Dossier) </a>
+                          <div class="clear"></div>
+                      </div>
+                  }
+              }
+                
+              @if (!string.IsNullOrWhiteSpace(Model.DossierType) && string.Equals(Model.DossierType, DossierType.Collection, StringComparison.OrdinalIgnoreCase))
+              {
+                  if(Model.ExistingDossiersSummary.HasDossier )
+                  {
+                      <div class="popup-form-row">
+                          <a class="red-link-bold c-primary" id="linkExistingDossier" href="javascript:openExistingFileBox('');">@DossierResourceManager.GetDossierCollectionDisplayTextForExistingFile(DossierType.Dossier) </a>
+                          <div class="clear"></div>
+                      </div>
+                  }
+
+                <div class="popup-form-row">
+                  <a class="red-link-bold c-primary" id="linkNew" href="javascript:openNewBox(dossierType.Collection);">@DossierResourceManager.GetDossierCollectionDisplayTextForNewFile(DossierType.Collection) </a>
+                  <div class="clear"></div>
+                </div>
+
+                <div class="popup-form-row">
+                  <a class="red-link-bold c-primary" id="linkNewDossier" href="javascript:openNewBox('');">@DossierResourceManager.GetDossierCollectionDisplayTextForNewFile(DossierType.Dossier) </a>
+                  <div class="clear"></div>
+                </div>
+              }
+              else
+              {
+               <div class="popup-form-row">
+                  <a class="red-link-bold c-primary" id="create-dossier" href="javascript:openNewBox('')">@TextResources.NewDossier</a>
+                  <div class="clear"></div>
+                </div>
+              }
+            </div>
+        </div>
+        <div class="clear"></div>
+    </div>
+    <div id="divSaveDocument"></div>
+}
+<script type="text/javascript">
+  var saveDocumentUrl = '@Url.Action("SaveDocument", "Dossiers")';
+  var getExistingDossiersUrl = '@Url.Action("GetExistingDossiers", "Dossiers")';
+  var saveDocumentInNewFileUrl = '@Url.Action("CreateNewDossier", "Dossiers")';
+  $(document).ready(function () {
+    $("#display-note").hide();
+  });
+
+  $("#NoteTitle").on('keydown', function (e) {
+    if (e.which == 13) {
+      e.preventDefault();
+    }
+  });
+</script>

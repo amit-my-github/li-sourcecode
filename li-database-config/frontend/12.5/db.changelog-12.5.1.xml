@@ -1,0 +1,58 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.5">
+        <tagDatabase tag="pre-frontend-release-12.5.1"/>
+    </changeSet>
+	<changeSet id="insert-feature-Source-and-Catalog-Alert" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE code='SOURCE_AND_CATALOG_ALERT'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10194</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="SOURCE_AND_CATALOG_ALERT"/>
+			<column name="Name" value="Source and catalog alert"/>
+			<column name="Remarks" value="Feature is used to enable/disable Alert feature for Sources and Catalogs on Source list page"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+                <where>Code='SOURCE_AND_CATALOG_ALERT'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="add-column-TriggeredFrom-NpsFeedbackCampaignLog" author="kiranjeet.damana" context="frontend">
+	<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="NpsFeedbackCampaignLog" columnName="TriggeredFrom" />
+			</not>
+        </preConditions>
+		<comment>LEGI-10148</comment>
+        <addColumn tableName="NpsFeedbackCampaignLog">
+            <column name="TriggeredFrom" type="varchar(13)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="NpsFeedbackCampaignLog" columnName="TriggeredFrom"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="update-column-TriggeredFrom-NpsFeedbackCampaignLog" author="kiranjeet.damana" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<columnExists tableName="NpsFeedbackCampaignLog" columnName="TriggeredFrom"/>						
+		</preConditions>
+		<comment>LEGI-10148</comment>
+        <addNotNullConstraint 
+            columnDataType="varchar(13)"
+            columnName="TriggeredFrom"
+            defaultNullValue="SEARCH_RESULT"
+            tableName="NpsFeedbackCampaignLog" />
+    </changeSet>
+</databaseChangeLog>
+	
+

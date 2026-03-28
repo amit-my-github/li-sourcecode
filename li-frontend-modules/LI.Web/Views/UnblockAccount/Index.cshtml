@@ -1,0 +1,64 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.Resources
+@using LI.Web.ViewModel.PublicPage
+@model LI.Web.ViewModel.GeneratePasswordViewModel
+@{
+  Layout = LayoutPath.LayoutWithoutLogOn;
+}
+@section head
+{
+}
+<div class="inner-container message-container box-sizing">
+  <div class="container box-sizing">
+    <div class="main-block">
+      <div class="header-block">
+        <header class="section-header">
+          @Html.Partial(PartialViewPath.Breadcrumb, TextResources.UnblockAccountBreadcrumb)
+        </header>
+      </div>
+      @if (Model.IsViewGeneratePasswordButton)
+      {
+        <div class="text-container">
+          @Html.Raw(ViewData[GeneralViewDataKeyName.UnblockAccountContent])
+          <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+      }
+      <div class="form-section box-sizing">
+        <div class="item-left box-sizing">
+          <div class="form-wrapper">
+            @using (Html.BeginForm())
+            {
+              @Html.AntiForgeryToken()
+              if (Model.PublicActionMessage != null)
+              {
+                @Html.Partial(PartialViewPath.ActionMessage, Model.PublicActionMessage)
+              }
+              <div class="new-login-box-validation">@Html.ValidationSummary(false, string.Empty)</div>
+              <div class="form-content">
+                <div>
+                  @if (Model.IsViewGeneratePasswordButton)
+                  {
+                    <h2 class="custom-msg-h2">@TextResources.GeneratePasswordSubmitBreadcrumb.Replace(CommonConstants.Email, Model.Email)</h2>
+                    <br />
+                    <div id="submitbtn">
+                      <button id="generate-password" class="btn btn-red w-100 box-sizing prevent_doubleclick" type="submit" value="@TextResources.UnblockAccountBreadcrumb">@TextResources.UnblockAccountBreadcrumb</button>
+                      <div class="clear"></div>
+                    </div>
+                    <br />
+                  }
+                  else
+                  {
+                    @Html.Partial(PartialViewPath.GroupButton, new GroupButtonViewModel() { ButtonText = TextResources.ToLogOn, CallToActionUrl = Url.Content("~/") })
+                  }
+                  <div class="clear"></div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="clear"></div>

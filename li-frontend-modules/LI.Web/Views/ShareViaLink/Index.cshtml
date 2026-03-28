@@ -1,0 +1,39 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@model LI.Web.ViewModel.ShareViaLinkViewModel
+@{
+    Layout = LayoutPath.LayoutAfterLogOn;
+}
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.SaveDocumentInDossierBundle)
+
+  <script type="text/javascript">
+    var dossierSelectionLightbox = '@Url.Action("SaveDocumentInDossier", "Dossiers")';
+    var dossierUrl = '@Url.Action("Index", "Dossiers")';
+    var newDossierUrl = '@Url.Action("CreateNewDossierPost", "Dossiers")';
+    var dossierTypeDossier = '@DossierType.Dossier';
+    var dossierTypeCollection = '@DossierType.Collection';
+    shareTitle = "@Html.Raw(HttpUtility.JavaScriptStringEncode(Model.Title))";
+    shareDescription = "@Html.Raw(HttpUtility.JavaScriptStringEncode(Model.Description))";
+    shareURL = "@Html.Raw(HttpUtility.JavaScriptStringEncode(Model.Url))";
+    $(document).ready(function () {
+      if (shareTitle != null && shareTitle != "" && shareTitle != "null") {
+        openSelectDossierLightBox();
+      }
+    });
+  </script>
+}
+@Html.CustomAntiForgeryToken()
+<div id="actionMessages">
+  @{
+      if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+      {
+         @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+      }
+  }
+</div>

@@ -1,0 +1,94 @@
+﻿Imports Microsoft.VisualBasic
+Imports System.Net
+Imports System.IO
+Imports System.Security.Cryptography
+Imports System.Xml
+
+Public Class BBServiceProxy
+
+    ''' <summary>
+    ''' Gets the ticket - LI Wrapped method, which ultimately calls [Berkeley Bridge] Soap web service.
+    ''' </summary>
+    ''' <param name="userName">The username.</param>
+    ''' <param name="password">The password.</param>
+    ''' <param name="modelName">Name of the model.</param><returns>
+    ''' Ticket number
+    ''' </returns>
+    Public Function GetTicket(ByVal userName As String, ByVal password As String, ByVal modelName As String) As String
+        Dim req As HttpWebRequest
+        Dim resp As HttpWebResponse = Nothing
+        Dim resStream As Stream = Nothing
+        Dim sr As StreamReader = Nothing
+        Dim requestURL As String = "https://bridge-to-knowledge.nl/li-soap-test/BBModel"
+        Dim soapData As String = "<?xml version=""1.0"" encoding=""UTF-8""?><soapenv:Envelope xmlns:bb=""http://www.berkeleybridge.nl/SOAP/BBmodel/BBmodel.wsdl"" xmlns:soapenv=""http://schemas.xmlsoap.org/soap/envelope/""><soapenv:Header/><soapenv:Body><bb:applymodel><bb:modelname><![CDATA[" & modelName & "]]></bb:modelname><bb:username><![CDATA[" & userName & "]]></bb:username><bb:password><![CDATA[" & password & "]]></bb:password><bb:sessionid/><bb:guid/><bb:session-name/><bb:version/><bb:data-in><bb:session-data-in/><bb:structured-data-in></bb:structured-data-in></bb:data-in></bb:applymodel></soapenv:Body></soapenv:Envelope>"
+        Try
+            Dim responseString As String = ""
+            req = CType(WebRequest.Create(New System.Uri(requestURL)), HttpWebRequest)
+            ServicePointManager.ServerCertificateValidationCallback = New System.Net.Security.RemoteCertificateValidationCallback(AddressOf RemoteCertificateValidationCB)
+            System.Net.ServicePointManager.Expect100Continue = False
+            req.Method = "POST"
+            req.Headers.Add("SOAPAction", "http://tempuri.org/apply")
+            Dim postBytes() As Byte = System.Text.Encoding.UTF8.GetBytes(soapData)
+            req.ContentType = "text/xml; charset=""UTF-8"""
+            req.ContentLength = postBytes.Length
+            Dim dataStream As Stream
+            dataStream = req.GetRequestStream()
+            If (Not IsNothing(dataStream)) Then
+                dataStream.Write(postBytes, 0, postBytes.Length)
+                dataStream.Close()
+            End If
+            resp = CType(req.GetResponse(), HttpWebResponse)
+            resStream = resp.GetResponseStream()
+            sr = New StreamReader(resStream)
+            responseString = sr.ReadToEnd()
+            If Not String.IsNullOrWhiteSpace(responseString) Then
+                Dim namespaceSoapEnv As String = "http://schemas.xmlsoap.org/soap/envelope/"
+                Dim namespaceBB As String = "http://www.berkeleybridge.nl/SOAP/BBmodel/BBmodel.wsdl"
+                Dim xDoc As New XmlDocument()
+                xDoc.LoadXml(responseString)
+                Dim nsmgr As XmlNamespaceManager = New XmlNamespaceManager(xDoc.NameTable)
+                nsmgr.AddNamespace("SOAP-ENV", "http://schemas.xmlsoap.org/soap/envelope/")
+                nsmgr.AddNamespace("bb", "http://www.berkeleybridge.nl/SOAP/BBmodel/BBmodel.wsdl")
+                Return xDoc.SelectSingleNode("SOAP-ENV:Envelope/SOAP-ENV:Body/bb:applymodelresponse/bb:guid", nsmgr).InnerText
+            End If
+            Return ""
+        Catch exception As WebException
+            Dim response As WebResponse = exception.Response
+            Dim responseText As String = ""
+            If Not IsNothing(response) Then
+                Using reader As New StreamReader(response.GetResponseStream())
+                    responseText = reader.ReadToEnd()
+                End Using
+                response.Close()
+            End If
+            If Not String.IsNullOrWhiteSpace(responseText) Then
+                Throw New System.Exception(responseText)
+            Else
+                Throw
+            End If
+        Catch ex As System.Exception
+            Throw
+        Finally
+            If Not IsNothing(sr) Then
+                sr.Close()
+                sr.Dispose()
+            End If
+            If Not IsNothing(resStream) Then resStream.Close()
+            If Not IsNothing(resp) Then resp.Close()
+        End Try
+    End Function
+
+    ''' <summary>
+    ''' Certificate validation CB for http request
+    ''' </summary>
+    ''' <param name="sender">The sender.</param>
+    ''' <param name="certificate">The certificate.</param>
+    ''' <param name="chain">The chain.</param>
+    ''' <param name="sslPolicyErrors">The SSL policy errors.</param><returns>
+    ''' Boolean
+    ''' </returns>
+    Private Shared Function RemoteCertificateValidationCB(ByVal sender As Object, ByVal certificate As X509Certificates.X509Certificate, ByVal chain As X509Certificates.X509Chain, ByVal sslPolicyErrors As System.Net.Security.SslPolicyErrors) As Boolean
+        Return True
+    End Function
+
+End Class

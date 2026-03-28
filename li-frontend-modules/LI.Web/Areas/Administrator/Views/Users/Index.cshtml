@@ -1,0 +1,467 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Areas.Administrator.ViewModel
+@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.General
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+
+@model CompanyDataWithUserCountsViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+<script type="text/javascript">
+  $(document).ready(function () {
+    $("#top-navigation .users").parent().addClass("active");
+    if ('@Model.IsCompanyAdmin' == 'True') {
+        $(".page-navigation #submenu-overview").parent().addClass("active bg-primary-active");
+    }
+    else {
+        $(".page-navigation #submenu-users").parent().addClass("active bg-primary-active");
+    }
+    $("#show-all-users").hide();
+  });
+  var CKEDITOR_BASEPATH = "@Url.Content("~/Content/ckeditor/")";
+  var companyId = "@Model.CompanyId";
+  var filterOptions = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.FilterOptions));
+  var getRecentlyViewUserListUrl = "@Url.Action("GetRecentlyViewedCompanies", "Companies")";
+  var activateUsersUrl = "@Url.Action("ActivateUsers", "Users")";
+  var groupEmailUsersUrl = "@Url.Action("GetGroupEmails", "Users")";
+  var unblockUsersUrl = "@Url.Action("UnblockUsers", "Users")";
+  var createPasswordUrl = "@Url.Action("CreatePassword", "Users")";
+  var moveUsersUrl = "@Url.Action("MoveUsers", "Users")";
+  var removeUsersUrl = "@Url.Action("RemoveUsers", "Users")";
+  var urlPath = '@Url.Action("GetUsers", "Users")';
+  var deleteUserGuidUrl = '@Url.Action("LoadDeleteUserGuid","Users")';
+  var selectedFilter = "@UserListOptions.UserName";
+  var selectedAction = "@SelectedUsersActionOptions.Activate";
+  var noUserFound = '@TextResources.UserListNoUserFound';
+  var userListUrl = "@Url.Action("Index", "Users")";
+  var AddUserUrl = "@Url.Action("Create", "Users")";
+  var userNotLoggedinStatus = "@UserActiveStatusCode.NotLoggedIn";
+  var userActiveStatus = "@UserActiveStatusCode.Active";
+  var userActiveRegularStatus = "@UserActiveStatusCode.ActiveRegular";
+  var userActiveSsoOfficeStatus = "@UserActiveStatusCode.ActiveSsoOffice";
+  var userActiveSsoOutsideStatus = "@UserActiveStatusCode.ActiveSsoOutside";
+  var newUserStatusCode = "@UserStatusCode.New";
+  var blockedUserStatusCode = "@UserStatusCode.Blocked";
+  var validUserStatusCode = "@UserStatusCode.Valid";
+  var releasedUserStatusCode = "@UserStatusCode.Released";
+  var notYetActiveUserStatusCode = "@UserStatusCode.NotYetActive";
+  var deactivatedUserStatusCode = "@UserStatusCode.Deactivated";
+  var unconfirmedUserStatusCode = "@UserStatusCode.Unconfirmed";
+  var expiredUserOption = "@UserListOptions.Expired";
+  var blockedUserOption = "@UserListOptions.Blocked";
+  var notActivatedUserOption = "@UserListOptions.NotActivated";
+  var department = '@UserListOptions.Department';
+  var functionArea = '@UserListOptions.Function';
+  var noUsersSelected = '@TextResources.UserListNoUserSelected';
+  var singleUsersSelected = '@TextResources.UserListSingleUserSelected';
+  var multipleUsersSelected = '@TextResources.UserListMultipleUserSelected';
+  var deactivatedUserStatus = '@Html.Raw(TextResources.Deactivated)';
+  var deletedUserStatus = '@Html.Raw(TextResources.UserListDeletedCustomer)';
+  var companyId = '@Model.CompanyId';
+  var isCompanyAdmin = '@Model.IsCompanyAdmin' == 'True';
+  var usersFoundMessage = '@Html.Raw(TextResources.UserListUsersFound)';
+  var defaultSearch = '@UserListOptions.UserName';
+  noDepartmentAndFunction = '@TextResources.None';
+  var ImportUsersUrl = "@Url.Action("Import", "Users")";
+  var emailUsersUrl = "@Url.Action("LoadEmailToUsersLightBox", "Users")";
+</script>
+@Styles.Render(CssBundleConfig.Select2Bundle)
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.UserListViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.HistoryBundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+  @Scripts.Render(ScriptBundleConfig.UserListBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+  @Scripts.Render(ScriptBundleConfig.Select2Bundle)
+  @Scripts.Render(ScriptBundleConfig.CkEditorBundle)
+  @Scripts.Render(ScriptBundleConfig.CkEditorAdapterBundle)
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Users</span></li>
+        @{
+          if (Model.IsCompanyAdmin)
+          {
+            <li class="c-primary"><span>@TextResources.Overview</span></li>
+          }
+          else
+          {
+            <li class="c-primary"><span>@TextResources.Overview</span></li>
+          }
+        }
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+     @Html.Partial(PartialViewPath.AdministratorUserSubmenu, new UserSubmenuViewModel { CompanyId = Model.CompanyId, UserId = null, ShowImport = Model.AllowUserImport })
+    </div>
+    <div class="result-bar">
+      <div class="mso-area user-list-actions" id="mso-area" style="display: none;">
+        <div class="mso-header">
+          <div class="mso-title">
+            <p id="checked-users-message">@TextResources.UserListNoUserSelected</p>
+            <br />@TextResources.SearchResultOptionHelpText
+          </div>
+          <a class="popup-close" href="javascript:void(0)" onclick="checkAllHandler()">close</a>
+        </div>
+        <div class="mso-multi-selection">
+          <a href="javascript:void(0)" onclick="javascript: $('#chk-all').click();" id="chk-all-actions" class="select-text"><span class="select-partial"></span>@TextResources.CheckBoxSelectAll</a>
+        </div>
+        <div class="mso-icon">
+          <a href="javascript:void(0)" id="activate-selected-users" class="activate-users-disable" title="@TextResources.Activate">Activate</a>
+          <a href="javascript:void(0)" id="group-email-selected-users" class="group-email-users-disable" title="@TextResources.UserListGroupEmailSelectedUsers">Group Email</a>
+          <a href="javascript:void(0)" id="unblock-selected-users" class="unblock-users-disable" title="@TextResources.Unblock">Unblock</a>
+          @{
+            if (Model.AllowMoveOperation)
+            {
+              <a href="javascript:void(0)" id="move-selected-users" class="move-users-disable" title="@TextResources.UserListMoveSelectedUsers">Move</a>
+            }
+          }
+          <a href="javascript:void(0)" id="remove-selected-users" class="remove-users-disable" title="@TextResources.Delete">Remove</a>
+          <a href="javascript:void(0)" id="create-password-for-selected-users" class="create-password-for-users-disable" title="@TextResources.UserListCreatePasswordSelectedUsers">Create Password</a>
+          @{
+            if (Model.AllowMoveOperation)
+            {
+              <a href="javascript:void(0)" id="delete-userguid-for-selected-users" class="delete-userguid" title="@TextResources.AdminUserListDeleteUserGuidHeader"></a>
+            }
+          }
+        </div>
+      </div>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+<section class="main-container" id="page-content">
+<div class="preview-right company-list-block" id="user-result-list">
+<div class="admin-wrapper" id="user-list-block">
+<div class="admin-container">
+<div class="user-left-small-block">
+  <div class="user-left-mob-display">
+    <a href="#"><span>Mobile Display</span></a>
+  </div>
+  <div class="black-fly"></div>
+  <div class="data-content">
+    <div>
+      <a href="#" class="mobile-close-btn">close</a>
+              <!-- Block-1 -->
+              <div class="data-block">
+                <div class="data-block-title">@TextResources.Users</div>
+                <ul>
+                  <li>
+                    <span class="label">@TextResources.UserListMaximumUsersCount</span>
+                    <span class="value">@CultureManager.FormatNumber(Model.MaxUsers) </span>
+                  </li>
+                  <li>
+                    <span class="label">@TextResources.UserListActiveUsersCount</span>
+                    <span class="value">@CultureManager.FormatNumber(Model.ActiveUsers)</span>
+                  </li>
+                  <li>
+                    <span class="label">@TextResources.UserListAdministratorsCount</span>
+                    <span class="value">@CultureManager.FormatNumber(Model.CompanyAdministrators)</span>
+                  </li>
+                </ul>
+              </div>
+              <!--Block-2 -->
+              <div class="data-block red-block c-primary">
+                <ul>
+                  <li>
+                    <span class="label"><a class="c-primary-imp" href="javascript: void(0);" onclick="selectFilter('@UserListOptions.LoggedIn')">@TextResources.LoggedIn</a></span>
+                    <span class="value c-primary-imp">@CultureManager.FormatNumber(Model.LoggedinUsers)</span>
+                  </li>
+                </ul>
+              </div>
+              <!--Block-3 -->
+              <div class="data-block red-block c-primary">
+                <ul>
+                  <li>
+                    <span class="label"><a class="c-primary-imp" href="javascript: void(0);" onclick="selectFilter('@UserListOptions.Unconfirmed')">@TextResources.Unconfirmed</a></span>
+                    <span class="value c-primary-imp">@CultureManager.FormatNumber(Model.UnconfirmedUsers)</span>
+                  </li>
+                  <li>
+                    <span class="label"><a class="c-primary-imp" href="javascript: void(0);" onclick="selectFilter('@UserListOptions.Released')">@TextResources.UserListFilterByNotUsedYet</a></span>
+                    <span class="value c-primary-imp">@CultureManager.FormatNumber(Model.ApplicationNotYetUsed)</span>
+                  </li>
+                  <li>
+                    <span class="label"><a class="c-primary-imp" href="javascript: void(0);" onclick="selectFilter('@UserListOptions.Blocked')">@TextResources.Blocked</a></span>
+                    <span class="value c-primary-imp">@CultureManager.FormatNumber(Model.BlockedUsers)</span>
+                  </li>
+                  <li>
+                    <span class="label"><a class="c-primary-imp" href="javascript: void(0);" onclick="selectFilter('@UserListOptions.Expired')">@TextResources.Expired</a></span>
+                    <span class="value c-primary-imp">@CultureManager.FormatNumber(Model.ExpiredUsers)</span>
+                  </li>
+                  <li>
+                    <span class="label"><a class="c-primary-imp" href="javascript: void(0);" onclick="selectFilter('@UserListOptions.NotActivated')" data-bdd="not-yet-active">@TextResources.NotYetActive</a></span>
+                    <span class="value c-primary-imp" data-bdd="not-active-users-value">@CultureManager.FormatNumber(Model.NotActiveUsers)</span>
+                  </li>
+                  <li>
+                    <span class="label"><a class="c-primary-imp" href="javascript: void(0);" onclick="selectFilter('@UserListOptions.LastUsedMoreThan30Days')">@TextResources.UserListFilterByLastUsedMoreThan30Days</a></span>
+                    <span class="value c-primary-imp">@CultureManager.FormatNumber(Model.ApplicationNotUsedForLongTime)</span>
+                  </li>
+                  <li>
+                    <span class="label"><a class="c-primary-imp" href="javascript: void(0);" onclick="selectFilter('@UserListOptions.Deactivated')">@TextResources.Deactivated</a></span>
+                    <span class="value c-primary-imp">@CultureManager.FormatNumber(Model.DeactivatedUsers)</span>
+                  </li>
+                  <li>
+                    <span class="label"><a class="c-primary-imp" href="javascript: void(0);" onclick="selectFilter('@UserListOptions.DeletedCustomers')">@TextResources.UserListDeletedCustomer</a></span>
+                    <span class="value c-primary-imp">@CultureManager.FormatNumber(Model.DeletedUsers)</span>
+                  </li>
+                </ul>
+              </div>
+              @if (string.Equals(Model.CompanyType, CompanyType.University, StringComparison.OrdinalIgnoreCase))
+              {
+                <!--Block-4 -->
+                <div class="data-block red-block c-primary">
+                  <ul>
+                    <li>
+                      <span class="label"><a class="c-primary-imp" href="javascript: void(0);" onclick="selectFilter('@UserListOptions.UniversityStudents')">@TextResources.UserEducationAffiliationTypeStudents</a></span>
+                      <span class="value c-primary-imp">@CultureManager.FormatNumber(Model.UniversityStudents)</span>
+                    </li>
+                    <li>
+                      <span class="label"><a class="c-primary-imp" href="javascript: void(0);" onclick="selectFilter('@UserListOptions.UniversityEmployees')">@TextResources.UserEducationAffiliationTypeEmployees</a></span>
+                      <span class="value c-primary-imp">@CultureManager.FormatNumber(Model.UniversityEmployees)</span>
+                    </li>
+                    <li>
+                      <span class="label"><a class="c-primary-imp" href="javascript: void(0);" onclick="selectFilter('@UserListOptions.UniversityTeachers')">@TextResources.UserEducationAffiliationTypeTeachers</a></span>
+                      <span class="value c-primary-imp">@CultureManager.FormatNumber(Model.UniversityTeachers)</span>
+                    </li>
+                  </ul>
+                </div>
+              }
+    </div>
+          </div>
+        </div>
+        <div class="user-list-right-large-block">
+          @Html.ValidationSummary(null, new { @class = "validation-summary-valid validation-summary-errors-administrator" })
+          <div class="client-details-block">
+            <div class="search-client-block">
+              <div id="div-company-name" class="data-block-title">
+                <span class="red-label c-primary-imp">@Model.CompanyName</span>
+              </div>
+               <br/>
+              <!--search text box -->
+              <div class="search-block">
+                <div class="search-upper">
+                  <label>
+                    @TextResources.UserListSearchUser
+                  </label>
+                  <input type="text" class="searchinbox" id="user-search" onkeypress="javscript:searchTextUserListKeyPress(event);" />
+                  <button type="button" class="admin-search-button" onclick="resetGroupingFilters(); userListVM.userListWithOption();"><span class="ic-search admin-search-button-icon"></span></button>
+                  <div class="search-info">
+                    @TextResources.UserListSearchUserNote
+                  </div>
+                  <div class="clear"></div>
+                </div> 
+              </div>
+            </div>
+            <div class="add-client-block">
+                @{
+                  if (Model.AllowUserCreation)
+                  {
+                    <span>@Html.ActionLink(TextResources.UserListButtonAddUser, "", "", null, new { @class = "redBtn add-link bg-secondary c-secondary", href = "javascript:void(0);", onclick = "return addUserButton();" })</span>
+                  }
+                  else
+                  {
+                    <span>@Html.ActionLink(TextResources.UserListButtonAddUser, "", "", null, new { @class = "graybutton add-link bg-secondary c-secondary", href = "javascript:void(0);" })</span>
+                  }
+                }
+                @{
+                    if (Model.AllowUserImport)
+                    {
+                        if (Model.AllowUserCreation)
+                        {
+                            <span>@Html.ActionLink(TextResources.UserListButtonImportUsers, "", "", null, new { @class = "redBtn add-link bg-secondary c-secondary", href = "javascript:void(0);", onclick = "return importUsersButton();" })</span>
+                        }
+                        else
+                        {
+                            <span>@Html.ActionLink(TextResources.UserListButtonImportUsers, null, null, null, new { @class = "graybutton add-link bg-secondary c-secondary", href = "javascript:void(0);" })</span>
+                        }
+                    }
+                }
+                @{
+                    if (SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator, StringComparer.OrdinalIgnoreCase) || Model.IsCompanyAdmin)
+                    {
+                        <a href="javascript:void(0)" data-bind="click: emailUsers" class="redBtn add-link bg-secondary c-secondary">@TextResources.UserListButtonEmailUsers</a>
+                    }
+                }
+            </div>
+            <div class="clear"></div>
+          </div>
+            <div class="accordion-block" id="user-list">
+                <div class="accordion-title active c-primary">
+                    <a class="c-primary c-primary-link" href="#">@TextResources.UserListSectionUsersData</a>
+                </div>
+              <div class="accordion-container active">
+                <div class="user-list-total-users float-left">
+                  <label data-bind="text: formatNumber(userListVM.totalResult()) + ' ' + usersFoundMessage" data-bdd="total-user"></label>
+                </div>
+                <div id="show-all-users" class="user-list-total-users float-left">
+                  <img src="~/Content/Images/arrow-black.png" class="pad-left-20" alt="Back Arrow" />
+                  <a href="javascript:selectDefaultUsers()" class="search-link c-primary" >@TextResources.UserListDefaultSearch</a>
+                </div>
+                  <div class="admin-list-tabledropdown float-right">
+                      <span>@TextResources.UserListFilterBy</span>
+                      <label>
+                          <select id="user-list-sorting" data-bind="options: sortOptions, optionsText: 'Value', optionsValue: 'Key', value: selectedOption">
+                          </select>
+                      </label>
+                  </div>
+                <div class="clear"></div>
+                <div id="user-list-details"> 
+                  <div class="margin-top-bottom-20">
+                    @using (Html.BeginForm("Export", "Users", null, FormMethod.Post, new { @id = "form-export" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" id="SortOrder" name="SortOrder" />
+                          <input type="hidden" id="SearchText" name="SearchText" />
+                        <input type="button" class="button float-right bg-secondary c-secondary" value="@TextResources.Export" onclick="getExportData()"/>
+                        
+                    }
+                    <div class="clear"></div>
+                  </div>
+                  <div class="clear"></div>
+                  <!-- ko if: totalResult() > 0 -->
+                  <div class="admin-list-table">
+                    <table class="table-normal">
+                      <thead>
+                        <tr id="user-list-headers">
+                          <th class="checkbox-column">
+                            <p class="filter-checkboxradio"><a class="checkbox tristatechk filter-group-tristate-groupall checked0" id='chk-all' onclick="clickChk(this); checkSourceGroup(this);"><span></span></a></p>
+                          </th>
+                          <th>@TextResources.EmailAddress</th>
+                          <th>@TextResources.UserName</th>
+                          <th>@TextResources.Status</th>
+                          <!-- ko ifnot: isCompanyAdmin -->
+                          <th>@TextResources.UserListHeaderUserContract</th>
+                          <!-- /ko -->
+                          <th>@TextResources.Session</th>
+                          <th>@TextResources.UserListHeaderUserLastActivity</th>
+                          <th>@TextResources.StartDate</th>
+                        </tr>
+                      </thead>
+                      <tbody data-bind="foreach: userList">
+                        <!-- ko if: (changeDepartment(selectedDepartment,Department) && $('#user-list-sorting').val() == department) -->
+                        <tr class="c-primary group-row">
+                          <td colspan="7"><span class="bold-text" data-bind="text: selectedDepartment"></span></td>
+                        </tr>
+                        <!-- /ko -->
+                        <!-- ko if: (changeFunction(selectedFunction, FunctionArea) && $('#user-list-sorting').val() == functionArea) -->
+                        <tr class="c-primary group-row">
+                          <td colspan="7"><span class="bold-text" data-bind=" text: selectedFunction"></span></td>
+                        </tr>
+                        <!-- /ko -->
+                        <tr class="user-table-row" data-bind="css: ((userListVM.selectedOption() != expiredUserOption && userListVM.selectedOption() != blockedUserOption && userListVM.selectedOption() != notActivatedUserOption) && (IsExpired || (Status == blockedUserStatusCode) || IsDeleted || (Status == notYetActiveUserStatusCode) || IsNotYetActive)) ? 'c-primary' : ''">
+                          <td class="checkbox-column">
+                            <p class="checkboxradio">
+                            <!-- ko if: IsDeleted -->
+                            <input type="checkbox" disabled="disabled" class="checkbox children" /><label></label>
+                            <!-- /ko -->
+                            <!-- ko ifnot: IsDeleted -->
+                            <input type="checkbox" class="checkbox children" onchange="checkSourceCategory(this)" data-bind="attr:{id: $data.UserId, 'data-name' : Name, 'data-email' : $data.FinalEmail, 'data-is-free' : $data.IsFree, 'data-deactive' : $data.CanBeActivated, 'data-blocked' : $data.CanBeUnBlocked, 'data-allow-password-generation' : $data.AllowPasswordGeneration}" /><label></label>
+                            <!-- /ko -->
+                            </p>
+                          </td>
+                          <!-- ko if: IsDeleted -->
+                          <td class="company-name-column" data-label="@TextResources.EmailAddress"><label data-bind="css: 'c-primary-imp disable', text: FinalEmail"></label></td>
+                          <!-- /ko -->
+                          <!-- ko ifnot: IsDeleted -->
+                          <td class="company-name-column" data-label="@TextResources.EmailAddress"><a data-bind="css: ((userListVM.selectedOption() != expiredUserOption && userListVM.selectedOption() != blockedUserOption && userListVM.selectedOption() != notActivatedUserOption) && (IsExpired || (Status == blockedUserStatusCode) || (Status == deletedUserStatus) || (Status == notYetActiveUserStatusCode) || IsNotYetActive)) ? 'c-primary-imp' : '', text: FinalEmail, attr:{title: FinalEmail, href: userListUrl + '/' + $data.UserId}"></a></td>
+                          <!-- /ko -->
+                          <td class="company-name-column" data-label="@TextResources.UserName">
+                            <span data-bind=" text: Name, attr:{title: Name}"></span>
+                            <span data-bind=" if: IsAdmin" class="red-label c-primary-imp">(Admin)</span>
+                          </td>
+                          <td data-label="@TextResources.Status">
+                            <!-- ko ifnot: IsDeleted -->
+                            <!-- ko if: (IsExpired && DeactivationDate == null) -->
+                            <span class="upper-case">@TextResources.Expired</span>
+                            <!-- /ko -->
+                            <!-- ko ifnot: (IsExpired && DeactivationDate == null) -->
+                            <!-- ko if: (IsExpired && DeactivationDate != null) -->
+                            <span class="upper-case" data-bind="text: '@TextResources.Expired'"></span>
+                            <!-- ko if: CanBeActivated -->
+                            <span class="upper-case" data-bind="text: '(' + getMomentDateTime(DeactivationDate) +')'"></span>
+                            <!-- /ko -->
+                            <!-- /ko -->
+                            <!-- ko if: IsNotYetActive -->
+                            <span class="upper-case">@TextResources.NotYetActive</span>
+                            <!-- /ko -->
+                            <!-- ko ifnot: (IsExpired || IsNotYetActive) -->
+                            <span data-bind="if: Status == newUserStatusCode" class="upper-case">@TextResources.New</span>
+                            <span data-bind="if: Status == blockedUserStatusCode" class="upper-case">
+                              @TextResources.Blocked
+                              <!-- ko ifnot: (IsExpired || DeactivationDate != null || BlockedOnDate == null) -->
+                              <span data-bind=" text: '(' + getMomentDateTime(BlockedOnDate) +')'"></span>
+                              <!-- /ko -->
+                            </span>
+                          <span data-bind="if: Status == validUserStatusCode" class="upper-case">@TextResources.Valid</span>
+                          <span data-bind="if: Status == releasedUserStatusCode" class="upper-case">@TextResources.UserListReleasedUserStatus</span>
+                          <span data-bind="if: Status == notYetActiveUserStatusCode" class="upper-case">@TextResources.NotYetActive</span>
+                          <!-- ko if: (Status == deactivatedUserStatusCode && CanBeActivated) -->
+                          <!-- ko if: DeactivationDate != null-->
+                          <span data-bind="text: deactivatedUserStatus + ' (' + getMomentDateTime(DeactivationDate) +')'" class="upper-case"></span>
+                          <!-- /ko -->
+                          <!-- ko if: DeactivationDate == null-->
+                          <span data-bind="text: deactivatedUserStatus" class="upper-case"></span>
+                          <!-- /ko -->
+                          <!-- /ko -->
+                          <span data-bind="if: Status == unconfirmedUserStatusCode" class="upper-case">@TextResources.Unconfirmed</span>
+                          <!-- /ko -->
+                          <!-- /ko -->
+                          <!-- /ko -->
+                          <!-- ko if: IsDeleted && DeletedOn != null -->
+                          <span data-bind="text: deletedUserStatus + ' (' + getMomentDateTime(DeletedOn) +')'" class="upper-case"></span>
+                          <!-- /ko -->
+                          <!-- ko if: IsDeleted && DeletedOn == null -->
+                          <span data-bind="text: deletedUserStatus" class="upper-case"></span>
+                          <!-- /ko -->
+                          </td>
+                        <!-- ko ifnot: isCompanyAdmin -->
+                        <td data-label="@TextResources.UserListHeaderUserContract">
+                          <!--ko if: IsFree -->
+                          <span class="upper-case">@TextResources.UserListFreeContract</span>
+                          <!-- /ko -->
+                          <!--ko ifnot: IsFree -->
+                          <span>&nbsp;</span>
+                          <!-- /ko -->
+                        </td>
+                        <!-- /ko -->
+                        <td data-label="@TextResources.Session">
+                          <!-- ko if: ((ActiveStatus == userActiveStatus || ActiveStatus == userActiveRegularStatus || ActiveStatus == userActiveSsoOfficeStatus || ActiveStatus == userActiveSsoOutsideStatus) && IsCurrentlyLoggedIn) -->
+                          <span class="upper-case">@TextResources.UserListLoggedInUser</span>
+                          <!-- /ko -->
+                          <!-- ko ifnot: ((ActiveStatus == userActiveStatus || ActiveStatus == userActiveRegularStatus || ActiveStatus == userActiveSsoOfficeStatus || ActiveStatus == userActiveSsoOutsideStatus) && IsCurrentlyLoggedIn) -->
+                          <span class="upper-case">@TextResources.UserListNotLoggedInUser</span>
+                          <!-- /ko -->
+                        </td>
+                        <td data-label="@TextResources.UserListHeaderUserLastActivity"><span data-bind="text: LastActivityDate != null ? getMomentShortDate(LastActivityDate) : '&nbsp;'"></span></td>
+                        <td data-label="@TextResources.StartDate"><span data-bind="text: StartDate != null ? getMomentShortDate(StartDate) : '&nbsp;'"></span></td>  
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <!-- /ko -->
+                <div id="paging-area" class="noprint"></div>
+              </div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<div id="dummyLoad" style="display: none;"></div>

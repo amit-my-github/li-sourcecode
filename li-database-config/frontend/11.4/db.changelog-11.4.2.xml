@@ -1,0 +1,358 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-11.4">
+        <tagDatabase tag="pre-frontend-release-11.4.2"/>
+    </changeSet>
+	<changeSet id="create-table-DocumentFallback" author="deval.dholariya" context="frontend">
+		<comment>LEGI-8868</comment>		
+		<createTable tableName="DocumentFallback">
+			<column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_DocumentFallback"/>
+            </column>
+			<column name="Publisher" type="varchar(50)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Source" type="varchar(200)">
+				<constraints nullable="true"/>
+			</column>			
+			<column name="PresentationType" type="varchar(50)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="ActivationDate" type="${datetime}" defaultValue="${current_date}">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="insert-DocumentFallback-deLex-nullsource" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM DocumentFallback WHERE Publisher='deLex' And Source IS NULL</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8868</comment>
+         <insert tableName="DocumentFallback">
+            <column name="Publisher" value="deLex"/>
+            <column name="PresentationType" value="ORIGINAL"/>
+         </insert>
+         <rollback>
+            <delete tableName="DocumentFallback">
+                <where>Publisher='deLex' And Source IS NULL</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+	<changeSet id="insert-DocumentFallback-deLex-ICTModelcontracten" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM DocumentFallback WHERE Publisher='deLex' And Source='ICT Modelcontracten'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8868</comment>
+         <insert tableName="DocumentFallback">
+            <column name="Publisher" value="deLex"/>
+			<column name="Source" value="ICT Modelcontracten"/>
+            <column name="PresentationType" value="ORIGINAL"/>
+         </insert>
+         <rollback>
+            <delete tableName="DocumentFallback">
+                <where>Publisher='deLex' And Source='ICT Modelcontracten'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="insert-DocumentFallback-Diversen-domjurnl" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM DocumentFallback WHERE Publisher='Diversen' And Source='domjur.nl'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8868</comment>
+         <insert tableName="DocumentFallback">
+            <column name="Publisher" value="Diversen"/>
+			<column name="Source" value="domjur.nl"/>
+            <column name="PresentationType" value="ORIGINAL"/>
+         </insert>
+         <rollback>
+            <delete tableName="DocumentFallback">
+                <where>Publisher='Diversen' And Source='domjur.nl'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="insert-DocumentFallback-Diversen-wettennl" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM DocumentFallback WHERE Publisher='Diversen' And Source='wetten.nl'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8868</comment>
+         <insert tableName="DocumentFallback">
+            <column name="Publisher" value="Diversen"/>
+			<column name="Source" value="wetten.nl"/>
+            <column name="PresentationType" value="LAW_BROWSER"/>
+         </insert>
+         <rollback>
+            <delete tableName="DocumentFallback">
+                <where>Publisher='Diversen' And Source='wetten.nl'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="insert-DocumentFallback-Symphony-nullsource" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM DocumentFallback WHERE Publisher='Symphony' And Source IS NULL</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8868</comment>
+         <insert tableName="DocumentFallback">
+            <column name="Publisher" value="Symphony"/>
+            <column name="PresentationType" value="LOCAL_CONTENT_PRESENTATION"/>
+         </insert>
+         <rollback>
+            <delete tableName="DocumentFallback">
+                <where>Publisher='Symphony' And Source IS NULL</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="insert-DocumentFallback-Kluwer-EuropesegrondrechtenenhetNederlandsebestuursrecht" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM DocumentFallback WHERE Publisher='Kluwer' And Source='Europese grondrechten en het Nederlandse bestuursrecht'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8868</comment>
+         <insert tableName="DocumentFallback">
+            <column name="Publisher" value="Kluwer"/>
+			<column name="Source" value="Europese grondrechten en het Nederlandse bestuursrecht"/>
+            <column name="PresentationType" value="LOCAL_CONTENT_PRESENTATION"/>
+         </insert>
+         <rollback>
+            <delete tableName="DocumentFallback">
+                <where>Publisher='Kluwer' And Source='Europese grondrechten en het Nederlandse bestuursrecht'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="insert-DocumentFallback-Kluwer-SmartNewzActuelePersberichten" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM DocumentFallback WHERE Publisher='Kluwer' And Source='SmartNewz Actuele Persberichten'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8868</comment>
+         <insert tableName="DocumentFallback">
+            <column name="Publisher" value="Kluwer"/>
+			<column name="Source" value="SmartNewz Actuele Persberichten"/>
+            <column name="PresentationType" value="LOCAL_CONTENT_PRESENTATION"/>
+         </insert>
+         <rollback>
+            <delete tableName="DocumentFallback">
+                <where>Publisher='Kluwer' And Source='SmartNewz Actuele Persberichten'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="insert-DocumentFallback-Kluwer-AR" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM DocumentFallback WHERE Publisher='Kluwer' And Source='AR'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8868</comment>
+         <insert tableName="DocumentFallback">
+            <column name="Publisher" value="Kluwer"/>
+			<column name="Source" value="AR"/>
+            <column name="PresentationType" value="LOCAL_CONTENT_PRESENTATION"/>
+         </insert>
+         <rollback>
+            <delete tableName="DocumentFallback">
+                <where>Publisher='Kluwer' And Source='AR'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="insert-DocumentFallback-Diversen-Letselschademagazinenl" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM DocumentFallback WHERE Publisher='Diversen' And Source='Letselschademagazine.nl'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8868</comment>
+         <insert tableName="DocumentFallback">
+            <column name="Publisher" value="Diversen"/>
+			<column name="Source" value="Letselschademagazine.nl"/>
+            <column name="PresentationType" value="ORIGINAL"/>
+         </insert>
+         <rollback>
+            <delete tableName="DocumentFallback">
+                <where>Publisher='Diversen' And Source='Letselschademagazine.nl'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="insert-DocumentFallback-Vakmedianet-NieuwsbriefGemeentefinancien" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM DocumentFallback WHERE Publisher='Vakmedianet' And Source='Nieuwsbrief Gemeentefinanciën'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8868</comment>
+         <insert tableName="DocumentFallback">
+            <column name="Publisher" value="Vakmedianet"/>
+			<column name="Source" value="Nieuwsbrief Gemeentefinanciën"/>
+            <column name="PresentationType" value="LOCAL_CONTENT_PRESENTATION"/>
+         </insert>
+         <rollback>
+            <delete tableName="DocumentFallback">
+                <where>Publisher='Vakmedianet' And Source='Nieuwsbrief Gemeentefinanciën'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="insert-DocumentFallback-Diversen-GROM" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM DocumentFallback WHERE Publisher='Diversen' And Source='GROM'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8868</comment>
+         <insert tableName="DocumentFallback">
+            <column name="Publisher" value="Diversen"/>
+			<column name="Source" value="GROM"/>
+            <column name="PresentationType" value="LOCAL_CONTENT_PRESENTATION"/>
+         </insert>
+         <rollback>
+            <delete tableName="DocumentFallback">
+                <where>Publisher='Diversen' And Source='GROM'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="insert-DocumentFallback-Paris-PP" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM DocumentFallback WHERE Publisher='Paris' And Source='PP'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8868</comment>
+         <insert tableName="DocumentFallback">
+            <column name="Publisher" value="Paris"/>
+			<column name="Source" value="PP"/>
+            <column name="PresentationType" value="LOCAL_CONTENT_PRESENTATION"/>
+         </insert>
+         <rollback>
+            <delete tableName="DocumentFallback">
+                <where>Publisher='Paris' And Source='PP'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="insert-DocumentFallback-Paris-SV" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM DocumentFallback WHERE Publisher='Paris' And Source='SV'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8868</comment>
+         <insert tableName="DocumentFallback">
+            <column name="Publisher" value="Paris"/>
+			<column name="Source" value="SV"/>
+            <column name="PresentationType" value="LOCAL_CONTENT_PRESENTATION"/>
+         </insert>
+         <rollback>
+            <delete tableName="DocumentFallback">
+                <where>Publisher='Paris' And Source='SV'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="insert-DocumentFallback-Paris-SVV" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM DocumentFallback WHERE Publisher='Paris' And Source='SV&amp;V'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8868</comment>
+         <insert tableName="DocumentFallback">
+            <column name="Publisher" value="Paris"/>
+			<column name="Source" value="SV&amp;V"/>
+            <column name="PresentationType" value="LOCAL_CONTENT_PRESENTATION"/>
+         </insert>
+         <rollback>
+            <delete tableName="DocumentFallback">
+                <where>Publisher='Paris' And Source='SV&amp;V'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="insert-DocumentFallback-SDU-TREMA" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM DocumentFallback WHERE Publisher='SDU' And Source='TREMA'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8868</comment>
+         <insert tableName="DocumentFallback">
+            <column name="Publisher" value="SDU"/>
+			<column name="Source" value="TREMA"/>
+            <column name="PresentationType" value="LOCAL_CONTENT_PRESENTATION"/>
+         </insert>
+         <rollback>
+            <delete tableName="DocumentFallback">
+                <where>Publisher='SDU' And Source='TREMA'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="insert-DocumentFallback-Diversen-ProvincieNoord-Holland" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM DocumentFallback WHERE Publisher='Diversen' And Source='Provincie Noord-Holland - Provinciale Stukken'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8868</comment>
+         <insert tableName="DocumentFallback">
+            <column name="Publisher" value="Diversen"/>
+			<column name="Source" value="Provincie Noord-Holland - Provinciale Stukken"/>
+            <column name="PresentationType" value="LOCAL_CONTENT_PRESENTATION"/>
+         </insert>
+         <rollback>
+            <delete tableName="DocumentFallback">
+                <where>Publisher='Diversen' And Source='Provincie Noord-Holland - Provinciale Stukken'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="insert-DocumentFallback-Paris-SerieBouw-enAanbestedingsrecht" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM DocumentFallback WHERE Publisher='Paris' And Source='Serie Bouw- en Aanbestedingsrecht 01'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8868</comment>
+         <insert tableName="DocumentFallback">
+            <column name="Publisher" value="Paris"/>
+			<column name="Source" value="Serie Bouw- en Aanbestedingsrecht 01"/>
+            <column name="PresentationType" value="LOCAL_CONTENT_PRESENTATION"/>
+         </insert>
+         <rollback>
+            <delete tableName="DocumentFallback">
+                <where>Publisher='Paris' And Source='Serie Bouw- en Aanbestedingsrecht 01'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="insert-DocumentFallback-BerghauserPont-nullsource" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM DocumentFallback WHERE Publisher='Berghauser Pont' And Source IS NULL</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8868</comment>
+         <insert tableName="DocumentFallback">
+            <column name="Publisher" value="Berghauser Pont"/>
+            <column name="PresentationType" value="LOCAL_CONTENT_PRESENTATION"/>
+         </insert>
+         <rollback>
+            <delete tableName="DocumentFallback">
+                <where>Publisher='Berghauser Pont' And Source IS NULL</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="add-column-CultureCode-table-HelpCenterTopic" author="jainik.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="HelpCenterTopic" columnName="CultureCode"/>
+			</not>			
+		</preConditions>
+		<comment>LEGI-8959</comment>
+        <addColumn tableName="HelpCenterTopic">
+			<column name="CultureCode" type="varchar(20)" defaultValue="nl-NL">
+				<constraints nullable="true"/>
+			</column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="HelpCenterTopic" columnName="CultureCode"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="update-HelpCenterTopic-CultureCode" author="jainik.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<columnExists tableName="HelpCenterTopic" columnName="CultureCode"/>			
+		</preConditions>
+		<comment>LEGI-8959</comment>
+        <addNotNullConstraint 
+            columnDataType="varchar(20)"
+            columnName="CultureCode"
+            defaultNullValue="nl-NL"
+            tableName="HelpCenterTopic" />
+	</changeSet>	
+	<changeSet id="add-column-sap-id-table-Company" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="Company" columnName="SAPId"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-9194</comment>
+		<addColumn tableName="Company">
+			<column name="SAPId" type="varchar(10)">
+				<constraints nullable="true"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="SapId"/>
+		</rollback>
+	</changeSet>	
+</databaseChangeLog>

@@ -1,0 +1,57 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+
+@model LI.Web.ViewModel.UserEmailVerificationViewModel
+
+@{
+  Layout = null;
+}
+@using (Html.BeginForm("EmailVerification", "UserProfile", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.UserProfileEmailConfirmationPopHeader, "popup-icon-edit")
+  <div class="popup-data">
+    <div id="actionMessages">
+      @{
+  if (Model.FrontEndActionMessageViewModel != null)
+  {
+        @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+  }
+      }
+      @Html.ValidationSummary(false, string.Empty)
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+    <div class="popup-form">
+      @Html.AntiForgeryToken()
+      <div class="popup-form-row">
+        @if (ViewData[GeneralViewDataKeyName.EmailConfirmationContent] != null)
+        {
+          @Html.Raw(ViewData[GeneralViewDataKeyName.EmailConfirmationContent])
+        }
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        @Html.LabelFor(model => model.Email, new { @class = "form-caption" })
+        @Html.TextBoxFor(model => model.Email, new { @type = "email", @class = "textbox", placeholder = TextResources.EmailAddress + "...", Id = "txtEmailVerification" })
+        <div class="clear"></div>
+      </div>
+    </div>
+    <div class="popup-button">
+      <input type="button" class="button bg-secondary c-secondary" value="@TextResources.UserProfileEmailConfirmationPopButtonValidate" onclick="emailVerification();" />
+    </div>
+  </div>
+  <div class="clear"></div>
+  @Html.SetFocusTo(m => m.Email)
+}
+
+<script type="text/javascript">
+  var emailVerificationUrl = '@Url.Action("EmailVerification", "UserProfile")';
+  $(document).ready(function () {
+    var objEmail = $('#Email');
+    if (objEmail.length > 0) {
+      setTimeout(function () { objEmail.focus(); }, 500);
+    }
+  });
+</script>
+

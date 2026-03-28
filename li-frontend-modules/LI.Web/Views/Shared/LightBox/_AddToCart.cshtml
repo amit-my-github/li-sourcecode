@@ -1,0 +1,80 @@
+@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.AcademicBookshop.AddToCartViewModel
+@Scripts.Render(ScriptBundleConfig.BookshopAddToCartViewModelBundle)
+<div id="add-to-cart-div">
+    <div class="popup-title bg-primary">
+        <p class="popup-heading">
+            <span class="popup-icon ic-cart-empty extend-license"></span>
+            <span class="popup-icon-text">@TextResources.BookshopSubmenuOrder</span>
+        </p>
+        <a href="javascript:void(0); " data-bind="event: { click: $root.closeAllLightBox.bind()}" class="popup-close">close</a>
+        <div class="clear"></div>
+    </div>
+    <div class="popup-data">
+        <div id="actionMessages">
+            @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+            @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+        </div>
+        <!--ko if: section() === "cart" -->
+        <div class="popup-form-row" data-bind="with: selectedBook">
+            <div class="book-container">
+                <div class="book-thumb">
+                    <!--ko if: Isbn !=null && Isbn !=="" -->
+                    <div class="image-wrapper">
+                        <img alt="" class="loading book-shop-order-thumbnail" data-bind="attr: { 'src': '@Url.Action("Index", "Thumbnail", new {Area = ""})' + '?isbn=' + Isbn }" />
+
+                    </div>
+                    <!-- /ko -->
+                    <!--ko ifnot: Isbn !=null && Isbn !=="" -->
+                    <img alt="" src="@Url.Content("~/Content/Images/No_image_available.gif")" />
+                    <!-- /ko -->
+                </div>
+                <div class="book-content">
+                    <h3 class="book-titles" data-bind="text: Source"></h3>
+                    <p>
+                        <!--ko if: Author -->
+                        @TextResources.AdminDigibiebAuthor: <span data-bind="text: Author"></span><br />
+                        <!-- /ko -->
+                        @TextResources.AdminDigibiebIsbn: <span data-bind="text: Isbn"></span> <br />
+                        @TextResources.AdminDigibiebPublisher: <span data-bind="text: Publisher"></span> <br />
+                        @TextResources.AdminDigibiebPrice: @CultureManager.GetCurrencySymbol(CultureCode.DutchNetherlands) <span data-bind="text: BookPrice"></span> <br />
+                        <!--ko if: Summary -->
+                        @TextResources.AdminDigibiebSummary: <span data-bind="text:IsShowMore() ? FullSummary : Summary  "></span>
+                        <!--ko if: !IsShowMore() -->
+                        <a class="c-primary-imp" data-bind="click:$root.showAllSummary" href="javascript:void(0)">[...]</a>
+                        <!-- /ko -->
+                        <!-- /ko -->
+                    </p>
+                </div>
+                <div class="popup-form-row float-right">
+                    <a class="redBtn add-link bg-secondary c-secondary margin-right-small" href="javascript:void(0);" id="remove-company-cancel-button" data-bind="event: { click: $root.backToOrder}">@TextResources.BookshopBackToOrderButton</a>
+                    <a class="redBtn add-link bg-secondary c-secondary" href="javascript:void(0); " data-bind="event: { click: $root.backToCart}">@TextResources.BookshopBackToCartButton</a>
+                </div>
+                <div class="clear"></div>
+            </div>
+            <div class="popup-form-row float-right" id='close-load'>
+                <a class="redBtn add-link bg-secondary c-secondary margin-right-small" href="javascript:void(0);" data-bind="event: { click: $root.refresh.bind($data)}">@TextResources.Close</a>
+            </div>
+        </div>
+        <div class="clear"></div>
+        <!-- /ko -->
+    </div>
+</div>
+<script>
+  request = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model));
+  addToCartUrl = '@Url.Action("AddToCart", "Order")';
+  continueShoppingAction = '@CommonConstants.ContinueShopping';
+  goToCartAction =  '@CommonConstants.GoToCart';
+  $(document).ready(function() {
+      ko.applyBindings(addToCartVm, document.getElementById('add-to-cart-div'));
+      addToCartVm.addToCart();
+  });
+
+</script>

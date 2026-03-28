@@ -1,0 +1,47 @@
+---
+# file: roles/baseline/tasks/main.yml
+#
+- name: "BASELINE.YML | GET ANSIBLE DISTRIBUTION"
+  ansible.builtin.setup:
+    filter:
+      - "ansible_distribution"
+  tags:
+    - always
+
+- debug: var=ansible_distribution
+#
+# LINUX
+- name: "BASELINE.YML | LINUX"
+  block:
+    - name: "BASELINE.YML | INCLUDE LINUX VARS"
+      include_vars:
+        file: defaults/linux.yml
+      no_log: false
+      tags:
+        - always
+
+    - name: "BASELINE.YML | INCLUDE LINUX TASKS"
+      include_tasks:
+        file: linux.yml
+      tags:
+        - always
+
+  when: ansible_distribution == "Amazon"
+#
+# WINDOWS
+- name: "BASELINE.YML | WINDOWS"
+  block:
+    - name: "BASELINE.YML | INCLUDE WINDOWS VARS"
+      include_vars:
+        file: defaults/windows.yml
+      no_log: true
+      tags:
+        - always
+
+    - name: "BASELINE.YML | INCLUDE WINDOWS TASKS"
+      include_tasks:
+        file: windows.yml
+      tags:
+        - always
+
+  when: ansible_distribution == "Microsoft Windows Server 2016 Datacenter"

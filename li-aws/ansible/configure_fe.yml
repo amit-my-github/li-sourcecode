@@ -1,0 +1,40 @@
+---
+# file: ansible/configure_fe.yml
+
+- hosts:
+    - "tag_fe_www_{{ lookup('env', 'BUILD_ENV') }}"
+    - "tag_fe_app_{{ lookup('env', 'BUILD_ENV') }}"
+  gather_facts: false
+  tasks:
+    - name: "CONFIGURE_FE.YML | WAIT FOR MACHINE TO BECOME READY"
+      wait_for_connection:
+        timeout: 300
+
+    - name: "CONFIGURE_FE.YML | SYSPREP"
+      include_role:
+        name: sysprep
+      tags:
+        - always
+        - sysprep
+
+- hosts:
+    - tag_fe_www
+  gather_facts: false
+  tasks:
+    - name: "CONFIGURE_FE.YML | INCLUDE WWW ONLY TASKS"
+      include_tasks:
+        file: configure_fe_www.yml
+      tags:
+        - configure_fe_www
+        - always
+
+- hosts:
+    - tag_fe_app
+  gather_facts: false
+  tasks:
+    - name: "CONFIGURE_FE.YML | INCLUDE APP ONLY TASKS"
+      include_tasks:
+        file: configure_fe_app.yml
+      tags:
+        - configure_fe_app
+        - always

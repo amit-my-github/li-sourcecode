@@ -1,0 +1,83 @@
+---
+- hosts:
+    - "tag_fe_www_{{ lookup('env', 'BUILD_ENV') }}"
+  gather_facts: false
+
+  tasks:
+    - name: "CHECK WWW SERVERS"
+      uri:
+       url: "http://{{ ansible_host }}:81/build.txt"
+       return_content: yes
+       status_code: 200
+      retries: 15
+      delay: 15
+      delegate_to: localhost
+      tags:
+       - fe_www_check_status
+       - fe_check_status
+
+- hosts:
+    - "tag_fe_app_{{ lookup('env', 'BUILD_ENV') }}"
+  gather_facts: false
+
+  tasks:
+    - name: "CHECK APP SERVERS"
+      ansible.windows.win_uri:
+        url: "http://localhost:9100/api/Health/Status/GetStatus"
+        return_content: yes
+        status_code: 200
+      retries: 15
+      delay: 15
+      tags: 
+       - check_app_status
+       - fe_check_status
+
+- hosts:
+    - tag_be_cm_vw_{{ lookup('env', 'BUILD_ENV') }}
+    - tag_be_cm_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+  tasks:
+    - name: "CHECK BACKEND SERVICE"
+      uri:
+        url: "http://localhost:8181/monitor"
+        return_content: yes
+        status_code: 200
+      register: result
+      until: result.status == 200
+      retries: 15
+      delay: 15
+      tags: 
+       - be_check_status
+
+- hosts:
+    - tag_be_solr_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+  
+  tasks:
+    - name: "CHECK SOLR SERVICE"
+      uri:
+        url: "http://localhost:8983/solr/#/~cloud?view=zkstatus"      
+        return_content: yes
+        status_code: 200
+      register: result
+      until: result.status == 200
+      retries: 15
+      delay: 15
+      tags: 
+       - solr_check_status
+       - be_check_status
+
+- hosts:
+    - tag_be_zk_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+  
+  tasks:
+    - name: "ZOOKEEPER FACTS"
+      service_facts:
+    
+    - name: "CHECK ZOOKEEPER SERVICE"
+      debug:
+        var: ansible_facts.services["zookeeper.service"]
+      tags: 
+       - zok_reboot
+       - be_check_status

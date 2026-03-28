@@ -1,0 +1,34 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model ICollection<LI.Model.BusinessModel.Search.TransactionInformation>
+@Html.LightBoxHeader(TextResources.TransactionInformation, "ic-clock popup-icon-add")
+<div class="popup-data">
+  <div class="pad-top10">
+    <div class="popup-form-row">
+      <table style="width: 100%"class="search-transaction">
+        <thead>
+        <tr>
+          <th style="width: 84%;">@TextResources.Transaction</th>
+          <th class="duration" style="width: 16%;">@TextResources.DurationMillisecond</th>
+        </tr>
+        </thead>
+        <tbody>
+        @if (Model != null)
+        {
+          foreach (var transaction in Model)
+          {
+            var fontStyle = transaction.Level == 0 ? "bold" : "normal";
+            var padding = transaction.Level == 0 ? "8px" : (transaction.Level * 27) + "px";
+            <tr style="font-weight: @fontStyle;">
+              <td style="padding-left: @padding;" data-label="@TextResources.Transaction" title="@(!string.IsNullOrWhiteSpace(transaction.ParentTransactionType) ? TextResources.ParentTransaction + ": " + transaction.ParentTransactionType : "")">@transaction.TransactionType</td>
+              <td class="duration" data-label="@TextResources.DurationMillisecond">@transaction.Duration</td>
+            </tr>
+          }
+        }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<br />
+<div class="clear"></div>

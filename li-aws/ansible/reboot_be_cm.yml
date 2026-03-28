@@ -1,0 +1,49 @@
+---
+- hosts:
+    - tag_be_cm_vw_{{ lookup('env', 'BUILD_ENV') }}
+    - tag_be_cm_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+
+  tasks:
+   - name: CM STAGE
+     block:  
+     - name: "REBOOT_BE_CM.YML | DEREGISTER VWR FROM TG"
+       community.aws.elb_target:
+         target_group_name: TG-BE-VW
+         target_id: "{{ instance_id }}"
+         state: absent
+         target_status: unused
+       delegate_to: localhost
+       tags:
+         - deregister_vwr_from_tg
+         
+     - name: "REBOOT_BE_CM.YML | REBOOT"
+       reboot:
+         reboot_timeout: 3600
+       become: True
+       #when: "'VWR' in inventory_hostname"
+
+     - name: "REBOOT_BE_CM.YML | CHECK BACKEND SERVICE"
+       uri:
+         url: "http://localhost:8181/monitor"
+         return_content: yes
+         status_code: 200
+       register: result
+       until: result.status == 200
+       retries: 15
+       delay: 15
+       when: "'VWR' in inventory_hostname"
+       tags: 
+        - be_check_status
+
+     - name: "REBOOT_BE_CM.YML | REGISTER VWR TO TG"
+       community.aws.elb_target:
+         target_group_name: TG-BE-VW
+         target_id: "{{ instance_id }}"
+         state: present
+         target_status: healthy
+         target_status_timeout: 180
+       delegate_to: localhost
+       when: "'VWR' in inventory_hostname"
+       tags:
+         - register_vwr_to_tg

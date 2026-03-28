@@ -1,0 +1,180 @@
+﻿@using LI.Web.Core.General
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.DossierNoteViewModel
+@using (Html.BeginForm("SaveDossierNote", "DossierResults", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader((Model.Mode.Equals(DossierNoteAction.Read) || Model.NoteId > 0) ? TextResources.Note : TextResources.DossierNoteHeader, Model.NoteId > 0 ? (Model.Mode.Equals(DossierNoteAction.Read) ? "popup-icon-show-note" : "popup-icon-edit") : "popup-icon-add-note")
+  <div class="popup-data" id="save-note-block" onkeypress="javascript: return fireDefaultButton(event, 'btnSaveDossierNote', true);">
+    <div id="show-error-date" style="display: none" class="validation-summary-errors">
+      @TextResources.DossierNoteIncorrectDateMain
+    </div>
+    <div id="divValidationSummary">
+      @Html.ValidationSummary(false, string.Empty)
+    </div>
+    @if (Model.Mode.Equals(DossierNoteAction.Write))
+    {
+      <div class="popup-form">
+        @Html.HiddenFor(model => model.DossierId)
+        @Html.HiddenFor(model => model.DossierDocumentId)
+        @Html.HiddenFor(model => model.NoteId)
+        @Html.HiddenFor(model => model.SubDossierDocumentId)
+        @Html.HiddenFor(model => model.Hash)
+        @Html.HiddenFor(model => model.DossierType)
+        @Html.HiddenFor(model => model.IsShareViaLink)
+        @Html.HiddenFor(model => model.IsDocumentAnnotationDossierNoteEditRequest)
+        @Html.HiddenFor(model => model.IsCallFromLibraryViewer)
+        @Html.AntiForgeryToken()
+        <div class="popup-form-row">
+          <p> @Html.LabelFor(model => model.Title, new { @class = "title" })</p> @Html.TextBoxFor(model => model.Title, new { @class = "textbox" })
+          <div class="clear"></div>
+        </div>
+        <div class="popup-form-row">
+          <p> @Html.LabelFor(model => model.Url, new { @class = "title" })</p>@Html.TextBoxFor(model => model.Url, new { @class = "textbox", placeholder = TextResources.DossierNoteUrlPlaceholder })
+          <div class="clear"></div>
+        </div>
+        <div class="popup-form-row">
+          @Html.LabelFor(model => model.Text, new { @class = "form-caption font14bold" })
+          <input type="button" class="button float-right bg-secondary c-secondary" value="@TextResources.DossierNoteButtonIncreaseSize" id="btnChangeSize" onclick="changeSize();" />
+          <div class="clear"></div>
+        </div>
+        <div class="popup-form-row" id="editor">
+          @Html.CKEditorFor(x => x.Text, new { placeholder = Html.DisplayFor(model => model.Text) }, "{ \"enterMode\": 2, \"format_tags\": \"p;h2\", \"height\": \"200\", \"language\": \"" + CultureManager.GetCurrentTwoLetterIsoLanguageName() + "\", \"toolbar\": [[\"Bold\", \"Italic\",\"Underline\",\"Subscript\",\"Superscript\",\"Strike\", \"-\",\"RemoveFormat\", \"NumberedList\", \"BulletedList\",\"-\",\"Outdent\",\"Indent\",\"-\",\"Blockquote\",\"-\",\"JustifyLeft\",\"JustifyCenter\",\"JustifyRight\",\"JustifyBlock\",\"Table\",\"TextColor\",\"BGColor\",\"-\",\"Link\",\"Unlink\",\"Anchor\",\"Format\"]]}")
+          <div class="clear"></div>
+        </div>
+        @if (Model.IsOwner)
+        {
+          <div class="popup-form-row">
+            <p class="float-left popup-col-width checkboxradio">@Html.RadioButtonFor(model => model.IsPublic, false, new { id = "Public-false" })@Html.Label("Public-false", TextResources.DossierNotePrivateNote, new { @class = "popup-col-width" })</p>
+            <p class="checkboxradio dossier-note-share">
+              @Html.RadioButtonFor(model => model.IsPublic, true, new { id = "Public-true" })
+            <label class="dossier-note-share"> @Html.Label("Public-true", TextResources.DossierNoteShareDossierNote)</label>
+          </p>
+          <div class="clear"></div>
+        </div>
+      }
+        <div class="popup-form-row" id="divAuthor">
+          <p> @Html.LabelFor(model => model.Authors, new { @class = "title" }) </p> @Html.TextBoxFor(model => model.Authors, new { @class = "textbox" })
+          <div class="clear"></div>
+        </div>
+        <div class="popup-form-row" id="divPublicationDate">
+          <p>@Html.LabelFor(model => model.PublicationDate, new { @class = "title" })</p> @Html.TextBoxFor(model => model.PublicationDate, new { @class = "textbox-small" })
+          <div class="clear"></div>
+        </div>
+        <div class="popup-form-row" id="moreOption">
+          <a class="c-primary-imp" href="javascript:showNoteOption()">@TextResources.MoreOptions</a>
+        </div>
+      </div>
+    <div class="popup-button">
+      <input type="button" class="button bg-secondary c-secondary" id="btnSaveDossierNote" onclick="javascript: saveDossierNote();" value="@TextResources.DossierNoteButtonSave" />
+    </div>
+    }
+    else if (Model.Mode.Equals(DossierNoteAction.Read))
+    {
+     <div class="popup-button">
+      <p class="float-right"><input type="button" class="button float-right bg-secondary c-secondary" value="@TextResources.Print" id="btnDossierNoteprintDoc" onclick="dossierNotePrintDoc();" /> </p>
+       <p class="float-right"><input type="button" class="button float-right margin-right-small bg-secondary c-secondary" onclick="changeSize();" value="@TextResources.DossierNoteButtonIncreaseSize" id="btnChangeSize" /></p>
+    </div>
+     <div id="dossierNotedoc">
+       <div class="popup-form-row font14red c-primary">
+         @Html.DisplayFor(model => model.Title, new { @class = "font14red  c-primary" })
+         <div class="clear"></div>
+       </div>
+       @if (!string.IsNullOrWhiteSpace(Model.Url))
+       {
+         <div class="popup-form-row title-desc">
+         <a class="c-primary-imp" href="@Model.Url" target="_blank" rel="noopener">@Model.Url</a>
+         <div class="clear"></div>
+       </div>
+       }
+       @if (!string.IsNullOrWhiteSpace(Model.PublicationDate))
+       {
+         <div class="popup-form-row title-desc">
+           @Html.Label("", TextResources.PublicationDate +" - "+ Model.PublicationDate) 
+           <div class="clear"></div>
+         </div>
+       }
+       @if (!string.IsNullOrWhiteSpace(Model.Authors))
+       {
+         <div class="popup-form-row title-desc">
+           @Html.Label("", TextResources.Authors + " - " + Model.Authors)
+           <div class="clear"></div>
+         </div>
+       }
+       <div class="popup-form-row title-desc">
+         @Html.DisplayFor(model => model.AdditionalText, new { @class = "title-desc" })
+         <div class="clear"></div>
+       </div>
+       <div id="content" class="popup-form-row display-dossier-note">
+     @if (!string.IsNullOrWhiteSpace(Model.Text))
+     {
+       @Html.Raw(Model.Text)
+       <div class="clear"></div>
+     }
+         </div>
+       </div>
+    }
+  </div>
+<div id="save-note-messages" class="popup-data" style="display: none;">
+    <div id="actionMessages">
+        @Html.MessageBar(MessageType.Error,TextResources.SaveDossierNoteTimeoutMessage, new { @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+    <div class="clear"></div>
+    <div class="popup-button">
+        <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Ok" onclick="closeAllLightBox()" />
+    </div>
+</div>
+  <div class="clear"></div>
+}
+<script type="text/javascript">
+  var dossierNoteButtonIncreaseSize = '@TextResources.DossierNoteButtonIncreaseSize';
+  var dossierNoteButtonDecreaseSize = '@TextResources.DossierNoteButtonDecreaseSize';
+  var displayNoteInfo = '@(!string.IsNullOrWhiteSpace(Model.Authors) || !string.IsNullOrWhiteSpace(Model.PublicationDate))';
+  
+  $(document).ready(function () {
+    var objTitle = $('#Title');
+    if (objTitle.length > 0) {
+      setTimeout(function () { objTitle.focus(); }, 500);
+    }
+
+    $("#PublicationDate").attr("autocomplete", "off").datepicker({
+      changeMonth: true,
+      changeYear: true,
+      showButtonPanel: true,
+      showOtherMonths: true,
+      selectOtherMonths: true,
+      yearRange: "1995:2050",
+      dateFormat: 'dd-mm-yy',
+      maxDate: '0',
+      onClose: function() {
+        $('#PublicationDate').blur();
+      }
+    });
+
+    if (displayNoteInfo == 'True') {
+      showNoteOption();
+    } else {
+      $("#moreOption").show();
+      $("#divAuthor").hide();
+      $("#divPublicationDate").hide();
+    }
+  });
+
+  function showNoteOption() {
+    $("#moreOption").hide();
+    $("#divAuthor").show();
+    $("#divPublicationDate").show();
+  }
+  CKEDITOR.on('dialogDefinition', function (ev) {
+    var dialogName = ev.data.name;
+    var dialogDefinition = ev.data.definition;
+    if (dialogName == 'link') {
+      dialogDefinition.removeContents('advanced');
+      var informationTab = dialogDefinition.getContents('target');
+      var targetField = informationTab.get('linkTargetType');
+      targetField.items = targetField.items.filter(function(x) { return x[1] == '_blank' || x[1] == 'notSet' ;});
+      dialogDefinition.getContents('target').get('linkTargetType')['default'] = '_blank';
+    }
+  });
+</script>

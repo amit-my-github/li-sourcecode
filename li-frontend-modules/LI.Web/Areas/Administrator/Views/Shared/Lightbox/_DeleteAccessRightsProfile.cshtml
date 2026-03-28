@@ -1,0 +1,42 @@
+﻿@using LI.Web.Core.Extension
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model ICollection<LI.Web.Areas.Administrator.ViewModel.AccessRightProfileViewModel>
+@using (Html.BeginForm("DeleteAccessRightsProfile", "AccessRight", null, FormMethod.Post, new { @id = "formdeleteLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.Delete, "popup-icon-delete")
+  <div class="popup-data">
+    <div id="actionMessages">
+        @Html.MessageBar(LI.Web.Core.General.WebEnums.MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+      </div>
+    <div>
+      <div class="popup-row-border">
+        @TextResources.AdminAccessRightDeleteConfirmation
+      </div>
+    </div>
+    <div class="popup-data-content">
+      @Html.AntiForgeryToken()
+      <div class="popup-row-border">
+        @for (var i = 0; i < Model.Count(); i++)
+        {
+          var item = i;
+          <p class="font12">
+            @Model.ElementAt(item).Name
+          </p>
+        }
+        <div class="clear"></div>
+      </div>
+    </div>
+    <div class="popup-button float-right">
+      <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Delete" onclick="deleteAccessRightProfile();"  />
+    </div>
+  </div>
+  <div class="clear"></div>
+}
+
+<script type="text/javascript">
+  var accessRightProfileObject = '@Html.Raw(JsonConvert.SerializeObject(Model).JavaScriptEscapeSingleQuote())';
+  accessRightProfileModel = JSON.parse(accessRightProfileObject);
+  var profileAccessRightNotFoundMessage = '@TextResources.AdminAccessRightSelectProfileNotFoundMessage';
+</script>

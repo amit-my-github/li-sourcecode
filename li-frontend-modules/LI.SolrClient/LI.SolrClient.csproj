@@ -1,0 +1,278 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{B02D1B7A-62BF-46C9-B26B-94F1A452E840}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>LI.SolrClient</RootNamespace>
+    <AssemblyName>LI.SolrClient</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>TRACE;DEBUG;CODE_ANALYSIS</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <DocumentationFile>bin\Debug\LI.SolrClient.XML</DocumentationFile>
+    <RunCodeAnalysis>true</RunCodeAnalysis>
+    <CodeAnalysisRuleSet>..\CodeAnalysis\LIRuleSet_MVC.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE;CODE_ANALYSIS</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <DocumentationFile>bin\Release\LI.SolrClient.XML</DocumentationFile>
+    <RunCodeAnalysis>false</RunCodeAnalysis>
+    <CodeAnalysisRuleSet>..\CodeAnalysis\LIRuleSet_MVC.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="log4net, Version=2.0.15.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
+      <HintPath>..\packages\log4net.2.0.15\lib\net45\log4net.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="StructureMap, Version=3.0.3.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\structuremap.3.0.3.116\lib\net40\StructureMap.dll</HintPath>
+    </Reference>
+    <Reference Include="StructureMap.Net4, Version=3.0.3.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\structuremap.3.0.3.116\lib\net40\StructureMap.Net4.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Runtime.Caching" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Commands\AddCommand.cs" />
+    <Compile Include="Commands\CommitCommand.cs" />
+    <Compile Include="Commands\ConnectionData.cs" />
+    <Compile Include="Commands\DeleteCommand.cs" />
+    <Compile Include="Commands\ISolrCommand.cs" />
+    <Compile Include="Commands\ISolrCommandExecutor.cs" />
+    <Compile Include="Commands\ISolrConnection.cs" />
+    <Compile Include="Commands\OptimizeCommand.cs" />
+    <Compile Include="Commands\Parameters\UpdateOptions.cs" />
+    <Compile Include="Commands\Parameters\CommitOptions.cs" />
+    <Compile Include="Commands\Parameters\DeleteOptions.cs" />
+    <Compile Include="Commands\Parameters\IndexingOptions .cs" />
+    <Compile Include="Commands\Parameters\OptimizeOptions.cs" />
+    <Compile Include="Commands\PingCommand.cs" />
+    <Compile Include="Commands\RollbackCommand.cs" />
+    <Compile Include="Commands\SolrCommandExecutor.cs" />
+    <Compile Include="Commands\SolrConnection.cs" />
+    <Compile Include="Commands\UpdateMode.cs" />
+    <Compile Include="Core\DataType\PivotFieldCollection.cs" />
+    <Compile Include="Core\DataType\PropertyField.cs" />
+    <Compile Include="Core\DataType\SolrDate.cs" />
+    <Compile Include="Core\EscapeUtility.cs" />
+    <Compile Include="Core\KeyValuePairHelper.cs" />
+    <Compile Include="Core\SpecialCharacterEscapeType.cs" />
+    <Compile Include="Core\TypeHelper.cs" />
+    <Compile Include="Exceptions\SolrClientException.cs" />
+    <Compile Include="Exceptions\SolrClientParseException.cs" />
+    <Compile Include="Exceptions\SolrConnectionException.cs" />
+    <Compile Include="Extensions\HighlightedDocumentExtensions.cs" />
+    <Compile Include="Extensions\JsonExtensions.cs" />
+    <Compile Include="Extensions\QueryBuilderExtensions.cs" />
+    <Compile Include="GlobalSuppressions.cs" />
+    <Compile Include="Core\DataType\FieldValue.cs" />
+    <Compile Include="ISolrIndexer.cs" />
+    <Compile Include="Log\LogFactoryManager.cs" />
+    <Compile Include="Log\LogManager.cs" />
+    <Compile Include="Query\FieldSerializers\AggregateFieldSerializer.cs" />
+    <Compile Include="Query\FieldSerializers\BaseFieldSerializer.cs" />
+    <Compile Include="Query\FieldSerializers\BoolFieldSerializer.cs" />
+    <Compile Include="Query\FieldSerializers\CollectionFieldSerializer.cs" />
+    <Compile Include="Query\FieldSerializers\DateTimeFieldSerializer.cs" />
+    <Compile Include="Query\FieldSerializers\DefaultFieldSerializer.cs" />
+    <Compile Include="Query\FieldSerializers\FormattableFieldSerializer.cs" />
+    <Compile Include="Query\FieldSerializers\ISolrFieldSerializer.cs" />
+    <Compile Include="Query\FieldSerializers\NullableFieldSerializer.cs" />
+    <Compile Include="Query\FieldSerializers\SolrDateFieldSerializer.cs" />
+    <Compile Include="Query\FieldSerializers\TypeConvertingFieldSerializer.cs" />
+    <Compile Include="Query\IRawQuery.cs" />
+    <Compile Include="Query\ISolrQuery.cs" />
+    <Compile Include="Query\ISolrRangeQuery.cs" />
+    <Compile Include="Query\QueryOperator.cs" />
+    <Compile Include="Query\QuerySerializers\AggregateQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\BaseSolrQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\BoostQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\ContainQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\DefaultQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\FieldQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\FunctionQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\HasValueQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\ISolrQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\JoinQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\LocalParamsQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\MultipleCriteriaQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\MultipleValueFieldQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\NoCacheQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\NotQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\NullableSolrDateRangeQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\RangeQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\RawQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\RegexFieldQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\SolrDateRangeQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\StartWithQuerySerializer.cs" />
+    <Compile Include="Query\QuerySerializers\TagQuerySerializer.cs" />
+    <Compile Include="Query\SolrContainQuery.cs" />
+    <Compile Include="Query\SolrNoCacheQuery.cs" />
+    <Compile Include="Query\SolrStartWithQuery.cs" />
+    <Compile Include="Query\SolrTagQuery.cs" />
+    <Compile Include="Results\AutoFilter.cs" />
+    <Compile Include="Results\Concept.cs" />
+    <Compile Include="Results\DebugResult.cs" />
+    <Compile Include="Results\ExpandedResult.cs" />
+    <Compile Include="Results\ExtendedResult.cs" />
+    <Compile Include="Results\Group.cs" />
+    <Compile Include="Results\GroupedResult.cs" />
+    <Compile Include="Results\HighlightedDocument.cs" />
+    <Compile Include="Results\InterestingTerm.cs" />
+    <Compile Include="Results\ISolrResultParser.cs" />
+    <Compile Include="Results\JsonFacet.cs" />
+    <Compile Include="Results\JsonFacetResult.cs" />
+    <Compile Include="Results\JsonParser\AggregateResponseParser.cs" />
+    <Compile Include="Results\JsonParser\DebugResponseParser.cs" />
+    <Compile Include="Results\JsonParser\DefaultResponseParser.cs" />
+    <Compile Include="Results\JsonParser\ExpandedResponseParser.cs" />
+    <Compile Include="Results\JsonParser\ExtendedResponseParser.cs" />
+    <Compile Include="Results\JsonParser\FacetsResponseParser.cs" />
+    <Compile Include="Results\JsonParser\GroupedResponseParser.cs" />
+    <Compile Include="Results\JsonParser\HeaderResponseParser.cs" />
+    <Compile Include="Results\JsonParser\HighlightedDocumentResponseParser.cs" />
+    <Compile Include="Results\JsonParser\ISolrResponseParser.cs" />
+    <Compile Include="Results\JsonParser\MoreLikeThisResponseParser.cs" />
+    <Compile Include="Results\JsonParser\ResultsResponseParser.cs" />
+    <Compile Include="Results\JsonParser\SpellcheckResponseParser.cs" />
+    <Compile Include="Results\MoreLikeThisMatchResult.cs" />
+    <Compile Include="Results\Pivot.cs" />
+    <Compile Include="Results\Position.cs" />
+    <Compile Include="Results\PowerFilter.cs" />
+    <Compile Include="Results\QueryTerm.cs" />
+    <Compile Include="Results\ResponseHeader.cs" />
+    <Compile Include="Results\JsonSolrResultParser.cs" />
+    <Compile Include="Results\SpellcheckResult.cs" />
+    <Compile Include="Results\SpellcheckSuggestion.cs" />
+    <Compile Include="Results\JsonFacetBucket.cs" />
+    <Compile Include="Results\Suggestion.cs" />
+    <Compile Include="Results\TopResult.cs" />
+    <Compile Include="Results\TopScenario.cs" />
+    <Compile Include="Schema\ISolrSchemaParser.cs" />
+    <Compile Include="Schema\SolrBaseFieldType.cs" />
+    <Compile Include="Schema\SolrCopyField.cs" />
+    <Compile Include="Schema\SolrField.cs" />
+    <Compile Include="Schema\SolrFieldType.cs" />
+    <Compile Include="Schema\SolrFieldTypeMapping.cs" />
+    <Compile Include="Schema\SolrSchemaParser.cs" />
+    <Compile Include="Search\Facet\FacetSerializers\SolrFacetPivotSerializer.cs" />
+    <Compile Include="Search\Facet\FacetSerializers\SolrFacetRangeSerializer.cs" />
+    <Compile Include="Search\Facet\FacetSerializers\SolrJsonFacetSerializer.cs" />
+    <Compile Include="Search\Facet\FacetSortOrder.cs" />
+    <Compile Include="Search\Facet\JsonFacetType.cs" />
+    <Compile Include="Search\Facet\SolrFacetPivot.cs" />
+    <Compile Include="Search\Facet\SolrFacetRange.cs" />
+    <Compile Include="Search\Facet\SolrJsonFacet.cs" />
+    <Compile Include="Search\GroupingFormat.cs" />
+    <Compile Include="Search\Handler.cs" />
+    <Compile Include="Search\IQueryGenerator.cs" />
+    <Compile Include="Search\ISolrQueryExecutor.cs" />
+    <Compile Include="Search\MoreLikeThisInterestingTerm.cs" />
+    <Compile Include="Search\Parameters\GroupingParameters.cs" />
+    <Compile Include="Search\Parameters\HighlightingParameters.cs" />
+    <Compile Include="Search\Parameters\JsonFacetDomainParameters.cs" />
+    <Compile Include="Search\Parameters\JsonQueryFacetParameters.cs" />
+    <Compile Include="Search\Parameters\JsonRangeFacetParameters.cs" />
+    <Compile Include="Search\Parameters\JsonTermsFacetParameters.cs" />
+    <Compile Include="Search\Parameters\MoreLikeThisParameters.cs" />
+    <Compile Include="Search\Parameters\ResultCollapsingParameters.cs" />
+    <Compile Include="Search\Parameters\ResultExpandingParameters.cs" />
+    <Compile Include="Search\Parameters\ShardParameters.cs" />
+    <Compile Include="Search\Parameters\SpellcheckParameters.cs" />
+    <Compile Include="Search\QueryField.cs" />
+    <Compile Include="Search\QueryGenerator.cs" />
+    <Compile Include="Search\QueryParser.cs" />
+    <Compile Include="Search\QueryStringParameter.cs" />
+    <Compile Include="Query\SolrFieldQuery.cs" />
+    <Compile Include="Query\SolrFunctionQuery.cs" />
+    <Compile Include="Query\SolrHasValueQuery.cs" />
+    <Compile Include="Query\SolrJoinQuery.cs" />
+    <Compile Include="Query\SolrLocalParamsQuery.cs" />
+    <Compile Include="Query\SolrMultipleCriteriaQuery.cs" />
+    <Compile Include="Query\BaseSolrQuery.cs" />
+    <Compile Include="Query\SolrMultipleValueFieldQuery.cs" />
+    <Compile Include="Query\SolrNotQuery.cs" />
+    <Compile Include="Query\SolrQuery.cs" />
+    <Compile Include="Query\SolrQueryBoost.cs" />
+    <Compile Include="Query\SolrRangeQuery.cs" />
+    <Compile Include="Query\SolrRegexFieldQuery.cs" />
+    <Compile Include="Search\ResultCollapsingNullPolicy.cs" />
+    <Compile Include="Search\ShardSeparator.cs" />
+    <Compile Include="Search\SolrQueryExecutor.cs" />
+    <Compile Include="Search\SortingDirection.cs" />
+    <Compile Include="Extensions\SolrDocumentExtensions.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Search\QueryBuilder.cs" />
+    <Compile Include="ISolrSearcher.cs" />
+    <Compile Include="Configuration\SolrConfiguration.cs" />
+    <Compile Include="Results\SolrResult.cs" />
+    <Compile Include="Results\SolrDocument.cs" />
+    <Compile Include="Results\DocumentField.cs" />
+    <Compile Include="Schema\SolrSchema.cs" />
+    <Compile Include="Search\Facet\FacetSerializers\AggregateFacetSerializer.cs" />
+    <Compile Include="Search\Facet\FacetSerializers\BaseFacetSerializer.cs" />
+    <Compile Include="Search\Facet\FacetSerializers\DefaultFacetSerializer.cs" />
+    <Compile Include="Search\Facet\FacetSerializers\ISolrFacetSerializer.cs" />
+    <Compile Include="Search\Facet\FacetSerializers\SolrFacetFieldSerializer.cs" />
+    <Compile Include="Search\Facet\FacetSerializers\SolrFacetQuerySerializer.cs" />
+    <Compile Include="Search\Facet\ISolrFacet.cs" />
+    <Compile Include="Search\Facet\SolrFacetField.cs" />
+    <Compile Include="Search\Facet\SolrFacetQuery.cs" />
+    <Compile Include="Search\Parameters\FacetParameters.cs" />
+    <Compile Include="Search\SortOrder.cs" />
+    <Compile Include="SolrIndexer.cs" />
+    <Compile Include="SolrSearcher.cs" />
+    <Compile Include="Ioc\ContainerBootstrapper.cs" />
+    <Compile Include="Ioc\DefaultRegistry.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LI.Logging\LI.Logging.csproj">
+      <Project>{e2899afb-d50d-4d37-ba80-05956ef42101}</Project>
+      <Name>LI.Logging</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <CodeAnalysisDictionary Include="..\CodeAnalysisDictionary.xml">
+      <Link>CodeAnalysisDictionary.xml</Link>
+    </CodeAnalysisDictionary>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

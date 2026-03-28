@@ -1,0 +1,180 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+   <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.2">
+        <tagDatabase tag="pre-frontend-release-10.2.5"/>
+    </changeSet>
+	<changeSet id="insert-event-220" author="deval.dholariya" context="frontend">
+		<comment>LEGI-7711</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="220"/>
+            <column name="Name" value="Search Session - Search"/>
+            <column name="Description" value="The startpoint of a search session when a user executes a new (not reformulated) search query."/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=220</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-event-221" author="deval.dholariya" context="frontend">
+		<comment>LEGI-7711</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="221"/>
+            <column name="Name" value="Search Session - Start Query Dwell"/>
+            <column name="Description" value="The starttime that the user is looking at the SERP after search is done."/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=221</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-event-222" author="deval.dholariya" context="frontend">
+		<comment>LEGI-7711</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="222"/>
+            <column name="Name" value="Search Session - End Query Dwell"/>
+            <column name="Description" value="The timepoint and duration of time that the user is looking at the SERP after ID 1 is done"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=222</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-event-223" author="deval.dholariya" context="frontend">
+		<comment>LEGI-7711</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="223"/>
+            <column name="Name" value="Search Session - Filter"/>
+            <column name="Description" value="Applying or removing a filter."/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=223</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-event-224" author="deval.dholariya" context="frontend">
+		<comment>LEGI-7711</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="224"/>
+            <column name="Name" value="Search Session - Click"/>
+            <column name="Description" value="Clicking on a search result."/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=224</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-event-225" author="deval.dholariya" context="frontend">
+		<comment>LEGI-7711</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="225"/>
+            <column name="Name" value="Search Session - Start Click Dwell"/>
+            <column name="Description" value="The timepoint that the user has navigated to another browser window."/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=225</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-event-226" author="deval.dholariya" context="frontend">
+		<comment>LEGI-7711</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="226"/>
+            <column name="Name" value="Search Session - End Click Dwell"/>
+            <column name="Description" value="The timepoint and duration that the user has navigated back to the SERP."/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=226</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-event-227" author="deval.dholariya" context="frontend">
+		<comment>LEGI-7711</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="227"/>
+            <column name="Name" value="Search Session - Query Reformulation"/>
+            <column name="Description" value="If a Search Session ID is available then a check is done if the search query is a reformulated version of the previous search query."/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=227</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-event-228" author="deval.dholariya" context="frontend">
+		<comment>LEGI-7711</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="228"/>
+            <column name="Name" value="Search Session - Pagination"/>
+            <column name="Description" value="The user scrolls down far enough to trigger the next set of results."/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=228</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-feature-search-session" author="deval.dholariya" context="frontend">
+        <comment>LEGI-7817</comment>
+        <insert tableName="Feature">
+            <column name="Code" value="SEARCH_SESSION"/>
+            <column name="Name" value="Search session"/>
+            <column name="Remarks" value="Feature for search session"/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+        </insert>
+        <rollback>
+            <delete tableName="Feature">
+                <where>Code='SEARCH_SESSION'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-website-tour-Newsletters" author="deval.dholariya" context="frontend">
+		<comment>LEGI-7462</comment>
+		<insert tableName="WebsiteTour">
+			<column name="Code" value="NEWSLETTERS"/>
+			<column name="Category" value="DOSSIERS"/>
+			<column name="Title" value="Nieuwsbrieven"/>
+			<column name="Description" value="Een korte uitleg hoe nieuwsbrieven gebruikt kunnen worden."/>
+			<column name="IsNewFeature" value="${bool_true}"/>
+			<column name="AutoTrigger" value="${bool_true}"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="StartDate" value="${current_date}"/>
+		</insert>
+		<rollback>
+			<delete tableName="WebsiteTour">			
+				<where>Code='NEWSLETTERS'</where>
+			</delete>
+		</rollback>
+	</changeSet>	
+</databaseChangeLog>

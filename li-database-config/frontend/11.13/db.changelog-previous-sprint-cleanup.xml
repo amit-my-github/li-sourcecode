@@ -1,0 +1,31 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-11.13">
+        <tagDatabase tag="pre-frontend-release-11.13-cleanup"/>
+    </changeSet>	
+	<changeSet id="drop-column-Url-LibraryCatalog" author="manish.solanki" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Url" columnName="LibraryCatalog"/>
+        </preConditions>
+        <comment>LEGI-9538</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'Url','LibraryCatalog';
+            Exec usp_RemoveIndex 'Url','LibraryCatalog';
+            Exec usp_RemoveColumnConstraint 'Url','LibraryCatalog';    
+			Exec usp_RemoveForeignKeyConstraint 'Url','LibraryCatalog';  			
+        </sql>
+        <rollback/>
+    </changeSet> 	
+	<changeSet id="alter-table-LibraryCatalog-dropColumn-Url" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="LibraryCatalog" columnName="Url"/>
+        </preConditions>
+		<comment>LEGI-9538</comment>
+        <dropColumn columnName="Url" tableName="LibraryCatalog"/>	
+		<rollback/> 
+    </changeSet>
+</databaseChangeLog>

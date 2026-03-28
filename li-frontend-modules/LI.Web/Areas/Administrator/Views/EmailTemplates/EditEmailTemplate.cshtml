@@ -1,0 +1,112 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.EmailTemplateViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+
+<script type="text/javascript">
+  var CKEDITOR_BASEPATH = "@Url.Content("~/Content/ckeditor/")"; 
+</script>
+
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.CkEditorBundle)
+  @Scripts.Render(ScriptBundleConfig.CkEditorAdapterBundle)
+  <script type="text/javascript">
+    $(document).ready(function () {
+      $("#top-navigation .settings").parent().addClass("active");
+      $(".page-navigation #submenu-overview").parent().addClass("active bg-primary-active");
+      $("#back-emailtemplate").click(function () {
+        window.location = "@Url.Action("Index", "EmailTemplates")";
+      });
+    });
+    var preview = "@Url.Action("GetEmailTemplatePreview", "EmailTemplates")";
+    function showPreview() {
+      window.open(preview);
+    }
+  </script>
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Settings</span></li>
+        <li class="c-primary"><span>@TextResources.Overview</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+} 
+  <section class="main-container" id="page-content">
+    <div id="divEmailTemplateform" class="admin-wrapper">
+      <div class="admin-container">
+        <div class="single-block-ui">
+            <div class="form-title c-primary">
+                @TextResources.AdminEmailTemplatePageTitle
+            </div>
+          <div>
+            <div>
+              <div class="form-row">
+                <div class="form-col-left">
+                  <div class="form-data">
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.Name)</label>
+                      @Html.Label("",Model.Name)
+                      @Html.HiddenFor(model => model.Name)
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.Subject)</label>
+                      @Html.TextBoxFor(model => model.Subject, new { @class = "textbox", @placeholder = TextResources.Subject })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.CultureCode)</label>
+                      <div class="form-select">
+                        <label>
+                          @Html.DropDownListFor(model => model.CultureCode, new SelectList(Model.Languages, "CultureCode", "Name", Model.CultureCode))
+                        </label>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.Description)</label>
+                      @Html.TextBoxFor(model => model.Description, new { @class = "textbox", @placeholder = TextResources.Description })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.Value)</label>
+                      @Html.CKEditorFor(model => model.Value, new { @placeholder = TextResources.Content }, "{ \"enterMode\": 2, \"format_tags\": \"p;h2\", \"height\": \"251\", \"language\": \"" + CultureManager.GetCurrentTwoLetterIsoLanguageName() + "\", \"fullPage\": \"true\" }")
+                      <div class="clear"></div>
+                    </div>
+                    @Html.HiddenFor(model => model.Id)
+                  </div>
+                </div>
+                <div class="clear"></div>
+              </div>
+            </div>
+          </div>
+          <div id="email-template-button">
+             <div  class="admin-button-area">
+               <input type="button" id="back-emailtemplate" class="button bg-secondary c-secondary" value="@TextResources.Back" />
+              &nbsp;
+               <input type="button" onclick="showPreview();" class="button bg-secondary c-secondary" value="@TextResources.AdminEmailTemplatePreview" />
+
+             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>

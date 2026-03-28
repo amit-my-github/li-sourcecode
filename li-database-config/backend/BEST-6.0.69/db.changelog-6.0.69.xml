@@ -1,0 +1,18 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet author="Varduhi Karapetyan" id="BEST-3959" failOnError="true" context="backend">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="PubTitles_Displaycode" tableName="PublicationTitles" schemaName="backend"/>
+        </preConditions>
+        <comment>Update Displaycode index in PublicationTitles table in backend schema.</comment>
+
+        <dropIndex indexName="PubTitles_Displaycode" tableName="PublicationTitles" schemaName="backend"/>
+        <createIndex indexName="PubTitles_Displaycode" tableName="PublicationTitles" schemaName="backend" unique="true">
+            <column name="Displaycode"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>
+

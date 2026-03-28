@@ -1,0 +1,58 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet author="Levon Aloyan" id="BEST-3909 backend.PublicationTitles" failOnError="true" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists columnName="notes" tableName="PublicationTitles" schemaName="backend"/>
+            </not>
+        </preConditions>
+        <comment>Added new notes column in backend PublicationTitles table</comment>
+
+        <addColumn tableName="PublicationTitles" schemaName="backend">
+            <column name="notes" type="nvarchar(200)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="Levon Aloyan" id="BEST-3909 dbo.PublicationTitles" failOnError="true" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists columnName="notes" tableName="PublicationTitles" schemaName="dbo"/>
+            </not>
+        </preConditions>
+        <comment>Added new notes column in dbo PublicationTitles table</comment>
+
+        <addColumn tableName="PublicationTitles" schemaName="dbo">
+            <column name="notes" type="nvarchar(200)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="Levon Aloyan" id="BEST-3909 dbo.Publishers" failOnError="true" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists columnName="notes" tableName="Publishers" schemaName="dbo"/>
+            </not>
+        </preConditions>
+        <comment>Added new notes column in dbo PublicationTitles table</comment>
+
+        <addColumn tableName="Publishers" schemaName="dbo">
+            <column name="notes" type="nvarchar(200)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="Levon Aloyan" id="BEST-3909 backend.Publishers" failOnError="true" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists columnName="notes" tableName="Publishers" schemaName="backend"/>
+            </not>
+        </preConditions>
+        <comment>Added new notes column in dbo PublicationTitles table</comment>
+
+        <addColumn tableName="Publishers" schemaName="backend">
+            <column name="notes" type="nvarchar(200)"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>
+

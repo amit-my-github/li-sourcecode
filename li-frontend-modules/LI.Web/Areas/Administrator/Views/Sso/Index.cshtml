@@ -1,0 +1,530 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Database.Tables
+@using LI.Web.Areas.Administrator.Models
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Core.Common.Constants
+@using LI.Core.Common.RegularExpressions
+@using LI.Web.Core.General
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.Areas.Administrator.ViewModel.CompanySsoDetailViewModel
+@{
+    Layout = LayoutPath.LayoutAdministrator;
+    var isSsoAdmin = SessionManager.UserRoles != null && SessionManager.UserRoles.Contains(UserRole.SsoAdministrator);
+}
+@section scripts
+{
+  <script type="text/javascript">
+    $(document).ready(function () {
+      $("#top-navigation .customers").parent().addClass("active");
+      $(".page-navigation #submenu-companysso").parent().addClass("active bg-primary-active");
+
+      openCustomerSsoDetailPanel();
+    });
+  </script>
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.CompanySsoViewModelBundle)
+  @if (Model != null)
+  {
+<script type="text/javascript">
+      var isSsoAdminUser = "@isSsoAdmin" == "True" ? true : false;
+      var ipRegex = "@Html.Raw(IpAddressRegex.IpAddress.Replace(@"\", @"\\"))";
+      var emailDomainRegex = "@Html.Raw(DomainRegex.Default.Replace(@"\", @"\\"))";
+      var customerEmailRegex = "@Html.Raw(EmailAddressRegex.Email.Replace(@"\", @"\\"))";
+      var saveCustomerSsoUrl = "@Url.Action("Save", "Sso")";
+      var redirectUrl = isSsoAdminUser ? "@Url.Action("Index", "Companies")" : "@Url.Action("Edit", "Companies")";
+      var checkForIpAddressExists = "@Url.Action("IsIpAddressExists", "Sso")";
+      var checkForEmailSuffixExists = "@Url.Action("IsEmailSuffixExists", "Sso")";
+      var successStatus = "@ResponseStatus.Success";
+      var generationOptions = @Html.Raw(Json.Encode(Model.PasswordGenerationOptions));
+      var ssopasswordGenerationOptions = "@Model.SsoPasswordGeneration";
+      var ssoOptions = "@Model.CompanySsoConfiguration.SetupId";
+      var ssoSetupOptions = @Html.Raw(Json.Encode(Model.CompanySsoConfiguration.CustomerSsoSetups));
+      $(document).ready(function() {
+        var isNewRecord = "@Model.IsNewRecord" == "True" ? true : false;
+        var customerEmailSuffixes = '@Html.Raw(JsonConvert.SerializeObject(Model.CompanyEmailSuffixes).JavaScriptEscapeSingleQuote())';
+        var customerIps = '@Html.Raw(JsonConvert.SerializeObject(Model.CompanyIps).JavaScriptEscapeSingleQuote())';
+        var vm = customerSsoDetailVM;
+        vm.companyId(@Model.CompanyId);
+        vm.code('@Html.Raw(@Model.Code.JavaScriptEscapeSingleQuote())');
+        vm.urlCode('@Html.Raw(@Model.UrlCode.JavaScriptEscapeSingleQuote())');
+        vm.partnerIdPId("@Model.PartnerIdPId");
+        vm.fullSsoUrl('@Html.Raw(@Model.FullSsoUrl.JavaScriptEscapeSingleQuote())');
+        vm.CompanySsoConfiguration({
+          FunctionalPersonName: '@Html.Raw(@Model.CompanySsoConfiguration.FunctionalPersonName.JavaScriptEscapeSingleQuote())',
+          FunctionalPersonEmail :'@Html.Raw(@Model.CompanySsoConfiguration.FunctionalPersonEmail.JavaScriptEscapeSingleQuote())',
+          FunctionalPersonTelephone :'@Html.Raw(@Model.CompanySsoConfiguration.FunctionalPersonTelephone.JavaScriptEscapeSingleQuote())',
+          TechnicalPersonName: '@Html.Raw(@Model.CompanySsoConfiguration.TechnicalPersonName.JavaScriptEscapeSingleQuote())',
+          TechnicalPersonEmail :'@Html.Raw(@Model.CompanySsoConfiguration.TechnicalPersonEmail.JavaScriptEscapeSingleQuote())',
+          TechnicalPersonTelephone :'@Html.Raw(@Model.CompanySsoConfiguration.TechnicalPersonTelephone.JavaScriptEscapeSingleQuote())',
+          Remarks :'@Html.Raw(HttpUtility.JavaScriptStringEncode(Model.CompanySsoConfiguration.Remarks))',
+          SetupId : '@Model.CompanySsoConfiguration.SetupId'
+        });
+        vm.setupId(@Model.CompanySsoConfiguration.SetupId);
+        var useAlternativeUserIdentification = "@Model.UseAlternativeUserIdentification";
+        if (useAlternativeUserIdentification == "True") {
+          vm.useAlternativeUserIdentification(true);
+          var validateEmailDomain = "@Model.ValidateEmailDomain";
+          if (validateEmailDomain == "True") {
+            vm.validateEmailDomain(true);
+          } else {
+            vm.validateEmailDomain(false);
+          }
+        } else {
+          vm.validateEmailDomain(false);
+          $("#div-validate-emaildomain").hide();
+          vm.useAlternativeUserIdentification(false);
+        }
+        vm.subscriptionType("@Model.SubscriptionType");
+        var subscriptionType = "@Model.SubscriptionType";
+        if (subscriptionType != null && subscriptionType.trim() != "") {
+          if (subscriptionType == "@CompanySsoStatusCode.Regular") {
+            $('#rb-sso-standard').attr('checked', true);
+            vm.isSsoEnabled(false);
+          } else {
+            $('#rb-sso').attr('checked', true);
+            vm.isSsoEnabled(true);
+            vm.subscriptionType("@CompanySsoStatusCode.Sso");
+          }
+        } else {
+          vm.subscriptionType("@CompanySsoStatusCode.Regular");
+        }
+        var ssoStatus = "@Model.SsoStatus";
+        vm.ssoStatus(ssoStatus == "True" ? true : false);
+        checkUncheckOptions('#rb-live', '#rb-test', ssoStatus);
+        var allowAutoAccountCreation = "@Model.AllowAutoAccountCreation";
+        vm.allowAutoAccountCreation(allowAutoAccountCreation == "True" ? true : false);
+        checkUncheckOptions('#rb-allowed', '#rb-not-allowed', allowAutoAccountCreation);
+
+        function checkUncheckOptions(rb1, rb2, condition) {
+          if (isNewRecord) {
+            $('#rb-test').attr('checked', true);
+            $('#rb-allowed').attr('checked', true);
+            $('#rb-sso-control').attr('checked', true);
+            vm.subscriptionType("@CompanySsoStatusCode.Regular");
+            $('#rb-password-notallowed').attr('checked', true);
+            $("#rb-sso-company").attr('checked', true);
+            $('#rb-standard-ping-federate').attr('checked', true);
+            vm.serverDetailType("@CompanySsoServerDetailType.Standard");
+          } else {
+            if (condition == "True") {
+              $(rb1).attr('checked', true);
+            } else if (condition == "False" || condition == "") {
+              $(rb2).attr('checked', true);
+            }
+          }
+        }
+
+        vm.serverDetailType("@Model.ServerDetailType");
+        var serverDetailType = "@Model.ServerDetailType";
+        if (serverDetailType == "@CompanySsoServerDetailType.Standard") {
+          $('#rb-standard-ping-federate').attr('checked', true);
+        } else {
+          $('#rb-custom-url').attr('checked', true);
+          vm.serverDetailType("@CompanySsoServerDetailType.CustomUrl");
+        }
+        var checkUserLimit = "@Model.CheckUserLimit";
+        vm.checkUserLimit(checkUserLimit == "True" ? true : false);
+        checkUncheckOptions('#rb-sso-control', '#rb-sso-nocontrol', checkUserLimit);
+        if (customerEmailSuffixes != 'null') {
+          vm.customerEmailSuffixes(JSON.parse(customerEmailSuffixes));
+        }
+        if (customerIps != 'null') {
+          vm.customerIps(JSON.parse(customerIps));
+        }
+      });
+      var invalidInputErrorMessage = "@TextResources.HtmlTagErrorMessage";
+      var inputValidationPattern = "@Html.Raw(LI.Core.Common.RegularExpressions.HtmlRegex.HtmlTag)";
+      var codeRequiredMessage = "@TextResources.AdminCompanySsoCompanyCodeRequiredMessage";
+      var partnerIdPIdRequiredMessage = "@TextResources.AdminCompanySsoPartnerPIdRequiredMessage";
+      var fullSsoUrlRequiredMessage = "@TextResources.AdminCompanySsoFullSsoUrlRequiredMessage";
+      var emailSuffixRequiredMessage = "@TextResources.AdminCompanySsoEmailSuffixRequiredMessage";
+      var emailSuffixExists = "@TextResources.AdminCompanySsoEmailSuffixAlreadyUsedMessage";
+      var ipExists = "@TextResources.AdminCompanySsoIpAddressAlreadyUsedMessage";
+      var ipAddressRequired = "@TextResources.AdminCompanySsoIpAddressRequiredMessage";
+      var SuccessMessage = "@TextResources.AdminCompanySsoSuccessfullySavedMessage";
+      var invalidEmailSuffix = "@TextResources.AdminCompanySsoInvalidEmailSuffixMessage";
+      var invalidIpAddress = "@TextResources.AdminCompanySsoInvalidIpAddressMessage";
+      var invalidEmail = "@TextResources.InvalidEmail";
+      var invalidUrlCode = "@TextResources.InvalidUrlCode";
+      var htmlTagError = "@TextResources.HtmlTagErrorMessage";
+      window.generateCompanySsoCodeUrl = "@Url.Action("GenerateSsoCompanyCode", "Sso")";;
+</script>
+  }
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Customers</span></li>
+        <li class="c-primary"><span>@TextResources.Sso</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.AdministratorCompanySubmenu, new CompanySubmenuData { CompanyId = Model.CompanyId, IsCompanyDetailPage = false })
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@using (Html.BeginForm())
+{
+  @Html.ValidationSummary(false, string.Empty)
+  <div id="actionMessages">
+    @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+    @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+  </div>
+  @Html.CustomAntiForgeryToken()
+  <section class="main-container" id="page-content">
+    <div class="preview-right company-list-block">
+      <div id="divCustomerssoForm" class="admin-wrapper">
+        <div class="admin-container">
+          <div class="single-block-ui">
+            <div class="page-title c-primary">
+              @Model.CompanyName
+            </div>
+            <div id="accordionGroup">
+              <div class="accordion-block">
+                <div class="accordion-title active accrodion-heading c-primary" id="sso-general-container">
+                  <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.General</a>
+                </div>
+                <div class="accordion-container active">
+                  <div class="form-col-left">
+                    <div class="admin-list-table">
+                      <table class="table-normal">
+                        <tbody>
+                          <tr>
+                            <td class="general-option-column" data-label="@TextResources.AdminCompanySsoSubscriptionModel">@TextResources.AdminCompanySsoSubscriptionModel</td>
+                            <td class="general-option-radiocolumn1" data-label="@TextResources.AdminCompanySsoSubscriptionModel">
+                              <p class="checkboxradio float-left">
+                                <input name="abonnement-type" id="rb-sso-standard" type="radio" data-bind="checked: subscriptionType" value="@CompanySsoStatusCode.Regular" />
+                                <label for="rb-sso-standard">@TextResources.AdminCompanySsoStandard</label>
+                              </p>
+                            </td>
+                            <td class="general-option-radiocolumn2">
+                              <p class="checkboxradio float-left">
+                                <input name="abonnement-type" id="rb-sso" type="radio" data-bind="checked: subscriptionType" value="@CompanySsoStatusCode.Sso" />
+                                <label for="rb-sso">@TextResources.Sso</label>
+                              </p>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="general-option-column" data-label="@TextResources.AdminCompanySsoSsoStatus">@TextResources.AdminCompanySsoSsoStatus</td>
+                            <td class="general-option-radiocolumn1" data-label="@TextResources.AdminCompanySsoSsoStatus">
+                              <p class="checkboxradio float-left">
+                                <input data-companyssotype="others" name="sso-status" id="rb-test" type="radio" data-bind="checked: ssoStatus" value="false" />
+                                <label for="rb-test">@TextResources.AdminCompanySsoTest</label>
+                              </p>
+                            </td>
+                            <td class="general-option-radiocolumn2">
+                              <p class="checkboxradio float-left">
+                                <input data-companyssotype="others" name="sso-status" id="rb-live" type="radio" data-bind="checked: ssoStatus" value="true" />
+                                <label for="rb-live">@TextResources.AdminCompanySsoLive</label>
+                              </p>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="general-option-column" data-label="@TextResources.AdminCompanySsoAutoAccountCreation">@TextResources.AdminCompanySsoAutoAccountCreation</td>
+                            <td class="general-option-radiocolumn1" data-label="@TextResources.AdminCompanySsoAutoAccountCreation">
+                              <p class="checkboxradio float-left">
+                                <input data-companyssotype="others" name="auto-account-creation" id="rb-allowed" type="radio" data-bind="checked: allowAutoAccountCreation" value="true" /><label for="rb-allowed">@TextResources.AdminCompanySsoAllowed</label>
+                              </p>
+                            </td>
+                            <td class="general-option-radiocolumn2">
+                              <p class="checkboxradio float-left">
+                                <input data-companyssotype="others" name="auto-account-creation" id="rb-not-allowed" type="radio" data-bind="checked: allowAutoAccountCreation" value="false" />
+                                <label for="rb-not-allowed">@TextResources.AdminCompanySsoNotAllowed</label>
+                              </p>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="general-option-column" data-label="@TextResources.AdminCompanySsoUserLimit">@TextResources.AdminCompanySsoUserLimit</td>
+                            <td class="general-option-radiocolumn1" data-label="@TextResources.AdminCompanySsoUserLimit">
+                              <p class="checkboxradio float-left">
+                                <input data-companyssotype="others" name="user-identification" id="rb-sso-control" type="radio" data-bind="checked: checkUserLimit, checkedValue: true" value="true" />
+                                <label for="rb-sso-control">@TextResources.AdminCompanySsoControl</label>
+                              </p>
+                            </td>
+                            <td class="general-option-radiocolumn2">
+                              <p class="checkboxradio float-left">
+                                <input data-companyssotype="others" name="user-identification" id="rb-sso-nocontrol" type="radio" data-bind="checked: checkUserLimit, checkedValue: true" value="false" />
+                                <label for="rb-sso-nocontrol">@TextResources.AdminCompanySsoNoControl</label>
+                              </p>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="general-option-column" data-label="@TextResources.AdminCompanySsoAllowPasswordGeneration">@TextResources.AdminCompanySsoAllowPasswordGeneration</td>
+                            <td class="general-option-radiocolumn1" data-label="@TextResources.AdminCompanySsoAllowPasswordGeneration">
+                              <div class="form-select">
+                                <label>
+                                  <select id="password-Generation-Options" data-bind="options: passwordGenerationOptions, optionsText: 'Value', optionsValue: 'Key', value: selectedpasswordGenerationOptions ">
+                                  </select>
+                                </label>
+                              </div>
+                              <div class="clear"></div>
+                            </td>
+                            <td>&nbsp;</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="accordion-block" id="sso-recognition-container-block">
+                <div class="accordion-title active accrodion-heading c-primary" id="sso-recognition-container">
+                  <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.AdminCompanySsoHeadingSsoRecognition</a>
+                </div>
+                <div class="accordion-container active">
+                  <div class="form-data-row">
+                    <div class="form-caption">@TextResources.AdminCompanySsoIpAddress</div>
+                    <input id="txt-ipaddress" maxlength="@CustomerIp.IpAddress" type="text" data-bind="value: ipAddress" class="textbox" placeholder="@TextResources.AdminCompanySsoIpAddress">
+                    <!-- ko if: customerSsoDetailVM.isSsoEnabled() -->
+                    <div class="customer-sso">
+                      <a class="add-icon" href="javascript:void(0)" data-bind="click: $root.saveCustomerIp" title="@TextResources.Add"></a>
+                    </div>
+                    <!-- /ko -->
+                    <!-- ko if: !customerSsoDetailVM.isSsoEnabled() -->
+                    <div class="customer-sso">
+                      <a class="add-icon"></a>
+                    </div>
+                    <!-- /ko -->
+                    <!-- ko if: customerIps().length > 0 -->
+                    <div id="ipaddress" class="form-data-row">
+                      <div id="customer-ip-list" data-bind="foreach: customerIps">
+                        <div class="form-caption">&nbsp;</div>
+                        <div class="line">
+                          <div class="add-ipaddress-block">
+                            <div class="ipaddress-data">
+                              <label data-bind=" text: IpAddress, attr: { id: 'l-' + $index() }"></label>
+                              <input id="ip-address" type="text" class="textbox" data-bind=" text: IpAddress, attr: { id: 't-' + $index() }" style="display: none;" />
+                            </div>
+                            <!-- ko if: customerSsoDetailVM.isSsoEnabled() -->
+                            <div class="action-button">
+                              <a class="cancel-ipaddress" href="javascript:void(0)" title="@TextResources.Cancel" data-bind="attr: { id: 'c-' + $index() }" onclick="cancelCustomerIp(this)" style="display: none;"></a>
+                              <a class="save-ipaddress" href="javascript:void(0)" title="@TextResources.SaveText" data-bind="attr: { id: 'u-' + $index() }" onclick="updateCustomerIp(this)" style="display: none;"></a>
+                              <a class="delete-ipaddress" href="javascript:void(0)" title="@TextResources.Delete" data-bind="click: $root.removeCustomerIp"></a>
+                              <a class="edit-ipaddress" href="javascript:void(0)" title="@TextResources.UpdateButtonTooltip" data-bind="attr: { id: 'e-' + $index() }" onclick="editCustomerIp(this)"></a>
+                            </div>
+                            <!-- /ko -->
+                            <!-- ko ifnot: customerSsoDetailVM.isSsoEnabled() -->
+                            <div class="action-button">
+                              <a class="cancel-ipaddress" style="display: none;"></a>
+                              <a class="save-ipaddress" style="display: none;"></a>
+                              <a class="delete-ipaddress"></a>
+                              <a class="edit-ipaddress"></a>
+                            </div>
+                            <!-- /ko -->
+                          </div>
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+                    </div>
+                    <div class="clear"></div>
+                    <!-- /ko -->
+                    <div class="clear"></div>
+                  </div>
+                  <div class="form-data-row">
+                    <div class="form-caption">@TextResources.AdminCompanySsoEmailDomain</div>
+                    <input id="txt-email-suffix" maxlength="@CustomerEmailSuffix.EmailSuffix" type="text" data-bind="value: emailSuffix" class="textbox" placeholder="@TextResources.AdminCompanySsoEmailDomain">
+                    <!-- ko if: customerSsoDetailVM.isSsoEnabled() -->
+                    <div class="customer-sso">
+                      <a class="add-icon" href="javascript:void(0)" data-bind="click: $root.saveEmailSuffix" title="@TextResources.Add"></a>
+                    </div>
+                    <!-- /ko -->
+                    <!-- ko if: !customerSsoDetailVM.isSsoEnabled() -->
+                    <div class="customer-sso">
+                      <a class="add-icon"></a>
+                    </div>
+                    <!-- /ko -->
+                    <!-- ko if: customerEmailSuffixes().length > 0 -->
+                    <div id="email" class="form-data-row">
+                      <div data-bind="foreach: customerEmailSuffixes">
+                        <div class="form-caption">&nbsp;</div>
+                        <div class="line">
+                          <div class="add-emailsuffix-block">
+                            <div class="email-data">
+                              <label data-bind=" text: EmailSuffix, attr: { id: 'email_l-' + $index() }"></label>
+                              <input type="text" class="textbox" data-bind=" text: email, attr: { id: 'email_t-' + $index() }" style="display: none;" />
+                            </div>
+                            <!-- ko if: customerSsoDetailVM.isSsoEnabled() -->
+                            <div class="action-button">
+                              <a class="cancel-emailsuffix" href="javascript:void(0)" title="@TextResources.Cancel" data-bind="attr: { id: 'email_c-' + $index() }" onclick="cancelEmailSuffix(this)" style="display: none;"></a>
+                              <a class="save-emailsuffix" href="javascript:void(0)" title="@TextResources.SaveText" data-bind="attr: { id: 'email_u-' + $index() }" onclick="updateEmailSuffix(this)" style="display: none;"></a>
+                              <a class="delete-emailsuffix" href="javascript:void(0)" data-bind="click: $root.removeEmailSuffix" title="@TextResources.Delete"></a>
+                              <a class="edit-emailsuffix" href="javascript:void(0)" title="@TextResources.UpdateButtonTooltip" data-bind="attr: { id: 'email_e-' + $index() }" onclick="editEmailSuffix(this)"></a>
+                            </div>
+                            <!-- /ko -->
+                            <!-- ko ifnot: customerSsoDetailVM.isSsoEnabled() -->
+                            <div class="action-button">
+                              <a class="cancel-emailsuffix" href="javascript:void(0)" style="display: none;"></a>
+                              <a class="save-emailsuffix" href="javascript:void(0)" style="display: none;"></a>
+                              <a class="delete-emailsuffix" href="javascript:void(0)"></a>
+                              <a class="edit-emailsuffix" href="javascript:void(0)"></a>
+                            </div>
+                            <!-- /ko -->
+                          </div>
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+                    </div>
+                    <div class="clear"></div>
+                    <!-- /ko -->
+                    <div class="clear"></div>
+                  </div>
+                  <div class="form-data-row">
+                    <label class="form-caption">@TextResources.AdminCompanySsoCompanyCode</label>
+                    <input id="code" type="text" maxlength="@CustomerSsoDetail.Code" data-bind="value: code" class="textbox" placeholder="@TextResources.AdminCompanySsoCompanyCode">
+                    <input type="button" id="btnCustomerSsoCompanyCode" class="button bg-secondary c-secondary btn-generate-sso-code" value="@TextResources.Generate" onclick="generateSsoCompanyCode(); return false;" />
+                    <div class="clear"></div>
+                  </div>
+                  <div class="form-data-row">
+                    <label class="form-caption half-width " for="use-alternative-user-identification">@TextResources.AdminCompanySsoUseAlternativeUserIdentification</label>
+                    <div class="sso-checkbox">
+                      <!-- ko if: (!customerSsoDetailVM.isSsoEnabled() &&  !customerSsoDetailVM.useAlternativeUserIdentification()) || (customerSsoDetailVM.isSsoEnabled()) -->
+                      <p class="checkboxradio float-left width150">
+                        <input id="use-alternative-user-identification" type="checkbox" data-bind="checked: useAlternativeUserIdentification" name="useAlternateUserIdentification" />
+                        <label></label>
+                      </p>
+                      <!-- /ko -->
+                      <!-- ko if: !customerSsoDetailVM.isSsoEnabled() &&  customerSsoDetailVM.useAlternativeUserIdentification() -->
+                      <a data-bind="attr: { checked: useAlternativeUserIdentification }" class="tristatechk checked2 width150"></a>
+                      <!-- /ko -->
+                    </div>
+                    <div class="clear"></div>
+                  </div>
+                  <div class="form-data-row" id="div-validate-emaildomain">
+                    <label class="form-caption" for="validate-email-domain">@TextResources.AdminCompanySsoValidateEmailDomain</label>
+                    <div class="sso-checkbox half-width">
+                      <!-- ko if: (!customerSsoDetailVM.isSsoEnabled() &&  !customerSsoDetailVM.validateEmailDomain()) || (customerSsoDetailVM.isSsoEnabled()) -->
+                      <p class="checkboxradio float-left width150">
+                        <input id="validate-email-domain" type="checkbox" data-bind="checked: validateEmailDomain" name="validateEmailDomain"/>
+                        <label></label>
+                      </p>
+                      <!-- /ko -->
+                      <!-- ko if: !customerSsoDetailVM.isSsoEnabled() &&  customerSsoDetailVM.validateEmailDomain() -->
+                      <a data-bind="attr: { checked: useAlternativeUserIdentification }" class="tristatechk checked2 width150"></a>
+                      <!-- /ko -->
+                    </div>
+                    <div class="clear"></div>
+                  </div>
+                  <div class="form-data-row">
+                    <label class="form-caption">@TextResources.AdminCompanySsoUrlCode</label>
+                    <input id="urlCode" type="text" maxlength="@CustomerSsoDetail.UrlCode" data-bind="value: urlCode" class="textbox" placeholder="@TextResources.AdminCompanySsoUrlCode">
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="accordion-block">
+                <div class="accordion-title active accrodion-heading c-primary" id="server-detail-container">
+                  <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.AdminCompanySsoHeadingFederationServerDetails</a>
+                </div>
+                <div id="divactiveform" class="accordion-container active">
+                  <div class="form-data-row" id="div-serverdetail-type">
+                    <label class="form-caption">@TextResources.Type</label>
+                    <p class="checkboxradio float-left">
+                      <input data-companyssotype="others" id="rb-standard-ping-federate" type="radio" data-bind="checked: serverDetailType" value="@CompanySsoServerDetailType.Standard" name="serverDetailType" />
+                      <label for="rb-standard-ping-federate">@TextResources.AdminCompanySsoStandardPingFederate</label>
+                    </p>
+                    <p class="checkboxradio float-left">
+                      <input data-companyssotype="others" id="rb-custom-url" type="radio" data-bind="checked: serverDetailType" value="@CompanySsoServerDetailType.CustomUrl" name="serverDetailType" />
+                      <label for="rb-custom-url">@TextResources.AdminCompanySsoCustomUrl</label>
+                    </p>
+                    <div class="clear"></div>
+                  </div>
+                  <div id="div-full-sso-url">
+                    <div class="form-data-row">
+                      <label class="form-caption">@TextResources.AdminCompanySsoFullSsoUrl</label>
+                      <textarea id="full-sso-url" maxlength="@CustomerSsoDetail.FullSsoUrl" data-bind="value: fullSsoUrl" class="textareabox" placeholder="@TextResources.AdminCompanySsoFullSsoUrl"></textarea>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">&nbsp;</label>
+                      <label id="info-message">@TextResources.AdminCompanySsoFullSsoUrlInfoMessage</label>
+                      <div class="clear"></div>
+                    </div>
+                  </div>
+                  <div id="server-detail-type">
+                    <div class="form-data-row">
+                      <label class="form-caption">@TextResources.AdminCompanySsoPartnerIdPid</label>
+                      <input id="partnerId-Pid" maxlength="@CustomerSsoDetail.PartnerIdPId" type="text" data-bind="value: partnerIdPId" class="textbox" placeholder="@TextResources.AdminCompanySsoPartnerIdPid">
+                      <div class="clear"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="accordion-block">
+                <div class="accordion-title active accrodion-heading c-primary" id="customer-configuration-container">
+                  <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.AdminCompanySsoConfigurationDetails</a>
+                </div>
+                <div class="accordion-container active">
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="title div-margin-top c-primary c-primary-link">@TextResources.AdminCompanySsoConfigurationFunctionalContact </div>
+                      <div class="common-form-row">
+                        <label class="form-caption">@TextResources.AdminCompanySsoConfigurationFunctionalPersonName</label>
+                        <input id="sso-functional-contact" maxlength="@CustomerSsoConfiguration.FunctionalPersonName" type="text" data-bind="value: CompanySsoConfiguration().FunctionalPersonName" class="textbox">
+                      </div>
+                      <div class="common-form-row">
+                        <label class="form-caption">@TextResources.AdminCompanySsoConfigurationFunctionalPersonEmail</label>
+                        <input id="sso-functional-email" maxlength="@CustomerSsoConfiguration.FunctionalPersonEmail" type="email" data-bind="value: CompanySsoConfiguration().FunctionalPersonEmail" class="textbox">
+                      </div>
+                      <div class="common-form-row">
+                        <label class="form-caption">@TextResources.AdminCompanySsoConfigurationFunctionalPersonTelephone</label>
+                        <input id="sso-functional-phone" maxlength="@CustomerSsoConfiguration.FunctionalPersonTelephone" type="text" data-bind="value: CompanySsoConfiguration().FunctionalPersonTelephone" class="textbox">
+                      </div>
+                      <div class="common-form-row">
+                        <label class="form-caption">@TextResources.AdminCompanySsoConfigurationSetup</label>
+                        <div class="form-select margin-left-small">
+                          <label class="">
+                            <select id="sso-setups" data-bind="options: customerSsoSetupOptions, optionsText: 'Name', optionsValue: 'Id', value: setupId "></select>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Half width -->
+                    <div class="half-width">
+                      <div class="title div-margin-top c-primary c-primary-link">@TextResources.AdminCompanySsoConfigurationTechnicalContact </div>
+                      <div class="common-form-row">
+                        <label class="form-caption">@TextResources.AdminCompanySsoConfigurationTechnicalPersonName</label>
+                        <input id="sso-technical-name" maxlength="@CustomerSsoConfiguration.TechnicalPersonName" type="text" data-bind="value: CompanySsoConfiguration().TechnicalPersonName" class="textbox">
+                      </div>
+                      <div class="common-form-row">
+                        <label class="form-caption">@TextResources.AdminCompanySsoConfigurationTechnicalPersonEmail</label>
+                        <input id="sso-technical-email" maxlength="@CustomerSsoConfiguration.TechnicalPersonEmail" type="email" data-bind="value: CompanySsoConfiguration().TechnicalPersonEmail" class="textbox">
+                      </div>
+                      <div class="common-form-row">
+                        <label class="form-caption">@TextResources.AdminCompanySsoConfigurationTechnicalPersonTelephone</label>
+                        <input id="sso-technical-phone" maxlength="@CustomerSsoConfiguration.TechnicalPersonTelephone" type="text" data-bind="value: CompanySsoConfiguration().TechnicalPersonTelephone" class="textbox">
+                      </div>
+                      <div class="common-form-row">
+                        <label class="form-caption">@TextResources.Comments</label>
+                        <textarea class="comprehensive-search-textarea" id="sso-remarks" data-bind="value: CompanySsoConfiguration().Remarks"></textarea>
+                      </div>
+                    </div>
+                    <!-- Half width -->
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="admin-button-area">
+              <input type="button" id="btnBack" class="button bg-secondary c-secondary" value="@TextResources.Back" />
+              &nbsp;
+              <input type="button" id="btnCustomerSsoSave" class="button bg-secondary c-secondary" value="@TextResources.Save" onclick="return saveCustomerSso()" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+}
+

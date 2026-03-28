@@ -1,0 +1,87 @@
+﻿@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.Areas.Administrator.ViewModel.Library.LibraryBookCollectionAccessViewModel
+
+
+@Html.CustomAntiForgeryToken()
+@Html.LightBoxHeader(TextResources.AdminLibraryBookCollectionAccess, "popup-icon-text")
+<div class="popup-data">
+  <div id="actionMessage">
+    @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "libraryBookCollectionAccessMessageBar", @class = "message-bar" })
+  </div>
+  <div class="popup-title-library-credit">
+    <strong>
+      <label>@TextResources.Publisher</label>
+    </strong>&nbsp;@Model.Publisher
+  </div>
+  <div id="library-credit" class="library-collection-access">
+     <!--ko if: libraryBookCollectionAccessViewModel.libraryBookCollectionAccesses() != null && libraryBookCollectionAccessViewModel.libraryBookCollectionAccesses().length > 0 -->
+      <div class="accordion-block">
+        <div class="accordion-container active">
+          <div class="table-company">
+            <table class="table-company-accesscodes">
+              <tbody data-bind="foreach: libraryBookCollectionAccesses">
+                <tr>
+                  <td>
+                    <p class="smallcheckboxradio">
+                      <input type="checkbox" class="checkbox" id='access' data-bind="checked: IsAccess, attr: { id: 'ha_' + PublicationTitleId }" />
+                      <label style="display: inline"></label>
+                    </p>
+                  </td>
+                  <td>
+                    <p data-bind="text: Name, css:{inactive: !IsPublicationTitleActive}"></p>
+                  </td>
+                  <td>
+                    <p data-bind="text: AccessCode, css:{inactive: !IsPublicationTitleActive}"></p>
+                  </td>
+                  <td>
+                    <!--ko if: SubSiteAccesses.length > 1 -->
+                    <ul class="chk-listing sub-site-listing" data-bind="foreach: SubSiteAccesses">
+                      <li>
+                        <p class="smallcheckboxradio">
+                          <input type="checkbox" class="checkbox" data-bind="checked: IsAccess, attr: { id: 's_' + SubSiteCode }">
+                          <label style="display: inline" data-bind="text: SubSiteCode"></label>
+                        </p>
+                      </li>
+                    </ul>
+                    <!-- /ko -->
+                  </td>
+                  <td>
+                    <ul>
+                      <li>
+                        <p class="smallcheckboxradio">
+                          <input type="checkbox" class="checkbox" data-bind="checked:IsExtendLicense,enable:IsAccess,event: { click: $root.showMessage }">
+                          <label style="display: inline">@TextResources.AdminDigibiebExtendLicense</label>
+                        </p>
+                      </li>
+                    </ul>
+                  </td>
+                  <td>
+                    <input type="text" class="collection-text-box textbox" data-bind="event: { keypress: $root.licenseKeyPressValidation },textInput: License" maxlength="@LI.Core.Database.Tables.LibraryCollectionAccess.License" />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="clear"></div>
+     <div class="library-credit-save">
+       <span><a href="javascript:void(0);" class="redBtn add-link bg-secondary c-secondary" onclick="saveLibraryBookCollectionAccess()">@TextResources.Save</a></span>
+     </div>
+     <!-- /ko -->
+  </div>
+</div>
+<script type="text/javascript">
+  request = @Html.Raw(JsonConvert.SerializeObject(Model));
+  saveLibraryBookCollectionAccessUrl = "@Url.Action("SaveLibraryBookCollectionAccess", "LibraryAccessRight")";
+  libraryBookCollectionAccessUrl = "@Url.Action("GetLibraryBookCollectionAccess", "LibraryAccessRight")";
+  libraryCollectionAccessLicenseExtendMessage = "@TextResources.AdminLibraryCollectionAccessLicenseExtendMessage";
+  $(document).ready(function () {
+    $("#divLibraryBookCollectionAccess").css("max-width", "1000px");
+    ko.applyBindings(libraryBookCollectionAccessViewModel, document.getElementById("divLibraryBookCollectionAccess"));
+    libraryBookCollectionAccessViewModel.getLibraryBookCollections();
+  });
+</script>

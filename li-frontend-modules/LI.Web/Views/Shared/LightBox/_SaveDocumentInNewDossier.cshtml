@@ -1,0 +1,66 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.SaveDocumentInDossierViewModel
+@{
+  Layout = null;
+}
+@using (Html.BeginForm("", "", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+   @Html.LightBoxHeader(Model.IsEmptyDossier ? CommonFunction.GetDossierTypeDisplayText(Model.DossierType, DossierDisplayText.Empty) : TextResources.SaveDocumentInFileHeader, Model.IsEmptyDossier ? "popup-icon-new-dossier" : "popup-icon-add-doc-in-dossier")
+   <div id="saveDocumentInNewFile" onkeypress="javascript:return fireDefaultButton(event, 'btnNew', false);" >
+    <div class="popup-data">
+      <div id="actionMessages">
+        @{
+          if (Model.FrontEndActionMessageViewModel != null)
+          {
+            @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+          }
+        }
+        @Html.ValidationSummary(false, string.Empty)
+        @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id="successActionMessageBar", @class="message-bar" })
+        @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar" , @class ="message-bar" })
+      </div>
+      <div class="popup-form form-page">
+        @Html.AntiForgeryToken()
+          <div class="popup-form-row">
+              @Html.CustomTextBoxFor(model => model.DossierName, new { @class = "textbox", placeholder = CommonFunction.GetDossierTypeDisplayText(Model.DossierType, DossierDisplayText.PlaceholderName)  })
+              <div class="clear"></div>
+          </div>
+        <div class="popup-form-row">
+          @Html.CustomTextAreaFor(model => model.DossierRemarks, new { @class = "textareabox", placeholder = CommonFunction.GetDossierTypeDisplayText(Model.DossierType, DossierDisplayText.PlaceholderNote)  })
+          <div class="clear"></div>
+        </div>
+      </div>
+      <div class="popup-button form-page">
+        @if (Model.IsEmptyDossier)
+        {
+          <input type="button" class="button bg-secondary c-secondary" id="btnNew" value="@TextResources.Save" onclick=" javascript: saveInNewDocument(true); " />
+        }
+        else
+        {
+          <input type="button" class="button bg-secondary c-secondary" id="btnNew" value="@string.Format(TextResources.SaveDocumentInFileButtonSave, CommonFunction.GetDossierTypeDisplayText(Model.DossierType, DossierDisplayText.Text),  Model.DossierType == DossierType.Collection ? TextResources.SourcesSourceCountPlural : TextResources.Document) " onclick=" javascript: saveInNewDocument(false); " />
+        }
+      </div>
+    </div>
+    <div class="clear"></div>
+    @Html.SetFocusTo(m => m.DossierName)
+    @Html.HiddenFor(m => m.DossierDocuments)
+    @Html.HiddenFor(m => m.CurrentlyOpenedDossierId)
+    @Html.HiddenFor(m => m.IsCallFromPhp)
+  </div>
+}
+
+<script type="text/javascript">
+    var dossierListUrl = '@Url.Action("Index", "Dossiers")';
+    var documentExistButNoteAttached = '@ResponseStatus.DocumentExistButNoteAttached';
+    var saveDocumentInDossierDocumentAlreadyExistButNoteSaved = '@string.Format(TextResources.SaveDocumentInDossierDocumentAlreadyExistButNoteSaved, DossierResourceManager.GetDossierCollectionDisplayText(Model.DossierType), Model.DossierType == DossierType.Collection ? TextResources.SourcesSourceCountPlural : TextResources.Document)';
+  $(document).ready(function () {
+    var objDossierName = $('#DossierName');
+    if (objDossierName.length > 0) {
+      setTimeout(function () { objDossierName.focus(); }, 500);
+    }
+  });
+</script>

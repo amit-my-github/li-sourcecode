@@ -1,0 +1,45 @@
+﻿@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("", "", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+    @Html.LightBoxHeader(TextResources.AnnotationHeaderView, "popup-icon-selection-container")
+    <div class="popup-data" id="outdated-popup-box" onkeypress="javascript:return fireDefaultButton(event, 'delete-annotation', false);">
+        <div id="actionMessages">
+            @Html.ValidationSummary(false, string.Empty)
+            @Html.MessageBar(MessageType.Error, TextResources.AnnotationOutdateWarning, new { @style = "display:block;", @id = "popup-error", @class = "message-bar" })
+        </div>
+        <div class="popup-form popup-scroll" id="outdated-popup">
+            <div class="popup-form-row">
+                <label id="text-label" class="title">@TextResources.AnnotationLabelText</label>
+                <div class="clear"></div>
+            </div>
+            <div class="popup-form-row">
+                <label id="text" class="title-desc"></label>
+                <div class="clear"></div>
+            </div>
+            <div class="popup-form-row">
+                <label id="quote-label" class="title">@TextResources.AnnotationLabelQuote</label>
+                <div class="clear"></div>
+            </div>
+            <div class="popup-form-row">
+                <label id="quote" class="title-desc"></label>
+                <div class="clear"></div>
+            </div>
+        </div>
+        <div class="popup-button">
+            <input type="button" class="button bg-secondary c-secondary" onclick="javascript: closeAllLightBox();" value="@TextResources.Cancel" />
+            <input type="button" class="button bg-secondary c-secondary" id="delete-annotation" onclick="javascript: openDeleteAnnotation('@ViewBag.Uuid');" value="@TextResources.Delete" />
+        </div>
+    </div>
+    <div class="clear"></div>  
+    @Html.Hidden("Uuid", (string)ViewBag.Uuid)
+}
+
+<script type="text/javascript">
+    loadDeleteAnnotationUrl = '@Url.Action("LoadDeleteAnnotation", "Annotation")';
+    deleteAnnotationUrl = '@Url.Action("Delete", "Annotation")';
+</script>

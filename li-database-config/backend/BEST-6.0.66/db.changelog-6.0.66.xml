@@ -1,0 +1,551 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet author="Levon Aloyan" id="alter_table_content_repos_repository_documentid" context="backend"
+               dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="varchar">
+                SELECT DATA_TYPE
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'CONTENTREPOS'
+                  AND TABLE_NAME = 'Repository'
+                  AND COLUMN_NAME = 'documentId'
+            </sqlCheck>
+            <sqlCheck expectedResult="128">
+                SELECT CHARACTER_MAXIMUM_LENGTH
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'CONTENTREPOS'
+                  AND TABLE_NAME = 'Repository'
+                  AND COLUMN_NAME = 'documentId'
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="Repository" indexName="IX_Repository_Document" schemaName="CONTENTREPOS"/>
+        <modifyDataType
+                schemaName="CONTENTREPOS"
+                tableName="Repository"
+                columnName="documentId"
+                newDataType="NVARCHAR(128)"/>
+        <createIndex indexName="IX_Repository_Document" tableName="Repository" schemaName="CONTENTREPOS">
+            <column name="documentId"/>
+        </createIndex>
+    </changeSet>
+
+
+    <changeSet author="Levon Aloyan" id="alter_table_content_repos_repository_metahash" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="char">
+                SELECT DATA_TYPE
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'CONTENTREPOS'
+                  AND TABLE_NAME = 'Repository'
+                  AND COLUMN_NAME = 'metaHash'
+            </sqlCheck>
+            <sqlCheck expectedResult="43">
+                SELECT CHARACTER_MAXIMUM_LENGTH
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'CONTENTREPOS'
+                  AND TABLE_NAME = 'Repository'
+                  AND COLUMN_NAME = 'metaHash'
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="Repository" indexName="IX_Repository_ContentHash" schemaName="CONTENTREPOS"/>
+        <dropIndex tableName="Repository" indexName="IX_Repository_MetaHash" schemaName="CONTENTREPOS"/>
+        <sql>
+        <![CDATA[
+            ALTER TABLE ContentRepos.Repository
+                ALTER
+                    COLUMN metaHash NVARCHAR(43)
+            ]]>
+        </sql>
+        <createIndex indexName="IX_Repository_MetaHash" tableName="Repository" schemaName="CONTENTREPOS">
+            <column name="metaHash"/>
+        </createIndex>
+        <createIndex indexName="IX_Repository_ContentHash" tableName="Repository" schemaName="CONTENTREPOS">
+            <column name="contentHash"/>
+            <column name="metaHash"/>
+            <column name="ID"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="Levon Aloyan" id="alter_table_content_repos_repository_contenthash" context="backend"
+               dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="char">
+                SELECT DATA_TYPE
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'CONTENTREPOS'
+                  AND TABLE_NAME = 'Repository'
+                  AND COLUMN_NAME = 'contentHash'
+            </sqlCheck>
+            <sqlCheck expectedResult="43">
+                SELECT CHARACTER_MAXIMUM_LENGTH
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'CONTENTREPOS'
+                  AND TABLE_NAME = 'Repository'
+                  AND COLUMN_NAME = 'contentHash'
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="Repository" indexName="IX_Repository_ContentHash" schemaName="CONTENTREPOS"/>
+        <dropIndex tableName="Repository" indexName="IX_Repository_MetaHash" schemaName="CONTENTREPOS"/>
+        <sql>
+        <![CDATA[
+            ALTER TABLE ContentRepos.Repository
+                ALTER
+                    COLUMN contentHash NVARCHAR(43)
+            ]]>
+        </sql>
+        <createIndex indexName="IX_Repository_MetaHash" tableName="Repository" schemaName="CONTENTREPOS">
+            <column name="metaHash"/>
+        </createIndex>
+        <createIndex indexName="IX_Repository_ContentHash" tableName="Repository" schemaName="CONTENTREPOS">
+            <column name="contentHash"/>
+            <column name="metaHash"/>
+            <column name="ID"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="Levon Aloyan" id="alter_table_content_repos_repository_extid" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="varchar">
+                SELECT DATA_TYPE
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'CONTENTREPOS'
+                  AND TABLE_NAME = 'Repository'
+                  AND COLUMN_NAME = 'extId'
+            </sqlCheck>
+            <sqlCheck expectedResult="512">
+                SELECT CHARACTER_MAXIMUM_LENGTH
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'CONTENTREPOS'
+                  AND TABLE_NAME = 'Repository'
+                  AND COLUMN_NAME = 'extId'
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="Repository" indexName="IX_Repository_ExtID" schemaName="CONTENTREPOS"/>
+        <modifyDataType
+                schemaName="CONTENTREPOS"
+                tableName="Repository"
+                columnName="extId"
+                newDataType="NVARCHAR(512)"/>
+        <createIndex indexName="IX_Repository_ExtID" tableName="Repository" schemaName="CONTENTREPOS">
+            <column name="extID"/>
+            <column name="dateCreatedPublisher"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="Levon Aloyan" id="alter_table_content_repos_repository_location" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="varchar">
+                SELECT DATA_TYPE
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'CONTENTREPOS'
+                  AND TABLE_NAME = 'Repository'
+                  AND COLUMN_NAME = 'location'
+            </sqlCheck>
+
+            <sqlCheck expectedResult="4092">
+                SELECT CHARACTER_MAXIMUM_LENGTH
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'CONTENTREPOS'
+                  AND TABLE_NAME = 'Repository'
+                  AND COLUMN_NAME = 'location'
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="Repository" indexName="IX_Repository_Location" schemaName="CONTENTREPOS"/>
+        <modifyDataType tableName="Repository" columnName="location" newDataType="NVARCHAR(500)"
+                        schemaName="CONTENTREPOS"/>
+        <createIndex indexName="IX_Repository_Location" tableName="Repository" schemaName="CONTENTREPOS">
+            <column name="location"/>
+            <column name="dateCreatedPublisher"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="Levon Aloyan" id="alter_table_content_repos_repository_location_size" context="backend"
+               dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="nvarchar">
+                SELECT DATA_TYPE
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'CONTENTREPOS'
+                  AND TABLE_NAME = 'Repository'
+                  AND COLUMN_NAME = 'location'
+            </sqlCheck>
+            <sqlCheck expectedResult="500">
+                SELECT CHARACTER_MAXIMUM_LENGTH
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'CONTENTREPOS'
+                  AND TABLE_NAME = 'Repository'
+                  AND COLUMN_NAME = 'location'
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="Repository" indexName="IX_Repository_Location" schemaName="CONTENTREPOS"/>
+        <modifyDataType tableName="Repository" columnName="location" newDataType="NVARCHAR(4000)"
+                        schemaName="CONTENTREPOS"/>
+        <createIndex indexName="IX_Repository_Location" tableName="Repository" schemaName="CONTENTREPOS">
+            <column name="location"/>
+            <column name="dateCreatedPublisher"/>
+        </createIndex>
+    </changeSet>
+
+
+    <changeSet author="Levon Aloyan" id="alter_table_documenttree_location" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="varchar">
+                SELECT DATA_TYPE
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'dbo'
+                  AND TABLE_NAME = 'DocumentTree'
+                  AND COLUMN_NAME = 'Location'
+            </sqlCheck>
+            <sqlCheck expectedResult="128">
+                SELECT CHARACTER_MAXIMUM_LENGTH
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'dbo'
+                  AND TABLE_NAME = 'DocumentTree'
+                  AND COLUMN_NAME = 'Location'
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="DocumentTree" indexName="IX_DocumentTree_Parent" schemaName="dbo"/>
+        <dropIndex tableName="DocumentTree" indexName="IX_DocumentTree_SourceLocation" schemaName="dbo"/>
+
+        <modifyDataType tableName="DocumentTree" columnName="Location" newDataType="NVARCHAR(128)" schemaName="dbo"/>
+
+        <createIndex indexName="IX_DocumentTree_Parent" tableName="DocumentTree">
+            <column name="ParentID"/>
+            <column name="ID"/>
+            <column name="Source"/>
+            <column name="Location"/>
+            <column name="DocumentID"/>
+        </createIndex>
+        <createIndex indexName="IX_DocumentTree_SourceLocation" tableName="DocumentTree">
+            <column name="Source"/>
+            <column name="Location"/>
+            <column name="DocumentID"/>
+            <column name="ParentID"/>
+            <column name="ID"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="Levon Aloyan" id="alter_table_documenttree_source" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="varchar">
+                SELECT DATA_TYPE
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'dbo'
+                  AND TABLE_NAME = 'DocumentTree'
+                  AND COLUMN_NAME = 'Source'
+            </sqlCheck>
+            <sqlCheck expectedResult="500">
+                SELECT CHARACTER_MAXIMUM_LENGTH
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'dbo'
+                  AND TABLE_NAME = 'DocumentTree'
+                  AND COLUMN_NAME = 'Source'
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="DocumentTree" indexName="IX_DocumentTree_Parent" schemaName="dbo"/>
+        <dropIndex tableName="DocumentTree" indexName="IX_DocumentTree_SourceLocation" schemaName="dbo"/>
+        <dropIndex tableName="DocumentTree" indexName="IX_DocumentTree_Document" schemaName="dbo"/>
+
+        <modifyDataType tableName="DocumentTree" columnName="Source" newDataType="NVARCHAR(500)" schemaName="dbo"/>
+
+        <createIndex indexName="IX_DocumentTree_Parent" tableName="DocumentTree">
+            <column name="ParentID"/>
+            <column name="ID"/>
+            <column name="Source"/>
+            <column name="Location"/>
+            <column name="DocumentID"/>
+        </createIndex>
+        <createIndex indexName="IX_DocumentTree_SourceLocation" tableName="DocumentTree">
+            <column name="Source"/>
+            <column name="Location"/>
+            <column name="DocumentID"/>
+            <column name="ParentID"/>
+            <column name="ID"/>
+        </createIndex>
+        <createIndex indexName="IX_DocumentTree_Document" tableName="DocumentTree">
+            <column name="DocumentID"/>
+            <column name="Source"/>
+            <column name="StartDate"/>
+            <column name="EndDate"/>
+        </createIndex>
+    </changeSet>
+
+
+    <changeSet author="Levon Aloyan" id="alter_table_dbo.document_urlnvar" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="Document" columnName="URLnvar"/>
+            </not>
+        </preConditions>
+        <sql>
+            <![CDATA[
+            ALTER TABLE Document
+                ADD URLnvar AS cast(url as nvarchar(1024));
+            CREATE INDEX [IX_Document_URLnvar] ON [dbo].[Document]
+                (
+                 [URLnvar] ASC
+                    ) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = ON, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+            ]]>
+        </sql>
+    </changeSet>
+
+    <changeSet author="Levon Aloyan" id="alter_table_content_repos_packs_location" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="varchar">
+                SELECT DATA_TYPE
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'CONTENTREPOS'
+                  AND TABLE_NAME = 'Packs'
+                  AND COLUMN_NAME = 'location'
+            </sqlCheck>
+            <sqlCheck expectedResult="512">
+                SELECT CHARACTER_MAXIMUM_LENGTH
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'CONTENTREPOS'
+                  AND TABLE_NAME = 'Packs'
+                  AND COLUMN_NAME = 'location'
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="Packs" indexName="IX_Packs_Location" schemaName="CONTENTREPOS"/>
+        <modifyDataType tableName="Packs" columnName="location" newDataType="NVARCHAR(512)" schemaName="CONTENTREPOS"/>
+
+        <createIndex indexName="IX_Packs_Location" tableName="Packs" schemaName="CONTENTREPOS">
+            <column name="type"/>
+            <column name="location"/>
+            <column name="dateCreatedPublisher"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="Levon Aloyan" id="alter_table_document_references_documentid" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="varchar">
+                SELECT DATA_TYPE
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'dbo'
+                  AND TABLE_NAME = 'DocumentReferences'
+                  AND COLUMN_NAME = 'DocumentId'
+            </sqlCheck>
+            <sqlCheck expectedResult="150">
+                SELECT CHARACTER_MAXIMUM_LENGTH
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'dbo'
+                  AND TABLE_NAME = 'DocumentReferences'
+                  AND COLUMN_NAME = 'DocumentId'
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="DocumentReferences" indexName="IX_DocumentReferences_From" schemaName="dbo"/>
+        <dropIndex tableName="DocumentReferences" indexName="IX_DocumentReferences_DocumentId" schemaName="dbo"/>
+
+        <modifyDataType tableName="DocumentReferences" columnName="DocumentId" newDataType="NVARCHAR(150)"
+                        schemaName="dbo"/>
+
+        <createIndex indexName="IX_DocumentReferences_From" tableName="DocumentReferences">
+            <column name="FromValue"/>
+            <column name="FromField"/>
+            <column name="DocumentId"/>
+            <column name="DateDeleted"/>
+        </createIndex>
+        <createIndex indexName="IX_DocumentReferences_DocumentId" tableName="DocumentReferences">
+            <column name="DocumentId"/>
+            <column name="DateDeleted"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="Levon Aloyan" id="alter_table_ranking_citation_document_documentid" context="backend"
+               dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="varchar">
+                SELECT DATA_TYPE
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'dbo'
+                  AND TABLE_NAME = 'RankingCitationDocument'
+                  AND COLUMN_NAME = 'DocumentID'
+            </sqlCheck>
+            <sqlCheck expectedResult="50">
+                SELECT CHARACTER_MAXIMUM_LENGTH
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'dbo'
+                  AND TABLE_NAME = 'RankingCitationDocument'
+                  AND COLUMN_NAME = 'DocumentID'
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="DocumentReferences" indexName="IX_DocumentReferences_From" schemaName="dbo"/>
+        <dropIndex tableName="DocumentReferences" indexName="IX_DocumentReferences_DocumentId" schemaName="dbo"/>
+        <dropPrimaryKey tableName="RankingCitationDocument" constraintName="PK_RankingCitationDocument"
+                        schemaName="dbo"/>
+
+
+        <modifyDataType tableName="RankingCitationDocument" columnName="DocumentID" newDataType="NVARCHAR(50)"
+                        schemaName="dbo"/>
+        <addNotNullConstraint tableName="RankingCitationDocument" columnName="DocumentID" columnDataType="NVARCHAR(50)"
+                              schemaName="dbo"/>
+
+        <createIndex indexName="IX_DocumentReferences_From" tableName="DocumentReferences">
+            <column name="FromValue"/>
+            <column name="FromField"/>
+            <column name="DocumentId"/>
+            <column name="DateDeleted"/>
+        </createIndex>
+        <createIndex indexName="IX_DocumentReferences_DocumentId" tableName="DocumentReferences">
+            <column name="DocumentId"/>
+            <column name="DateDeleted"/>
+        </createIndex>
+
+        <addPrimaryKey tableName="RankingCitationDocument" columnNames="DocumentID"
+                       constraintName="PK_RankingCitationDocument" schemaName="dbo"/>
+    </changeSet>
+
+
+    <changeSet author="Levon Aloyan" id="alter_table_content_repos_field_override_documentid" context="backend"
+               dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="varchar">
+                SELECT DATA_TYPE
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'CONTENTREPOS'
+                  AND TABLE_NAME = 'FieldOverride'
+                  AND COLUMN_NAME = 'documentId'
+            </sqlCheck>
+            <sqlCheck expectedResult="128">
+                SELECT CHARACTER_MAXIMUM_LENGTH
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'CONTENTREPOS'
+                  AND TABLE_NAME = 'FieldOverride'
+                  AND COLUMN_NAME = 'documentId'
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="FieldOverride" indexName="IX_FieldOverride_Document" schemaName="CONTENTREPOS"/>
+        <modifyDataType tableName="FieldOverride" columnName="documentId" newDataType="NVARCHAR(128)"
+                        schemaName="CONTENTREPOS"/>
+
+        <createIndex indexName="IX_FieldOverride_Document" tableName="FieldOverride" schemaName="CONTENTREPOS">
+            <column name="documentID"/>
+            <column name="type"/>
+        </createIndex>
+    </changeSet>
+
+
+    <changeSet author="Levon Aloyan" id="alter_table_document_references_from_field_" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="varchar">
+                SELECT DATA_TYPE
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'dbo'
+                  AND TABLE_NAME = 'DocumentReferences'
+                  AND COLUMN_NAME = 'FromField'
+            </sqlCheck>
+            <sqlCheck expectedResult="150">
+                SELECT CHARACTER_MAXIMUM_LENGTH
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'dbo'
+                  AND TABLE_NAME = 'DocumentReferences'
+                  AND COLUMN_NAME = 'FromField'
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="DocumentReferences" indexName="IX_DocumentReferences_From" schemaName="dbo"/>
+
+        <modifyDataType tableName="DocumentReferences" columnName="FromField" newDataType="NVARCHAR(150)"
+                        schemaName="dbo"/>
+        <addNotNullConstraint tableName="DocumentReferences" columnName="FromField" columnDataType="NVARCHAR(150)"
+                              schemaName="dbo"/>
+
+        <createIndex indexName="IX_DocumentReferences_From" tableName="DocumentReferences">
+            <column name="FromValue"/>
+            <column name="FromField"/>
+            <column name="DocumentId"/>
+            <column name="DateDeleted"/>
+        </createIndex>
+    </changeSet>
+
+
+    <changeSet author="Levon Aloyan" id="create_index_ix_repository_metahash_contenthash" context="backend"
+               dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists schemaName="CONTENTREPOS" tableName="Repository"
+                             indexName="IX_Repository_MetaHash_ContentHash"/>
+            </not>
+            <columnExists tableName="Repository" columnName="metaHash" schemaName="CONTENTREPOS"/>
+            <columnExists tableName="Repository" columnName="contentHash" schemaName="CONTENTREPOS"/>
+        </preConditions>
+        <createIndex indexName="IX_Repository_MetaHash_ContentHash" tableName="Repository" schemaName="CONTENTREPOS"
+                     unique="false">
+            <column name="metaHash"/>
+            <column name="contentHash"/>
+        </createIndex>
+    </changeSet>
+
+
+    <changeSet author="Levon Aloyan" id="create_index_ix_rankingcitationdocument_aggregationid_lastprocesseddate"
+               context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists schemaName="dbo" tableName="RankingCitationDocument"
+                             indexName="IX_AggregationID_LastProcessedDate_CitationBoostFactor"/>
+            </not>
+            <columnExists tableName="RankingCitationDocument" columnName="AggregationID" schemaName="dbo"/>
+            <columnExists tableName="RankingCitationDocument" columnName="LastProcessedDate" schemaName="dbo"/>
+            <columnExists tableName="RankingCitationDocument" columnName="CitationBoostFactor" schemaName="dbo"/>
+        </preConditions>
+        <sql>
+            <![CDATA[
+            CREATE
+                NONCLUSTERED INDEX [IX_AggregationID_LastProcessedDate_CitationBoostFactor]
+                ON [dbo].[RankingCitationDocument] ([AggregationID], [LastProcessedDate])
+                INCLUDE ([CitationBoostFactor])
+            ]]>
+        </sql>
+    </changeSet>
+
+    <changeSet author="Levon Aloyan" id="create_index_ix_documentreferences_datedeleted_documentid" context="backend"
+               dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists schemaName="dbo" tableName="DocumentReferences" indexName="IX_DateDeleted_DocumentId"/>
+            </not>
+            <columnExists tableName="DocumentReferences" columnName="DateDeleted" schemaName="dbo"/>
+            <columnExists tableName="DocumentReferences" columnName="DocumentId" schemaName="dbo"/>
+            <columnExists tableName="DocumentReferences" columnName="DateCreated" schemaName="dbo"/>
+        </preConditions>
+        <createIndex indexName="IX_DateDeleted_DocumentId" tableName="DocumentReferences" schemaName="dbo"
+                     unique="false">
+            <column name="DateDeleted"/>
+            <column name="DocumentId"/>
+            <column name="DateCreated"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="Levon Aloyan" id="create_index_ix_category_facetid_searchnumbernt" context="backend"
+               dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists schemaName="dbo" tableName="Category" indexName="IX_FacetID_searchNumberNT"/>
+            </not>
+            <columnExists tableName="Category" columnName="FacetID" schemaName="dbo"/>
+            <columnExists tableName="Category" columnName="searchNumberNT" schemaName="dbo"/>
+        </preConditions>
+        <createIndex indexName="IX_FacetID_searchNumberNT" tableName="Category" schemaName="dbo" unique="false">
+            <column name="FacetID"/>
+            <column name="searchNumberNT"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="Levon Aloyan" id="create_index_ix_categorymapping_facetid_mappedvalue" context="backend"
+               dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists schemaName="dbo" tableName="CategoryMapping" indexName="IX_FacetID_MappedValue"/>
+            </not>
+            <columnExists tableName="CategoryMapping" columnName="FacetID" schemaName="dbo"/>
+            <columnExists tableName="CategoryMapping" columnName="MappedValue" schemaName="dbo"/>
+        </preConditions>
+        <createIndex indexName="IX_FacetID_MappedValue" tableName="CategoryMapping" schemaName="dbo" unique="false">
+            <column name="FacetID"/>
+            <column name="MappedValue"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

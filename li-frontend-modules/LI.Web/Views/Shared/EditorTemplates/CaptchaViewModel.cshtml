@@ -1,0 +1,15 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.CaptchaViewModel
+
+<div class="item-form-capatcha">
+  <img id="imgCaptcha" src='@Url.Action("GetCaptcha", "Captcha", new {pageName = @Model.Page}, null)' alt="" class="capatcha-img"> &nbsp;
+  <span id="imgRefreshCaptcha" class="reset-capatcha-img ic-reload"></span>
+  <div class="clear"></div>
+</div>
+<div class="item-form-element">
+  @Html.LabelFor(m => m.CaptchaCode, TextResources.EnterCaptchaCode, new { @class = "form-label" })
+  @(ViewData.ModelState.ContainsKey(ModelStateErrorKey.InvalidCaptcha) ? Html.TextBoxFor(m => m.CaptchaCode, new {@class = "textbox box-sizing input-validation-error", @autocomplete = "off"}) : Html.TextBoxFor(m => m.CaptchaCode, new {@class = "textbox box-sizing", @autocomplete = "off"}))
+  <div class="clear"></div>
+</div>
+<div class="clear"></div>

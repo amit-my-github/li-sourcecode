@@ -1,0 +1,51 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using LI.Web.Core.General
+@model LI.Web.ViewModel.CustomLinkViewModel
+@{
+  Layout = null;
+}
+@using (Html.BeginForm("SaveCustomLink", "PersonalHome", null, FormMethod.Post, new {@id = "frmLightBox"}))
+{
+  @Html.LightBoxHeader(TextResources.AddCustomLinkHeader, "ic-globe popup-icon-add")
+  <div class="popup-data">
+    <div>
+      @{
+        if (Model != null)
+        {
+          if (Model.FrontEndActionMessageViewModel != null)
+          {
+            @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+          }
+        }
+      }
+      @Html.ValidationSummary(false, string.Empty)
+    </div>
+    <div class="popup-form">
+      @Html.AntiForgeryToken()
+      @Html.HiddenFor(x => x.Id)
+      <div class="popup-form-row">
+        @TextResources.Name
+      </div>
+      <div class="popup-form-row">
+        @Html.TextBoxFor(model => model.Name, new {@class = "full-textbox"})
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        @TextResources.AddCustomLinkUrlLabel
+      </div>
+      <div class="popup-form-row">
+        @Html.TextBoxFor(model => model.Url, new {@class = "full-textbox", placeholder = TextResources.PlaceholderHttpUrl})
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        <div class="popup-button-right">
+          <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.Add"/>
+        </div>
+        <div class="clear"></div>
+      </div>
+    </div>
+  </div>
+  <div class="clear"></div>
+  @Html.SetFocusTo(m => m.Name)
+}

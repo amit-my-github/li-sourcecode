@@ -1,0 +1,437 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.3">
+        <tagDatabase tag="pre-frontend-release-12.3.1"/>
+    </changeSet>
+	<changeSet id="create-non-clustered-index-ContentApiPublisherAccess-CompanyId" author="manish.solanki"  dbms="mssql"  context="frontend">        
+		<preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="indx_ContentApiPublisherAccess_CompanyId"/></not>
+			<columnExists tableName="ContentApiPublisherAccess" columnName="CompanyId"/>
+        </preConditions>
+        <comment>LEGI-10015</comment>
+        <sql>
+				<![CDATA[
+					CREATE NONCLUSTERED INDEX [indx_ContentApiPublisherAccess_CompanyId] ON [dbo].[ContentApiPublisherAccess] ([CompanyId] ASC)
+				]]>
+        </sql>
+        <rollback/>
+    </changeSet> 
+	<changeSet id="create-non-clustered-index-DossierDoc-DossierHeaderID-DocAddedDate" author="manish.solanki"  dbms="mssql"  context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="indx_DossierDoc_DossierHeaderID_DocAddedDate"/></not>
+			<columnExists tableName="DossierDoc" columnName="DossierHeaderID"/>
+			<columnExists tableName="DossierDoc" columnName="DocAddedDate"/>
+        </preConditions>
+        <comment>LEGI-10015</comment>
+        <sql>
+				<![CDATA[
+					CREATE NONCLUSTERED INDEX [indx_DossierDoc_DossierHeaderID_DocAddedDate] ON [dbo].[DossierDoc] ([DossierHeaderID] ASC) INCLUDE ([DocAddedDate])
+				]]>
+        </sql>
+        <rollback/>
+    </changeSet>
+	<changeSet id="create-non-clustered-index-MouseFlowRecordingLog-UserId-LogType" author="manish.solanki"  dbms="mssql"  context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="indx_MouseFlowRecordingLog_UserId_LogType"/></not>
+			<columnExists tableName="MouseFlowRecordingLog" columnName="UserId"/>
+			<columnExists tableName="MouseFlowRecordingLog" columnName="LogType"/>
+        </preConditions>
+        <comment>LEGI-10015</comment>
+        <sql>
+				<![CDATA[
+					CREATE NONCLUSTERED INDEX [indx_MouseFlowRecordingLog_UserId_LogType] ON [dbo].[MouseFlowRecordingLog] ([UserId] ASC, [LogType] ASC)
+				]]>
+        </sql>
+        <rollback/>
+    </changeSet>
+	<changeSet id="create-non-clustered-index-HomepageAwareness-UserId-AwarenessType-AwarenessId" author="manish.solanki"  dbms="mssql"  context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="indx_HomepageAwareness_UserId_AwarenessType_AwarenessId"/></not>
+			<columnExists tableName="HomepageAwareness" columnName="UserId"/>
+			<columnExists tableName="HomepageAwareness" columnName="AwarenessType"/>
+			<columnExists tableName="HomepageAwareness" columnName="AwarenessId"/>
+        </preConditions>
+        <comment>LEGI-10015</comment>
+        <sql>
+				<![CDATA[
+					CREATE NONCLUSTERED INDEX [indx_HomepageAwareness_UserId_AwarenessType_AwarenessId] ON [dbo].[HomepageAwareness] ([UserId] ASC,[AwarenessType] ASC,[AwarenessId] ASC)
+				]]>
+        </sql>
+        <rollback/>
+    </changeSet>
+	<changeSet id="create-non-clustered-index-BookLicense-CompanyId-MarkDeleted" author="manish.solanki"  dbms="mssql"  context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="indx_BookLicense_CompanyId_MarkDeleted"/></not>
+			<columnExists tableName="BookLicense" columnName="CompanyId"/>
+			<columnExists tableName="BookLicense" columnName="MarkDeleted"/>
+        </preConditions>
+        <comment>LEGI-10015</comment>
+        <sql>
+				<![CDATA[
+					CREATE NONCLUSTERED INDEX [indx_BookLicense_CompanyId_MarkDeleted] ON [dbo].[BookLicense] ([CompanyId] ASC,[MarkDeleted] ASC)
+				]]>
+        </sql>
+        <rollback/>
+    </changeSet>	
+	<changeSet id="create-non-clustered-index-BookPurchase-CompanyId-License" author="manish.solanki"  dbms="mssql"  context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="indx_BookPurchase_CompanyId_License"/></not>
+			<columnExists tableName="BookPurchase" columnName="CompanyId"/>
+			<columnExists tableName="BookPurchase" columnName="License"/>
+        </preConditions>
+        <comment>LEGI-10015</comment>
+        <sql>
+				<![CDATA[
+					CREATE NONCLUSTERED INDEX [indx_BookPurchase_CompanyId_License] ON [dbo].[BookPurchase] ([CompanyId] ASC,[License] ASC) INCLUDE ([Source],[Price],[PurchasedDate],[AddedFrom],[Reference])
+				]]>
+        </sql>
+        <rollback/>
+    </changeSet>
+	<changeSet id="create-non-clustered-index-ContentApiWhitelistedIpAddress-CompanyId-IpAddress" author="manish.solanki"  dbms="mssql"  context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="indx_ContentApiWhitelistedIpAddress_CompanyId_IpAddress"/></not>
+			<columnExists tableName="ContentApiWhitelistedIpAddress" columnName="CompanyId"/>
+			<columnExists tableName="ContentApiWhitelistedIpAddress" columnName="IpAddress"/>
+        </preConditions>
+        <comment>LEGI-10015</comment>
+        <sql>
+				<![CDATA[
+					CREATE NONCLUSTERED INDEX [indx_ContentApiWhitelistedIpAddress_CompanyId_IpAddress] ON [dbo].[ContentApiWhitelistedIpAddress] ([CompanyId] ASC) INCLUDE ([IpAddress])
+				]]>
+        </sql>
+        <rollback/>
+    </changeSet>
+	<changeSet id="Modifydatatype-LibraryCatalog-Isbn-Column" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">						
+			<columnExists tableName="LibraryCatalog" columnName="Isbn"/>
+        </preConditions>
+		<comment>LEGI-9923</comment>
+		<modifyDataType columnName="Isbn" newDataType="varchar(20)" tableName="LibraryCatalog"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="create-table-FeedbackCampaign" author="deval.dholariya" context="frontend">
+		<comment>LEGI-10066</comment>		
+		<createTable tableName="FeedbackCampaign">
+			<column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_FeedbackCampaign"/>
+            </column>
+			<column name="CampaignName" type="varchar(100)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Remark" type="varchar(200)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="Code" type="varchar(100)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="DateAdded" type="${datetime}" defaultValue="${current_date}">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="insert-FeedbackCampaign-NPS-Basic-Search" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM FeedbackCampaign WHERE Code='BASIC_SEARCH'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-10066</comment>
+         <insert tableName="FeedbackCampaign">
+            <column name="CampaignName" value="NPS - Basic search"/>
+			<column name="Remark" value="This NPS has applied only for basic search."/>
+			<column name="Code" value="BASIC_SEARCH"/>
+         </insert>
+         <rollback>
+            <delete tableName="FeedbackCampaign">
+                <where>Code='BASIC_SEARCH'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="add-column-FeedbackCampaignId-table-MouseFlowCampaign" author="deval.dholariya" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="MouseFlowCampaign" columnName="FeedbackCampaignId"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-10066</comment>
+        <addColumn tableName="MouseFlowCampaign">
+            <column name="FeedbackCampaignId" type="${id}">
+                <constraints foreignKeyName="FK_MouseFlowCampaign_FeedbackCampaign" references="FeedbackCampaign(Id)" nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="MouseFlowCampaign" columnName="FeedbackCampaignId"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="update-FeedbackCampaignId-in-MouseFlowCampaign-table" author="deval.dholariya" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <columnExists tableName="MouseFlowCampaign" columnName="FeedbackCampaignId"/>
+        </preConditions>
+		<comment>LEGI-10066</comment>
+		<sql>
+			<![CDATA[
+				UPDATE MouseFlowCampaign SET FeedbackCampaignId = (SELECT ID FROM FeedbackCampaign WHERE CODE = 'BASIC_SEARCH')
+			]]>
+		</sql>
+		<rollback>
+			<delete tableName="MouseFlowCampaign">
+				<where>FeedbackCampaignId = (SELECT ID FROM FeedbackCampaign WHERE CODE = 'BASIC_SEARCH')</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="update_NotNullable_FeedbackCampaignId_MouseFlowCampaign" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="MouseFlowCampaign" columnName="FeedbackCampaignId"/>
+		</preConditions>
+		<comment>LEGI-10066</comment>
+		<addNotNullConstraint tableName="MouseFlowCampaign" columnName="FeedbackCampaignId" columnDataType="${id}"/>
+	</changeSet>
+	<changeSet id="add-column-FeedbackCampaignId-table-MouseFlowCampaignStatistic" author="deval.dholariya" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="MouseFlowCampaignStatistic" columnName="FeedbackCampaignId"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-10066</comment>
+        <addColumn tableName="MouseFlowCampaignStatistic">
+            <column name="FeedbackCampaignId" type="${id}">
+                <constraints foreignKeyName="FK_MouseFlowCampaignStatistic_FeedbackCampaign" references="FeedbackCampaign(Id)" nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="MouseFlowCampaignStatistic" columnName="FeedbackCampaignId"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="update-FeedbackCampaignId-in-MouseFlowCampaignStatistic-table" author="deval.dholariya" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <columnExists tableName="MouseFlowCampaignStatistic" columnName="FeedbackCampaignId"/>
+        </preConditions>
+		<comment>LEGI-10066</comment>
+		<sql>
+			<![CDATA[
+				UPDATE MouseFlowCampaignStatistic SET FeedbackCampaignId = (SELECT ID FROM FeedbackCampaign WHERE CODE = 'BASIC_SEARCH')
+			]]>
+		</sql>
+		<rollback>
+			<delete tableName="MouseFlowCampaignStatistic">
+				<where>FeedbackCampaignId = (SELECT ID FROM FeedbackCampaign WHERE CODE = 'BASIC_SEARCH')</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="update_NotNullable_FeedbackCampaignId_MouseFlowCampaignStatistic" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="MouseFlowCampaignStatistic" columnName="FeedbackCampaignId"/>
+		</preConditions>
+		<comment>LEGI-10066</comment>
+		<addNotNullConstraint tableName="MouseFlowCampaignStatistic" columnName="FeedbackCampaignId" columnDataType="${id}"/>
+	</changeSet>
+	<changeSet id="add-column-EnableNpsFeedbackCampaign-table-Company" author="deval.dholariya" context="frontend">
+        <comment>LEGI-10066</comment>
+        <addColumn tableName="Company">
+            <column name="EnableNpsFeedbackCampaign" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="EnableNpsFeedbackCampaign"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="update-EnableNpsFeedbackCampaign-in-Company-table" author="deval.dholariya" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="EnableNpsFeedbackCampaign"/>
+        </preConditions>
+		<comment>LEGI-10066</comment>
+		<sql>
+			<![CDATA[
+				UPDATE Company SET EnableNpsFeedbackCampaign = EnableMouseFlowFeedbackCampaign
+			]]>
+		</sql>
+		<rollback>
+			<delete tableName="Company">
+				<where>EnableNpsFeedbackCampaign = EnableMouseFlowFeedbackCampaign</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="add-column-IsAllowNpsFeedbackCampaign-table-Company" author="deval.dholariya" context="frontend">
+        <comment>LEGI-10066</comment>
+        <addColumn tableName="Company">
+            <column name="IsAllowNpsFeedbackCampaign" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="IsAllowNpsFeedbackCampaign"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="update-IsAllowNpsFeedbackCampaign-in-Company-table" author="deval.dholariya" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsAllowNpsFeedbackCampaign"/>
+        </preConditions>
+		<comment>LEGI-10066</comment>
+		<sql>
+			<![CDATA[
+				UPDATE Company SET IsAllowNpsFeedbackCampaign = IsAllowMouseFlowFeedbackCampaign
+			]]>
+		</sql>
+		<rollback>
+			<delete tableName="Company">
+				<where>IsAllowNpsFeedbackCampaign = IsAllowMouseFlowFeedbackCampaign</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="create-table-NpsFeedbackCampaignStatistic" author="deval.dholariya" context="frontend">
+		<comment>LEGI-10066</comment>
+		<createTable tableName="NpsFeedbackCampaignStatistic">
+			<column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_NpsFeedbackCampaignStatistic"/>
+            </column>  
+			<column name="CompanyId" type="${int}">
+				<constraints nullable="true" references="Company(CompID)" foreignKeyName="FK_NpsFeedbackCampaignStatistic_Company"/>
+			</column>
+			<column name="PromoterScore" type="${smallint}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="DetractorScore" type="${smallint}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="PassiveScore" type="${smallint}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Impression" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="ResponseCount" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="CampaignDate" type="${datetime}">
+				<constraints nullable="false" /> 
+			</column>				
+			<column name="Nps" type="${smallint}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="DateAdded" type="${datetime}" defaultValueComputed="getdate()">
+				<constraints nullable="false" /> 
+			</column>
+			<column name="FeedbackCampaignId" type="${id}">
+                <constraints foreignKeyName="FK_NpsFeedbackCampaignStatistic_FeedbackCampaign" references="FeedbackCampaign(Id)" nullable="true"/>
+            </column>			
+		</createTable>
+	</changeSet>
+	<changeSet id="insert-into-NpsFeedbackCampaignStatistic" author="deval.dholariya" context="frontend" dbms="mssql">
+        <comment>LEGI-10066</comment>
+		<sql>
+			<![CDATA[
+			    INSERT INTO NpsFeedbackCampaignStatistic (CompanyId, PromoterScore, DetractorScore, PassiveScore, Impression, ResponseCount, CampaignDate, Nps, DateAdded, FeedbackCampaignId) SELECT CompanyId, PromoterScore, DetractorScore, PassiveScore, Impression, ResponseCount, CampaignDate, Nps, DateAdded, (SELECT ID FROM FeedbackCampaign WHERE CODE = 'BASIC_SEARCH') AS FeedbackCampaignId FROM MouseFlowCampaignStatistic  
+			]]>
+		</sql>
+		<rollback/>		
+    </changeSet>	
+	<changeSet id="create-table-NpsFeedbackCampaign" author="deval.dholariya" context="frontend">
+		<comment>LEGI-10066</comment>
+		<createTable tableName="NpsFeedbackCampaign">
+			<column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_NpsFeedbackCampaign"/>
+            </column>  
+			<column name="CampaignDate" type="${datetime}">
+				<constraints nullable="false" /> 
+			</column>				
+			<column name="UserId" type="${int}">
+				<constraints nullable="true" references="AppUser(UserId)" foreignKeyName="FK_NpsFeedbackCampaign_AppUser"/>
+			</column>
+			<column name="CompanyId" type="${int}">
+				<constraints nullable="true" references="Company(CompID)" foreignKeyName="FK_NpsFeedbackCampaign_Company"/>
+			</column>
+			<column name="Url" type="varchar(2000)" >
+				<constraints nullable="false"/>
+			</column>
+			<column name="Score" type="${smallint}">
+				<constraints nullable="true"/>
+			</column>
+			<column name="Comment" type="varchar(3000)" >
+				<constraints nullable="true"/>
+			</column>
+			<column name="AllowContact" type="varchar(10)" >
+				<constraints nullable="true"/>
+			</column>
+			<column name="Contact" type="varchar(500)" >
+				<constraints nullable="true"/>
+			</column>
+			<column name="Country" type="varchar(10)" >
+				<constraints nullable="false"/>
+			</column>
+			<column name="Language" type="varchar(10)" >
+				<constraints nullable="false"/>
+			</column>
+			<column name="DateAdded" type="${datetime}" defaultValueComputed="getdate()">
+				<constraints nullable="false" /> 
+			</column>
+			<column name="FeedbackCampaignId" type="${id}">
+                <constraints foreignKeyName="FK_NpsFeedbackCampaign_FeedbackCampaign" references="FeedbackCampaign(Id)" nullable="true"/>
+            </column>
+    	</createTable>
+	</changeSet>
+	<changeSet id="insert-into-NpsFeedbackCampaign" author="deval.dholariya" context="frontend" dbms="mssql">
+        <comment>LEGI-10066</comment>
+		<sql>
+			<![CDATA[
+				INSERT INTO NpsFeedbackCampaign (CampaignDate, UserId, CompanyId, Url, Score, Comment, AllowContact, Contact, Country, Language, DateAdded, FeedbackCampaignId) SELECT CampaignDate, UserId, CompanyId, Url, Score, Comment, AllowContact, Contact, Country, Language, DateAdded, (SELECT ID FROM FeedbackCampaign WHERE CODE = 'BASIC_SEARCH') AS FeedbackCampaignId FROM MouseFlowCampaign  
+			]]>
+		</sql>
+		<rollback/>		
+    </changeSet>
+	<changeSet id="create-table-NpsFeedbackCampaignLog" author="deval.dholariya" context="frontend">
+		<comment>LEGI-10066</comment>
+		<createTable tableName="NpsFeedbackCampaignLog">
+			<column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_NpsFeedbackCampaignLog"/>
+            </column>   
+			<column name="UserId" type="${int}">
+				<constraints nullable="false" references="AppUser(UserId)" foreignKeyName="FK_NpsFeedbackCampaignLog_AppUser"/>
+			</column>
+			<column name="UrlTriggered" type="nvarchar(1000)" >
+				<constraints nullable="false"/>
+			</column>
+			<column name="DateAdded" type="${datetime}">
+				<constraints nullable="false" /> 
+			</column>			
+			<column name="LogType" type="varchar(50)">
+				<constraints nullable="false" />
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="Modifydatatype-NpsFeedbackCampaignLog-UrlTriggered-Column" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">						
+			<columnExists tableName="NpsFeedbackCampaignLog" columnName="UrlTriggered"/>
+        </preConditions>
+		<comment>LEGI-10066</comment>
+		<modifyDataType columnName="UrlTriggered" newDataType="nvarchar(3000)" tableName="NpsFeedbackCampaignLog"/>
+		<rollback/>
+	</changeSet> 	
+	<changeSet id="insert-into-NpsFeedbackCampaignLog" author="deval.dholariya" context="frontend" dbms="mssql">
+        <comment>LEGI-10066</comment>
+		<sql>
+			<![CDATA[
+				INSERT INTO NpsFeedbackCampaignLog (UserId, UrlTriggered, DateAdded, LogType) SELECT UserId, UrlTriggered, DateAdded, LogType FROM MouseFlowRecordingLog 
+			]]>
+		</sql>
+		<rollback/>		
+    </changeSet>
+	<changeSet id="create-non-clustered-index-NpsFeedbackCampaignLog-UserId-LogType" author="deval.dholariya"  dbms="mssql"  context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="indx_NpsFeedbackCampaignLog_UserId_LogType"/></not>
+			<columnExists tableName="NpsFeedbackCampaignLog" columnName="UserId"/>
+			<columnExists tableName="NpsFeedbackCampaignLog" columnName="LogType"/>
+        </preConditions>
+        <comment>LEGI-10066</comment>
+        <sql>
+				<![CDATA[
+					CREATE NONCLUSTERED INDEX [indx_NpsFeedbackCampaignLog_UserId_LogType] ON [dbo].[NpsFeedbackCampaignLog] ([UserId] ASC, [LogType] ASC)
+				]]>
+        </sql>
+        <rollback/>
+    </changeSet>
+</databaseChangeLog>
+	
+

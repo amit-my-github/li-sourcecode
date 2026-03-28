@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Schema.xml	- For Legal Intelligence Parallel Precedents project
+-->
+<schema name="Chunky" version="1.6">
+    <types>
+        <fieldType name="string" class="solr.StrField" sortMissingLast="true" omitNorms="true"/>
+        <fieldType name="int" class="solr.IntPointField" positionIncrementGap="0"/>
+        <fieldType name="long" class="solr.LongPointField" positionIncrementGap="0"/>
+        <fieldType name="float" class="solr.FloatPointField" positionIncrementGap="0"/>
+        <fieldType name="date" class="solr.DatePointField" positionIncrementGap="0"/>
+        <!--        <fieldType name="knn_vector" class="solr.DenseVectorField" vectorDimension="768"-->
+        <!--                   similarityFunction="dot_product" knnAlgorithm="hnsw" hnswMaxConnections="16"/>-->
+    </types>
+
+    <fields>
+        <field name="_version_" type="long" indexed="false" stored="false" docValues="true"/>
+
+        <field name="DocumentID" type="string" indexed="true" required="true" docValues="true"/>
+        <field name="ChunkID" type="string" indexed="true" required="true" docValues="true"/>
+        <field name="Embedding" type="string" indexed="true" docValues="true"/>
+        <!--        <field name="Embedding" type="knn_vector" indexed="true" stored="true"/>-->
+        <field name="Type" type="string" indexed="true" required="true" docValues="true"/>
+        <field name="ECLI" type="string" indexed="true" docValues="true"/>
+        <field name="Text" type="embeddingText" indexed="true" required="true" stored="true"/>
+        <field name="ProtectedText" type="string" indexed="true" multiValued="true" docValues="true"/>
+        <field name="StartPosition" type="int" indexed="true" docValues="true"/>
+        <field name="EndPosition" type="int" indexed="true" docValues="true"/>
+        
+        <field name="timestamp" type="date" indexed="true" docValues="true" default="NOW"/>
+    </fields>
+
+    <fieldType name="embeddingText" class="solr.TextField" positionIncrementGap="100">
+        <analyzer type="index">
+            <!-- KeywordTokenizer does no actual tokenizing, so the entire input string is preserved as a single token-->
+            <tokenizer class="solr.KeywordTokenizerFactory"/>
+            <filter class="solr.LowerCaseFilterFactory"/>
+            <filter class="solr.ASCIIFoldingFilterFactory"/>
+        </analyzer>
+        <analyzer type="query">
+            <tokenizer class="solr.KeywordTokenizerFactory"/>
+            <filter class="solr.LowerCaseFilterFactory"/>
+            <filter class="solr.ASCIIFoldingFilterFactory"/>
+        </analyzer>
+    </fieldType>
+
+    <uniqueKey>ChunkID</uniqueKey>
+
+</schema>

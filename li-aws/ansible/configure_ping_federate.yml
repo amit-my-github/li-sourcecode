@@ -1,0 +1,139 @@
+---
+# FILE: CONFIGURE_PING_FEDERATE.YML
+- hosts:
+    - tag_li_ping_federate_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+
+  tasks:
+    - name: "CONFIGURE_PING_FEDERATE.YML | WAITING FOR CONNECTION"
+      wait_for_connection:
+        timeout: 300
+
+    - name: "CONFIGURE_PING_FEDERATE.YML | SYSPREP"
+      include_role:
+        name: sysprep
+      tags:
+        - always
+        - sysprep
+
+    - name: "CONFIGURE_PING_FEDERATE.YML | CHECK IF PING FEDERATE IS ALREADY INSTALLED"
+      stat:
+        path: "{{ ping_federate_install_path }}/pingfederate-{{ ping_federate_version }}"
+      register: ping_federate_installed
+
+    - name: "CONFIGURE_PING_FEDERATE.YML | INSTALL PING FEDERATE {{ ping_federate_version }}"
+      block:
+        
+        - name: "CONFIGURE_PING_FEDERATE.YML | DOWNLOAD PING FEDERATE"
+          amazon.aws.aws_s3:
+            bucket: "{{ s3_install_bucket }}"
+            object: "{{ ping_federate_s3_path }}/{{ ping_federate_s3_filename }}"
+            dest: "{{ ping_federate_install_file }}"
+            mode: get
+            overwrite: different
+          register: ping_federate_download
+          delegate_to: localhost
+          run_once: true
+
+        - name: "CONFIGURE_PING_FEDERATE.YML | CREATE INSTALL PATH"
+          file:
+            path: "{{ ping_federate_install_path }}"
+            mode: 0755
+            state: directory
+            owner: "{{ ping_federate_user }}"
+            group: "{{ ping_federate_user }}"
+          become: true
+
+        - name: "CONFIGURE_PING_FEDERATE.YML | UNARCHIVE"
+          unarchive:
+            src: "{{ ping_federate_install_file }}"
+            dest: "{{ ping_federate_install_path }}"
+            owner: "{{ ping_federate_user }}"
+            group: "{{ ping_federate_user }}"
+          become: true
+          # check_mode: true
+
+        - name: "CONFIGURE_PING_FEDERATE.YML | SYMLINK"
+          file:
+            src: "{{ ping_federate_install_path }}/pingfederate-{{ ping_federate_version }}/pingfederate"
+            dest: "/data/pingfederate"
+            state: link
+          become: true
+          tags:
+            - symlink
+
+      when: not ping_federate_installed.stat.exists
+
+    - name: "CONFIGURE_PING_FEDERATE.YML | TEMPLATES"
+      template:
+        src: "{{ item.src }}"
+        dest: "{{ item.dest }}"
+        mode: "{{ item.mode }}"
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+      with_items:
+        "{{ ping_federate_templates }}"
+      become: true
+      tags:
+        - ping_federate_templates
+
+    - name: "CONFIGURE_PING_FEDERATE.YML | LI-PFCOMPONENTS"
+      block:
+
+        - name: "CONFIGURE_PING_FEDERATE.YML | DOWNLOAD LI-PFCOMPONENTS"
+          amazon.aws.aws_s3:
+            bucket: "{{ s3_install_bucket }}"
+            object: "{{ ping_federate_s3_path }}/{{ li_pfcomponents_s3_filename }}"
+            dest: "/data/tmp/{{ li_pfcomponents_s3_filename }}"
+            mode: get
+            overwrite: different
+          register: ping_federate_li_components
+          delegate_to: localhost
+          run_once: true
+
+        - name: "CONFIGURE_PING_FEDERATE.YML | UPLOAD LI-PFCOMPONENTS"
+          copy:
+            src: "/data/tmp/{{ li_pfcomponents_s3_filename }}"
+            dest: "{{ ping_federate_conf_dir }}/deploy/{{ li_pfcomponents_s3_filename }}"
+            mode: 0644
+            owner: "{{ ping_federate_user }}"
+            group: "{{ ping_federate_user }}"
+          become: true
+
+      tags:
+        - li_components
+
+    - name: "CONFIGURE_PING_FEDERATE.YML | CONFIGURE PINGFEDERATE SYSTEMD SERVICE"
+      block:
+
+        - name: "CONFIGURE_PING_FEDERATE.YML | MAKE RUN.SH EXECUTABLE"
+          file:
+            path: /data/pingfederate/bin/run.sh
+            mode: 0500
+
+        - name: "CONFIGURE_PING_FEDERATE.YML | ENABLE AND START"
+          service:
+            daemon_reload: true
+            enabled: true
+            name: pingfederate
+            state: started
+
+      become: true
+      tags:
+        - configure_systemd
+
+    - name: "CONFIGURE_PING_FEDERATE.YML | CLEAN-UP"
+      file:
+        path: "/data/pingfederate-{{ ping_federate_previous_version }}"
+        state: absent
+      when: ping_federate_clean_up
+      become: true
+
+    - name: "CONFIGURE_PING_FEDERATE.YML | RESTART PINGFEDERATE"
+      service:
+        name: pingfederate
+        state: restarted
+      become: true
+      when: pingfederate_restart is defined
+      tags:
+        - pingfederate_restart

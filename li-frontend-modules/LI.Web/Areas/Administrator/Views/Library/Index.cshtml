@@ -1,0 +1,403 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Areas.Administrator.ViewModel
+@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+
+@model DigibiebBooklistViewModel
+@{
+    Layout = LayoutPath.LayoutAdministrator;
+}
+
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.DigibiebBooklistViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.PrintBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@(SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator) ? TextResources.Reports : TextResources.AdminDigibiebShop ) </span></li>
+        @if (UserRoleManagement.IsAccessible(new List<string> { UserRole.PublisherShopAdministrator }) && SessionManager.IsPublisherLogOn.HasValue && SessionManager.IsPublisherLogOn.Value)
+        {
+          <li class="c-primary"><span>@TextResources.AdminDigibiebSubmenuPublisherAdminMyOrders</span></li>
+        }
+        else
+        {
+          <li class="c-primary"><span>@TextResources.AdminDigibiebSubmenuShopAdminOverview</span></li>
+        }
+
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @(SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator) ? Html.Partial(PartialViewPath.AdministratorReportSubmenu) : Html.Partial(PartialViewPath.DigibiebShopSubmenu))
+    </div>
+    <div class="result-bar" style="display: none;" data-bind="visible:true">
+      <!--ko if: $root.selectedPublishers().length > 0  -->
+      <div class="mso-area user-list-actions" id="mso-area">
+        <div class="mso-header">
+          <div class="mso-title">
+            <!--ko if: $root.selectedPublishers().length > 0 -->
+            <p><span data-bind="text: $root.selectedPublishers().length"></span> @TextResources.AdminDigibiebSingleBookSelected</p>
+            <!-- /ko -->
+            <!--ko if: $root.selectedPublishers().length == 0 -->
+            <p>@TextResources.AdminDigibiebNoBookSelected</p>
+            <!-- /ko -->
+            <br />@TextResources.SearchResultOptionHelpText
+          </div>
+          <a class="popup-close" id="close-mso" href="javascript:void(0)" data-action="all" data-bind="event: { click: $root.selection }">close</a>
+        </div>
+        <div class="mso-multi-selection">
+          <a href="javascript:void(0)" data-action="all" data-bind="event: { click: $root.selection }" id="chk-all-actions" class="select-text"><span id="chk-all-actions-1" class="select-partial"></span>@TextResources.CheckBoxSelectAll</a>
+        </div>
+        <div class="la-mso-icon">
+          <a href="javascript:void(0)" data-bind="event: { click: $root.removeConfirmation.bind() },css: $root.selectedPublishers().length === 0 ? 'remove-users-disable centre-delete-icon' : 'remove-alert centre-delete-icon'" title="@TextResources.Delete">Remove</a>
+        </div>
+      </div>
+      <!-- /ko -->
+      <div class="clear"></div>
+      <div>
+          <ul>
+              <li>
+                  <div class="left-mob-display">
+                      <a href="javascript:void(0)"><span>Mobile Display</span></a>
+                  </div>
+              </li>
+          </ul>
+          <div class="clear"></div>
+      </div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+<section class="main-container" id="page-content">
+  <div class="preview-right company-list-block" id="book-result-list">
+    <div class="admin-wrapper" id="book-list-block">
+      <div class="admin-container">
+        <div class="left-small-block">
+         <div class="black-fly"></div>
+          <div class="data-content">
+            <div>
+              <a href="javascript:void(0)" class="mobile-close-btn">close</a>
+              <!-- Block-1 -->
+              <!--ko if: $root.totalBooks() > 0 && !$root.IsSearchTriggered()-->
+              <div class="data-block">
+                <div class="data-block-title">@TextResources.AdministratorDigibiebBook</div>
+                <ul>
+                  <li>
+                    <span class="label">@TextResources.AdminDigibiebTotalBook</span>
+                    <span class="value" data-bind="text:formatNumber($root.totalBooks())"></span>
+                  </li>
+                  <li>
+                    <a data-bind="click: $root.filter.bind($data,filterOption.nonbuyableBooks,nonBuyableBooks()) " href="javascript:void(0)" class="label c-primary-imp"><span class="label" data-bind="text:'@TextResources.AdminDigibiebLibraryConverter'"></span></a>
+                    <!--ko if: $root.nonBuyableBooks() >= 0 && !$root.isShowLoader() -->
+                    <a data-bind="click: $root.filter.bind($data,filterOption.nonbuyableBooks,nonBuyableBooks()) " href="javascript:void(0)" class="c-primary-imp"><span class="value c-primary-imp" data-bind="text:formatNumber(nonBuyableBooks())"></span></a>
+                    <!-- /ko -->
+                    <!--ko if: $root.isShowLoader() -->
+                    <div class="loading"></div>
+                    <!-- /ko -->
+                  </li>
+                  <li>
+                    <a data-bind="click: $root.filter.bind($data,filterOption.purchasedBooks,buyableBooks()) " href="javascript:void(0)" class="label c-primary-imp"><span class="label" data-bind="text:'@TextResources.AdminDigibiebPurchased'"></span></a>
+                    <!--ko if: $root.buyableBooks() >= 0 && !$root.isShowLoader() -->
+                    <a data-bind="click: $root.filter.bind($data,filterOption.purchasedBooks,buyableBooks()) " href="javascript:void(0)" class="c-primary-imp"><span class="value c-primary-imp" data-bind="text:formatNumber(buyableBooks())"></span></a>
+                    <!-- /ko -->
+                    <!--ko if: $root.isShowLoader() -->
+                    <div class="loading"></div>
+                    <!-- /ko -->
+                  </li>
+                  <li>
+                    <a data-bind="click: $root.filter.bind($data,filterOption.annualPackageBooks,annualPackageBooks()) " href="javascript:void(0)" class="label c-primary-imp"><span class="label" data-bind="text:'@TextResources.AdminDigibiebYearPackage'"></span></a>
+                    <!--ko if: $root.annualPackageBooks() >= 0 && !$root.isShowLoader() -->
+                    <a data-bind="click: $root.filter.bind($data,filterOption.annualPackageBooks,annualPackageBooks()) " href="javascript:void(0)" class="c-primary-imp"><span class="value c-primary-imp" data-bind="text:formatNumber(annualPackageBooks())"></span></a>
+                    <!-- /ko -->
+                    <!--ko if: $root.isShowLoader() -->
+                    <div class="loading"></div>
+                    <!-- /ko -->
+                  </li>
+                  <li>
+                    <a data-bind="click: $root.filter.bind($data,filterOption.allInBooks,allInBooks()) " href="javascript:void(0)" class="label c-primary-imp"><span class="label" data-bind="text:'@TextResources.AdminDigibiebAllIn'"></span></a>
+                    <!--ko if: $root.allInBooks() >= 0 && !$root.isShowLoader() -->
+                    <a data-bind="click: $root.filter.bind($data,filterOption.allInBooks,allInBooks()) " href="javascript:void(0)" class="c-primary-imp"><span class="value c-primary-imp" data-bind="text:formatNumber(allInBooks())"></span></a>
+                    <!-- /ko -->
+                    <!--ko if: $root.isShowLoader() -->
+                    <div class="loading"></div>
+                    <!-- /ko -->
+                  </li>
+                  <li>
+                    <a data-bind="click: $root.filter.bind($data,filterOption.collectionAccess,collectionAccess()) " href="javascript:void(0)" class="label c-primary-imp"><span class="label" data-bind="text:'@TextResources.AdminDigibiebCollectionAccess'"></span></a>
+                    <!--ko if: $root.collectionAccess() >= 0 && !$root.isShowLoader() -->
+                    <a data-bind="click: $root.filter.bind($data,filterOption.collectionAccess,collectionAccess()) " href="javascript:void(0)" class="c-primary-imp"><span class="value c-primary-imp" data-bind="text:formatNumber(collectionAccess())"></span></a>
+                    <!-- /ko -->
+                    <!--ko if: $root.isShowLoader() -->
+                    <div class="loading"></div>
+                    <!-- /ko -->
+                  </li>
+                </ul>
+              </div>
+              <!-- /ko -->
+              <!--Block-2 -->
+              <!--ko if: $root.displayNavigationGroup().length > 0 && $root.totalBooks() > 0  || $root.displayNavigationGroup().length > 0 && $root.isHideData() -->
+              <div>
+                <div data-bind="foreach: displayNavigationGroup">
+                  <div class="data-block">
+                    <div class="data-block-title" data-bind="text: DisplayText"></div>
+                    <ul data-bind="foreach: NavigationItems" class="filter-list">
+                      <li class="negative-filter-block">
+                        <a href="javascript:void(0)">
+                          <span class="item-title" data-bind="text: DisplayText, attr: { href: 'javascript:void(0)','data-action': $parent.Field,'data-value': Value  }, click: $root.filter"></span>
+                          <span class="item-count" data-bind="if: Count > 0">
+                            <span class="item-count" data-bind="text: formatNumber(Count)"></span>
+                          </span>
+                        </a>
+                        <div class="clear"></div>
+                      </li>
+                    </ul>
+                    <!--ko if:DisplayMoreLink -->
+                    <a class="c-primary-imp" data-bind="click: $parent.navigationMoreItems" href="javascript:void(0)"><span class="label" data-bind="text:'@TextResources.MoreOptions'"></span></a>
+                    <div class="clear"></div>
+                    <!-- /ko -->
+                    <!--ko if:DisplayAllLink -->
+                    <a class="c-primary-imp" data-bind="click: $parent.navigationAllItems" href="javascript:void(0)"><span class="label" data-bind="text:'@TextResources.NavigationLinkAll'"></span></a>
+                    <div class="clear"></div>
+                    <!-- /ko -->
+                  </div>
+                </div>
+              </div>
+              <!-- /ko -->
+              <!--Block-3 -->
+              <!--ko if: $root.lockedBooks() > 0 -->
+              <div class="data-block red-block c-primary">
+                <ul>
+                  <li>
+                    <a data-bind="click: $root.filter.bind($data,filterOption.lockedBooks,$data)" title="@TextResources.AdminDigibiebBlocked" href="javascript:void(0)" class="label c-primary-imp"><span class="label" data-bind="text:'@TextResources.AdminDigibiebBlocked'"></span></a>
+                    <a data-bind="click: $root.filter.bind($data,filterOption.lockedBooks,$data)" title="@TextResources.AdminDigibiebBlocked" href="javascript:void(0)" class="value c-primary-imp"><span class="value c-primary-imp" data-bind="text:$root.lockedBooks()"></span></a>
+                  </li>
+                </ul>
+              </div>
+              <!-- /ko -->
+            </div>
+          </div>
+        </div>
+        <div class="right-large-block">
+          @Html.ValidationSummary(null, new { @class = "validation-summary-valid validation-summary-errors-administrator" })
+          <div id="actionMessage">
+            @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+            {
+              @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+            }
+          </div>
+          <!--ko if: $root.filterBreadcrumb().length > 0 -->
+          <div id="filterBreadcrumb" class="filterBreadcrumb">
+            <div id="filter-names" style="display: none;" data-bind="visible: true,foreach: filterBreadcrumb">
+              <div class="selected">
+                <span data-bind="text: Value"></span>
+                <a href="javascript:void(0)" data-bind="click: $root.removeFilter" class="delete-filter ic-cross"></a>
+              </div>
+            </div>
+          </div>
+          <div class="clear"></div>
+          <!-- /ko -->
+
+          <div class="client-details-block">
+            <div class="search-client-block">
+              <div id="div-company-name" class="data-block-title" style="margin-bottom: 15px">
+                <span class="red-label c-primary-imp">@Model.CompanyName</span>
+              </div>
+
+              <!--search text box -->
+              <div class="search-block">
+                <div class="search-upper">
+                  <label>
+                    @TextResources.AdminDigibiebBooklistSearchBook
+                  </label>
+                  <input type="text" class="searchinbox" id="book-search" data-bind="textInput: searchText,event: { keypress: $root.searchTextKeyPress }" />
+                  <button class="admin-search-button" data-bind="enable: $root.searchText() !== '', click: $root.filter.bind($data,filterOption.search,searchText);"><span class="ic-search admin-search-button-icon"></span></button>
+                </div>
+              </div>
+            </div>
+            <div class="clear"></div>
+          </div>
+          <!--ko if: !$root.isHideData() || $root.IsSearchTriggered() -->
+          <div class="accordion-block" id="book-list">
+            <div class="accordion-title active c-primary">
+              <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.AdminDigibiebBooklistInformation</a>
+            </div>
+            <div class="accordion-container active">
+              <!--ko if: $root.totalBooks() > 0 -->
+              <div class="book-list-total-users float-left">
+                <label data-bind="text: formatNumber($root.filterCount()) + ' ' + bookFoundMessage" data-bdd="total-book"></label>
+              </div>
+              <!-- /ko -->
+              <div class="clear"></div>
+              <!--ko if: $root.bookList().length > 0 -->
+              <div id="book-list-details">
+                <div class="margin-top-bottom-20">
+                  <form id="frmdigibiebAccessExport" action="@Url.Action("Export", "Library")" method="POST">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="CompanyId" name="CompanyId" data-bind="value: $root.selectedCompany()" />
+                    <input type="hidden" id="SearchText" name="SearchText" data-bind="value: $root.searchText()" />
+                    <input type="hidden" id="IsExport" name="IsExport" value="true" />
+                    <!--ko if: $root.filterBreadcrumb() !== null && $root.filterBreadcrumb().length >0 -->
+                    <!-- ko foreach: filterBreadcrumb() -->
+                    <input type="hidden" data-bind="value: Type, attr: { name: 'NavigationRequest[' +$index()+ '].Type' }">
+                    <input type="hidden" data-bind="value: Value, attr: { name: 'NavigationRequest[' +$index()+ '].Value' }">
+                    <!-- /ko -->
+                    <!-- /ko -->
+                    <input type="submit" class="button bg-secondary c-secondary" style="margin-top: 20px; float: right" value="@TextResources.DigibiebExport" />
+                  </form>
+                  <div class="clear"></div>
+                </div>
+                <div class="clear"></div>
+                <div class="admin-list-table">
+                  <table class="table-normal">
+                    <thead>
+                      <tr id="book-list-headers">
+                        <!--ko if: !$root.IsSearchTriggered() -->
+                        <th class="checkbox-column">
+                          <p class="filter-checkboxradio">
+                            <input type="checkbox" class="checkbox" data-action="all" data-bind="checked: allSelected,event: { click: $root.selection }" />
+                            <label></label>
+                          </p>
+                        </th>
+                        <!-- /ko -->
+                        <th>@TextResources.AdminDigibiebTitle</th>
+                        <th>@TextResources.AdminDigibiebPublisher</th>
+                        <th>@TextResources.AdminDigibiebAuthor</th>
+                        <th>@TextResources.AdminDigibiebPrice &euro;</th>
+                        <th>@TextResources.AdminDigibiebLicense</th>
+                        <!--ko if: $root.IsSearchTriggered() -->
+                        <th>@TextResources.Customer</th>
+                        <!-- /ko -->
+                        <th>@TextResources.AdminDigibiebStatus</th>
+                        <th>@TextResources.Action</th>
+                      </tr>
+                    </thead>
+                    <tbody data-bind="foreach: bookList">
+                      <tr class="user-table-row">
+                        <!--ko if: !$root.IsSearchTriggered() -->
+                        <td class="checkbox-column">
+                          <p class="checkboxradio">
+                            <input type="checkbox" class="checkbox" data-action="single" data-bind="checked: IsChecked,event: { click: $root.selection }" />
+                            <label></label>
+                          </p>
+                        </td>
+                        <!-- /ko -->
+                        <!--ko if:  !$root.isHideData() -->
+                        <td data-label="@TextResources.AdminDigibiebTitle" class="company-name-column"><span><a href="javascript:void(0)" data-bind="text: $root.bindTitle(Title,Source) + ' [ ' + Isbn + ']' ,click: $root.loadBookTransactionHistory"></a></span></td>
+                        <!-- /ko -->
+                        <!--ko if: $root.IsSearchTriggered() -->
+                        <td data-label="@TextResources.AdminDigibiebTitle" class="company-name-column"><span><a href="javascript:void(0)" data-bind="text: $root.bindTitle(Title,Source),click: $parent.loadBookTransactionHistory"></a></span></td>
+                        <!-- /ko -->
+                        <td data-label="@TextResources.AdminDigibiebPublisher"><span data-bind="text: Publisher"></span></td>
+                        <td class="company-name-column" data-label="@TextResources.AdminDigibiebAuthor"><span data-bind="text: Author"></span></td>
+                        <td data-label="@TextResources.AdminDigibiebPrice"><span data-bind="text: Price>0?BookPrice:'-'"></span></td>
+                        <td data-label="@TextResources.AdminDigibiebLicense"><span data-bind="text: formatNumber(License)"></span></td>
+                        <!--ko if: $root.IsSearchTriggered() -->
+                        <td data-label="@TextResources.Customer"><span data-bind="text: CompanyName"></span></td>
+                        <!-- /ko -->
+                        <td data-label="@TextResources.AdminDigibiebStatus"><span data-bind="text: Status"></span></td>
+                        <td data-label="@TextResources.BookReadingLockRelease" data-bind="visible: true" style="display: none;">
+                          <!--ko if: Status === window.locked -->
+                          <a data-bind="click: $parent.releaseBookUserLock.bind($data), enable: true" title="@TextResources.BookReadingLockRelease" href="javascript:void(0)" class="ic-lock lock-unlock"></a>
+                          <!-- /ko -->
+                          <!--ko if: Status !== window.locked -->
+                          <a data-bind="enable: false" title="@TextResources.BookReadingLockRelease" class="ic-unlock disable-action lock-unlock"></a>
+                          <!-- /ko -->
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div id="paging-area" class="noprint"></div>
+              </div>
+              <!-- /ko -->
+            </div>
+          </div>
+          <!-- /ko -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<div id="divSelection" class="popup">
+  <div class="popup-title bg-primary">
+    <p class="popup-heading">
+      <span class="popup-icon popup-icon-remove-users"></span>
+      <span class="popup-icon-text">@TextResources.Delete</span>
+    </p>
+    <a href="javascript:void(0); " data-bind="event: { click: $root.closePopupWindow()}" class="popup-close">close</a>
+    <div class="clear"></div>
+  </div>
+  <div class="popup-data">
+    <div id="actionMessages">
+      @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+    <div class="popup-form" id='removed-confirmation'>
+      <div class="popup-form-row">
+        @TextResources.AdminDigibiebAccessRightDeleteConfirmation
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row float-right">
+        <a class="redBtn add-link bg-secondary c-secondary margin-right-small" href="javascript:void(0);" id="remove-company-cancel-button" data-bind="event: { click: $root.cancle.bind($data)}">@TextResources.Cancel</a>
+        <a class="redBtn add-link bg-secondary c-secondary" href="javascript:void(0);" data-bind="event: { click: $root.removeAccess.bind($data)}">@TextResources.RemoveCompanyButtonRemove</a>
+      </div>
+      <div class="clear"></div>
+    </div>
+    <div class="popup-form-row float-right" id='close-load' style="display: none; margin-top: 25px;margin-bottom: 25px">
+      <a class="redBtn add-link bg-secondary c-secondary margin-right-small" href="javascript:void(0);" data-bind="event: { click: $root.reload.bind($data)}">@TextResources.Close</a>
+    </div>
+  </div>
+  <div class="clear"></div>
+</div>
+
+<div id="dummyLoad" style="display: none;"></div>
+
+<script type="text/javascript">
+  var companyId = "@Model.CompanyId";
+  var getBookUrl = '@Url.Action("GetBooks", "Library")';
+  var removeAccesCodesUrl = '@Url.Action("RemoveAccessCodes", "Library")';
+  var isBookShopAdmin = '@Model.IsBookshopAdmin' == "True";
+  var bookFoundMessage = '@Html.Raw(TextResources.AdminDigibiebBooklistBooksFound)';
+  var noBookFound = '@TextResources.AdminDigibiebBooklistNoBookFound';
+  var locked = '@BookStatus.Locked';
+  var loadReleaseBookUserLockUrl = '@Url.Action("LoadReleaseBookUserLock", "Library")';
+  var loadBookTransactionHistoryUrl = '@Url.Action("LoadBookTransactionHistory", "Library")';
+  var loadBookTransactionHistoryForPublisherUrl = '@Url.Action("LoadBookTransactionHistoryForPublisher", "Library")';
+  var navigationMoreThreshold = parseInt('@ConfigurationParameter.NavigationMoreLinkThreshold');
+  var navigationAllThreshold = parseInt('@ConfigurationParameter.NavigationAllLinkThreshold');
+  var navigationIncreaseByLimit = parseInt('@ConfigurationParameter.NavigationIncreaseByLimit');
+  var navigation = { "nonbuyableBooks": '@Html.Raw(TextResources.AdminDigibiebLibraryConverter)', "purchasedBooks": '@Html.Raw(TextResources.AdminDigibiebPurchased)', "lockedBooks": "@Html.Raw(TextResources.AdminDigibiebBlocked)", "search": '@TextResources.BreadcrumbSearchText', "annualPackageBooks": '@TextResources.AdminDigibiebYearPackage', "allInBooks": '@TextResources.AdminDigibiebAllIn', "collectionAccess": '@Html.Raw(@TextResources.AdminDigibiebCollectionAccess)' };
+  var currentIndexForTransactionHistory = 1;
+  var startOffSetForHistory = 0;
+  var previousButton = '@TextResources.Previous';
+  var nextButton = '@TextResources.Next';
+  var multipleFilterValueSeparator = "@NavigationSeparator.MultipleFilterValueSeparator";
+  var fieldValueSeparator = "@NavigationSeparator.FieldValueSeparator";
+  var multipleFilterSeparator = "@NavigationSeparator.MultipleFilterSeparator";
+  var isPublisherAdmin = '@Model.IsPublisherAdmin' == "True";
+  var isLiAdmin = '@Model.IsLiAdmin' == "True";
+  var companyName = '@Model.CompanyName';
+  var companyFilterRequiredMessage = '@TextResources.AdminLibraryFilterCompanyRequiredMessage';
+  var companySelectRequiredMessage = '@TextResources.AdminLibrarySelectCompanyRequiredMessage';
+  var getLibraryShopFilterCountUrl = "@Url.Action("GetLibraryShopFilterCount","Library")";
+</script>
+

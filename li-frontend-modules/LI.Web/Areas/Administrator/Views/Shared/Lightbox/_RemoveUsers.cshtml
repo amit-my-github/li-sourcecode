@@ -1,0 +1,294 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Areas.Administrator.ViewModel
+@using System.Linq
+@using System.Web.Optimization
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model RemoveUserViewModel
+@{
+  Layout = null;
+}
+@Scripts.Render(ScriptBundleConfig.AutoCompleteBundle)
+@Html.CustomAntiForgeryToken()
+@Html.LightBoxHeader(TextResources.RemoveUsersShareName, "popup-icon-remove-users")
+<div id="remove-selected-users">
+  <div class="popup-data">
+    <div id="actionMessages">
+      @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+      @{
+        if (Model.HasAdminUser)
+        {
+          @Html.MessageBar(MessageType.Warning, TextResources.RemoveUserAdminUserWarningMessage, new { @class = "message-bar" })
+        }
+      }
+    </div>
+    <div class="popup-form">
+      <div class="popup-form-row">
+        <div class="admin-list-table">
+          <div class="admin-list-tabledropdown">
+            <span>@TextResources.RemoveUserShareConfirmationMessage</span>
+          </div>
+          <table class="table-normal">
+            <thead>
+              <tr>
+                <th>@TextResources.UserName</th>
+                <th>@TextResources.Name</th>
+              </tr>
+            </thead>
+            <tbody>
+              @{
+                foreach (var userDetails in Model.UserDetailsViewModel)
+                {
+                  <tr>
+                    <td class="company-name-column" data-label="@TextResources.UserName">
+                      <div class="user-name" title="@userDetails.Email">@userDetails.Email</div>
+                    </td>
+                    <td class="company-name-column" data-label="@TextResources.Name">
+                      <div class="user-name" title="@userDetails.Name">@userDetails.Name</div>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+          @{
+            if (Model.HasSsoUser)
+            {
+              <div class="admin-list-tabledropdown">
+                <span>@TextResources.RemoveUserShareSsoAccount</span>
+              </div>
+            }
+            if (Model.DossierTypeDetails != null && Model.DossierTypeDetails.Any())
+            {
+              <div class="admin-list-tabledropdown">
+                <span class="gray-normal-desc">@TextResources.RemoveUserElementSelectionMessage</span>
+              </div>
+            }
+          }
+          @{
+            if (Model.DossierTypeDetails != null && Model.DossierTypeDetails.Any())
+            {
+              <table class="table-normal">
+                <thead>
+                <tr id="user-list-headers">
+                  @if (Model.HasUsers)
+                  {
+                    <th class="checkbox-column">@TextResources.AdminRemoveUsersChangeOwner</th>
+                  }
+                  <th>@TextResources.Name</th>
+                  <th>@TextResources.Type</th>
+                </tr>
+                </thead>
+                <tbody>
+                @{
+                  foreach (var dossierTypeDetails in Model.DossierTypeDetails)
+                  {
+                    <tr>
+                      @if (Model.HasUsers)
+                      {
+                        <td data-label="@TextResources.AdminRemoveUsersChangeOwner">
+                          <div class="checkbox-column" title="@TextResources.AdminRemoveUsersChangeOwner">
+                            <p class="checkboxradio">
+                              <input class="checkbox" data-val="true" id="chk_@dossierTypeDetails.Id" data-id="@dossierTypeDetails.Id" data-user-id="@dossierTypeDetails.UserId" data-type="@dossierTypeDetails.TypeFlag" type="checkbox" value="true" onchange="valueChanged()"/><label></label>
+                            </p>
+                          </div>
+                          <div class="clear"></div>
+                        </td>
+                      }
+                      <td class="company-name-column" data-label="@TextResources.Name">
+                        <div title="@dossierTypeDetails.Name">@dossierTypeDetails.Name</div>
+                      </td>
+                      <td class="company-name-column" data-label="@TextResources.Type">
+                        <div title="@dossierTypeDetails.TypeName">@dossierTypeDetails.TypeName</div>
+                      </td>
+                    </tr>
+                  }
+                }
+                </tbody>
+              </table>
+              if (!Model.HasUsers)
+              {
+                @Html.MessageBar(MessageType.Warning, TextResources.RemoveUserCompanyUserNotExistsMessage, new {@class = "message-bar"})
+              }
+            }
+            else
+            {
+              @Html.MessageBar(MessageType.Warning, TextResources.RemoveUserNoAlertsDossiersSharedProfilesMessage, new {@class = "message-bar"})
+            }
+          }
+       <div id="change-owner-section" style="display: none">
+            @{
+              if (Model.DossierTypeDetails != null && Model.DossierTypeDetails.Any())
+              {
+                <div class="admin-list-tabledropdown">
+                  <span> @TextResources.RemoveUserShareSelectAdminOption</span>
+                </div>
+                <div class="admin-list-tabledropdown">
+                  <p class="popup-autosearchobj">
+                    <input type="text" class="textbox" id="txtUserAutocomplete" placeholder="@TextResources.RemoveUsersSearchPersonPlaceholder" onkeypress="javscript: userAutocomplete();" >
+                    <input type="hidden" id="SelectedData" name="SelectedData"/>
+                  </p>
+                  <p class="gray-normal-desc">@TextResources.RemoveUserChangeOwnershipAutoCompleteHelpMessage</p>
+                  <div class="clear"></div>
+                </div>
+                <div class="clear"></div>
+                <div class="block-saperator"></div>
+              }
+            }
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row float-right">
+        <a class="redBtn add-link bg-secondary c-secondary margin-right-small" href="javascript:void(0);" id="remove-users-cancel-button" onclick="javascript:closeAllLightBox();">@TextResources.Cancel</a>
+        @{
+          if (!Model.HasAdminUser)
+          {
+            <a class="redBtn add-link bg-secondary c-secondary" href="javascript:void(0);" id="remove-users-remove-button" onclick="removeSelectedUsers();">@TextResources.Delete</a>
+          }
+        }
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+  <div class="clear"></div>
+</div>
+<div id="divSaveDocument"></div>
+
+<script type="text/javascript">
+  var removeSelectedUsersPath = '@Url.Action("RemoveSelectedUsers", "Users")';
+  var userAutoCompleteUrl = "@Url.Action("AutoCompleteChangeOwnershipUsers", "Users")";
+  $(document).ready(function () {
+    var txtUserAutocomplete = $('#txtUserAutocomplete');
+    if (txtUserAutocomplete.length > 0) {
+      setTimeout(function () { userAutocomplete(); }, 1000);
+    }
+  });
+
+  function removeSelectedUsers() {
+    $('#errorActionMessageBar').hide();
+    if ($('input[type="checkbox"][class="checkbox"]:checked').length > 0 && $('#txtUserAutocomplete').val() == "") {
+      showErrorMessage('@TextResources.RemoveUserSelectUserForOwnershipTransferMessage');
+      return false;
+    }
+    if ($('input[type="checkbox"][class="checkbox"]:checked').length > 0 && $('#SelectedData').val() === "0") {
+      showErrorMessage('@TextResources.RemoveUserSelectUserForOwnershipTransferMessage');
+      return false;
+    }
+    displayLoader();
+    var alertIds = {};
+    var dossierIds = {};
+    var sharedProfileIds = {};
+    $("#remove-selected-users [type='checkbox']:checked").each(function () {
+      var id = $(this).attr('data-id');
+      var userId = $(this).attr('data-user-id');
+      var previousValue;
+      if ($(this).attr('data-type') == 'A') {
+        previousValue = alertIds[userId];
+        if (previousValue != null && previousValue != '') {
+          alertIds[userId] = alertIds[userId] + ',' + id;
+        } else {
+          alertIds[userId] = id;
+        }
+      } else if ($(this).attr('data-type') == 'D') {
+        previousValue = dossierIds[userId];
+        if (previousValue != null && previousValue != '') {
+          dossierIds[userId] = dossierIds[userId] + ',' + id;
+        } else {
+          dossierIds[userId] = id;
+        }
+      } else if ($(this).attr('data-type') == 'P') {
+        previousValue = sharedProfileIds[userId];
+        if (previousValue != null && previousValue != '') {
+          sharedProfileIds[userId] = sharedProfileIds[userId] + ',' + id;
+        } else {
+          sharedProfileIds[userId] = id;
+        }
+      }
+    });
+    var userIds = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.UserIds).JavaScriptEscapeSingleQuote())');
+    var newOwnerUserId = $('#SelectedData').val();
+    if (newOwnerUserId == "" || newOwnerUserId == undefined) {
+      newOwnerUserId = 0;
+    }
+    var removeUserViewModel = {
+      UserIds: userIds,
+      AlertIds: alertIds,
+      DossierIds: dossierIds,
+      ShareProfileIds: sharedProfileIds
+    };
+    $.ajax({
+      type: 'POST',
+      url: removeSelectedUsersPath,
+      data: addRequestVerificationToken({ removeUserViewModel: removeUserViewModel, newOwnerUserId: parseInt(newOwnerUserId) }),
+      dataType: 'json',
+      success: function (data) {
+        if (data.success) {
+          showSuccessMessage('@TextResources.RemoveUserSuccessMessage');
+          $('#remove-users-remove-button').remove();
+          $('#remove-users-cancel-button').html('@TextResources.Close');
+          $('.popup-form-row .admin-list-table').html('');
+          $('.popup-form-row .admin-list-tabledropdown').html('');
+          hideLoader();
+        }
+        else if (data.response == '@ResponseStatus.NoAccess') {
+          $('#remove-users-remove-button').remove();
+          showErrorMessage('@TextResources.AdminDetailUnauthorizedAccess');
+          hideLoader();
+        }
+      },
+      error: function (xhr) {
+        if (!sessionTimeOutErrorHandler(xhr)) {
+          showErrorMessage(applicationErrorMessage);
+          hideLoader();
+        }
+      }
+    });
+    return true;
+  }
+
+  function closeAllLightBox() {
+    if ($('#successActionMessageBar').is(":visible")) {
+      window.location.reload();
+    } else {
+      $(".popup").remove();
+      $("#fade").hide();
+    }
+  }
+  function valueChanged() {
+    if ($('input[type="checkbox"][class="checkbox"]:checked').length > 0) {
+      $("#change-owner-section").show();
+    } else {
+      $("#change-owner-section").hide();
+      $('#txtUserAutocomplete').val('');
+      $('#SelectedData').val('');
+    }
+  }
+
+  function userAutocomplete() {
+    $("#SelectedData").val(0);
+    var userIds = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.UserIds).JavaScriptEscapeSingleQuote())');
+    var ids = userIds.join(",");
+    jQuery(function () {
+      var options = {
+        serviceUrl: userAutoCompleteUrl,
+        deferRequestBy: 5,
+        minChars: 2,
+        isAllowEmptySearch: true,
+        autoSelectFirst: true,
+        params: { prefix: $('#txtUserAutocomplete').val(), userIds: ids },
+        onSelect: function (result) {
+          $("#SelectedData").val(result.data);
+        }
+      };
+      $("#txtUserAutocomplete").autocomplete(options);
+    });
+  }
+
+</script>

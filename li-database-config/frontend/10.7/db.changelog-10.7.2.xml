@@ -1,0 +1,33 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.7">
+        <tagDatabase tag="pre-frontend-release-10.7.2"/>
+    </changeSet>	
+	<changeSet id="create-table-DocumentBookmark" author="harshad.rathod" context="frontend">
+        <comment>LEGI-8255</comment>
+        <createTable tableName="DocumentBookmark">
+		    <column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_DocumentBookmark"/>
+            </column>            			
+			<column name="UserId" type="${int}">
+				<constraints nullable="false" foreignKeyName="FK_DocumentBookmark_AppUser" references="AppUser(UserId)"/>
+			</column>
+			<column name="DocumentId" type="varchar(100)">
+				<constraints nullable="false"/>
+			</column>						
+			<column name="PageNumber" type="${int}">
+			<constraints nullable="false"/>
+			</column>						
+			<column name="Name" type="varchar(500)"/>							
+			<column name="CreatedDate" type="${datetime}" defaultValue="${current_date}">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+    </changeSet>
+</databaseChangeLog>
+

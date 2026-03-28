@@ -1,0 +1,58 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">	  
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-10.0">
+        <tagDatabase tag="pre-frontend-release-10.0.4"/>
+    </changeSet>	
+    <changeSet id="create-table-booklicense" author="amit.gupta" context="frontend">
+        <comment>LEGI-7542</comment>
+        <createTable tableName="BookLicense">
+		    <column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_DigibiebLicense"/>
+            </column>            
+			<column name="CompanyId" type="${int}">
+				<constraints nullable="false"  />
+			</column>
+            <column name="License" type="${int}">
+            <constraints nullable="false"  />
+            </column>
+			<column name="Source" type="varchar(150)">
+				<constraints nullable="false"/>
+			</column>
+        </createTable>
+        <rollback>
+			<dropTable tableName="BookLicense" />
+		</rollback>
+	</changeSet>
+	<changeSet id="delete-entries-from-bookreadinglock" author="harshad.rathod" context="frontend">
+	<comment>LEGI-7542</comment>
+		<delete tableName="BookReadingLock">			
+		</delete>	
+	<rollback/>
+	</changeSet>		
+	<changeSet id="rename-column-bookreadinglock" author="harshad.rathod" context="frontend">
+	<comment>LEGI-7542</comment>
+		<renameColumn 
+            columnDataType="varchar(100)"
+            newColumnName="Source"
+            oldColumnName="DocumentId"            
+            tableName="BookReadingLock"/>
+		<rollback/>		
+	</changeSet>
+	<changeSet id="modifydatatype-bookreadinglock" author="harshad.rathod" context="frontend">
+	<comment>LEGI-7542</comment>		
+		<modifyDataType 
+            columnName="Source"
+            newDataType="varchar(150)"            
+            tableName="BookReadingLock"/>
+		<rollback/>
+		<addNotNullConstraint
+            columnDataType="varchar(150)"
+            columnName="Source"
+            tableName="BookReadingLock"/>
+		<rollback/>
+	</changeSet>
+</databaseChangeLog>

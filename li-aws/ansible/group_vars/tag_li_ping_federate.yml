@@ -1,0 +1,116 @@
+---
+#
+# FILE: GROUP_VARS/TAG_LI_PING_FEDERATE.YML
+#
+# PING FEDERATE
+ping_federate_license: "{{ lookup('aws_ssm', '/{{ aws_env }}/pf/ping_federate_license', region=aws_region) }}"
+ping_federate_clean_up: false
+ping_federate_base_dir: /data/pingfederate
+ping_federate_conf_dir: /data/pingfederate/server/default
+ping_federate_s3_path: /install/pingfederate
+ping_federate_s3_filename: "pingfederate-{{ ping_federate_version }}.zip"
+ping_federate_install_file: "/var/tmp/{{ ping_federate_s3_filename }}"
+ping_federate_install_path: /data
+ping_federate_log_dir: /var/log/pingfederate
+# LI PFCOMPONENTS
+li_pfcomponents_s3_filename: li-pfcomponents1.0.2.jar
+# PINGFEDERATE CLUSTER
+pf_cluster_auth_pwd: "{{ lookup('aws_ssm', '/{{ aws_env }}/pingfederate/cluster/pwd', region=aws_region) }}"
+# PINGFEDERATE USER
+ping_federate_user: pingfederate
+user_bashrc: |
+  export JAVA_HOME=/etc/alternatives/jre
+  export AWS_REGION={{ aws_region }}
+#
+# YUM EXTRA PACKAGES
+baseline_extra_packages:
+  - java-1.8.0
+  - MySQL-python
+# sysprep_extra_packages:
+# FILESYSTEM
+log_volume_size: "5.00 GB"
+data_volume_size: "100.00 GB"
+sysprep_linux_filesystems:
+  - {
+      fstype: "xfs",
+      dev: "{{ log_volume }}",
+      uuid: "{{ log_uuid | default () }}",
+      path: "{{ ping_federate_log_dir }}",
+      opts: "defaults,noatime",
+      owner: "{{ ping_federate_user }}",
+      group: "{{ ping_federate_user }}",
+      mode: "0755",
+    }
+  - {
+      fstype: "xfs",
+      dev: "{{ data_volume }}",
+      uuid: "{{ data_uuid | default () }}",
+      path: "/data",
+      opts: "defaults,noatime",
+      owner: "{{ ping_federate_user }}",
+      group: "{{ ping_federate_user }}",
+      mode: "0755",
+    }
+# TEMPLATES
+# baseline_linux_instance_templates:
+sysprep_linux_instance_templates:
+  - {
+      src: "all/user_bashrc.j2",
+      dest: "/home/{{ ping_federate_user }}/.bashrc",
+      mode: "0644",
+      owner: "{{ ping_federate_user }}",
+      group: "{{ ping_federate_user }}",
+    }
+# PING FEDERATE TEMPLATES
+ping_federate_templates:
+  - {
+      src: "ping_federate/pingfederate.service.j2",
+      dest: "/etc/systemd/system/pingfederate.service",
+      mode: "0644",
+      owner: "root",
+      group: "root",
+    }
+  - {
+      src: "ping_federate/pingfederate.lic.j2",
+      dest: "{{ ping_federate_base_dir }}/server/default/conf/pingfederate.lic",
+      mode: "0644",
+      owner: "{{ ping_federate_user }}",
+      group: "{{ ping_federate_user }}",
+    }
+  - {
+      src: "ping_federate/hivemodule.xml.j2",
+      dest: "{{ ping_federate_base_dir }}/server/default/conf/META-INF/hivemodule.xml",
+      mode: "0644",
+      owner: "{{ ping_federate_user }}",
+      group: "{{ ping_federate_user }}",
+    }  
+  - {
+      src: "ping_federate/run.properties.j2",
+      dest: "{{ ping_federate_base_dir }}/bin/run.properties",
+      mode: "0600",
+      owner: "{{ ping_federate_user }}",
+      group: "{{ ping_federate_user }}",
+    }
+# BASELINE
+baseline_linux_users:
+  - {
+      comment: "Ping Federate user",
+      groups: "",
+      home: "/home/{{ ping_federate_user }}",
+      name: "{{ ping_federate_user }}",
+      state: present,
+      uid: "1050",
+    }
+# NEWRELIC LOGS
+fluentbit_log_files:
+  - {
+      "path": "{{ ping_federate_log_dir }}/server.log",
+      "tag": "ping_federate_log",
+      "parser": "ping_federate_regex",
+    }
+fluentbit_parsers:
+  - {
+      "name": "ping_federate_regex",
+      "regex": '/(?<timestamp>[\d-]+ [\d:.]+,[\d]+)  (?:\[\w+\] )?(?<level>[A-Z]+)(?<message>[\s\S]*)',
+      "format": "regex",
+    }

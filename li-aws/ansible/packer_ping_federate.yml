@@ -1,0 +1,23 @@
+---
+# FILE: PACKER_PING_FEDERATE.YML
+- hosts:
+    - tag_li_ping_federate_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+  tasks:
+    - name: "PACKER_PING_FEDERATE.YML | WAITING FOR CONNECTION"
+      wait_for_connection:
+        timeout: 300
+
+    - name: "PACKER_PING_FEDERATE.YML | HARDENING"
+      include_role:
+        name: hardening
+      when: hardening is defined
+      tags:
+        - hardening
+
+    - name: "PACKER_PING_FEDERATE.YML | BASELINE"
+      include_role:
+        name: baseline
+      tags:
+        - always
+        - baseline

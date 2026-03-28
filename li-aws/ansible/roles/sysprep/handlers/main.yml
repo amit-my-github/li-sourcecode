@@ -1,0 +1,16 @@
+---
+- name: RESTART_INFRASTRUCTURE_AGENT_LINUX
+  service:
+    name: newrelic-infra
+    state: restarted
+    enabled: true
+  become: true
+
+- name: RESTART_INFRASTRUCTURE_AGENT_WINDOWS
+  win_service:
+    name: "New Relic Infrastructure Agent"
+    start_mode: auto
+    state: restarted
+
+- name: windows_reboot
+  ansible.windows.win_reboot:

@@ -1,0 +1,265 @@
+---
+- hosts:
+    - tag_be_cm_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+  tasks:
+    # FIX FOR TERRAFORM PLAYBOOK TIMEOUT BEFORE MACHINE IS READY.
+    - name: "DEPLOY_BE_CM.YML | WAITING FOR CONNECTION"
+      wait_for_connection:
+        timeout: 300
+
+- hosts:
+    - tag_be_cm_vw_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+
+  tasks:
+    - name: "DEPLOY_BE_CM.YML | DEREGISTER VWR FROM TG"
+      community.aws.elb_target:
+        target_group_name: TG-BE-VW
+        target_id: "{{ instance_id }}"
+        state: absent
+        target_status: unused
+        target_status_timeout: 300
+      delegate_to: localhost
+      tags:
+        - deregister_vwr_from_tg
+
+- hosts:
+    - tag_be_cm_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+
+  pre_tasks:
+    - name: "include backend secrets"
+      include_tasks:
+        file: group_vars/backend_secrets.yml
+      tags:
+        - always
+
+  tasks:
+    - name: "DEPLOY_BE_CM.YML | TEMPLATE ENVIRONMENT SPECIFIC CONFIGURATION TO KARAF"
+      template:
+        src: "{{ item.src }}"
+        dest: "{{ item.dest }}"
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+        mode: "{{ item.mode }}"
+      with_items:
+        - "{{ karaf_templates }}"
+      become: true
+      tags:
+        - karaf_templates
+
+    - name: "DEPLOY_BE_CM.YML | CREATE BUNDLE CONFIG FILES"
+      lineinfile:
+        path: "{{ karaf_home }}/etc/{{ item.cfg }}.cfg"
+        line: "{{ item.key }}={{ item.val }}"
+        regexp: "^{{ item.key }}="
+        create: yes
+        state: present
+        owner: karaf
+        group: karaf
+        mode: 0640
+      with_items: "{{ backend_cfgs }}"
+      when: backend_cfgs is defined
+      become: true
+      no_log: true
+      tags:
+        - template_config_files
+
+    - name: "DEPLOY_BE_CM.YML | COPY FILES"
+      copy:
+        src: "{{ item.src }}"
+        dest: "{{ item.dest }}"
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+        mode: "{{ item.mode }}"
+      with_items:
+        - {
+            src: "be/solr/collections/Legal/conf/lang/",
+            dest: "{{ etiketta_languageDir }}",
+            owner: "karaf",
+            group: "karaf",
+            mode: "",
+          }
+      become: true
+
+    - name: "DEPLOY_BE_CM.YML | SSH KEYS"
+      block:
+        - name: "DEPLOY_BE_CM.YML | CREATE .SSH DIR"
+          file:
+            path: "{{ karaf_home }}/.ssh/"
+            owner: karaf
+            group: karaf
+            mode: 0700
+            state: directory
+          become: true
+
+        - name: "DEPLOY_BE_CM.YML | CREATE SSH KEYS"
+          shell: 'echo -e `aws ssm get-parameters --region {{ aws_region }} --name ''/{{ aws_env }}/keys/ssh/{{ item.key_name }}'' --with-decryption --query ''Parameters[0]''.''Value'' | sed ''s/"//g''` > {{ item.filename }}'
+          args:
+            creates: "{{ item.filename }}"
+          with_items:
+            - "{{ be_cm_idx_ssh_keys }}"
+          become: true
+
+        - name: "DEPLOY_BE_CM.YML | SECURE SSH KEYS"
+          file:
+            path: "{{ item.filename }}"
+            mode: 0400
+            owner: karaf
+            group: karaf
+          with_items:
+            - "{{ be_cm_idx_ssh_keys }}"
+          become: true
+
+      when: be_cm_idx_ssh_keys is defined
+      tags:
+        - be_cm_idx_ssh_keys
+
+    - name: "DEPLOY_BE_CM.YML | MAKE SURE KARAF IS STARTED"
+      service:
+        name: "{{ karaf_name }}"
+        state: started
+      become: true
+
+    - name: "DEPLOY_BE_CM.YML | CHECK FOR KARAF ON PORT 8101"
+      wait_for:
+        port: 8101
+        state: started
+        timeout: 300
+
+    - name: "DEPLOY_BE_CM.YML | CHECK INSTALLED LI BACKEND VERSION"
+      shell: "{{ karaf_client }} feature:repo-list 2>&1 | grep BackEnd-karaf | { read first rest ; echo $first ; }"
+      become_user: karaf
+      register: installed_backend_version
+      check_mode: no
+      tags:
+        - deploy_backend
+        - newrelic_deployment
+        - add_enterprise_features
+
+    - set_fact:
+        installed_backend_version: "{{ installed_backend_version.stdout | replace('backend-','') }}"
+      tags:
+        - deploy_backend
+
+    - name: "DEPLOY_BE_CM.YML | BACKEND DEPLOYMENT"
+      block:
+        - name: "DEPLOY_BE_CM.YML | REMOVE INSTALLED BACKEND"
+          shell: "{{ karaf_client }} 'feature:repo-remove {{ item }}'"
+          with_items: "backend-{{ installed_backend_version }}"
+          register: remove_installed_backend
+          become_user: karaf
+          tags:
+            - remove_installed_backend
+
+        - name: debug
+          debug:
+            msg: "{{ remove_installed_backend }}"
+            verbosity: 2
+          tags:
+            - remove_installed_backend
+
+        - name: "DEPLOY_BE_CM.YML | CLEAR KARAF CACHE"
+          file:
+            state: "{{ item }}"
+            path: "/data/Karaf/cache"
+            owner: "karaf"
+            group: "karaf"
+            mode: "0755"
+          with_items:
+            - absent
+            - directory
+          become: true
+          tags:
+            - clear_cache
+
+        - name: "DEPLOY_BE_CM.YML | MAKE SURE KARAF IS RESTARTED"
+          service:
+            name: "{{ karaf_name }}"
+            state: restarted
+          become: true
+          tags:
+            - make_sure_karaf_is_restarted
+
+        - name: "DEPLOY_BE_CM.YML | WAIT FOR KARAF PORT 8101"
+          wait_for:
+            port: 8101
+            state: started
+            timeout: 300
+
+        - name: "DEPLOY_BE_CM.YML | ADD ENTERPRISE FEATURES TO KARAF"
+          shell: "{{ karaf_client }} 'feature:repo-add mvn:org.apache.karaf.features/enterprise/{{ karaf_version }}/xml/features'"
+          become_user: karaf
+          become: true
+          tags:
+            - add_enterprise_features
+
+        - name: "DEPLOY_BE_CM.YML | ADD LI BACKEND {{ backend_version }} FEATURES TO KARAF"
+          shell: "{{ karaf_client }} 'feature:repo-add mvn:com.legalintelligence.base/BackEnd-karaf/{{ backend_version }}/xml/features'"
+          become_user: karaf
+          become: true
+          register: add_features
+
+        - name: "DEPLOY_BE_CM.YML | START LI BACKEND {{ backend_version }}"
+          shell: "{{ karaf_client }} 'feature:install --upgrade --verbose {{ karaf_feature_to_install | default('li-backend') }}'"
+          become_user: karaf
+          become: true
+          register: start_backend
+
+        - name: "DEPLOY_BE_CM.YML | CHECK BACKEND SERVICE"
+          uri:
+            url: "http://localhost:8181/monitor"
+            return_content: yes
+            status_code: 200
+          register: result
+          until: result.status == 200
+          retries: 15
+          delay: 15
+
+      when: installed_backend_version != backend_version or force_backend_deployment
+      tags:
+        - deploy_backend
+
+- hosts:
+    - tag_be_cm_vw_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+
+  tasks:
+    - name: "DEPLOY_BE_CM.YML | REGISTER VWR TO TG"
+      community.aws.elb_target:
+        target_group_name: TG-BE-VW
+        target_id: "{{ instance_id }}"
+        state: present
+        target_status: healthy
+        target_status_timeout: 300
+      delegate_to: localhost
+      tags:
+        - register_vwr_to_tg
+
+    - name: "DEPLOY_BE_CM.YML | CHECK BACKEND SERVICE"
+      uri:
+        url: "http://localhost:8181/monitor"
+        return_content: yes
+        status_code: 200
+      register: result
+      until: result.status == 200
+      retries: 15
+      delay: 15
+
+# NEW RELIC DEPLOYMENT MARKERS
+- hosts:
+    - tag_be_bastion_{{ lookup('env', 'BUILD_ENV') }}
+  tasks:
+    - name: "DEPLOY_BE_CM.YMLL | UPDATE NEWRELIC DEPLOYMENT"
+      newrelic_deployment:
+        token: "{{ newrelic_api_token }}"
+        app_name: "{{ item }}"
+        user: "{{ build_user }}"
+        revision: "{{ backend_version }}"
+      with_items:
+        - "{{ aws_env | upper }} - Backend (AWS)"
+      ignore_errors: true
+      when: create_newrelic_deployment is defined
+      tags:
+        - newrelic_deployment

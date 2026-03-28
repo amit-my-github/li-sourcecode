@@ -1,0 +1,207 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Areas.Administrator.ViewModel
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+
+@using LI.Web.Core.Resources
+@model AuditTrailReportViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+  var isLiAdmin = UserRoleManagement.IsAccessible(new List<string> { UserRole.LegalIntelligenceAdministrator });
+}
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.HighChartStockBundle)
+  @Scripts.Render(ScriptBundleConfig.MomentBundle)
+  @Scripts.Render(ScriptBundleConfig.InfiniteScrollBundle)
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.AuditTrailReportViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.PrintBundle)
+<script type="text/javascript">
+    window.isLiAdmin = "@isLiAdmin" == "True";
+    window.invalidReportPeriodSelectMessage = "@Html.Raw(TextResources.InvalidReportPeriodSelectMessage)";
+    $(document).ready(function () {
+      $("#audit-trail-print").hide();
+      $("#admin-audit-trail-report").hide();
+      $("#top-navigation .reports").parent().addClass("active");
+      $(".page-navigation #submenu-adminitrator").parent().addClass("active bg-primary-active");
+      auditTrailReportVM.showDeleted(false);
+      auditTrailReportVM.getCompanies();
+      datePickerBinding();
+    });
+    var invalidDate = '@TextResources.AdminReportsAuditTrailInvalidDate';
+    var blankStartDate = '@TextResources.AdminReportsAuditTrailNullStartDate';
+    var chartTitle = '@TextResources.AdminReportsAuditTrailTypeContractOverview';
+    var invalidDateRange = '@TextResources.AdminReportsAuditTrailInvalidDateRangeMessage';
+    var maxYearForReporting = '@ConfigurationParameter.MaxYearForReporting';
+    var dataNotFound = '@TextResources.AdminAuditTrailReportNotFoundMessage';
+    var companyAdministrativeLog = '@AuditTrailReportType.AdministrationLog';
+    var overviewReportType = '@AuditTrailReportType.ContractOverview';
+    var exportReport = '@Url.Action("Export", "AuditTrail")';
+    var getCompaniesPath = '@Url.Action("GetCompanies", "AuditTrail")';
+    var getContractDetail = '@Url.Action("GetCompanyContractDetail", "AuditTrail")';
+    var getAuditTrailsUrl = '@Url.Action("GetAuditTrailReport", "AuditTrail")';
+    var leftYAxis = "@TextResources.AuditTrailGraphReportLeftYAxis";
+    var rightYAxis = "@TextResources.AuditTrailGraphReportRightYAxis";
+    var freeSeries = "@TextResources.AuditTrailGraphReportFreeSeries";
+    var paidSeries = "@TextResources.AuditTrailGraphReportPaidSeries";
+    var maxSeries = "@TextResources.AuditTrailGraphReportMaxSeries";
+    var freeUsers = "@TextResources.AuditTrailGraphReportFreeUsers";
+    var paidUsers = "@TextResources.AuditTrailGraphReportPaidUsers";
+    var maxUsers = "@TextResources.AuditTrailGraphReportMaxUsers";
+</script>
+
+}
+
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Reports</span></li>
+        <li class="c-primary"><span>@TextResources.Reports</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.AdministratorReportSubmenu)
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+  <div id="actionMessages">
+    @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+  </div>
+@using (Html.BeginForm("Export", "AuditTrail", null, FormMethod.Post))
+{
+  @Html.AntiForgeryToken()
+  @Html.CustomAntiForgeryToken()
+  <section class="main-container content-auto" id="page-content">
+    <div class="admin-wrapper">
+      <div class="admin-container">
+        <div class="legal-Intelligence-block" id="audit-trail-report-list">
+          <div class="page-title c-primary">
+            @TextResources.ReportSubmenuAdministration
+          </div>
+          <div id="audit-trail-report" onkeypress="javascript:return fireDefaultButton(event, 'display-audittrail', false);">
+            <div class="common-row">
+              <div class="half-width">
+                <div class="common-form-row">
+                  <div class="form-data-row">
+                    <span class="form-caption">@TextResources.AdminApplicationUsageReportType</span>
+                    <div class="form-select">
+                      <label>
+                        @Html.DropDownListFor(model => model.ReportType, new SelectList(Model.ReportType, "Value", "Text", Model.SelectedReportType), new { @Id = "reportType" ,data_bind = "value: reportType"})
+                      </label>
+                    </div>
+                  </div>
+                  <div class="form-data-row"></div>
+                </div>
+                <div class="common-form-row">
+                  <div class="form-data-row" id="divSearchText">
+                    <span class="form-caption">@TextResources.SearchText</span>
+                    <div class="form-select" ><input type="text" data-bind="value: searchText" class="textbox" id="txtSearchText" ></div>
+                    @Html.HiddenFor(x => x.SearchText, new { data_bind = "value: searchText" })
+                  </div>
+                </div>
+                <div class="common-form-row">
+                  <div class="form-data-row">
+                    <span class="form-caption">@TextResources.StartDate</span>
+                    <input type="text" id="txtContractStartDateFrom" data-bind="value: StartDate">
+                    @Html.Hidden("InitialStartDate", Model.StartDate)
+                    @Html.HiddenFor(x => x.StartDate, new { data_bind = "value: StartDate" })
+                    <!-- ko if: auditTrailReportVM.reportType() == '@AuditTrailReportType.ContractOverview' -->
+                    <label id="lblStartDate" data-bind="text: StartDateLabel()" ></label>
+                    <!-- /ko -->
+                  </div>
+                </div>
+              </div>
+              <div class="half-width">
+                <div class="common-form-row">
+                  <div class="form-data-row">
+                    <span class="form-caption">@TextResources.Customer</span>
+                    <div class="form-select">
+                      <label>
+                        <select id="companies" data-bind="options: companies, optionsText: 'Name', optionsValue: 'Id', value: selectedValue" ></select>
+                        @Html.HiddenFor(x => x.CompanyId, new { data_bind = "value: selectedValue" })
+                      </label>
+                    </div>
+                    <div class="clear"></div>
+                  </div>
+                  <div class="form-data-row">
+                    <span class="form-caption"></span>
+                    <div id="show-deleted-company">
+                      <p class="checkboxradio float-right width30">
+                        <input id="showDeletedCompany" type="checkbox"  data-bind="checked: showDeleted"  name="showDeleted" onchange=" showDeletedOnChange() " />
+                        <label> </label>
+                      </p>  <label for="showDeletedCompany">@TextResources.AdminReportsAuditTrailShowDeletedCustomers </label>
+                    </div>
+                  </div>
+                </div>
+                <div class="common-form-row" id="div-enddate">
+                  <span class="form-caption">@TextResources.AdminApplicationUsageEndDate</span>
+                  <input type="text" id="txtContractEndDateTo" data-bind="value: EndDate">
+                  @Html.Hidden("InitialEndDate", Model.EndDate)
+                  @Html.HiddenFor(x => x.EndDate, new { data_bind = "value:EndDate " })
+                  <!-- ko if: reportType() == '@AuditTrailReportType.ContractOverview' -->
+                  <label id="lblEndDate" data-bind="text: EndDateLabel()  == '' ? '-' : EndDateLabel()"></label>
+                  <!-- /ko -->
+                </div>
+              </div>
+            </div>
+            <div class="margin-top-bottom-20 float-right">
+              <input id="display-audittrail" type="button"  class="button float-right bg-secondary c-secondary" value="@TextResources.Show" onclick=" auditTrailReportVM.fetchAuditTrailReport() "/>
+              <!-- ko if: auditTrailReportVM.auditTrails() != null && auditTrailReportVM.auditTrails().length > 0 && reportType() == '@AuditTrailReportType.AdministrationLog' && auditTrailReportVM.StartDate() != '' -->
+              <input type="submit" class="button margin-right-small bg-secondary c-secondary" value="@TextResources.Export" id="export-Report" />
+              <!-- /ko -->
+            </div>
+            <div id="container"></div>
+            <div class="margin-top-bottom-20 float-right">
+              <a id="audit-trail-print" class="redBtn add-link bg-secondary c-secondary margin-right-small" onclick=" printAuditTrailReport(); ">@TextResources.Print</a>
+            </div>
+            <div id="admin-audit-trail-report">
+              <div class="admin-list-table">
+                <div class="header-text c-primary">@TextResources.AdminReportsAuditTrailAdministratorOverview  - <span data-bind="text:companyName"></span>&nbsp;</div>
+                <table class="table-normal">
+                  <thead>
+                    <tr>
+                      <th>@TextResources.AdminReportsAuditTrailHeaderAdmin</th>
+                      <th>@TextResources.AdminReportsAuditTrailHeaderAdminCompany</th>
+                      <th>@TextResources.Action</th>
+                      <th>@TextResources.Date</th>
+                    </tr>
+                  </thead>
+                  <tbody data-bind="foreach: auditTrails">
+                    <tr id="table-text">
+                      <td data-label="@TextResources.AdminReportsAuditTrailHeaderAdmin">
+                        <span data-bind="text:AdminName "></span>
+                      </td>
+                      <td data-label="@TextResources.AdminReportsAuditTrailHeaderAdminCompany">
+                        <span data-bind="text:AdminCompanyName "></span>
+                      </td>
+                      <td data-label="@TextResources.Action">
+                        <span data-bind="html: $root.formattedChangesMade($data)"></span>
+                      </td>
+                      <td data-label="@TextResources.Date">
+                        <span data-bind="text:getMomentFullDateTime(Timestamp)"></span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}
+

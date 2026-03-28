@@ -1,0 +1,18 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-14.6">
+        <tagDatabase tag="pre-frontend-release-14.6-cleanup"/>
+    </changeSet>	
+	<changeSet id="drop-table-HomepageUserPreference" author="heta.sheth" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="HomepageUserPreference"/>
+		</preConditions>
+		<comment>LEGI-11930</comment>
+		<dropTable tableName="HomepageUserPreference"/>
+		<rollback/>
+	</changeSet>	
+</databaseChangeLog>

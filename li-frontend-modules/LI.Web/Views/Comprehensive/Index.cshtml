@@ -1,0 +1,771 @@
+﻿@using LI.Web.Core.Configuration
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.General.WebConstants;
+@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Core.Search.Navigation
+@using LI.Core.Solr.Field
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.ViewModel.Search.ComprehensiveSearchViewModel
+@{
+  Layout = LayoutPath.LayoutAfterLogOn;
+}
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.AutoCompleteBundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+  @Scripts.Render(ScriptBundleConfig.ComprehensiveSearchViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.CustomFilterBundle)
+  @Scripts.Render(ScriptBundleConfig.HistoryBundle)
+
+  @if (Model != null)
+  {
+    <script type="text/javascript">
+          navigationLabels = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.NavigationLabels).JavaScriptEscapeSingleQuote())');
+          $(document).ready(function () {
+            window.setNavigationSection();
+            var valMessage = '@Model.ValidationMessage';
+            var advFilter = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.AdvanceFilters).JavaScriptEscapeSingleQuote())');
+            window.dateFields = '@ConfigurationParameter.DateFields';
+            if (valMessage.length === 0) {
+              var vm = comprehensiveSearchVM;
+              vm.request.SearchText = "@Html.Raw(Model.SearchText.JavaScriptEscapeDoubleQuote().JavaScriptReplaceNewLine())";
+              vm.request.TitleSearchText = "@Html.Raw(Model.TitleSearchText.JavaScriptEscapeDoubleQuote())";
+              vm.request.AuthorText = "@Html.Raw(Model.AuthorSearchText.JavaScriptEscapeDoubleQuote())";
+              vm.request.DateFilterOption = "@Model.DateFilterField";
+              vm.request.DateFilterStartValue = "@Model.DateFilterStartValue";
+              vm.request.DateFilterEndValue = "@Model.DateFilterEndValue";
+              vm.request.CustomFilterId = parseInt("@Model.CustomFilterId");
+              vm.request.IsBooleanWildcardSearch = "@Model.IsBooleanWildcardSearch" == 'True';
+              var alertId = parseInt("@Model.AlertId");
+              vm.request.AlertId = alertId;
+              if (alertId != null && alertId > 0) {
+                displayEditAlertValidationSummary();
+                vm.isEditCsSearchProfile(true);
+              }
+              var tourQueryString = getParameterByName("tour");
+              if (typeof (window.advanceSearchIntroTour) !== "undefined" && (tourQueryString.toUpperCase() === tourCode.AdvancedSearch.toUpperCase() || window.advanceSearchIntroTour.autoStart) && !advanceSearchIntroTour.isRunning) {
+                displayLoader();
+                window.advanceSearchIntroTour.goToStepId = 1;
+              }
+              if (advFilter != 'null' && advFilter.length > 0) {
+                var advanceFilter = ko.mapping.fromJSON(advFilter);
+                initializeBreadcrumbArray(advFilter);
+                vm.isAddFilterLinkDisplay(true);
+                vm.loadNavigationFilter(advanceFilter, null);
+              }
+              else if (vm.request.CustomFilterId > 0) {
+                vm.isCustomFilterLoad(false);
+                loadCustomFilterProfileData(vm.request.CustomFilterId);
+              } else {
+                vm.loadNavigationFilter();
+              }
+            } else {
+              displayValidationSummary(valMessage);
+            }
+            var isRedirectToPersonalFilter =  "@Model.IsRedirectToPersonalFilter" == "True" ? true : false
+            if (isRedirectToPersonalFilter) {
+              vm.isPreselectionEnable(false);
+              switchToPreselection();
+            }
+            $("#menu-extend-search").parent().addClass("active");
+            comprehensiveSearchVM.selectedSourceOption("@SourceMode.All.ToString()");
+            var authorAutocomplete = $('#txtAuthorSearchText');
+            if (authorAutocomplete.length > 0) {
+              setTimeout(function () { autocompleteAuthor(); }, 1000);
+            }
+          });
+
+    </script>
+  }
+
+<script type="text/javascript">
+      awarenessUrl = "@Url.Action("Index", "Awareness")";
+      customFilterUrl = "@Url.Action("LoadCustomFilter", "Awareness")";
+      saveAlertUrl = "@Url.Action("LoadAlert", "Awareness")";
+      validateComprehensiveSearchUrl = "@Url.Action("ValidateComprehensiveSearch", "Comprehensive")";
+      authorAutoCompleteUrl = "@Url.Action("GetAuthors", "Comprehensive")";
+      var userProfileUrl = "@Url.Action("Index", "UserProfile")";
+      var editAlertProfile = "@Url.Action("GetAlertInformation", "Awareness")";
+      var hasDateFieldUrl = "@Url.Action("HasDateField", "Search", new {@area = string.Empty})";
+      navigationMoreThreshold = parseInt('@ConfigurationParameter.NavigationMoreLinkThreshold');
+      navigationAllThreshold = parseInt('@ConfigurationParameter.NavigationAllLinkThreshold');
+      navigationIncreaseByLimit = parseInt('@ConfigurationParameter.NavigationIncreaseByLimit');
+      sourceMode.SingleSelect = "@SourceMode.SingleSelect.ToString()";
+      sourceMode.MultiSelect = "@SourceMode.MultiSelect.ToString()";
+      sourceMode.All = "@SourceMode.All.ToString()";
+      sourceSortBy.Title = "@SourceSelectionDisplayMode.Title";
+      sourceSortBy.OnlyLawArea = "@SourceSelectionDisplayMode.OnlyLawArea";
+      sourceSortBy.OnlyPubType = "@SourceSelectionDisplayMode.OnlyPubType";
+      sourceSortBy.OnlyPublisher = "@SourceSelectionDisplayMode.OnlyPublisher";
+      sourceSortBy.Naslagwerken = "@SourceSelectionDisplayMode.Naslagwerken";
+      sourceSortBy.LawArea = "@SourceSelectionDisplayMode.LawArea";
+      sourceSortBy.PubType = "@SourceSelectionDisplayMode.PubType";
+      sourceSortBy.Publisher = "@SourceSelectionDisplayMode.Publisher";
+      resourceText.SourceMode.SingleSelect = "@Html.Raw(TextResources.ComprehensiveSearchSourceModeSingleSelect)";
+      resourceText.SourceMode.MultiSelect = "@Html.Raw(TextResources.ComprehensiveSearchSourceModeMultipleSelect)";
+      resourceText.SourceMode.All = "@Html.Raw(TextResources.ComprehensiveSearchSourceModeAll)";
+      resourceText.SourceSortBy.Title = "@Html.Raw(TextResources.ComprehensiveSearchSourceSortByTitle)";
+      resourceText.SourceSortBy.OnlyLawArea = "@Html.Raw(TextResources.ComprehensiveSearchSourceSortByOnlyLawArea)";
+      resourceText.SourceSortBy.OnlyPubType = "@Html.Raw(TextResources.ComprehensiveSearchSourceSortByOnlyPubType)";
+      resourceText.SourceSortBy.OnlyPublisher = "@Html.Raw(TextResources.Publisher)";
+      resourceText.SourceSortBy.Naslagwerken = "@Html.Raw(TextResources.ComprehensiveSearchSourceSortByNaslagwerken)";
+      resourceText.SearchDateOptions.PublicationDate = "@Html.Raw(TextResources.ComprehensiveSearchSearchDateOptionsPublicationDate)";
+      resourceText.SearchDateOptions.EnactmentDate = "@Html.Raw(TextResources.ComprehensiveSearchSearchDateOptionsEnactmentDate)";
+      resourceText.SearchDateOptions.DateAdded = "@Html.Raw(TextResources.ComprehensiveSearchSearchDateOptionsDateAdded.Replace(ResourcePlaceholderKey.SubSiteCode, SubSiteManager.GetSubSiteCode()))";
+      resourceText.BreadcrumbAllResultText = "@Html.Raw(TextResources.ComprehensiveSearchBreadcrumbAllResultText)";
+      resourceText.BreadcrumbLinkChoiceText = "@Html.Raw(TextResources.ComprehensiveSearchBreadcrumbLinkChoiceText)";
+      resourceText.AllSourcesIn = "@Html.Raw(TextResources.ComprehensiveSearchAllSourcesIn)";
+      resourceText.PreselectionRequiredMessage = "@TextResources.ComprehensiveSearchRequiredPreSelection";
+      resourceText.SearchTextRequiredMessage = "@TextResources.ComprehensiveSearchRequiredSearchText";
+      resourceText.PreselectionBreadcrumbLabel = "@TextResources.ComprehensiveSearchPreSelectionBreadcrumbLabel";
+      resourceText.PreselectionBreadcrumbMoreOption = "@TextResources.ComprehensiveSearchPreSelectionBreadcrumbMoreOption";
+      searchTypes.BasicSearch = "@LI.Web.Core.General.WebConstants.SearchType.BasicSearch";
+      searchTypes.ParliamentHistorySearch = "@LI.Web.Core.General.WebConstants.SearchType.ParliamentHistorySearch";
+      searchTypes.ComprehensiveSearch = "@LI.Web.Core.General.WebConstants.SearchType.ComprehensiveSearch";
+      searchTypes.FilterSearch = "@LI.Web.Core.General.WebConstants.SearchType.FilterSearch";
+      searchTypes.DossierSearch = "@LI.Web.Core.General.WebConstants.SearchType.DossierSearch";
+      searchTypes.SourcesSearch = "@LI.Web.Core.General.WebConstants.SearchType.SourcesSearch";
+      customFilterField = "@CustomNavigations.CustomFilters";
+      breadCrumbAllResultText = "@Html.Raw(TextResources.BreadcrumbAllResult)";
+      companyName = "@SessionManager.CompanyName";
+      navigationGroupSortingPriorities = [{ "Field": "@CustomNavigations.CustomFilters", "Value": "@GroupSortingPriority.GetSortingPriority(CustomNavigations.CustomFilters)" }, { "Field": "@SearchIndex.JurisdictionHf", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.JurisdictionHf)" }, { "Field": "@SearchIndex.JurisdictionHfDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.JurisdictionHfDutchBelgium)" }, { "Field": "@SearchIndex.JurisdictionHfFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.JurisdictionHfFrenchBelgium)" }, { "Field": "@SearchIndex.IssuingInstitutionHf", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.IssuingInstitutionHf)" }, { "Field": "@SearchIndex.IssuingInstitutionHfDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.IssuingInstitutionHfDutchBelgium)" }, { "Field": "@SearchIndex.IssuingInstitutionHfFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.IssuingInstitutionHfFrenchBelgium)" }, { "Field": "@SearchIndex.SourceHf", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.SourceHf)" }, { "Field": "@SearchIndex.SourceHfDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.SourceHfDutchBelgium)" }, { "Field": "@SearchIndex.SourceHfFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.SourceHfFrenchBelgium)" }, { "Field": "@CustomNavigations.PublicationYearGroup", "Value": "@GroupSortingPriority.GetSortingPriority(CustomNavigations.PublicationYearGroup)" }, { "Field": "@CustomNavigations.PublicationDateYear", "Value": "@GroupSortingPriority.GetSortingPriority(CustomNavigations.PublicationDateYear)" }, { "Field": "@SearchIndex.Topic", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.Topic)" }, { "Field": "@SearchIndex.TopicDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.TopicDutchBelgium)" }, { "Field": "@SearchIndex.TopicFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.TopicFrenchBelgium)" }, { "Field": "@SearchIndex.Status", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.Status)" }, { "Field": "@SearchIndex.StatusDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.StatusDutchBelgium)" }, { "Field": "@SearchIndex.StatusFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.StatusFrenchBelgium)" }, { "Field": "@SearchIndex.CategoriesHf", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.CategoriesHf)" }, { "Field": "@SearchIndex.CategoriesHfDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.CategoriesHfDutchBelgium)" }, { "Field": "@SearchIndex.CategoriesHfFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.CategoriesHfFrenchBelgium)" }, { "Field": "@SearchIndex.LawArea", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.LawArea)" }, { "Field": "@SearchIndex.LawAreaDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.LawAreaDutchBelgium)" }, { "Field": "@SearchIndex.LawAreaFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.LawAreaFrenchBelgium)" }, { "Field": "@SearchIndex.Annotated", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.Annotated)" }, { "Field": "@SearchIndex.Authors", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.Authors)" }, { "Field": "@SearchIndex.Publisher", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.Publisher)" }];
+      multiValuedFields = ["@SearchIndex.Topic", "@SearchIndex.TopicDutchBelgium", "@SearchIndex.TopicFrenchBelgium", "@SearchIndex.LawArea", "@SearchIndex.LawAreaDutchBelgium", "@SearchIndex.LawAreaFrenchBelgium", "@SearchIndex.Authors"];
+      jurisdictionHf = "@LI.Core.Solr.Data.LanguageField.GetJurisdictionHfField(CultureManager.GetCurrentUiCultureCode())";
+      sourceHf = "@LI.Core.Solr.Data.LanguageField.GetSourceHfField(CultureManager.GetCurrentUiCultureCode())";
+      issuingInstitutionHf = "@LI.Core.Solr.Data.LanguageField.GetIssuingInstitutionHfField(CultureManager.GetCurrentUiCultureCode())";
+      categoriesHf = "@LI.Core.Solr.Data.LanguageField.GetCategoriesHfField(CultureManager.GetCurrentUiCultureCode())";
+      multipleFilterValueSeparator = "@NavigationSeparator.MultipleFilterValueSeparator";
+      internalNavigation = "@ConfigurationParameter.InternalContentNavigationName";
+      fieldValueSeparator = "@NavigationSeparator.FieldValueSeparator";
+      resourceText.WordSelectionOptions.Words = "@Html.Raw(TextResources.ComprehensiveWordsOption)";
+      resourceText.WordSelectionOptions.Phrase = "@Html.Raw(TextResources.ComprehensivePhraseOption)";
+      thesaurusOptions.WithThesaurus = "@ThesaurusOption.WithThesaurus";
+      thesaurusOptions.WithBooleanOrWildCard = "@ThesaurusOption.BooleanWildcard";
+      thesaurusOptions.WithBooleanOrWildCard = "@ThesaurusOption.BooleanWildcard";
+      var alertSortByDate = "@AlertSortOrder.DateDesc";
+</script>  
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+  <article class="container-fluid comprehensive-search" id="top-content">
+    <div class="filtered-info">
+      <div class="navigation-top">
+        <ul class="profile-search">
+          <li class="all-results">
+            <span class="delete-container">
+              <span>@TextResources.ComprehensiveSearchTopBreadcrumbText</span>
+            </span>
+          </li>
+        </ul>
+        <div class="clear"></div>
+      </div>
+      <div class="navigation-bottom">
+        <ul class="multiple-result-action">
+          <li class="filter-for-device">
+            <input type="button" class="bg-primary c-secondary btn-primary show-filter" value="@TextResources.Filter" title="@TextResources.Filter" onclick="filterOpen()" />
+          </li>
+          <!--ko ifnot: isEditCsSearchProfile() && isPreselectionEditMode() && isCustomFilterLoad() -->
+          <li>
+            <button type="button" class="bg-secondary c-secondary btn-primary btn-new-design btn-ico-label preselection-link" onclick="switchToPreselection()" title="@TextResources.CustomFilters">
+              <span class="ic-funnel"></span>
+              <span class="hide-in-mobile" data-bind="text:isPreselectionEnable() ? '@TextResources.ComprehensiveSearchSwitchToSearch.ToUpperInvariant()' : '@TextResources.ComprehensiveSearchSwitchToPersonalFilter.ToUpperInvariant()'"></span>
+            </button>
+          </li>
+          <!-- /ko -->
+          <li>
+            <!--ko ifnot: isPreselectionEnable() -->
+            @if (CommonFunction.IsNonVerifiedEmailAddress)
+            {
+              <button type="button" id="btn-alert" class="bg-secondary c-secondary btn-primary btn-new-design btn-ico-label" onclick="redirectToUserProfile()" title="@TextResources.Alert"><span class="ic-bell"></span> <span class="hide-in-mobile">@TextResources.Alert.ToUpperInvariant()</span></button>
+            }
+            else
+            {
+              <button type="button" id="btn-alert" class="bg-secondary c-secondary btn-primary btn-new-design btn-ico-label" onclick="openSaveAlert('NCS')" title="@TextResources.Alert"><span class="ic-bell"></span> <span class="hide-in-mobile">@TextResources.Alert.ToUpperInvariant()</span></button>
+            }
+            <!-- /ko -->
+          </li>
+          <li class="cmp-help">
+            <div>
+              <a class="brdc-left-primary brdc-right-primary help" target="_blank" href="https://www.legalintelligence.com/helpcenter/topics/9/subtopics"></a>
+            </div>
+          </li>
+        </ul>
+        <div class="clear"></div>
+      </div>
+    </div>
+  </article>
+}
+<div class="validation-summary-errors" style="display: none;">@TextResources.SearchResultEditSearchProfileMessage</div>
+@Html.ValidationSummary(false, string.Empty)
+@Html.CustomAntiForgeryToken()
+
+<section class="container-fluid comprehensive-search-container" id="page-content">
+  <aside class="aside-filter navigationFilterLoader">
+    <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" />
+  </aside>
+  <aside class="aside-filter" id="filter-block" style="display: none">
+    <div class="filter-for-device bg-primary-mobile">
+      <h2><span class="ic-funnel"></span>@TextResources.Filter.ToUpper()</h2>
+      <a href="javascript:filterClose()" class="hide-filter"><span class="ic-cross"></span></a>
+    </div>
+    <div class="filter-container">
+      <!--ko if:isLoadNavigationFilter() -->
+      <div class="comprehensive-search-left">
+        <div class="filter-criteria-box">
+          <!--ko if:selectedGroupOrTitleName() != '' -->
+          <div class="filter-criteria-box-title font14bold">
+            <span data-bind="text:selectedGroupOrTitleName()"></span>
+          </div>
+          <!-- /ko -->
+          <!--ko if:isDisplaySourceMode()-->
+          <div class="comprehensive-search-select">
+            <label>
+              <select data-bind="options: sourceModeOptions, optionsText: 'name', optionsValue: 'value',value: selectedSourceOption"></select>
+            </label>
+          </div>
+          <!--ko ifnot:selectedSourceOptionValue() != 'All' && !isDisplayNavigation() -->
+          <div class="separator"></div>
+          <!-- /ko -->
+          <!-- /ko -->
+          <!--ko if:selectedSourceOptionValue() != 'All' && !isDisplayNavigation() -->
+          <div class="comprehensive-search-select">
+            <label>
+              <select data-bind="options: sourceSortByOptions, optionsText: 'name', optionsValue: 'value', value: selectedSourceSortByOption"></select>
+            </label>
+          </div>
+          <div class="clear"></div>
+          @if (SessionManager.IsAllowAccessToLibraryCatalog.HasValue && SessionManager.IsAllowAccessToLibraryCatalog.Value)
+          {
+            <div id="div-toggle" class="cs-toggle-area">
+              <ul>
+                <li>
+                  <span class="catalog-toggle-text">@TextResources.IncludeCatalog</span>
+                  <label class="switch" title="@TextResources.IncludeCatalog">
+                    <input type="checkbox" id="toggle-catalog" data-bind="checked: includeCatalog" onclick="changeIncludeCatalogSelection()">
+                    <span class="slider round"></span>
+                  </label>
+                </li>
+              </ul>
+              <div class="clear"></div>
+            </div>
+          }
+          <div id="div-toggle" class="cs-toggle-area">
+            <ul>
+              <li>
+                <span class="library-book-toggle-text">@TextResources.IncludeLibraryBook</span>
+                <label class="switch" title="@TextResources.IncludeLibraryBook">
+                  <input type="checkbox" id="toggle-library-book" data-bind="checked: includeLibraryBook" onclick="changeIncludeLibraryBookSelection()">
+                  <span class="slider round"></span>
+                </label>
+              </li>
+            </ul>
+            <div class="clear"></div>
+          </div>
+          <div class="separator"></div>
+          
+          <!--ko if:sourceAlphabets() != null && sourceAlphabetCount() > 0 -->
+          <div class="abcd-filter-container" data-bind="foreach: sourceAlphabets">
+            <a data-bind="attr: { href: '#' + Name }, text: Name" onclick="return scrollToAlphabet(this);"></a>
+            <!--ko if:$index() == $root.sourceAlphabetCount() - 1 -->
+            <div class="clear"></div>
+            <!-- /ko -->
+          </div>
+          <!-- /ko -->
+          <!--ko if:sourceGroups() != null && sourceGroupCount() > 0 -->
+          <div class="filter-group">
+            <ul data-bind="foreach: sourceGroups" class="filter-list">
+              <li>
+                <a data-bind="attr: { 'href': 'javascript:void(0)' }, click: $root.sourceGroupClick.bind($data)">
+                  <span class="item-title" data-bind="text: DisplayText"></span>
+                </a>
+                <div class="clear"></div>
+              </li>
+            </ul>
+          </div>
+          <!-- /ko -->
+          <!--ko if:sources() != null && sourceCount() > 0 -->
+          <div class="filter-group">
+            <h2>
+              <!-- ko if: $root.isMultiSource() -->
+              <input class="tristatechk filter-group-tristate checked0 check-input" data-bind="attr: { id: 'srcgrp_0' ,'group-type': 'G'}" onclick="clickChk(this); checkSourceGroup(this);" data-cbtype="group" type="checkbox">
+              <label class="check-label" data-bind="attr:{for:'srcgrp_0'}">
+                <span class="checkbox-icon ic-check-square-unchecked"></span>
+                <span class="item-title" data-bind="text: getDisplaySelectAllGroupOrTitle()"></span>
+              </label>
+              <!-- /ko -->
+              <span class="clear"></span>
+            </h2>
+            <ul data-bind="foreach: sources" class="filter-list">
+              <li>
+                <!--ko if: !$root.isMultiSource() -->
+                <a href="#">
+                  <span class="item-title" data-bind="text: Title, click: $root.filterSources.bind($data)"></span>
+                </a>
+                <!-- /ko -->
+                <!--ko if: $root.isMultiSource() -->
+                <input class="check-input" data-bind="attr: { 'id': 'srccat_0_' + $index(),'name': 'srcgrp_0', 'sub-group': 'N' }" onclick="checkSourceCategory(this)" data-cbtype="srccatfilter" type="checkbox">
+                <label class="check-label" data-bind="attr: { 'for': 'srccat_0_' + $index() }">
+                  <span class="checkbox-icon ic-check-square-unchecked"></span>
+                  <span class="item-title" data-bind="text:Title"></span>
+                </label>
+                <!-- /ko -->
+                <div class="clear"></div>
+              </li>
+            </ul>
+            <!--ko if: $root.isMultiSource() -->
+            <div class="filter-option">
+              <input type="button" data-bind="enable: $root.isSourceCatSelected(), css: $root.isSourceCatSelected() ? 'btn-primary btn-new-design bg-secondary c-secondary': 'btn-primary btn-new-design c-secondary btn-disable'" onclick="advanceSourceSearch();" value="@TextResources.Filter">&nbsp;
+            </div>
+            <!-- /ko -->
+          </div>
+          <!-- /ko -->
+          <!-- /ko -->
+        </div>
+        <!--ko if:selectedSourceOptionValue() != 'All' && !isDisplayNavigation() -->
+        <!--ko if:sourceAlphabets() != null && sourceAlphabetCount() > 0 -->
+        <div data-bind="foreach: sourceAlphabets" class="filter-list">
+          <div class="filter-group" data-bind="css: { 'last': $index() == $root.sourceAlphabetCount() - 1 }, attr: { 'id': Name }">
+            <h2>
+              <!-- ko if: $root.isMultiSource() -->
+              <input class="tristatechk filter-group-tristate checked0 check-input" data-bind="attr: { id: 'srcgrp_' + $index(),'group-type': 'G'}" onclick="clickChk(this); checkSourceGroup(this);" data-cbtype="group" type="checkbox">
+              <label class="check-label" data-bind="attr:{for:'srcgrp_' + $index()}">
+                <span class="checkbox-icon ic-check-square-unchecked"></span>
+                <span class="item-title" data-bind="text: Name, attr:{'id': 'al_' + Name }"></span>
+              </label>
+              <!-- /ko -->
+              <!-- ko if:!$root.isMultiSource() -->
+              <a data-bind="text: Name, attr:{'id': 'al_' + Name }"></a>
+              <!-- /ko -->
+
+              <span class="clear"></span>
+            </h2>
+            <ul data-bind="foreach: Sources" class="filter-list">
+              <li>
+                <!--ko if: !$root.isMultiSource() -->
+                <a href="#">
+                  <span class="item-title" data-bind="text: Title, click: $root.filterSources.bind($data)"></span>
+                </a>
+                <!-- /ko -->
+                <!--ko if: $root.isMultiSource() -->
+                <input class="check-input" data-bind="attr: { 'id': 'srccat_' + $parentContext.$index() + '_' + $index(),'name': 'srcgrp_' + $parentContext.$index(), 'sub-group': 'N', 'data-groupid': 'grp_' + $parentContext.$index() }" onclick="checkSourceCategory(this)" data-cbtype="srccatfilter" type="checkbox">
+                <label class="check-label" data-bind="attr: { 'for': 'srccat_' + $parentContext.$index() + '_' + $index() }">
+                  <span class="checkbox-icon ic-check-square-unchecked"></span>
+                  <span class="item-title" data-bind="text:Title"></span>
+                </label>
+                <!-- /ko -->
+                <div class="clear"></div>
+              </li>
+            </ul>
+            <!--ko if: $root.isMultiSource() -->
+            <div class="filter-option">
+              <input type="button" data-bind="enable: $root.isSourceCatSelected(), , css: $root.isSourceCatSelected() ? 'btn-primary btn-new-design bg-secondary c-secondary': 'btn-primary btn-new-design c-secondary btn-disable'" onclick="advanceSourceSearch();" value="@TextResources.Filter">&nbsp;
+            </div>
+            <!-- /ko -->
+          </div>
+          <!--ko if:$index() == $root.sourceAlphabetCount()-1 -->
+          <div class="clear"></div>
+          <!-- /ko -->
+        </div>
+        <!-- /ko -->
+        <!-- /ko -->
+        <!--ko if:selectedSourceOptionValue() == 'All' || isDisplayNavigation() -->
+        <!--ko if:navigationGroupCount() > 0 && !$root.isAdvanceFilterOn() -->
+        <div>
+          <input type="button" onclick="javascript: advancedNavigationFilter();" class="btn-new-design advance-filter-link btn-primary bg-secondary c-secondary" value="@TextResources.SearchResultAdvanceFilter.ToUpper()" />
+        </div>
+        <!-- /ko -->
+        <!--ko if:navigationGroupCount() > 0 && $root.isAdvanceFilterOn() -->
+        <div>
+          <input type="button" data-bind="enable: $root.isFilterCatSelected(), css: $root.isFilterCatSelected() ? 'btn-primary btn-new-design bg-secondary c-secondary': 'btn-primary btn-new-design c-secondary btn-disable'" onclick="javascript: advanceFilterSearch();" value="@TextResources.Filter.ToUpper()" />&nbsp;
+          <input type="button" class="btn-primary btn-new-design bg-primary c-secondary" onclick="javascript: advancedNavigationFilter();" value="@TextResources.Close.ToUpper()" />
+        </div>
+        <!-- /ko -->
+        <div data-bind="foreach: displayNavigationGroup" class="filter-list">
+          <div class="filter-group" data-bind="attr: { id: 'filter-group-' + Name }">
+            <h2>
+              <!-- ko if: $root.isAdvanceFilterOn() -->
+              <!-- ko if: IsSelectionEnable -->
+              <input class="tristatechk filter-group-tristate checked0 check-input" data-bind="attr: { id: 'grp_' + $index() }" onclick="clickChk(this); checkNavGroup(this);" data-cbtype="group" type="checkbox">
+              <label class="check-label" data-bind="attr:{for:'grp_' + $index()}">
+                <span class="checkbox-icon ic-check-square-unchecked"></span>
+                <span class="item-title" data-bind="text: Name"></span>
+              </label>
+              <!-- /ko -->
+              <!-- ko if: !IsSelectionEnable -->
+              <a class="tristatechk filter-group-tristate checkbox-disabled" data-bind="text: Name"></a>
+              <!-- /ko -->
+              <!-- /ko -->
+              <!-- ko if:!$root.isAdvanceFilterOn() -->
+              <span data-bind="text: Name"></span>
+              <!-- /ko -->
+              <span class="clear"></span>
+            </h2>
+            <ul data-bind="foreach: NavigationItems" class="filter-list">
+              <!--ko if: !$root.isAdvanceFilterOn() -->
+              <li class="negative-filter-block">
+                <div data-bind="attr: {'id': 'r-' + $parentContext.$index() + '_' + $index() }">
+                  <a href="javascript:void(0)">
+                    <span data-bind="attr: {'id': 's-' + $parentContext.$index() + '_' + $index() }" class="item-picker">
+                      <span data-bind="attr: { 'href': 'javascript:void(0)', 'title': '@TextResources.ExcludeFilterTooltip', 'id': 'ex-' + $parentContext.$index() + '_' + $index() }, click: $root.excludeFilter.bind($data, $parent)" class="ic-circle-minus-filled"></span>
+                    </span>
+                    <span class="item-title" data-bind="text: DisplayText, attr: { 'href': 'javascript:void(0)', 'id': 'nav-' + $parentContext.$index() + '_' + $index() }, click: $root.filter.bind($data, $parent)"></span>
+                    <span class="item-count" data-bind="text: $root.formatNavigationCount($data)"></span>
+                  </a>
+                </div>
+              </li>
+              <!-- /ko -->
+              <!--ko if: $root.isAdvanceFilterOn() -->
+              <li>
+                <!-- ko if: $parent.IsSelectionEnable -->
+                <input class="check-input" data-bind="attr: { 'id': 'cat_' + $parentContext.$index() + '_' + $index(), 'data-groupid': 'grp_' + $parentContext.$index() }" onclick="checkNavigationItem(this)" data-cbtype="catfilter" type="checkbox">
+                <label class="check-label" data-bind="attr: { 'for': 'cat_' + $parentContext.$index() + '_' + $index() }">
+                  <span class="checkbox-icon ic-check-square-unchecked"></span>
+                  <span class="item-title" data-bind="text:DisplayText"></span>
+                  <span class="item-count" data-bind="text: $root.formatNavigationCount($data)"></span>
+                </label>
+                <!-- /ko -->
+                <!-- ko if: !$parent.IsSelectionEnable -->
+                <a href="#">
+                  <span class="item-title" data-bind="text: DisplayText"></span>
+                  <span class="item-count" data-bind="text: $root.formatNavigationCount($data)"></span>
+                </a>
+                <!-- /ko -->
+                <div class="clear"></div>
+              </li>
+              <!-- /ko -->
+            </ul>
+            <!--ko if:DisplayMoreLink -->
+            <a class="c-primary-imp view-more-filter" data-bind="click: $root.navigationMoreItems" href="javascript:void(0)">@TextResources.MoreOptions</a>
+            <div class="clear"></div>
+            <!-- /ko -->
+            <!--ko if:DisplayAllLink -->
+            <a class="c-primary-imp" data-bind="click: $root.navigationAllItems" href="javascript:void(0)">@TextResources.NavigationLinkAll</a>
+            <div class="clear"></div>
+            <!-- /ko -->
+          </div>
+        </div>
+        <!--ko if:navigationGroupCount() > 0 -->
+        <!--ko if:!isAdvanceFilterOn() -->
+        <div class="advanced-filter">
+          <input type="button" onclick="javascript: advancedNavigationFilter();" class="btn-new-design advance-filter-link btn-primary bg-secondary c-secondary" value="@TextResources.SearchResultAdvanceFilter.ToUpper()" />
+        </div>
+        <!-- /ko -->
+        <!--ko if:isAdvanceFilterOn() -->
+        <div class="advanced-filter">
+          <input type="button" data-bind="enable: $root.isFilterCatSelected(), css: $root.isFilterCatSelected() ? 'btn-primary btn-new-design bg-secondary c-secondary': 'btn-primary btn-new-design c-secondary btn-disable'" onclick="javascript: advanceFilterSearch();" value="@TextResources.Filter.ToUpper()" />&nbsp;
+          <input type="button" class="btn-primary btn-new-design bg-primary c-secondary" onclick="javascript: advancedNavigationFilter();" value="@TextResources.Close.ToUpper()" />
+        </div>
+        <!-- /ko -->
+        <div class="clear"></div>
+        <!-- /ko -->
+        <!-- /ko -->
+        <div class="clear"></div>
+      </div>
+      <!-- /ko -->
+    </div>
+  </aside>
+  <div class="search-options filter-output" id="result-list">
+    @using (Html.BeginForm())
+    {
+      <div class="search-items">
+        <!--ko if: isPreselectionEditMode() -->
+        <div class="cutomfilter-profiledata">
+          <label class="name-label">@TextResources.ComprehensiveSearchPersonalFilterName</label>
+          <span class="name-value" data-bind="text: customFilterProfileName"></span>
+        </div>
+        <!-- /ko -->
+        <div class="search-option-container" onkeypress="javascript:return fireDefaultButton(window.event, 'btnCSSearch', false);">
+          <div class="search-header-block">
+            <p class="search-option-title" id="search-option-title">@TextResources.ComprehensiveSearchSearchOption</p>
+          </div>
+          <div class="clear"></div>
+          <div>
+            <div class="form-data" id="comprehensive-search">
+              <div class="form-data-row">
+                <label class="form-caption">@TextResources.Search</label>
+                <textarea class="comprehensive-search-textarea" id="txtSearchText"></textarea>
+                <div class="clear"></div>
+              </div>
+              <div class="form-data-row thesaurus-block">
+                <label class="form-caption">@TextResources.ComprehensiveMustOccurSearchText</label>
+                <div class="search-form-data-container">
+                  <div class="form-select comprehensive-occur-select">
+                    <label>
+                      <select id="select-must-occur" data-bind="options: wordSelectionOption, optionsText: 'name', optionsValue: 'value'"></select>
+                    </label>
+                  </div>
+                  <div id="mustOccurForTour">
+                    <input type="text" class="textbox comprehensive-occur-textbox" id="txtMustOccur">
+                    <div class="comprehensive-occur-button-container">
+                      <input value="&#10010;" type="button" data-bind="click: addSearchTextWithBooleanOperator('+')" class="red-button bg-secondary c-secondary comprehensive-occur-button">
+                    </div>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div class="form-data-row thesaurus-block">
+                <label class="form-caption">@TextResources.ComprehensiveShouldOccurSearchText</label>
+                <div class="search-form-data-container">
+                  <div class="form-select comprehensive-occur-select">
+                    <label>
+                      <select id="select-should-occur" data-bind="options: wordSelectionOption, optionsText: 'name', optionsValue: 'value'"></select>
+                    </label>
+                  </div>
+                  <input type="text" class="textbox comprehensive-occur-textbox" id="txtShouldOccur">
+                  <div class="comprehensive-occur-button-container">
+                    <input value="&#10010;" type="button" data-bind="click: addSearchTextWithBooleanOperator('?')" class="red-button bg-secondary c-secondary comprehensive-occur-button">
+                  </div>
+                  <div class="clear"></div>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div class="form-data-row thesaurus-block">
+                <label class="form-caption">@TextResources.ComprehensiveNotOccurSearchText</label>
+                <div class="search-form-data-container">
+                  <div class="form-select comprehensive-occur-select">
+                    <label>
+                      <select id="select-not-occur" data-bind="options: wordSelectionOption, optionsText: 'name', optionsValue: 'value'"></select>
+                    </label>
+                  </div>
+                  <input type="text" class="textbox comprehensive-occur-textbox" id="txtNotOccur">
+                  <div class="comprehensive-occur-button-container">
+                    <input value="&#10010;" type="button" data-bind="click: addSearchTextWithBooleanOperator('-')" class="red-button bg-secondary c-secondary comprehensive-occur-button">
+                  </div>
+                  <div class="clear"></div>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <!--ko ifnot: isPreselectionEnable() -->
+              <div id="isPreselectionEnableForTour">
+                <div class="form-data-row">
+                  <label class="form-caption">@TextResources.ComprehensiveSearchTitleText</label>
+                  <input type="text" class="textbox" id="txtTitleSearchText">
+                  <div class="clear"></div>
+                </div>
+                <div class="form-data-row">
+                  <label class="form-caption">@TextResources.AuthorText</label>
+                  <div class="auto-complete-block">
+                    <input type="text" class="textbox" id="txtAuthorSearchText">
+                    <label class="message">@TextResources.AutoCompleteMinimumCharactersMessage</label>
+                  </div>     
+                  <div class="clear"></div>
+                </div>
+                <div class="form-data-row">
+                  <label class="form-caption">@TextResources.Date</label>
+                  <div class="search-form-data-container">
+                    <p class="checkboxradio width30">
+                      <input type="checkbox" class="checkbox" id="chkSearchDate" onclick=" checkSearchDateOption(); " />
+                      <label for="chkSearchDate"></label>
+                    </p>
+                    <div class="form-select">
+                      <label>
+                        <select data-bind="options: searchDateOption, optionsText: 'name', optionsValue: 'value', enable: isSearchDateEnable, value: selectedSearchDateOption"></select>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+                <div class="form-data-row">
+                  <label class="form-caption date-caption-hide">&nbsp;</label>
+                  <div class="search-form-data-container date-selection">
+                    <div class="from-date">
+                      <span>@TextResources.ComprehensiveSearchDateFrom</span>
+                      <input type="text" class="textbox" placeholder="@TextResources.DatePlaceholder" id="txtSearchDateFrom" data-bind="enable: isSearchDateEnable">
+                    </div>
+                    <div class="from-to">
+                      <span>@TextResources.ComprehensiveSearchDateTo</span>
+                      <input type="text" class="textbox" placeholder="@TextResources.DatePlaceholder" id="txtSearchDateTo" data-bind="enable: isSearchDateEnable">
+                    </div>
+                    <div class="clear"></div>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+              </div>
+              <!-- /ko -->
+              <div id="thesaurus" class="form-data-row">
+                <label class="form-caption">@TextResources.ComprehensiveSearchThesaurus</label>
+                <div class="search-form-data-container">
+                  <p class="checkboxradio">
+                    <input type="radio" value="" name="BooleanWildcardSearch" id="with-thesaurus" onchange="toggleSearchTerms(false)" checked="checked" />
+                    <label for="with-thesaurus">@TextResources.ComprehensiveSearchWithThesaurus</label>
+                  </p>
+                  <div class="clear"></div>
+                  <p class="checkboxradio">
+                    <input type="radio" value="True" name="BooleanWildcardSearch" id="with-boolean-or-wildcard" onchange="toggleSearchTerms(true)" />
+                    <label for="with-boolean-or-wildcard" id="lblWithBooleanOrWildcard">@TextResources.ComprehensiveSearchWithBooleanAndWildcard</label>
+                    <a class="tooltip boolean-wildcard">
+                      <img id="imgHelp" alt="@TextResources.ComprehensiveSearchWithBooleanAndWildcard" class="boolean-wildcard-help-icon" onmouseover="showHover(this);" onmouseout="showNormal(this);" src="@Url.Content("~/Content/Images/help_icon.png")" />
+                      <span id="boolean-wildcard-message">
+                        @TextResources.ComprehensiveSearchBooleanOrWildcardMessage
+                      </span>
+                    </a>
+                  </p>
+                  <div class="clear"></div>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <!--ko if: isPreselectionEnable() -->
+              <div class="form-data-row">
+                <label class="form-caption date-caption-hide">&nbsp;</label>
+                <div class="search-form-data-container">
+                  <input value="@TextResources.ComprehensiveSearchAddPreSelectionSearchOption" type="button" data-bind="click: addPreselectionSearchOptions" class="red-button bg-secondary c-secondary">
+                  <div class="clear"></div>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <!-- /ko -->
+              <div class="clear"></div>
+            </div>
+          </div>
+        </div>
+        <div class="clear"></div>
+        <!--ko if: isPreselectionEnable() -->
+        <div class="search-within-container">
+          <p class="search-within-preselection" id="search-within-preselection" onclick="searchWithinPreselection(); ">@TextResources.ComprehensiveSearchPreSelectionTitle</p>
+          <div class="search-result-breadcrumb-cont" data-bind="foreach: preselectionBreadcrumbArray">
+            <div class="search-result-breadcrumb" data-bind="css: { 'active': $index() == $parent.selectedPreselectionRowIndex() }, click: $parent.selectPreselectionBreadcrumbRow">
+              <p class="breadcrumb-left-links">
+                <span data-bind="text: value"></span>
+              </p>
+              <a href="javascript:void(0)" data-bind="click: $parent.removePreselectionBreadcrumbRow" class="search-criteria-close">Close</a>
+              <div class="clear"></div>
+            </div>
+          </div>
+          <!--ko ifnot: isAddPreselectionLinkDisplay -->
+          <div class="add-filter-message-area">
+            <!--ko if: selectedPreselectionRowIndex() == 0  -->
+            <span>@TextResources.ComprehensiveSearchDisplayAddPreSelectionMessage</span>
+            <!-- /ko -->
+            <!--ko if: selectedPreselectionRowIndex() > 0  -->
+            <span>@TextResources.ComprehensiveSearchDisplayAddMorePreSelectionMessage</span>
+            <!-- /ko -->
+          </div>
+          <!-- /ko -->
+          <!--ko if:isAddPreselectionLinkDisplay -->
+          <div class="add-filter"><a href="javascript:void(0)" data-bind="click: addPreselection" class="c-primary">@TextResources.ComprehensiveSearchAddMorePreSelection</a></div>
+          <!-- /ko -->
+        </div>
+        <!-- /ko -->
+        <div class="search-within-container">
+          <p class="search-within-title" id="search-within-title" onclick="searchWithinTitle(); ">@TextResources.SearchWithin</p>
+          <div class="search-result-breadcrumb-cont" data-bind="foreach: breadCrumbArray">
+            <div class="search-result-breadcrumb" data-bind="css: { 'active': $index() == $root.selectedFilterRowIndex() }, click: $root.selectBreadcrumbRow.bind($data)">
+              <ul class="profile-search" data-bind="foreach: breadcrumbs">
+                <li data-bind="css:{'all-results' : Type == breadcrumbType.All, 'ic-chevron-right-thick':Type != breadcrumbType.All}">
+                  <span class="delete-container">
+                    <!--ko if:Type == breadcrumbType.All -->
+                    <!--ko if:$index() == $parent.breadcrumbs().length-1 -->
+                    <span data-bind="text: Text"></span>
+                    <!-- /ko -->
+                    <!--ko if:$index() != $parent.breadcrumbs().length-1 -->
+                    <a data-bind="text: Text, click: $root.removeBreadcrumbRow" href="javascript:void(0);"></a>
+                    <!-- /ko -->
+                    <!-- /ko -->
+                    <!--ko if:Type != breadcrumbType.All -->
+                    <!--ko if: IsNegative -->
+                    <span class="ic-circle-minus-filled"></span>
+                    <!-- /ko -->
+                    <span data-bind="foreach: SubItems, attr: { id: 'bg_' + $parent.rowIndex() + '_' + Index }">
+                      <!--ko if:$parent.IsHierarchicalFacet == false -->
+                      <span data-last="true" data-bind="text: Text + ($index() != $parent.SubItems.length-1 ? ',&nbsp;&nbsp;' : ''), attr: { id: 'b_' + $parent.Index + '_' + Index }"></span>
+                      <!-- /ko -->
+                      <!--ko if:$parent.IsHierarchicalFacet == true -->
+                      <span data-bind="foreach: Parts">
+                        <!--ko if:$index() == $parent.Parts.length-1 -->
+                        <span data-last="true" data-bind="text: Text + ($parent.Index != $parents[1].SubItems.length-1 ? ',&nbsp;&nbsp;' : ''), attr: { id: 'b_' + $parents[1].Index + '_' + $parent.Index + '_' + Index }"></span>
+                        <!-- /ko -->
+                        <!--ko if:$index() != $parent.Parts.length-1 -->
+                        <a data-bind="text: Text, click: $root.searchFromBreadcrumb.bind($data, $parents[1], $parents[2].rowIndex()), attr: { id: 'b_' + $parents[1].Index + '_' + $parent.Index + '_' + Index }" href="javascript:void(0);"></a>
+                        <span class="ic-chevron-right"></span>
+                        <!-- /ko -->
+                      </span>
+                      <!-- /ko -->
+                    </span>
+                    <!-- /ko -->
+                    <!--ko if: $index() > 0 && $root.isAddFilterLinkDisplay() && $parentContext.$index() == comprehensiveSearchVM.breadCrumbArray().length-1 -->
+                    <a data-bind="click: $root.removeFromBreadcrumb.bind($parent), event: { mouseover: $root.applyStrike.bind($data, 'bg_' + $parent.rowIndex() + '_' + Index), mouseout: $root.applyStrike.bind($data, 'bg_' + $parent.rowIndex() + '_' + Index) }" href="javascript:void(0)" class="delete-breadcrumb ic-circle-cross" title="@TextResources.SearchResultLinkTitleRemoveBreadcrumb"></a>
+                    <!-- /ko -->
+                  </span>
+                </li>
+              </ul>
+              <a href="javascript:void(0)" data-bind="click: $parent.removeBreadcrumbRow" class="remove-category"><span class="ic-cross"></span></a>
+              <div class="clear"></div>
+            </div>
+          </div>
+          <!--ko if:!isAddFilterLinkDisplay() && !isFilterResetLink()-->
+          <div class="add-filter-message-area"><span>@TextResources.ComprehensiveSearchAddFilterText</span></div>
+          <!-- /ko -->
+          <!-- ko if:isAddFilterLinkDisplay() -->
+          <div class="add-filter"><a href="javascript:void(0)" data-bind="click: addFilter" class="c-primary">@TextResources.ComprehensiveSearchAddFilterPadTo</a></div>
+          <!-- /ko -->
+          <!-- ko if:isFilterResetLink() -->
+          <div class="add-filter"><a href="javascript:void(0)" data-bind="click: resetFilter" class="c-primary">@TextResources.ComprehensiveSearchRestartFilter</a></div>
+          <!-- /ko -->
+        </div>
+        <div class="search-button-container">
+          <div class="reset-all">
+            <div class="reset-all-inner">
+              <!--ko ifnot: isPreselectionEnable() -->
+              <input id="btnCSSearch" value="@TextResources.Search" type="button" data-bind="click: searchClick" class="red-button bg-secondary c-secondary">
+              <!-- /ko -->
+              <!--ko if: isPreselectionEnable() -->
+              <input value="@TextResources.Save" type="button" data-bind="click: savePreselection" class="red-button bg-secondary c-secondary">
+              <!-- /ko -->
+            </div>
+            <div class="reset-search">
+              <span class="ic-trash"></span>
+              <a href="javascript:void(0)" data-bind="click: resetSearch" class="reset-all-btn c-primary-link">@TextResources.ComprehensiveSearchClearAll</a>
+            </div>
+            <div class="clear"></div>
+          </div>
+          <!--ko ifnot: isPreselectionEnable() -->
+          <div class="save-alert">
+            @if (CommonFunction.IsNonVerifiedEmailAddress)
+            {
+              <div class="btn-alert">
+                <span class="ic-filled-bell"></span>
+                <a href="javascript:redirectToUserProfile()" class="save-alert-link c-primary">@TextResources.ComprehensiveSearchSaveAlert</a>
+              </div>
+            }
+            else
+            {
+              <div class="btn-alert">
+                <span class="ic-filled-bell"></span>
+                <a href="javascript:openSaveAlert('NCS')" class="save-alert-link c-primary">@TextResources.ComprehensiveSearchSaveAlert</a>
+              </div>
+
+            }
+          </div>
+          <!-- /ko -->
+        </div>
+        <div class="clear"></div>
+        <p>&nbsp;</p>
+        <p>&nbsp;</p>
+        <p>&nbsp;</p>
+      </div>
+    }
+  </div>
+  <div class="clear"></div>
+</section>
+
+@section beforebodyclose
+{
+  @if (Model != null && Model.AutoLaunchAdvancedSearchPageTour)
+  {
+    <script type="text/javascript">
+      advanceSearchIntroTour.autoStart = true;
+    </script>
+  }
+  <script>
+    infoPanelTopic = "@InformationPanelTopic.ComprehensiveSearch";
+  </script>
+}

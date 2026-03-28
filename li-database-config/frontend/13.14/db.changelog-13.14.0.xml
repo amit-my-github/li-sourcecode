@@ -1,0 +1,133 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-13.14">
+        <tagDatabase tag="pre-frontend-release-13.14.0"/>
+    </changeSet>			
+	<changeSet id="drop-column-LibraryCollectionAccess-LibraryCollectionId-remove-dependency" author="manish.solanki" dbms="mssql" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <columnExists tableName="LibraryCollectionAccess" columnName="LibraryCollectionId"/>
+        </preConditions>
+		<comment>LEGI-11496</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'LibraryCollectionAccess','LibraryCollectionId';
+            Exec usp_RemoveIndex 'LibraryCollectionAccess','LibraryCollectionId';
+            Exec usp_RemoveColumnConstraint 'LibraryCollectionAccess','LibraryCollectionId';
+            Exec usp_RemoveForeignKeyConstraint 'LibraryCollectionAccess','LibraryCollectionId';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="add-column-PublicationTitleId-table-LibraryCollectionAccess" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="LibraryCollectionAccess" columnName="PublicationTitleId"/>
+			</not>			
+		</preConditions>
+		<comment>LEGI-11496</comment>
+        <addColumn tableName="LibraryCollectionAccess">
+			<column name="PublicationTitleId" type="${int}">
+				<constraints nullable="true"/>
+			</column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="LibraryCollectionAccess" columnName="PublicationTitleId"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="drop_NotNullable_Constraint_LibraryCollectionAccess_LibraryCollectionId" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="LibraryCollectionAccess" columnName="LibraryCollectionId"/>
+        </preConditions>
+		<comment>LEGI-11496</comment>
+		<dropNotNullConstraint tableName="LibraryCollectionAccess" columnName="LibraryCollectionId" columnDataType="${bigint}"/>	
+	</changeSet>
+	<changeSet id="insert-feature-LI_LIBRARY_VIEWER_CONTENT_HIGHLIGHTS" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='LI_LIBRARY_VIEWER_CONTENT_HIGHLIGHTS'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11395</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="LI_LIBRARY_VIEWER_CONTENT_HIGHLIGHTS"/>
+			<column name="Name" value="Li library viewer content highlights"/>
+			<column name="Remarks" value="Feature used for adding Notes and HighLights in LI Library viewer"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='LI_LIBRARY_VIEWER_CONTENT_HIGHLIGHTS'</where>
+			</delete>
+		</rollback>
+	</changeSet>	
+	<changeSet id="create-table-DocumentAnnotation" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<tableExists tableName="DocumentAnnotation"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-11395</comment>
+		<createTable tableName="DocumentAnnotation">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_DocumentAnnotation"/>
+			</column>
+			<column name="UserId" type="${int}">
+				<constraints nullable="false" foreignKeyName="FK_DocumentAnnotation_AppUser" references="AppUser(UserID)"/>
+			</column>
+			<column name="SourceId" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="XFDF" type="varchar(max)">
+				<constraints nullable="false"/>
+			</column>	
+			<column name="Version" type="varchar(15)">
+				<constraints nullable="false"/>
+			</column>				
+			<column name="DateAdded" type="${datetime}" defaultValue="${current_date}">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="add-column-UniversityUserType-BookshopOrder" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="BookshopOrder" columnName="UniversityUserType" />
+			</not>
+        </preConditions>
+		<comment>LEGI-11478</comment>
+        <addColumn tableName="BookshopOrder">
+            <column name="UniversityUserType" type="varchar(20)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="BookshopOrder" columnName="UniversityUserType"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="update-BookshopOrder-UniversityUserType-STUDENT" author="yesha.shah" dbms="mssql" context="frontend">
+		<comment>LEGI-11478</comment>
+		<sql>
+			<![CDATA[
+				UPDATE BookshopOrder SET UniversityUserType = 'STUDENT' WHERE UserId IN (SELECT UserID FROM AppUser WHERE AffiliationType = 'student' OR IsNull(AffiliationType,'')='')
+			]]>
+		</sql>
+	</changeSet>
+    <changeSet id="update-BookshopOrder-UniversityUserType-EMPLOYEE" author="yesha.shah" dbms="mssql" context="frontend">
+		<comment>LEGI-11478</comment>
+		<sql>
+			<![CDATA[
+				UPDATE BookshopOrder SET UniversityUserType = 'EMPLOYEE' WHERE UserId IN (SELECT UserID FROM AppUser WHERE AffiliationType = 'employee' AND IsNull(UniversityEmployeeType,'')='')
+			]]>
+		</sql>
+	</changeSet>
+	<changeSet id="update-BookshopOrder-UniversityUserType-TEACHER" author="yesha.shah" dbms="mssql" context="frontend">
+		<comment>LEGI-11478</comment>
+		<sql>
+			<![CDATA[
+				UPDATE BookshopOrder SET UniversityUserType = 'TEACHER' WHERE UserId IN (SELECT UserID FROM AppUser WHERE AffiliationType = 'employee' AND UniversityEmployeeType = 'TEACHER')
+			]]>
+		</sql>
+	</changeSet>
+</databaseChangeLog>

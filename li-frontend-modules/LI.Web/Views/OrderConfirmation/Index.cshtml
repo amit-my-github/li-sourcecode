@@ -1,0 +1,122 @@
+﻿@using System.Globalization
+@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Core.Common.Constants.AcademicBookshop
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.ViewModel.AcademicBookshop.OrderConfirmationViewModel
+
+@{
+  Layout = LayoutPath.LayoutAfterLogOn;
+}
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+  @Scripts.Render(ScriptBundleConfig.OrderConfirmationViewModelBundle)
+  <script type="text/javascript">
+      bookshopOrder = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model).JavaScriptEscapeSingleQuote())');
+      successOrderStatus = "@PaymentGatewayStatus.Success";
+
+      operationStatus.Success = '@OperationStatus.Success';
+      operationStatus.TimeExpired = '@OperationStatus.OrderTrackingTimeExpired';
+      operationStatus.AlreadyAcknowledged =  '@OperationStatus.OrderAlreadyAcknowledged';
+      operationStatus.InvalidRequest = '@OperationStatus.InvalidRequest';
+
+      orderOnLabel = "@TextResources.On";
+      orderConfirmationMenuLabel = "@TextResources.OrderConfirmation";
+      shopNotAvailableMessage = '@string.Format(CultureInfo.InvariantCulture, "{0} ({1}:{2})", TextResources.ShopNotAvailableMessage, TextResources.Code, AcademicBookshopCode.ServiceNotAvailable)';
+      invalidRequestMessage = "@TextResources.InvalidRequestMessage";
+      timeExpiredMessage = "@TextResources.OrderConfirmationDurationElapsed";
+      alreadyAcknowledgedMessage = "@TextResources.OrderConfirmationAlreadyAcknowledged";
+      orderDateFormat = "@DateFormat.ApplicationLongDate";
+      orderTimeFormat = "@TimeFormat.ApplicationShortTime";
+      getBasketItemCountUrl = '@Url.Action("GetBasketItemCount", "Cart")';
+      orderHistoryPageUrl = '@Url.Action("Index", "OrderHistory")';
+  </script>
+}
+@section header
+{
+  <article class="bookshop-submenu" id="top-content">
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.BookshopSubmenu)
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+
+@*Explicitly added custom antiforgery token for AI Query Assistant feature ajax call works.*@
+@Html.CustomAntiForgeryToken()
+
+<div class="validation-summary-valid validation-summary-valid validation-summary-errors-administrator margin-top-0" data-valmsg-summary="true">
+  <ul>
+    <li style="display: none"></li>
+  </ul>
+</div>
+<!--ko if: showAlreadyAcknowledgedMessage() -->
+<div class="bookshop-message-section" style="display: none;" data-bind="visible:true">
+  <div class="bookshop-message-icon ic-history"></div>
+  <div class="bookshop-message c-primary">@TextResources.OrderConfirmationAlreadyAcknowledged</div>
+  <input type="button" class="button bg-secondary c-secondary bookshop-message-button" value="@TextResources.BookshopGoToOrderHistory" onclick="navigateToOrderHistory();" />
+</div>
+<!-- /ko -->
+<section class="main-container" id="page-content">
+  <div class="bookshop-container bookshop-order-confirmation" style="display: none;" data-bind="visible:true">
+
+    <div class="order-confirmation">
+      <div class="order-status">
+        @if (string.Equals(Model.OrderStatus, PaymentGatewayStatus.Success, StringComparison.OrdinalIgnoreCase))
+        {
+          <span class="status-icon success ic-circle-check"></span>
+        }
+        else if (string.Equals(Model.OrderStatus, PaymentGatewayStatus.Cancel, StringComparison.OrdinalIgnoreCase))
+        {
+          <span class="status-icon cancel ic-round-info"></span>
+        }
+        else if (string.Equals(Model.OrderStatus, PaymentGatewayStatus.Fail, StringComparison.OrdinalIgnoreCase))
+        {
+          <span class="status-icon fail ic-failed"></span>
+        }
+      </div>
+      <div class="status-information">
+        @if (string.Equals(Model.OrderStatus, PaymentGatewayStatus.Success, StringComparison.OrdinalIgnoreCase))
+        {
+          <span>@TextResources.OrderConfirmationSuccessInformation</span>
+        }
+        else if (string.Equals(Model.OrderStatus, PaymentGatewayStatus.Cancel, StringComparison.OrdinalIgnoreCase))
+        {
+          <span>@TextResources.OrderConfirmationCancelInformation</span>
+        }
+        else if (string.Equals(Model.OrderStatus, PaymentGatewayStatus.Fail, StringComparison.OrdinalIgnoreCase))
+        {
+          <span>@TextResources.OrderConfirmationFailInformation</span>
+        }
+        <div class="order-information">
+          <!-- ko if:showOrderSummary() -->
+          <p>@TextResources.OrderNumber:&nbsp;<span>@Model.CustomerOrderReference</span></p>
+          <p>@TextResources.OrderedDateTime:&nbsp;<span data-bind="text:orderDate != null ? orderDate : ' '"></span></p>
+          <p class="back-to-cart">
+            <!--ko if: !isShowOrderedItems() -->
+            <a href='@Url.Action("Index", "Cart", null)' class="add-link bg-secondary c-secondary">@TextResources.BookshopBackToCartButton</a>
+            <!-- /ko -->
+          </p>
+          <!-- /ko -->
+        </div>
+
+      </div>
+    </div>
+
+    <!--ko if: isShowOrderedItems() -->
+    @Html.Partial(PartialViewPath.BookshopBasketItems)
+    <!-- /ko -->
+
+  </div>
+</section>
+<div id="dummyLoad" style="display: none;"></div>

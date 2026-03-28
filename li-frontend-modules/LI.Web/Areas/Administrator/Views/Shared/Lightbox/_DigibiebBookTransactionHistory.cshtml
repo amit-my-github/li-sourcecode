@@ -1,0 +1,176 @@
+@using LI.Core.Common.Constants
+@using LI.Web.Core.General
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using System.Web.Optimization
+@model LI.Web.Areas.Administrator.ViewModel.Digibieb.LibraryBookTransactionHistoryRequest
+@Scripts.Render(ScriptBundleConfig.TransactionHistoryViewModelBundle)
+@Scripts.Render(ScriptBundleConfig.NumeralBundle)
+@Html.LightBoxHeader(TextResources.AdminDigibiebBookTransactionHistoryHeader, "popup-icon-text", "book-transaction-history")
+@{
+
+    var isPublisherAdmin = SessionManager.IsPublisherLogOn.HasValue && SessionManager.IsPublisherLogOn.Value &&  SessionManager.UserRoles != null && SessionManager.UserRoles.Contains(UserRole.PublisherShopAdministrator);
+}
+<div class="popup-data">
+  <div class="popup-form-row">
+    <div class="book-transaction-history">
+      <div class="admin-list-table">
+        <!--ko if: $root.transactionHistory().length > 0 -->
+        <div id="print-book-transaction-history">
+          <div class="book-transaction-top-title">
+            <span> @TextResources.AdminDigibiebBookTransactionHistoryHeader</span>
+          </div>
+          <div class="book-transaction-history-title">
+            <span data-bind="text: source"></span>
+          </div>
+          <div class="book-transaction-history-overflow">
+            <table class="table-normal">
+              <thead>
+                <tr>
+                  <th>@TextResources.AdminDigibiebBookTransactionHistoryDateHeader</th>
+                  <th>@TextResources.AdminDigibiebBookTransactionHistoryLicenses</th>
+                  <th>@TextResources.AdminDigibiebBookTransactionHistoryAddedFromHeader</th>
+                  <th>@TextResources.User</th>
+                  <th>@TextResources.SalesReportEmailHeader</th>
+                  <th>@TextResources.AdminDigibiebBookTransactionHistoryReference</th>
+                  <th>@TextResources.SalesReportPriceHeader</th>
+                  <th>@TextResources.SalesReportTransactionTypeHeader</th>
+                  <th>@TextResources.AdminDigibiebTotalAmount</th>
+                  <th>@TextResources.AdminDigibiebCreditUsed</th>
+                  <th>@TextResources.AdminDigibiebNetAmount</th>
+                  <!--ko if: $root.isPublisherAdmin() -->
+                  <th>@TextResources.Company</th>
+                  <!-- /ko -->
+                </tr>
+              </thead>
+              <tbody data-bind="foreach: transactionHistory">
+                <tr>
+                  <td>
+                    <span data-bind="text: getMomentFullDateTime(PurchasedDate)"></span>
+                  </td>
+                  <td class="transactions-history-license-text-align">
+                    <span data-bind="text: formatNumber(License)"></span>
+                  </td>
+                  <td>
+                    <!--ko if: AddedFrom === '@DigibiebAddedFromType.Access'   -->
+                    <span>@TextResources.AdminDigibiebLibraryConverter</span>
+                    <!-- /ko -->
+                    <!--ko if: AddedFrom !== '@DigibiebAddedFromType.Access'  && AddedFrom !== '@DigibiebAddedFromType.AccessAllIn' && AddedFrom !== '@DigibiebAddedFromType.AnnualPackage'  -->
+                    <span>@TextResources.AdminDigibiebPurchased</span>
+                    <!-- /ko -->
+                    <!--ko if: AddedFrom === '@DigibiebAddedFromType.AccessAllIn'   -->
+                    <span>@TextResources.AdminDigibiebPurchasedAllIn</span>
+                    <!-- /ko -->
+                    <!--ko if: AddedFrom === '@DigibiebAddedFromType.AnnualPackage'   -->
+                    <span>@TextResources.AdminDigibiebYearPackage</span>
+                    <!-- /ko -->
+                  </td>
+                  <td>
+                    <span data-bind="text: CustomerName"></span>
+                  </td>
+                  <td>
+                    <span><a data-bind="text: Email, attr: {href:'mailto: ' + Email}"></a></span>
+                  </td>
+                  <!--ko if: Reference != null && Reference.length > 40 -->
+                  <td class="book-transaction-tooltip">
+                    <span data-bind="text: readMore(Reference)"></span><span class="book-transaction-tooltip-text" data-bind="text: Reference"></span>
+                  </td>
+                  <!-- /ko -->
+                  <!--ko if: Reference != null && Reference.length <= 40 -->
+                  <td>
+                    <span data-bind="text: Reference"></span>
+                  </td>
+                  <!-- /ko -->
+                  <!--ko if: Reference === null -->
+                  <td>
+                    <span data-bind="text: Reference"></span>
+                  </td>
+                  <!-- /ko -->
+                  <td>
+                    <!--ko if: BookPrice > 0 -->
+                    <span data-bind="text: currencyFormat(BookPrice)"></span>
+                    <!-- /ko -->
+                    <!--ko if: BookPrice == 0 -->
+                    <span>-</span>
+                    <!-- /ko -->
+                  </td>
+                  <td>
+                    <!--ko if: AddedFrom === '@DigibiebAddedFromType.Shopping'   -->
+                    <span>@TextResources.TransactionTypeRegular</span>
+                    <!-- /ko -->
+                    <!--ko if: AddedFrom === '@DigibiebAddedFromType.ShoppingCredit'  -->
+                    <span>@TextResources.TransactionTypeCredit</span>
+                    <!-- /ko -->
+                    <!--ko if: AddedFrom === '@DigibiebAddedFromType.AccessAllIn'   -->
+                    <span>@TextResources.TransactionTypeAllIn</span>
+                    <!-- /ko -->
+                    <!--ko if: AddedFrom !== '@DigibiebAddedFromType.Shopping'  && AddedFrom !== '@DigibiebAddedFromType.ShoppingCredit' && AddedFrom !== '@DigibiebAddedFromType.AccessAllIn'  -->
+                    <span>-</span>
+                    <!-- /ko -->
+                  </td>
+                  <td>
+                    <!--ko if: TotalAmount > 0 -->
+                    <span data-bind="text: currencyFormat(TotalAmount)"></span>
+                    <!-- /ko -->
+                    <!--ko if: TotalAmount == 0 -->
+                    <span>-</span>
+                    <!-- /ko -->
+                  </td>
+                  <td>
+                    <!--ko if: CreditUsed > 0 -->
+                    <span data-bind="text: currencyFormat(CreditUsed)"></span>
+                    <!-- /ko -->
+                    <!--ko if: CreditUsed == 0 -->
+                    <span>-</span>
+                    <!-- /ko -->
+                  </td>
+                  <td>
+                    <!--ko if: NetAmount > 0 -->
+                    <span data-bind="text: currencyFormat(NetAmount)"></span>
+                    <!-- /ko -->
+                    <!--ko if: NetAmount == 0 -->
+                    <span>-</span>
+                    <!-- /ko -->
+                  </td>
+
+                  <!--ko if: $root.isPublisherAdmin() -->
+                  <td>
+                    <!--ko if:CompanyName !==null && CompanyName!==""  -->
+                    <span data-bind="text: CompanyName"></span>
+                    <!-- /ko -->
+                    <!--ko if:CompanyName ===null || CompanyName ===""  -->
+                    <span data-bind="text: CompanyName"></span>
+                    <!-- /ko -->
+                  </td>
+                  <!-- /ko -->
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="book-transaction-paging-area" class="noprint"></div>
+        </div>
+        <div class="book-transaction-history-print">
+          <span><a onclick="printBookTransactionHistory();" class="redBtn add-link bg-secondary c-secondary" href="javascript:void(0)">@TextResources.Print</a></span>
+        </div>
+        <!-- /ko -->
+      </div>
+    </div>
+    <div class="clear"></div>
+  </div>
+</div>
+<script>
+  request = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model));
+  bookTransactionHistoryForPublisherUrl = "@Url.Action("GetBookTransactionHistoryForPublisher", "Library")";
+  bookTransactionHistoryUrl = "@Url.Action("GetBookTransactionHistory", "Library")";
+  isPublisherAdmin = "@isPublisherAdmin" === "True";
+  $(document).ready(function () {
+    ko.applyBindings(transactionHistoryVm, document.getElementById('book-transaction-history'));
+    if (isPublisherAdmin) {
+      transactionHistoryVm.getBookTransactionHistoryForPublisher();
+    } else {
+      transactionHistoryVm.getBookTransactionHistory();
+    }
+  });
+</script>

@@ -1,0 +1,58 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+				  
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-8.43">
+        <tagDatabase tag="pre-frontend-release-8.43.0"/>
+    </changeSet>    
+	<changeSet id="update-InvoicingMethod-AccessRightsDetails" author="harshad.rathod" context="frontend">
+        <comment>LI-6791</comment>
+        <update tableName="AccessRightsDetails">
+			<column name="InvoicingMethod" value='Publisher'>				
+            </column>
+            <where>InvoicingMethod='Uitgever'</where>
+        </update>
+        <rollback>
+            <update tableName="AccessRightsDetails">
+              <column name="InvoicingMethod" value='Uitgever'>				 
+              </column>
+              <where>InvoicingMethod='Publisher'</where>
+            </update>
+        </rollback>
+    </changeSet>
+	<changeSet id="alter-table-UserPreferences" author="moon.verma" context="frontend">
+        <comment>LI-7017</comment>
+        <addColumn tableName="UserPreferences">
+            <column name="HidePhpRssWidgetSuggestion" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="UserPreferences" columnName="HidePhpRssWidgetSuggestion"/>
+        </rollback>
+    </changeSet>
+	<changeSet id="create-table-HomepageWidgetPosition"  author="moon.verma" context="frontend">
+		<comment>LI-6969</comment>
+		<createTable tableName="HomepageWidgetPosition">
+			<column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_HomepageWidgetPosition"/>
+            </column>
+			<column name="UserId" type="${int}">
+                <constraints nullable="false" foreignKeyName="fk_UserId" references="AppUser(UserID)"/>
+            </column>
+			<column name="Widget" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+			<column name="RowNumber" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+			<column name="ColumnNumber" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+		</createTable>
+	</changeSet>
+</databaseChangeLog>
+

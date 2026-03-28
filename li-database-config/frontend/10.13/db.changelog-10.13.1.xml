@@ -1,0 +1,394 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.13">
+        <tagDatabase tag="pre-frontend-release-10.13.1"/>
+    </changeSet>
+	<changeSet id="update-UserPreferences-SortingAlert" author="bhavesh.sadhu" context="frontend">
+	<preConditions onFail="MARK_RAN">
+        <not><columnExists tableName="UserPreferences" columnName="SortingAlert"/></not>
+	</preConditions>
+	<comment>LEGI-8381</comment>
+	<addColumn tableName="UserPreferences">
+		<column name="SortingAlert" type="varchar(50)"/>
+	</addColumn>
+	</changeSet>
+	
+	<changeSet id="update-UserPreferences-SortingDossier" author="bhavesh.sadhu" context="frontend">
+	<preConditions onFail="MARK_RAN">
+        <not><columnExists tableName="UserPreferences" columnName="SortingDossier"/></not>
+    </preConditions>
+	<comment>LEGI-8381</comment>
+	<addColumn tableName="UserPreferences">
+		<column name="SortingDossier" type="varchar(50)"/>
+	</addColumn>
+	</changeSet>
+	<changeSet id="create-table-BatchJob" author="harshad.rathod" context="frontend">
+		<comment>LEGI-8134</comment>		
+		<createTable tableName="BatchJob">
+			<column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_BatchJob"/>
+            </column>
+			<column name="JobCode" type="varchar(100)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Description" type="varchar(1000)">
+				<constraints nullable="false"/>
+			</column>			
+			<column name="Status" type="${bool}" defaultValue="${bool_true}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="LastUpdatedOn" type="${datetime}">
+				<constraints nullable="true" /> 
+			</column>	
+		</createTable>
+	</changeSet>
+	<changeSet id="insert-BatchJob-jobcode-ALERT_SELECTOR" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='ALERT_SELECTOR'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8134</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="ALERT_SELECTOR"/>
+            <column name="Description" value="Alerts Selector"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='ALERT_SELECTOR'</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+	<changeSet id="insert-BatchJob-jobcode-ALERT_COMPOSER" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='ALERT_COMPOSER'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8134</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="ALERT_COMPOSER"/>
+            <column name="Description" value="Alerts Composer"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='ALERT_COMPOSER'</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+	<changeSet id="insert-BatchJob-jobcode-ALERT_SENDER" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='ALERT_SENDER'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8134</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="ALERT_SENDER"/>
+            <column name="Description" value="Alerts Sender"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='ALERT_SENDER'</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+	<changeSet id="insert-BatchJob-jobcode-NEWSLETTER_SENDER" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='NEWSLETTER_SENDER'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8134</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="NEWSLETTER_SENDER"/>
+            <column name="Description" value="Newsletter Sender"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='NEWSLETTER_SENDER'</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+	<changeSet id="insert-BatchJob-jobcode-STATISTICS_AGGREGATION_TOOL" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='STATISTICS_AGGREGATION_TOOL'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8134</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="STATISTICS_AGGREGATION_TOOL"/>
+            <column name="Description" value="Statistics aggregation"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='STATISTICS_AGGREGATION_TOOL'</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+	<changeSet id="insert-BatchJob-jobcode-ACTIVE_USER_ACCOUNTS_SERVICE" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='ACTIVE_USER_ACCOUNTS_SERVICE'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8134</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="ACTIVE_USER_ACCOUNTS_SERVICE"/>
+            <column name="Description" value="Activate user accounts service"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='ACTIVE_USER_ACCOUNTS_SERVICE'</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+	<changeSet id="insert-BatchJob-jobcode-DEACTIVATE_SSO_USER_SERVICE" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='DEACTIVATE_SSO_USER_SERVICE'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8134</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="DEACTIVATE_SSO_USER_SERVICE"/>
+            <column name="Description" value="Deactivate SSO users"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='DEACTIVATE_SSO_USER_SERVICE'</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+	<changeSet id="insert-BatchJob-jobcode-PUBLISHER_CONTRACT_SERVICE" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='PUBLISHER_CONTRACT_SERVICE'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8134</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="PUBLISHER_CONTRACT_SERVICE"/>
+            <column name="Description" value="Apply publisher contracts All-In"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='PUBLISHER_CONTRACT_SERVICE'</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+	<changeSet id="insert-BatchJob-jobcode-SOURCE_ACCESS_RIGHTS_CHANGE_REPORT_SERVICE" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='SOURCE_ACCESS_RIGHTS_CHANGE_REPORT_SERVICE'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8134</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="SOURCE_ACCESS_RIGHTS_CHANGE_REPORT_SERVICE"/>
+            <column name="Description" value="Source access rights change report"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='SOURCE_ACCESS_RIGHTS_CHANGE_REPORT_SERVICE'</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+	<changeSet id="insert-BatchJob-jobcode-KLUWER_ACCESS_RIGHTS_DEVIATION_REPORT_SERVICE" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='KLUWER_ACCESS_RIGHTS_DEVIATION_REPORT_SERVICE'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8134</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="KLUWER_ACCESS_RIGHTS_DEVIATION_REPORT_SERVICE"/>
+            <column name="Description" value="Kluwer access rights deviation report"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='KLUWER_ACCESS_RIGHTS_DEVIATION_REPORT_SERVICE'</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+	<changeSet id="insert-BatchJob-jobcode-PILOT_USER_MAILING_SERVICE" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='PILOT_USER_MAILING_SERVICE'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8134</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="PILOT_USER_MAILING_SERVICE"/>
+            <column name="Description" value="Pilot user mailing"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='PILOT_USER_MAILING_SERVICE'</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+	<changeSet id="insert-BatchJob-jobcode-DEACTIVATE_KNOWHOW_SERVICE" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='DEACTIVATE_KNOWHOW_SERVICE'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8134</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="DEACTIVATE_KNOWHOW_SERVICE"/>
+            <column name="Description" value="Deactivate knowhow"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='DEACTIVATE_KNOWHOW_SERVICE'</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+	<changeSet id="insert-BatchJob-jobcode-EMAIL_CAMPAIGN_UNIVERSITY_USER_SERVICE" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='EMAIL_CAMPAIGN_UNIVERSITY_USER_SERVICE'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8134</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="EMAIL_CAMPAIGN_UNIVERSITY_USER_SERVICE"/>
+            <column name="Description" value="Email campaign University Users"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='EMAIL_CAMPAIGN_UNIVERSITY_USER_SERVICE'</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+	<changeSet id="insert-BatchJob-jobcode-PILOT_CUSTOMER_EXPIRY_REPORT_SERVICE" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='PILOT_CUSTOMER_EXPIRY_REPORT_SERVICE'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8134</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="PILOT_CUSTOMER_EXPIRY_REPORT_SERVICE"/>
+            <column name="Description" value="Pilot Customer Expiry Report"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='PILOT_CUSTOMER_EXPIRY_REPORT_SERVICE'</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+	<changeSet id="insert-BatchJob-jobcode-CUSTOMER_EXPIRY_REPORT_SERVICE" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='CUSTOMER_EXPIRY_REPORT_SERVICE'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8134</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="CUSTOMER_EXPIRY_REPORT_SERVICE"/>
+            <column name="Description" value="Customer Expiry Report"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='CUSTOMER_EXPIRY_REPORT_SERVICE'</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+	<changeSet id="insert-BatchJob-jobcode-BOOKS_PURCHASED_REPORT_SERVICE" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='BOOKS_PURCHASED_REPORT_SERVICE'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8134</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="BOOKS_PURCHASED_REPORT_SERVICE"/>
+            <column name="Description" value="Send Books Purchased Report"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='BOOKS_PURCHASED_REPORT_SERVICE'</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+	<changeSet id="insert-BatchJob-jobcode-GDPR_DATA_CLEANUP_SERVICE" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='GDPR_DATA_CLEANUP_SERVICE'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8134</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="GDPR_DATA_CLEANUP_SERVICE"/>
+            <column name="Description" value="GDPR data cleanup service"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='GDPR_DATA_CLEANUP_SERVICE'</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+	<changeSet id="insert-BatchJob-jobcode-APPUSAGE_AND_SECURITY_LOG_CLEANUP_SERVICE" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='APPUSAGE_AND_SECURITY_LOG_CLEANUP_SERVICE'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8134</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="APPUSAGE_AND_SECURITY_LOG_CLEANUP_SERVICE"/>
+            <column name="Description" value="Appusage and Security log cleanup service"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='APPUSAGE_AND_SECURITY_LOG_CLEANUP_SERVICE'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="insert-event-234" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=234</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8665</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="234"/>
+			<column name="Name" value="BatchJob on"/>
+			<column name="Description" value="Event log when batch job on"/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=234</where>
+			</delete>
+		 </rollback>
+	</changeSet>
+	<changeSet id="insert-event-235" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=235</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8665</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="235"/>
+			<column name="Name" value="BatchJob off"/>
+			<column name="Description" value="Event log when batch job off"/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=235</where>
+			</delete>
+		 </rollback>
+    </changeSet>	
+	<changeSet id="insert-event-233" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=233</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8601</comment>
+		<insert tableName="Event">
+			<column name="EventID" valueNumeric="233"/>
+			<column value="Search Session - Score" name="Name"/>
+			<column value="Logged with search session score which calculates the score for the entire search session." name="Description"/>
+			<column value="U" name="Type"/>
+			<column name="AppID" valueNumeric="1"/>
+		</insert>
+		<rollback>
+			<delete tableName="Event">
+				<where>EventID=233</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="drop-column-Company-IsAccesstoFrontEnd-remove-dependency" author="nilesh.bhadane" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsAccesstoFrontEnd"/>
+        </preConditions>
+		<comment>LEGI-5949</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','IsAccesstoFrontEnd';
+            Exec usp_RemoveIndex 'Company','IsAccesstoFrontEnd';
+            Exec usp_RemoveColumnConstraint 'Company','IsAccesstoFrontEnd';
+            Exec usp_RemoveForeignKeyConstraint 'Company','IsAccesstoFrontEnd';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-IsAccesstoFrontEnd" author="nilesh.bhadane" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsAccesstoFrontEnd"/>
+        </preConditions>
+        <comment>LEGI-5949</comment>
+        <dropColumn tableName="Company" columnName="IsAccesstoFrontEnd"/>
+        <rollback/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,226 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-11.0">
+        <tagDatabase tag="pre-frontend-release-11.0.0"/>
+    </changeSet>
+	<changeSet id="create-table-Language" author="bhavesh.sadhu" context="frontend">
+		<comment>LEGI-8730</comment>		
+		<createTable tableName="Language">
+			<column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_Language"/>
+            </column>
+			<column name="CultureCode" type="varchar(20)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Name" type="varchar(100)">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="insert-table-Language-Dutch" author="bhavesh.sadhu" context="frontend">
+	<preConditions onFail="MARK_RAN">
+		<sqlCheck expectedResult="0">SELECT COUNT(*) FROM Language WHERE CultureCode='nl-NL'</sqlCheck>
+	</preConditions>
+	<comment>LEGI-8730</comment>	
+		<insert tableName="Language">
+            <column name="CultureCode" value="nl-NL"/>
+            <column name="Name" value="Dutch (Netherlands)"/>
+        </insert>
+	</changeSet>
+	<changeSet id="insert-table-Language-English" author="bhavesh.sadhu" context="frontend">
+	<preConditions onFail="MARK_RAN">
+		<sqlCheck expectedResult="0">SELECT COUNT(*) FROM Language WHERE CultureCode='en-US'</sqlCheck>
+	</preConditions>
+	<comment>LEGI-8730</comment>	
+		<insert tableName="Language">
+            <column name="CultureCode" value="en-US"/>
+            <column name="Name" value="English (United States)"/>
+        </insert>
+	</changeSet>
+	<changeSet id="add-column-CultureCode-table-Contents" author="bhavesh.sadhu" context="frontend">
+        <comment>LEGI-8730</comment>
+        <addColumn tableName="Contents">
+			<column name="CultureCode" type="varchar(20)" defaultValue="nl-NL">
+				<constraints nullable="true"/>
+			</column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Contents" columnName="CultureCode"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="update-Contents-CultureCode" author="bhavesh.sadhu" context="frontend" dbms="mssql">
+        <comment>LEGI-8730</comment>
+        <addNotNullConstraint 
+            columnDataType="varchar(20)"
+            columnName="CultureCode"
+            defaultNullValue="nl-NL"
+            tableName="Contents" />
+	</changeSet>
+	<changeSet id="create-table-LibraryCatalog" author="jaimin.patel" context="frontend">
+		<comment>LEGI-8722</comment>		
+		<createTable tableName="LibraryCatalog">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_LibraryCatalog"/>
+			</column>
+			<column name="CompanyId" type="${int}">
+				<constraints nullable="false" foreignKeyName="FK_LibraryCatalog_Company" references="Company(CompID)"/>
+			</column>
+			<column name="DocumentId" type="varchar(50)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="UniqueId" type="varchar(50)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Title" type="nvarchar(1000)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Edition" type="varchar(100)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="PublicationDate" type="${datetime}">
+				<constraints nullable="true" /> 
+			</column>
+			<column name="Isbn" type="varchar(13)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="Publisher" type="varchar(100)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="LawArea" type="varchar(200)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="Topic" type="varchar(500)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="DocumentType" type="varchar(200)">
+				<constraints nullable="false"/>
+			</column>		
+			<column name="Summary" type="${longunicode}">
+				<constraints nullable="true"/>
+			</column>
+			<column name="Remark" type="varchar(1000)">
+				<constraints nullable="true" /> 
+			</column>
+			<column name="CoverImageFile" type="varchar(200)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="LocalUploadPath" type="varchar(1000)">
+				<constraints nullable="true"/>
+			</column>				
+			<column name="IsUploaded" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+			<column name="MarkDeleted" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+		</createTable>
+	</changeSet>
+	<changeSet id="create-table-LibraryCatalogAuthor" author="jaimin.patel" context="frontend">
+		<comment>LEGI-8722</comment>		
+		<createTable tableName="LibraryCatalogAuthor">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_LibraryCatalogAuthor"/>
+			</column>
+			<column name="LibraryCatalogId" type="${id}">
+				<constraints nullable="false" foreignKeyName="FK_LibraryCatalogAuthor_LibraryCatalog" references="LibraryCatalog(Id)"/>
+			</column>
+			<column name="Author" type="nvarchar(200)">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="create-table-LibraryCatalogInformation" author="jaimin.patel" context="frontend">
+		<comment>LEGI-8722</comment>		
+		<createTable tableName="LibraryCatalogInformation">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_LibraryCatalogInformation"/>
+			</column>
+			<column name="LibraryCatalogId" type="${id}">
+				<constraints nullable="false" foreignKeyName="FK_LibraryCatalogInformation_LibraryCatalog" references="LibraryCatalog(Id)"/>
+			</column>
+			<column name="PlaceCode" type="varchar(100)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Material" type="varchar(200)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="Location" type="varchar(200)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="DateAdded" type="${datetime}" defaultValue="${current_date}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="DateModified" type="${datetime}">
+				<constraints nullable="true"/>
+			</column>
+			<column name="ModifiedByUserId" type="${int}">
+				<constraints nullable="true"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="create-table-LibraryCatalogLog" author="jaimin.patel" context="frontend">
+		<comment>LEGI-8722</comment>		
+		<createTable tableName="LibraryCatalogLog">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_LibraryCatalogLog"/>
+			</column>
+			<column name="LibraryCatalogId" type="${id}">
+				<constraints nullable="false" foreignKeyName="FK_LibraryCatalogLog_LibraryCatalog" references="LibraryCatalog(Id)"/>
+			</column>
+			<column name="Action" type="varchar(20)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="ActionOn" type="${datetime}" defaultValue="${current_date}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="ActionByUserId" type="${int}">
+				<constraints nullable="true"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="drop-view-VW_GetCompanyDetailsUserWise" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<viewExists viewName="VW_GetCompanyDetailsUserWise" />
+		</preConditions>
+		<comment>LEGI-8722</comment>
+		<dropView viewName="VW_GetCompanyDetailsUserWise"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="insert-event-237" author="jainik.patel" context="frontend" dbms="mssql">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=237</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8725</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="237"/>
+            <column name="Name" value="LibraryCatalog"/>
+            <column name="Description" value="Event log for catalog document open"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=237</where>
+            </delete>
+        </rollback>
+	</changeSet>
+	<changeSet id="insert-BatchJob-jobcode-AWARENESSBOX_CLEANUP" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='AWARENESSBOX_CLEANUP'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8236</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="AWARENESSBOX_CLEANUP"/>
+            <column name="Description" value="AwarenessBox clanup"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='AWARENESSBOX_CLEANUP'</where>
+            </delete>
+        </rollback>	
+	</changeSet>	
+</databaseChangeLog>

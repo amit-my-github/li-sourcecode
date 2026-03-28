@@ -1,0 +1,24 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">	  
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-8.47">
+        <tagDatabase tag="pre-frontend-release-8.47.0"/>
+    </changeSet>
+	<changeSet id="create-table-NewsSecurityRole" author="moon.verma" context="frontend">
+        <comment>LI-7238</comment>
+        <createTable tableName="NewsSecurityRole">
+		    <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_NewsSecurityRole"/>
+            </column>
+			<column name="NewsId" type="${int}">
+				<constraints nullable="false" foreignKeyName="FK_News" references="News(Id)"/>
+			</column>
+			<column name="Authority" type="varchar(100)" >
+			 <constraints nullable="false"/>
+			</column>
+        </createTable>
+    </changeSet>
+</databaseChangeLog>  

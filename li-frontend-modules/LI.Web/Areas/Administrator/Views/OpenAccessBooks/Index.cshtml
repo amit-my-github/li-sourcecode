@@ -1,0 +1,120 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using LI.Core.Common.Constants
+@using LI.Web.Core.General
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+  var isLiAdmin = SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator, StringComparer.OrdinalIgnoreCase);
+}
+<script type="text/javascript">
+  $(document).ready(function () {
+    var isLiAdmin = "@isLiAdmin" == "True";
+    if (isLiAdmin) {
+      $("#top-navigation .settings").parent().addClass("active");
+    }
+    else {
+      $("#top-navigation #menu-free-access").parent().addClass("active");
+    }
+    openAccessBookListVM.viewOpenAccessBook();
+  });
+  var getOpenAccessBookListUrl = "@Url.Action("GetOpenAccessBooks", "OpenAccessBooks")";
+  var noOpenAccessBookFound = '@TextResources.AdminAcademicBookshopOpenAccessBookNotFound';
+  var openAccessBookUrl = "@Url.Action("Index", "OpenAccessBooks")";
+  var loadDeleteOpenAccessBookUrl = "@Url.Action("LoadDeleteOpenAccessBook", "OpenAccessBooks")";
+  var deleteOpenAccessBookUrl = "@Url.Action("DeleteOpenAccessBook", "OpenAccessBooks")";
+  var addOpenAccessBookUrl = "@Url.Action("LoadAddOpenAccessBook", "OpenAccessBooks")";
+</script>
+
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.OpenAccessBookListViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        @if (SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator, StringComparer.OrdinalIgnoreCase))
+        {
+          <li><span>@TextResources.Settings</span></li>
+          <li class="c-primary"><span>@TextResources.AdministratorMenuAcademicBookshopOpenAccessBook</span></li>
+        }
+        else if (SessionManager.UserRoles.Contains(UserRole.PublisherShopAdministrator, StringComparer.OrdinalIgnoreCase))
+        {
+          <li><span>@TextResources.BookshopMainMenu</span></li>
+          <li class="c-primary"><span>@TextResources.OpenAccess</span></li>
+        }
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+<section class="main-container content-auto" id="page-content">
+  <div class="admin-wrapper">
+    <div id="divOpenAccessBook" class="admin-container">
+      <div class="single-block-ui">
+        <div data-valmsg-summary="true" class="validation-summary-valid validation-summary-errors-administrator">
+          <ul></ul>
+        </div>
+        <div class="openaccessbook-details-block">
+          <div class="add-client-block">
+            <span>@TextResources.AdminOpenAccessBookFormTitle &nbsp;</span>
+          </div>
+          <span class="admin-button-area"><a href="javascript:void(0);" class="redBtn add-link bg-secondary c-secondary" onclick="openAddOpenAccessBook();">@TextResources.AddText</a></span>
+        </div>
+        <div class="half-width">
+          <div class="cst-search margin-top-bottom-20">
+            <div class="cst-input-field">
+              <input type="text" class="textbox margin-right-small" placeholder="@TextResources.SearchOpenAccessBookPlaceholder" id="book-search" onkeypress="javascript:searchOpenAccessBookKeyPress(event);" />
+            </div>
+            <button type="button" class="button bg-secondary c-secondary margin-left-small" onclick="searchOpenAccessBook()">@TextResources.Search</button>
+            <div class="clear"></div>
+          </div>
+        </div>
+      </div>
+      <div class="accordion-block" id="divOpenAccessBookList">
+        <div class="accordion-title active c-primary">
+          <a class="c-primary c-primary-link" href="#">@TextResources.AdminAcademicBookshopOpenAccessBookPageTitle </a>
+        </div>
+        <!--ko if: openAccessBookList != null &&  openAccessBookList().length > 0  -->
+        <div class="accordion-container active">
+          <div class="admin-list-table">
+            <table class="table-normal">
+              <thead>
+                <tr>
+                  <th>@TextResources.Isbn</th>
+                  <th>@TextResources.BookTitle</th>
+                  <th>@TextResources.AccessType</th>
+                  <th>@TextResources.Action</th>
+                </tr>
+              </thead>
+              <tbody data-bind="foreach: openAccessBookList">
+                <tr>
+                  <td data-label="@TextResources.Isbn" class="company-name-column"><span data-bind="text: Isbn"></span></td>
+                  <td data-label="@TextResources.BookTitle"><span data-bind="text: BookTitle"></span></td>
+                  <td data-label="@TextResources.AccessType"><span data-bind="text: AccessTypeText"></span></td>
+                  <td data-label="@TextResources.Delete">
+                    <a data-bind="click: $parent.openDeleteOpenAccessBook.bind($data)" class="delete-icon" href="javascript:void(0)" title="@TextResources.Delete"></a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="paging-area" class="noprint"></div>
+        </div>
+        <!-- /ko -->
+      </div>
+    </div>
+  </div>
+</section>
+<div id="dummyLoad" style="display: none;"></div>

@@ -1,0 +1,1614 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-14.6">
+        <tagDatabase tag="pre-frontend-release-14.6.1"/>
+    </changeSet>	
+	<changeSet id="create-table-ReportExportSchedule" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<tableExists tableName="ReportExportSchedule"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-11948</comment>	
+		<createTable tableName="ReportExportSchedule">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_ReportExportSchedule"/>
+			</column>
+			<column name="UserId" type="${int}">
+				<constraints nullable="false" foreignKeyName="FK_ReportExportSchedule_AppUser" references="AppUser(UserID)"/>
+			</column>
+			<column name="Name" type="varchar(100)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="ReportCode" type="varchar(50)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Email" type="varchar(2000)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Criteria" type="nvarchar(max)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="ScheduleType" type="char(1)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="DateAdded" type="${datetime}">
+				<constraints nullable="false" />
+			</column>
+			<column name="IsActive" type="${bool}" defaultValue="${bool_true}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="MarkDeleted" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="LastExecutedOn" type="${datetime}">
+				<constraints nullable="true"/>
+			</column>
+			<column name="DeletedOn" type="${datetime}">
+				<constraints nullable="true"/>
+			</column>
+		</createTable>
+    </changeSet>	
+	<changeSet id="insert-BatchJob-jobcode-SCHEDULED_REPORT_SENDER_SERVICE" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='SCHEDULED_REPORT_SENDER_SERVICE'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-11947</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="SCHEDULED_REPORT_SENDER_SERVICE"/>
+            <column name="Description" value="Service to send scheduled reports."/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='SCHEDULED_REPORT_SENDER_SERVICE'</where>
+            </delete>
+        </rollback>
+	</changeSet>
+	<changeSet id="update-email-template-User_GeneratePassword-nl-NL" author="kiranjeet.damana" context="frontend">
+		<comment>LEGI-11955</comment>
+		<update tableName="EmailTemplates">
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Je ontvangt deze e-mail omdat er een nieuw wachtwoord voor je is aangemaakt om in te loggen. Je kunt nu <a href="https://www.legalintelligence.com">direct inloggen </a> met de onderstaande logingegevens op <a href="https://www.legalintelligence.com">www.legalintelligence.com.</a></td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+															<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																<tbody>
+																	<tr>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																		<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+																		<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																			<tbody>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">Gebruikersnaam</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>{$UserEmail}</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">Wachtwoord</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>{$Password}</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																			</tbody>
+																		</table>
+																		</td>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																	</tr>
+																</tbody>
+															</table>
+															</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Na inloggen wordt je direct gevraagd om een wachtwoord naar keuze aan te maken. Dit wachtwoord moet voldoen aan de volgende voorwaarden om je account te beveiligen:</td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">
+																<ul>
+																	<li>Minimal acht tekens lang</li>
+																	<li>Minimal 1 hoofdletter</li>
+																	<li>Minimal 1 kleine letter</li>
+																	<li>Minimal 1 cijfer</li>
+																	<li>Minimal 1 symbool</li>
+																</ul>
+															</td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Het wachtwoord kan altijd gewijzigd worden via de <a href= "https://www.legalintelligence.com/userprofile">instellingen</a> pagina.</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>]]></column>
+			<column name="Description" value="Used to sent newly generated credentials"/>
+			<column name="Subject" value="Informatie over je {$SITE_NAME} account"/>
+			<where>Name='User_GeneratePassword' And CultureCode='nl-NL'</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-email-template-User_GeneratePassword-en-US" author="kiranjeet.damana" context="frontend">
+		<comment>LEGI-11955</comment>
+		<update tableName="EmailTemplates">
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">You are receiving this email because a new password was created for you to login. You can <a href="https://www.legalintelligence.com">login directly</a> with the credentials below on <a href="https://www.legalintelligence.com">www.legalintelligence.com.</a></td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+															<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																<tbody>
+																	<tr>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																		<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+																		<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																			<tbody>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">User name</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>{$UserEmail}</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">Password</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>{$Password}</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																			</tbody>
+																		</table>
+																		</td>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																	</tr>
+																</tbody>
+															</table>
+															</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">After logging in you will be requested to create a new password. This password needs to meet the following criteria to make your account secure:</td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">
+																<ul>
+																	<li>At least 8 characters long</li>
+																	<li>At least 1 upper case letter</li>
+																	<li>At least 1 lower case letter</li>
+																	<li>At least 1 number</li>
+																	<li>At least 1 symbol</li>
+																</ul>
+															</td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">You can always change your password again via the <a href= "https://www.legalintelligence.com/userprofile">settings</a> page.</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>]]></column>
+			<column name="Description" value="Used to sent newly generated credentials"/>
+			<column name="Subject" value="Information about your {$SITE_NAME} account"/>
+			<where>Name='User_GeneratePassword' And CultureCode='en-US'</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-email-template-User_GeneratePassword-fr-BE" author="kiranjeet.damana" context="frontend">
+		<comment>LEGI-11955</comment>
+		<update tableName="EmailTemplates">
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Vous recevez cet e-mail car un nouveau mot de passe a été créé pour vous permettre de vous connecter.Tu peux <a href="https://www.legalintelligence.com">connectez-vous directement</a> avec les identifiants ci-dessous sur <a href="https://www.legalintelligence.com">www.legalintelligence.com.</a></td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+															<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																<tbody>
+																	<tr>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																		<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+																		<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																			<tbody>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">Nom d''utilisateur</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>{$UserEmail}</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">Mot de passe</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>{$Password}</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																			</tbody>
+																		</table>
+																		</td>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																	</tr>
+																</tbody>
+															</table>
+															</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Une fois connecté, il vous sera demandé de créer un nouveau mot de passe. Ce mot de passe doit répondre aux critères suivants pour sécuriser votre compte :</td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">
+																<ul>
+																	<li>Au moins 8 caractères</li>
+																	<li>Au moins 1 lettre majuscule</li>
+																	<li>Au moins 1 lettre minuscule</li>
+																	<li>Au moins 1 numéro</li>
+																	<li>Au moins 1 symbole</li>
+																</ul>
+															</td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Vous pouvez toujours modifier à nouveau votre mot de passe via le <a href= "https://www.legalintelligence.com/userprofile">paramètres</a> page.</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>]]></column>
+			<column name="Description" value="Used to sent newly generated credentials"/>
+			<column name="Subject" value="Informations sur votre {$SITE_NAME} compte"/>
+			<where>Name='User_GeneratePassword' And CultureCode='fr-BE'</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-email-template-User_GeneratePassword-nl-BE" author="kiranjeet.damana" context="frontend">
+		<comment>LEGI-11955</comment>
+		<update tableName="EmailTemplates">
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Je ontvangt deze e-mail omdat er een nieuw wachtwoord voor je is aangemaakt om in te loggen. Je kunt nu <a href="https://www.legalintelligence.com">direct inloggen </a> met de onderstaande logingegevens op <a href="https://www.legalintelligence.com">www.legalintelligence.com.</a></td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+															<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																<tbody>
+																	<tr>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																		<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+																		<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																			<tbody>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">Gebruikersnaam</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>{$UserEmail}</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">Wachtwoord</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>{$Password}</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																			</tbody>
+																		</table>
+																		</td>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																	</tr>
+																</tbody>
+															</table>
+															</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Na inloggen wordt je direct gevraagd om een wachtwoord naar keuze aan te maken. Dit wachtwoord moet voldoen aan de volgende voorwaarden om je account te beveiligen:</td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">
+																<ul>
+																	<li>Minimal acht tekens lang</li>
+																	<li>Minimal 1 hoofdletter</li>
+																	<li>Minimal 1 kleine letter</li>
+																	<li>Minimal 1 cijfer</li>
+																	<li>Minimal 1 symbool</li>
+																</ul>
+															</td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Het wachtwoord kan altijd gewijzigd worden via de <a href= "https://www.legalintelligence.com/userprofile">instellingen</a> pagina.</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>]]></column>
+			<column name="Description" value="Used to sent newly generated credentials"/>
+			<column name="Subject" value="Informatie over je {$SITE_NAME} account"/>
+			<where>Name='User_GeneratePassword' And CultureCode='nl-BE'</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="insert-emailTemplate-New_User_GeneratePassword-nl-NL" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailTemplates WHERE Name='New_User_GeneratePassword' and CultureCode='nl-NL'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11955</comment>
+		<insert tableName="EmailTemplates">
+			<column name="Name" value="New_User_GeneratePassword"/>
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Welkom bij {$SITE_NAME}! Je hebt nu toegang tot het platform en tot de content die je afneemt bij één of meerdere uitgeverijen.</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Je kunt nu <a href="https://www.legalintelligence.com">direct inloggen </a> met de onderstaande logingegevens op <a href="https://www.legalintelligence.com">www.legalintelligence.com.</a></td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+															<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																<tbody>
+																	<tr>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																		<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+																		<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																			<tbody>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">Gebruikersnaam</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>{$UserEmail}</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">Wachtwoord</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>{$Password}</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																			</tbody>
+																		</table>
+																		</td>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																	</tr>
+																</tbody>
+															</table>
+															</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Na de eerste keer inloggen wordt je direct gevraagd om een wachtwoord naar keuze aan te maken. Dit wachtwoord moet voldoen aan de volgende voorwaarden om je account te beveiligen:</td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">
+																<ul>
+																	<li>Minimal acht tekens lang</li>
+																	<li>Minimal 1 hoofdletter</li>
+																	<li>Minimal 1 kleine letter</li>
+																	<li>Minimal 1 cijfer</li>
+																	<li>Minimal 1 symbool</li>
+																</ul>
+															</td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Het wachtwoord kan altijd gewijzigd worden via de <a href= "https://www.legalintelligence.com/userprofile">instellingen</a> pagina.</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>]]></column>
+			<column name="Description" value="Used to sent newly generated credentials"/>
+			<column name="Subject" value="Welkom bij {$SITE_NAME} - Jouw accountgegevens"/>
+			<column name="CultureCode" value="nl-NL"/>
+        </insert>
+        <rollback>
+			<delete tableName="EmailTemplates">
+				<where>Name='New_User_GeneratePassword' and CultureCode='nl-NL'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailTemplate-New_User_GeneratePassword-en-US" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailTemplates WHERE Name='New_User_GeneratePassword' and CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11955</comment>
+		<insert tableName="EmailTemplates">
+			<column name="Name" value="New_User_GeneratePassword"/>
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Welcome to {$SITE_NAME}! You now have access to the platform and the content you are subscribed to with one or more publishers.</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">You can <a href="https://www.legalintelligence.com">login directly</a> with the credentials below on <a href="https://www.legalintelligence.com">www.legalintelligence.com.</a></td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+															<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																<tbody>
+																	<tr>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																		<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+																		<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																			<tbody>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">User name</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>{$UserEmail}</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">Password</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>{$Password}</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																			</tbody>
+																		</table>
+																		</td>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																	</tr>
+																</tbody>
+															</table>
+															</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">After logging in for the first time you will be requested to create a new password. This password needs to meet the following criteria to make your account secure:</td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">
+																<ul>
+																	<li>At least 8 characters long</li>
+																	<li>At least 1 upper case letter</li>
+																	<li>At least 1 lower case letter</li>
+																	<li>At least 1 number</li>
+																	<li>At least 1 symbol</li>
+																</ul>
+															</td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">You can always change your password again via the <a href= "https://www.legalintelligence.com/userprofile">settings</a> page.</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>]]></column>
+			<column name="Description" value="Used to sent newly generated credentials"/>
+			<column name="Subject" value="Welcome to {$SITE_NAME} - Your account details"/>
+			<column name="CultureCode" value="en-US"/>
+        </insert>
+        <rollback>
+			<delete tableName="EmailTemplates">
+				<where>Name='New_User_GeneratePassword' and CultureCode='en-US'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailTemplate-New_User_GeneratePassword-fr-BE" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailTemplates WHERE Name='New_User_GeneratePassword' and CultureCode='fr-BE'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11955</comment>
+		<insert tableName="EmailTemplates">
+			<column name="Name" value="New_User_GeneratePassword"/>
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Bienvenue à {$SITE_NAME}! Vous avez désormais accès à la plateforme et aux contenus auxquels vous êtes abonné auprès d'un ou plusieurs éditeurs.</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Tu peux <a href="https://www.legalintelligence.com">connectez-vous directement</a> avec les identifiants ci-dessous sur <a href="https://www.legalintelligence.com">www.legalintelligence.com.</a></td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+															<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																<tbody>
+																	<tr>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																		<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+																		<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																			<tbody>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">Nom d'utilisateur</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>{$UserEmail}</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">Mot de passe</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>{$Password}</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																			</tbody>
+																		</table>
+																		</td>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																	</tr>
+																</tbody>
+															</table>
+															</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Après la première connexion, il vous sera demandé de créer un nouveau mot de passe. Ce mot de passe doit répondre aux critères suivants pour sécuriser votre compte :</td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">
+																<ul>
+																	<li>Au moins 8 caractères</li>
+																	<li>Au moins 1 lettre majuscule</li>
+																	<li>Au moins 1 lettre minuscule</li>
+																	<li>Au moins 1 numéro</li>
+																	<li>Au moins 1 symbole</li>
+																</ul
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Vous pouvez toujours modifier à nouveau votre mot de passe via le <a href= "https://www.legalintelligence.com/userprofile">paramètres</a> page.</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>]]></column>
+			<column name="Description" value="Used to sent newly generated credentials"/>
+			<column name="Subject" value="Bienvenue à {$SITE_NAME} - Détails de votre compte"/>
+			<column name="CultureCode" value="fr-BE"/>
+        </insert>
+         <rollback>
+			<delete tableName="EmailTemplates">
+				<where>Name='New_User_GeneratePassword' and CultureCode='fr-BE'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailTemplate-New_User_GeneratePassword-nl-BE" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailTemplates WHERE Name='New_User_GeneratePassword' and CultureCode='nl-BE'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11955</comment>
+		<insert tableName="EmailTemplates">
+			<column name="Name" value="New_User_GeneratePassword"/>
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Welkom bij {$SITE_NAME}! Je hebt nu toegang tot het platform en tot de content die je afneemt bij één of meerdere uitgeverijen.</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Je kunt nu <a href="https://www.legalintelligence.com">direct inloggen </a> met de onderstaande logingegevens op <a href="https://www.legalintelligence.com">www.legalintelligence.com.</a></td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+															<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																<tbody>
+																	<tr>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																		<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+																		<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																			<tbody>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">Gebruikersnaam</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>{$UserEmail}</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%">Wachtwoord</td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%"><strong>{$Password}</strong></td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																			</tbody>
+																		</table>
+																		</td>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																	</tr>
+																</tbody>
+															</table>
+															</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Na de eerste keer inloggen wordt je direct gevraagd om een wachtwoord naar keuze aan te maken. Dit wachtwoord moet voldoen aan de volgende voorwaarden om je account te beveiligen:</td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">
+																<ul>
+																	<li>Minimal acht tekens lang</li>
+																	<li>Minimal 1 hoofdletter</li>
+																	<li>Minimal 1 kleine letter</li>
+																	<li>Minimal 1 cijfer</li>
+																	<li>Minimal 1 symbool</li>
+																</ul>
+															</td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Het wachtwoord kan altijd gewijzigd worden via de <a href= "https://www.legalintelligence.com/userprofile">instellingen</a> pagina.</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>]]></column>
+			<column name="Description" value="Used to sent newly generated credentials"/>
+			<column name="Subject" value="Welkom bij {$SITE_NAME} - Jouw accountgegevens"/>
+			<column name="CultureCode" value="nl-BE"/>
+        </insert>
+        <rollback>
+			<delete tableName="EmailTemplates">
+				<where>Name='New_User_GeneratePassword' and CultureCode='nl-BE'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+</databaseChangeLog>

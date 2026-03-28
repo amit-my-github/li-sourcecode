@@ -1,0 +1,58 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-13.4">
+        <tagDatabase tag="pre-frontend-release-13.4.0"/>
+    </changeSet>
+	<changeSet id="add-column-FailureCount-HomepageRssFeed" author="heta.sheth" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="HomepageRssFeed" columnName="FailureCount" />
+			</not>
+        </preConditions>
+		<comment>LEGI-10909</comment>
+        <addColumn tableName="HomepageRssFeed">
+            <column name="FailureCount" type="${int}" defaultValue="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="HomepageRssFeed" columnName="FailureCount"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-LastFailureOn-HomepageRssFeed" author="heta.sheth" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="HomepageRssFeed" columnName="LastFailureOn" />
+			</not>
+        </preConditions>
+		<comment>LEGI-10909</comment>
+        <addColumn tableName="HomepageRssFeed">
+            <column name="LastFailureOn" type="${datetime}">
+				<constraints nullable="true"/>
+			</column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="HomepageRssFeed" columnName="LastFailureOn"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-IsEnabled-HomepageRssFeed" author="heta.sheth" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="HomepageRssFeed" columnName="IsEnabled" />
+			</not>
+        </preConditions>
+		<comment>LEGI-10909</comment>
+        <addColumn tableName="HomepageRssFeed">
+            <column name="IsEnabled" type="${bool}" defaultValue="${bool_true}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="HomepageRssFeed" columnName="IsEnabled"/>
+		</rollback>
+    </changeSet>
+</databaseChangeLog>

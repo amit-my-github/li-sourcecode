@@ -1,0 +1,912 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-13.13">
+        <tagDatabase tag="pre-frontend-release-13.13.1"/>
+    </changeSet>
+    <changeSet id="create-table-UserField" author="heta.sheth" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<tableExists tableName="UserField"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-11398</comment>
+		<createTable tableName="UserField">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_UserField"/>
+			</column>
+			<column name="UserId" type="${int}">
+				<constraints nullable="false" foreignKeyName="FK_UserField_AppUser" references="AppUser(UserID)"/>
+			</column>
+			<column name="Field" type="varchar(100)">
+				<constraints nullable="false"/>
+			</column>			
+		</createTable>
+	</changeSet>
+	<changeSet id="create-table-UserProfessionalRole" author="heta.sheth" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<tableExists tableName="UserProfessionalRole"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-11398</comment>
+		<createTable tableName="UserProfessionalRole">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_UserProfessionalRole"/>
+			</column>
+			<column name="UserId" type="${int}">
+				<constraints nullable="false" foreignKeyName="FK_UserProfessionalRole_AppUser" references="AppUser(UserID)"/>
+			</column>
+			<column name="Role" type="varchar(100)">
+				<constraints nullable="false"/>
+			</column>			
+		</createTable>
+	</changeSet>
+	<changeSet id="create-table-UserDiscipline" author="heta.sheth" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<tableExists tableName="UserDiscipline"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-11398</comment>
+		<createTable tableName="UserDiscipline">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_UserDiscipline"/>
+			</column>
+			<column name="Discipline" type="varchar(100)">
+				<constraints nullable="false"/>
+			</column>			
+		</createTable>
+	</changeSet>
+	<changeSet id="insert-into-UserDiscipline" author="heta.sheth" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="UserDiscipline"/>
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM UserDiscipline</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11398</comment>
+		<sql>
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Aanbestedingsrecht, Algemeen');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('MBA (Boekhouding)');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Arbeidsrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Autorisatie docentexemplaren');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Bedrijfseconomie HBO');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Bedrijfseconomie WO');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Bedrijfskunde');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Belastingrecht: Algemeen');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Belastingrecht: Bel. Van rechtsverkeer');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Belastingrecht: Dividendbelasting');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Belastingrecht: Formeel belastingrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Belastingrecht: Inkomstenbelasting');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Belastingrecht: Int. Belastingrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Belastingrecht: Lokale Belastingen');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Belastingrecht: Loonbelasting');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Belastingrecht: Omzetbelasting');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Belastingrecht: Successiebelasting');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Belastingrecht: Vennootschapsbelasting');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Belastingrecht: Vermogensbelasting');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Bouwkunde en Civiel');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Commerciële Economie');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Criminologie');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Europees Recht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Facility management');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Fin. Dienstverlening');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Financial Services Management');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Fiscaal bestuursrecht / Informatieverplichting');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Fiscale Economie HBO');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Fiscale Economie WO');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Gezondheidsrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Gezondheidszorg');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('HBO Recht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('HRM');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Informatiedienstverl. & Man.');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Internationaal Publiekrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Internationaal strafrecht, Algemeen');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Mensenrechten');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('IPR: Volken/Verdrag');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Journalistiek');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Maatschappelijk werk en Dienstverlening');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Makelaardij');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Management, Economie & Recht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Materieel strafrecht, Algemeen');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Priv.recht: Mededingingsrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Onderwijs');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Pedagogie');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Planologie, Algemeen');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Priv.recht: Bank/Effectenrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Priv.recht: Burgerlijk Recht alg.');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Priv.recht: Erfrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Priv.recht: Goederenrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Priv.recht: Handelsrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Priv.recht: ICT-recht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Priv.recht: Insolventierecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Priv.recht: Intellectuele Eigendom');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Priv.recht: Internationaal Privaatrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Priv.recht: Kind/Jeugdrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Priv.recht: Notarieel Burgerlijk Recht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Priv.recht: Ondernemingsrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Priv.recht: PFR');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Priv.recht: Verbintenissenrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Priv.recht: Vermogensrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Priv.recht: Vervoersrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Priv.recht: Verzekeringsrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Psychologie');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Recht alg.: Overig');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Recht alg.: Rechtseconomie');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Recht alg.: Rechtsgeschiedenis');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Recht alg: Rechtsoc./filosofie/theorie');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('SBR: Agrarisch recht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('SBR: Ambtenarenrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('SBR: Bestuursrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('SBR: Bouwrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('SBR: Gemeenterecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('SBR: Milieu & RO');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('SBR: Omgevingsrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('SBR: Onderwijsrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('SBR: Staatsrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Volkenrecht/Vreemdelingenrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('SJD');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Small Business');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Soc. Pedagogische Hulpverlening');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Sociaal recht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Socialezekerheidsrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('SPD (boekhouding)');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Strafrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Strafrecht: Forensische Psychiatrie');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Strafrecht: Strafprocesrecht');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Technische Bedrijfskunde');]]>		
+			<![CDATA[INSERT INTO UserDiscipline (Discipline) VALUES ('Overig');]]>		
+		</sql>		
+    </changeSet>
+	<changeSet id="add-column-UserDisciplineId-AppUser" author="heta.sheth" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="AppUser" columnName="UserDisciplineId" />
+			</not>
+        </preConditions>
+		<comment>LEGI-11398</comment>
+        <addColumn tableName="AppUser">
+            <column name="UserDisciplineId" type="${bigint}">
+				<constraints nullable="true" foreignKeyName="FK_AppUser_UserDiscipline" references="UserDiscipline(Id)"/>
+			</column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="AppUser" columnName="UserDisciplineId"/>
+		</rollback>
+    </changeSet>	
+    <changeSet id="remove-roles-appuserrole" author="amit.gupta" dbms="mssql" context="frontend">
+        <comment>LEGI-11511</comment>
+        <delete tableName="AppUserRole">
+            <where>Authority IN ('ROLE_LI_CONTENT', 'ROLE_LI_COMP_FULL', 'ROLE_LI_CMS','ROLE_LI_TECH','ROLE_LI_THESAURUS')</where>
+        </delete>
+    </changeSet>
+	<changeSet id="remove-roles-securityrole" author="amit.gupta" dbms="mssql" context="frontend">
+        <comment>LEGI-11511</comment>
+        <delete tableName="SecurityRole">
+            <where>Code IN ('ROLE_LI_CONTENT', 'ROLE_LI_COMP_FULL', 'ROLE_LI_CMS','ROLE_LI_TECH','ROLE_LI_THESAURUS')</where>
+        </delete>
+    </changeSet>
+	<changeSet id="remove-roles-featureroleaccess" author="amit.gupta" dbms="mssql" context="frontend">
+        <comment>LEGI-11511</comment>
+        <delete tableName="FeatureRoleAccess">
+            <where>Role IN ('ROLE_LI_CONTENT', 'ROLE_LI_COMP_FULL', 'ROLE_LI_CMS','ROLE_LI_TECH','ROLE_LI_THESAURUS')</where>
+        </delete>
+    </changeSet>
+	<changeSet id="remove-roles-newssecurityRole" author="amit.gupta" dbms="mssql" context="frontend">
+        <comment>LEGI-11511</comment>
+        <delete tableName="NewsSecurityRole">
+            <where>Authority IN ('ROLE_LI_CONTENT', 'ROLE_LI_COMP_FULL', 'ROLE_LI_CMS','ROLE_LI_TECH','ROLE_LI_THESAURUS')</where>
+        </delete>
+    </changeSet>	
+	<changeSet id="insert-securityrole-ROLE_ACADEMIC_EBOOKSHOP_ADMIN" author="heta.sheth" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM SecurityRole WHERE code='ROLE_ACADEMIC_EBOOKSHOP_ADMIN'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11530</comment>
+		<insert tableName="SecurityRole">
+            <column name="Name" value="Academic eBookshop administrator"/>
+            <column name="Code" value="ROLE_ACADEMIC_EBOOKSHOP_ADMIN"/>
+            <column name="Description" value="This user has right to manage Academic eBookshop - Open access books."/>
+		</insert>
+        <rollback>
+            <delete tableName="SecurityRole">
+                <where>Code='ROLE_ACADEMIC_EBOOKSHOP_ADMIN'</where>
+            </delete>
+        </rollback>
+	</changeSet>
+    <changeSet id="add-column-SendNonHtmlHelpdeskEmail-table-Company" author="astharaje.solanki" context="frontend">
+        <comment>LEGI-11474</comment>
+        <addColumn tableName="Company">
+            <column name="SendNonHtmlHelpdeskEmail" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="SendNonHtmlHelpdeskEmail"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="insert-emailPlaceholders-CONTACT_NON_HTML_en-US" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='CONTACT_NON_HTML' and CultureCode='en-US' And SiteID IS Null</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="CONTACT_NON_HTML"/>
+			<column name="Value"><![CDATA[
+			<hr>
+            Contact:<br>
+            Do you have any comments or suggestions about Legal Intelligence, or would you like to ask a question? Contact us via:
+            <br>
+            info@legalintelligence.com<br>
+            Telephone number 0172 88 36 00
+			]]>
+			</column>
+			<column name="Description" value="Contact"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='CONTACT_NON_HTML' and CultureCode='en-US' And SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-CONTACT_NON_HTML_1_en-US" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='CONTACT_NON_HTML' and CultureCode='en-US' And SiteID=1</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="CONTACT_NON_HTML"/>
+			<column name="Value"><![CDATA[
+			<hr>
+            Contact:<br>
+            Do you have any comments or suggestions about Legal Intelligence, or would you like to ask a question? Contact us via:
+            <br>
+            info@legalintelligence.com<br>
+            Telephone number 0172 88 36 00
+			]]>
+			</column>
+			<column name="Description" value="Contact"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="1"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='CONTACT_NON_HTML' and CultureCode='en-US' And SiteID=1</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-CONTACT_NON_HTML_2_en-US" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='CONTACT_NON_HTML' and CultureCode='en-US' And SiteID=2</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="CONTACT_NON_HTML"/>
+			<column name="Value"><![CDATA[
+			<hr>
+            Contact:<br>
+            Do you have any comments or suggestions about Tax Intelligence, or would you like to ask a question? Contact us via:
+            <br>
+            info@legalintelligence.com<br>
+            Telephone number 0172 88 36 00
+			]]>
+			</column>
+			<column name="Description" value="Contact"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="2"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='CONTACT_NON_HTML' and CultureCode='en-US' And SiteID=2</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-CONTACT_NON_HTML_3_en-US" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='CONTACT_NON_HTML' and CultureCode='en-US' And SiteID=3</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="CONTACT_NON_HTML"/>
+			<column name="Value"><![CDATA[
+			<hr>
+            Contact:<br>
+            Do you have any comments or suggestions about Public Intelligence, or would you like to ask a question? Contact us via:
+            <br>
+            info@legalintelligence.com<br>
+            Telephone number 0172 88 36 00
+			]]>
+			</column>
+			<column name="Description" value="Contact"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="3"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='CONTACT_NON_HTML' and CultureCode='en-US' And SiteID=3</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-CONTACT_NON_HTML_nl-NL" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='CONTACT_NON_HTML' and CultureCode='nl-NL' And SiteID IS Null</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="CONTACT_NON_HTML"/>
+			<column name="Value"><![CDATA[
+			<hr>
+            Contact:<br>
+            Heeft u opmerkingen of suggesties over Legal Intelligence of wilt u een vraag stellen? Neem contact met ons op via:
+            <br>
+            info@legalintelligence.com<br>
+            Telefoonnummer 0172 88 36 00
+			]]>
+			</column>
+			<column name="Description" value="Contact"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="nl-NL"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='CONTACT_NON_HTML' and CultureCode='nl-NL' And SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>	
+    <changeSet id="insert-emailPlaceholders-CONTACT_NON_HTML_1_nl-NL" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='CONTACT_NON_HTML' and CultureCode='nl-NL' And SiteID=1</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="CONTACT_NON_HTML"/>
+			<column name="Value"><![CDATA[
+			<hr>
+            Contact:<br>
+            Heeft u opmerkingen of suggesties over Legal Intelligence of wilt u een vraag stellen? Neem contact met ons op via:
+            <br>
+            info@legalintelligence.com<br>
+            Telefoonnummer 0172 88 36 00
+			]]>
+			</column>
+			<column name="Description" value="Contact"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="1"/>
+			<column name="CultureCode" value="nl-NL"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='CONTACT_NON_HTML' and CultureCode='nl-NL' And SiteID=1</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-CONTACT_NON_HTML_2_nl-NL" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='CONTACT_NON_HTML' and CultureCode='nl-NL' And SiteID=2</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="CONTACT_NON_HTML"/>
+			<column name="Value"><![CDATA[
+			<hr>
+            Contact:<br>
+            Heeft u opmerkingen of suggesties over Tax Intelligence of wilt u een vraag stellen? Neem contact met ons op via:
+            <br>
+            info@legalintelligence.com<br>
+            Telefoonnummer 0172 88 36 00
+			]]>
+			</column>
+			<column name="Description" value="Contact"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="2"/>
+			<column name="CultureCode" value="nl-NL"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='CONTACT_NON_HTML' and CultureCode='nl-NL' And SiteID=2</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-CONTACT_NON_HTML_3_nl-NL" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='CONTACT_NON_HTML' and CultureCode='nl-NL' And SiteID=3</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="CONTACT_NON_HTML"/>
+			<column name="Value"><![CDATA[
+			<hr>
+            Contact:<br>
+            Heeft u opmerkingen of suggesties over Public Intelligence of wilt u een vraag stellen? Neem contact met ons op via:
+            <br>
+            info@legalintelligence.com<br>
+            Telefoonnummer 0172 88 36 00
+			]]>
+			</column>
+			<column name="Description" value="Contact"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="3"/>
+			<column name="CultureCode" value="nl-NL"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='CONTACT_NON_HTML' and CultureCode='nl-NL' And SiteID=3</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-CONTACT_NON_HTML_nl-BE" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='CONTACT_NON_HTML' and CultureCode='nl-BE' And SiteID IS Null</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="CONTACT_NON_HTML"/>
+			<column name="Value"><![CDATA[
+			<hr>
+            Contact:<br>
+            Heeft u opmerkingen of suggesties over Legal Intelligence of wilt u een vraag stellen? Neem contact met ons op via:
+            <br>
+            info@legalintelligence.com<br>
+            Telefoonnummer 0172 88 36 00
+			]]>
+			</column>
+			<column name="Description" value="Contact"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="nl-BE"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='CONTACT_NON_HTML' and CultureCode='nl-BE' And SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-CONTACT_NON_HTML_1_nl-BE" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='CONTACT_NON_HTML' and CultureCode='nl-BE' And SiteID=1</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="CONTACT_NON_HTML"/>
+			<column name="Value"><![CDATA[
+			<hr>
+            Contact:<br>
+            Heeft u opmerkingen of suggesties over Legal Intelligence of wilt u een vraag stellen? Neem contact met ons op via:
+            <br>
+            info@legalintelligence.com<br>
+            Telefoonnummer 0172 88 36 00
+			]]>
+			</column>
+			<column name="Description" value="Contact"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="1"/>
+			<column name="CultureCode" value="nl-BE"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='CONTACT_NON_HTML' and CultureCode='nl-BE' And SiteID=1</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-CONTACT_NON_HTML_2_nl-BE" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='CONTACT_NON_HTML' and CultureCode='nl-BE' And SiteID=2</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="CONTACT_NON_HTML"/>
+			<column name="Value"><![CDATA[
+			<hr>
+            Contact:<br>
+            Heeft u opmerkingen of suggesties over Tax Intelligence of wilt u een vraag stellen? Neem contact met ons op via:
+            <br>
+            info@legalintelligence.com<br>
+            Telefoonnummer 0172 88 36 00
+			]]>
+			</column>
+			<column name="Description" value="Contact"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="2"/>
+			<column name="CultureCode" value="nl-BE"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='CONTACT_NON_HTML' and CultureCode='nl-BE' And SiteID=2</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-CONTACT_NON_HTML_3_nl-BE" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='CONTACT_NON_HTML' and CultureCode='nl-BE' And SiteID=3</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="CONTACT_NON_HTML"/>
+			<column name="Value"><![CDATA[
+			<hr>
+            Contact:<br>
+            Heeft u opmerkingen of suggesties over Public Intelligence of wilt u een vraag stellen? Neem contact met ons op via:
+            <br>
+            info@legalintelligence.com<br>
+            Telefoonnummer 0172 88 36 00
+			]]>
+			</column>
+			<column name="Description" value="Contact"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="3"/>
+			<column name="CultureCode" value="nl-BE"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='CONTACT_NON_HTML' and CultureCode='nl-BE' And SiteID=3</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-CONTACT_NON_HTML_fr-BE" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='CONTACT_NON_HTML' and CultureCode='fr-BE' And SiteID IS Null</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="CONTACT_NON_HTML"/>
+			<column name="Value"><![CDATA[
+			<hr>
+            Contact:<br>
+            Avez-vous des commentaires ou des suggestions à propos de Legal Intelligence ou souhaitez-vous poser une question? Contactez-nous à:
+            <br>
+            info@legalintelligence.com<br>
+            Numéro de téléphone 0172 88 36 00
+			]]>
+			</column>
+			<column name="Description" value="Contact"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="fr-BE"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='CONTACT_NON_HTML' and CultureCode='fr-BE' And SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-CONTACT_NON_HTML_1_fr-BE" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='CONTACT_NON_HTML' and CultureCode='fr-BE' And SiteID=1</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="CONTACT_NON_HTML"/>
+			<column name="Value"><![CDATA[
+			<hr>
+            Contact:<br>
+            Avez-vous des commentaires ou des suggestions à propos de Legal Intelligence ou souhaitez-vous poser une question? Contactez-nous à:
+            <br>
+            info@legalintelligence.com<br>
+            Numéro de téléphone 0172 88 36 00
+			]]>
+			</column>
+			<column name="Description" value="Contact"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="1"/>
+			<column name="CultureCode" value="fr-BE"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='CONTACT_NON_HTML' and CultureCode='fr-BE' And SiteID=1</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-CONTACT_NON_HTML_2_fr-BE" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='CONTACT_NON_HTML' and CultureCode='fr-BE' And SiteID=2</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="CONTACT_NON_HTML"/>
+			<column name="Value"><![CDATA[
+			<hr>
+            Contact:<br>
+            Avez-vous des commentaires ou des suggestions à propos de Tax Intelligence ou souhaitez-vous poser une question? Contactez-nous à:
+            <br>
+            info@legalintelligence.com<br>
+            Numéro de téléphone 0172 88 36 00
+			]]>
+			</column>
+			<column name="Description" value="Contact"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="2"/>
+			<column name="CultureCode" value="fr-BE"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='CONTACT_NON_HTML' and CultureCode='fr-BE' And SiteID=2</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-CONTACT_NON_HTML_3_fr-BE" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='CONTACT_NON_HTML' and CultureCode='fr-BE' And SiteID=3</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="CONTACT_NON_HTML"/>
+			<column name="Value"><![CDATA[
+			<hr>
+            Contact:<br>
+            Avez-vous des commentaires ou des suggestions à propos de Public Intelligence ou souhaitez-vous poser une question? Contactez-nous à:
+            <br>
+            info@legalintelligence.com<br>
+            Numéro de téléphone 0172 88 36 00
+			]]>
+			</column>
+			<column name="Description" value="Contact"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="3"/>
+			<column name="CultureCode" value="fr-BE"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='CONTACT_NON_HTML' and CultureCode='fr-BE' And SiteID=3</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-EmailTemplates-Info_Feedback_HelpDesk_NonHtml" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailTemplates WHERE Name='Info_Feedback_HelpDesk_NonHtml' and CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailTemplates">
+			<column name="Name" value="Info_Feedback_HelpDesk_NonHtml"/>
+			<column name="Value"><![CDATA[
+			<!-- CONTENT STARTS -->
+            <br>
+             Dear Sir/Madam,
+            <br>
+            <p>A question has been asked on the Legal Intelligence website via https://www.legalintelligence.com/feedback. Below follows the information provided by the user:</p>
+			Name: {$Name}
+			<br>
+			Email address: {$EmailAddress}
+			<br>
+			Subject: {$SubjectText}
+			<br>
+			Text: {$MessageText}
+			<br>
+			<br>
+			Regards,
+			<br>
+			<!-- CONTENT ENDS -->
+			<p>{$SITE_NAME}<p>
+            <!-- COMPANY ADDRESS STARTS -->{$COMPANY_ADDRESS}<!-- COMPANY ADDRESS ENDS -->
+			<!-- CONTACT STARTS -->{$CONTACT_NON_HTML}<!-- CONTACT ENDS -->
+			]]></column>
+			<column name="Description" value="Feedback sent to customer help desk defined by the company in non-html format"/>
+			<column name="Subject" value="{$FeedbackType}: {$SubjectText}"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailTemplates">
+				<where>Name='Info_Feedback_HelpDesk_NonHtml' and CultureCode='en-US'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-EmailTemplates-Info_Feedback_HelpDesk_NonHtml_nl-NL" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailTemplates WHERE Name='Info_Feedback_HelpDesk_NonHtml' and CultureCode='nl-NL'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailTemplates">
+			<column name="Name" value="Info_Feedback_HelpDesk_NonHtml"/>
+			<column name="Value"><![CDATA[
+			<!-- CONTENT STARTS -->
+            <br>
+            Geachte heer mevrouw,
+            <br>
+            <p>Er is een vraag gesteld op de Legal Intelligence website via https://www.legalintelligence.com/feedback. Hieronder volgt de informatie gegeven door de gebruiker:</p>
+			Naam: {$Name}
+			<br>
+			E-mailadres: {$EmailAddress}
+			<br>
+			Onderwerp: {$SubjectText}
+			<br>
+			Tekst: {$MessageText}
+			<br>
+			<br>
+			Groeten,
+			<br>
+			<!-- CONTENT ENDS -->
+			<p>{$SITE_NAME}<p>
+            <!-- COMPANY ADDRESS STARTS -->{$COMPANY_ADDRESS}<!-- COMPANY ADDRESS ENDS -->
+			<!-- CONTACT STARTS -->{$CONTACT_NON_HTML}<!-- CONTACT ENDS -->
+			]]></column>
+			<column name="Description" value="Feedback sent to customer help desk defined by the company in non-html format"/>
+			<column name="Subject" value="{$FeedbackType}: {$SubjectText}"/>
+			<column name="CultureCode" value="nl-NL"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailTemplates">
+				<where>Name='Info_Feedback_HelpDesk_NonHtml' and CultureCode='nl-NL'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-EmailTemplates-Info_Feedback_HelpDesk_NonHtml_nl-BE" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailTemplates WHERE Name='Info_Feedback_HelpDesk_NonHtml' and CultureCode='nl-BE'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailTemplates">
+			<column name="Name" value="Info_Feedback_HelpDesk_NonHtml"/>
+			<column name="Value"><![CDATA[
+			<!-- CONTENT STARTS -->
+            <br>
+            Geachte heer mevrouw,
+            <br>
+            <p>Er is een vraag gesteld op de Legal Intelligence website via https://www.legalintelligence.com/feedback. Hieronder volgt de informatie gegeven door de gebruiker:</p>
+			Naam: {$Name}
+			<br>
+			E-mailadres: {$EmailAddress}
+			<br>
+			Onderwerp: {$SubjectText}
+			<br>
+			Tekst: {$MessageText}
+			<br>
+			<br>
+			Groeten,
+			<br>
+			<!-- CONTENT ENDS -->
+			<p>{$SITE_NAME}<p>
+            <!-- COMPANY ADDRESS STARTS -->{$COMPANY_ADDRESS}<!-- COMPANY ADDRESS ENDS -->
+			<!-- CONTACT STARTS -->{$CONTACT_NON_HTML}<!-- CONTACT ENDS -->
+			]]></column>
+			<column name="Description" value="Feedback sent to customer help desk defined by the company in non-html format"/>
+			<column name="Subject" value="{$FeedbackType}: {$SubjectText}"/>
+			<column name="CultureCode" value="nl-BE"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailTemplates">
+				<where>Name='Info_Feedback_HelpDesk_NonHtml' and CultureCode='nl-BE'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-EmailTemplates-Info_Feedback_HelpDesk_NonHtml_fr-BE" author="astharaje.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailTemplates WHERE Name='Info_Feedback_HelpDesk_NonHtml' and CultureCode='fr-BE'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11474</comment>
+		<insert tableName="EmailTemplates">
+			<column name="Name" value="Info_Feedback_HelpDesk_NonHtml"/>
+			<column name="Value"><![CDATA[
+			<!-- CONTENT STARTS -->
+            <br>
+            Cher Monsieur/Madame,
+            <br>
+            <p>Une question a été publiée sur le site Web de Legal Intelligence à l'adresse https://www.legalintelligence.com/feedback. Ci-dessous les informations fournies par l'utilisateur:</p>
+			Nom: {$Name}
+			<br>
+			Adresse e-mail: {$EmailAddress}
+			<br>
+			Sujet: {$SubjectText}
+			<br>
+			Texte: {$MessageText}
+			<br>
+			<br>
+			Salutations,
+			<br>
+			<!-- CONTENT ENDS -->
+			<p>{$SITE_NAME}<p>
+            <!-- COMPANY ADDRESS STARTS -->{$COMPANY_ADDRESS}<!-- COMPANY ADDRESS ENDS -->
+			<!-- CONTACT STARTS -->{$CONTACT_NON_HTML}<!-- CONTACT ENDS -->
+			]]></column>
+			<column name="Description" value="Feedback sent to customer help desk defined by the company in non-html format"/>
+			<column name="Subject" value="{$FeedbackType}: {$SubjectText}"/>
+			<column name="CultureCode" value="fr-BE"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailTemplates">
+				<where>Name='Info_Feedback_HelpDesk_NonHtml' and CultureCode='fr-BE'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="update-emailTemplates-AlertsGenerator_AlertEmail-nl-NL" author="heta.sheth" dbms="mssql" context="frontend">
+		<comment>LEGI-11500</comment>
+		<update tableName="EmailTemplates">
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"> <html> <head>  <title></title>  <meta charset="utf-8" />  <style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }  </style> </head> <body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0"> <table border="0" cellpadding="0" cellspacing="0" width="100%">  <tbody>   <tr>    <td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->    <center>    <table border="0" cellpadding="0" cellspacing="0" width="560">     <tbody>      <tr>       <td height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>      </tr>      <tr>       <td colspan="5" height="30" style="height:30px; font-size:0; line-height:0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display:block;" width="26" /></a></td>      </tr>      <tr>       <td height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>      </tr>     </tbody>    </table>    </center>    <!-- HEADER ENDS --></td>   </tr>   <tr>    <td valign="top">    <center>    <table border="0" cellpadding="0" cellspacing="0" width="600">     <tbody>      <tr>       <td bgcolor="#ffffff" style="background:#ffffff;" valign="top">       <table border="0" cellpadding="0" cellspacing="0" width="600">        <tbody>         <tr>          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>          <td valign="top"><!-- CONTENT STARTS -->          <table border="0" cellpadding="0" cellspacing="0" width="100%">           <tbody>            <tr>             <td height="40" style="height:40px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td valign="top">             <table border="0" cellpadding="0" cellspacing="0" width="100%">              <tbody>               <tr>                <td colspan="2" style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top">&nbsp;</td>               </tr>               <tr>                <td colspan="2" height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>               </tr>               <tr>                <td style="font-family: Arial, Helvetica, sans-serif; font-size:15px; line-height:19px; color:#333333; text-align:left;" valign="top" width="50%"><strong>{$AlertFrequency}</strong></td>                <td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:right;" valign="top" width="50%"><a href="{$UnsubscribeLink}" style="font-size:12px; color:{$SITE_COLOR}; text-decoration:none;" target="_blank">Stop e-mails voor deze attendering</a></td>               </tr>              </tbody>             </table>             </td>            </tr>            <tr>             <td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td bgcolor="#f0f0f0" style="background:#f0f0f0;" valign="top">             <table border="0" cellpadding="0" cellspacing="0" width="100%">              <tbody>               <tr>                <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>                <td bgcolor="#f0f0f0" style="background:#f0f0f0;" valign="top">{$Header}</td>                <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>               </tr>              </tbody>             </table>             </td>            </tr>            <tr>             <td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td valign="top">             <table border="0" cellpadding="0" cellspacing="0" width="100%">              <tbody>               <tr>                <td colspan="2" style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top">{$BreadCrumb}</td>               </tr>               <tr>                <td colspan="2" height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>               </tr>               <tr>                <td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top" width="50%">{$TotalResult}</td>                <td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:right;" valign="top" width="50%"><a href="{$ReplayAlert}" style="font-size:12px; color:{$SITE_COLOR}; text-decoration:none;display:{$ShowOrHideReplayAlert};" target="_blank">Bekijk in {$SITE_NAME}</a></td>               </tr>              </tbody>             </table>             </td>            </tr>            <tr>             <td height="27" style="height:27px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="27" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td valign="top">             <table border="0" cellpadding="0" cellspacing="0" width="100%">{$Results}             </table>             </td>            </tr>            <tr>             <td height="10" style="height:10px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="10" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td colspan="3" height="1" style="height:1px; border-top:1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>            </tr>            <tr>             <td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>            </tr>            <tr>             <td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>            </tr>            <tr>             <td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>            </tr>            <tr>             <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>            </tr>            <tr>             <td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>            </tr>            <tr>             <td colspan="3" height="1" style="height:1px; border-top:1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>            </tr>           </tbody>          </table>          <!-- CONTENT ENDS --></td>          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>         </tr>         <tr>          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>          <td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>         </tr>         <tr>          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>          <td>          <table border="0" cellpadding="0" cellspacing="0" width="560">           <tbody>            <tr>             <td height="1" style="height:1px; border-top:1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" /></td>            </tr>            <tr>             <td valign="top"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>            </tr>           </tbody>          </table>          </td>         </tr>        </tbody>       </table>       </td>      </tr>     </tbody>    </table>    </center>    </td>   </tr>   <tr>    <td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>   </tr>  </tbody> </table> </body> </html>]]></column>
+			<where>Name='AlertsGenerator_AlertEmail' And CultureCode='nl-NL'</where>
+		</update>
+	</changeSet>
+	<changeSet id="update-emailTemplates-AlertsGenerator_AlertEmail-en-US" author="heta.sheth" dbms="mssql" context="frontend">
+		<comment>LEGI-11500</comment>
+		<update tableName="EmailTemplates">
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"> <html> <head>  <title></title>  <meta charset="utf-8" />  <style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }  </style> </head> <body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0"> <table border="0" cellpadding="0" cellspacing="0" width="100%">  <tbody>   <tr>    <td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->    <center>    <table border="0" cellpadding="0" cellspacing="0" width="560">     <tbody>      <tr>       <td height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>      </tr>      <tr>       <td colspan="5" height="30" style="height:30px; font-size:0; line-height:0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display:block;" width="26" /></a></td>      </tr>      <tr>       <td height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>      </tr>     </tbody>    </table>    </center>    <!-- HEADER ENDS --></td>   </tr>   <tr>    <td valign="top">    <center>    <table border="0" cellpadding="0" cellspacing="0" width="600">     <tbody>      <tr>       <td bgcolor="#ffffff" style="background:#ffffff;" valign="top">       <table border="0" cellpadding="0" cellspacing="0" width="600">        <tbody>         <tr>          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>          <td valign="top"><!-- CONTENT STARTS -->          <table border="0" cellpadding="0" cellspacing="0" width="100%">           <tbody>            <tr>             <td height="40" style="height:40px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td valign="top">             <table border="0" cellpadding="0" cellspacing="0" width="100%">              <tbody>               <tr>                <td colspan="2" style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top">&nbsp;</td>               </tr>               <tr>                <td colspan="2" height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>               </tr>               <tr>                <td style="font-family: Arial, Helvetica, sans-serif; font-size:15px; line-height:19px; color:#333333; text-align:left;" valign="top" width="50%"><strong>{$AlertFrequency}</strong></td>                <td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:right;" valign="top" width="50%"><a href="{$UnsubscribeLink}" style="font-size:12px; color:{$SITE_COLOR}; text-decoration:none;" target="_blank">Stop emails for this alert</a></td>               </tr>              </tbody>             </table>             </td>            </tr>            <tr>             <td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td bgcolor="#f0f0f0" style="background:#f0f0f0;" valign="top">             <table border="0" cellpadding="0" cellspacing="0" width="100%">              <tbody>               <tr>                <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>                <td bgcolor="#f0f0f0" style="background:#f0f0f0;" valign="top">{$Header}</td>                <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>               </tr>              </tbody>             </table>             </td>            </tr>            <tr>             <td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td valign="top">             <table border="0" cellpadding="0" cellspacing="0" width="100%">              <tbody>               <tr>                <td colspan="2" style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top">{$BreadCrumb}</td>               </tr>               <tr>                <td colspan="2" height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>               </tr>               <tr>                <td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top" width="50%">{$TotalResult}</td>                <td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:right;" valign="top" width="50%"><a href="{$ReplayAlert}" style="font-size:12px; color:{$SITE_COLOR}; text-decoration:none;display:{$ShowOrHideReplayAlert};" target="_blank">View in {$SITE_NAME}</a></td>               </tr>              </tbody>             </table>             </td>            </tr>            <tr>             <td height="27" style="height:27px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="27" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td valign="top">             <table border="0" cellpadding="0" cellspacing="0" width="100%">{$Results}             </table>             </td>            </tr>            <tr>             <td height="10" style="height:10px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="10" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td colspan="3" height="1" style="height:1px; border-top:1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>            </tr>            <tr>             <td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>            </tr>            <tr>             <td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>            </tr>            <tr>             <td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>            </tr>            <tr>             <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>            </tr>            <tr>             <td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>            </tr>            <tr>             <td colspan="3" height="1" style="height:1px; border-top:1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>            </tr>           </tbody>          </table>          <!-- CONTENT ENDS --></td>          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>         </tr>         <tr>          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>          <td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>         </tr>         <tr>          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>          <td>          <table border="0" cellpadding="0" cellspacing="0" width="560">           <tbody>            <tr>             <td height="1" style="height:1px; border-top:1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" /></td>            </tr>            <tr>             <td valign="top"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>            </tr>           </tbody>          </table>          </td>         </tr>        </tbody>       </table>       </td>      </tr>     </tbody>    </table>    </center>    </td>   </tr>   <tr>    <td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>   </tr>  </tbody> </table> </body> </html>]]></column>
+			<where>Name='AlertsGenerator_AlertEmail' And CultureCode='en-US'</where>
+		</update>
+	</changeSet>
+	<changeSet id="update-emailTemplates-AlertsGenerator_AlertEmail-nl-BE" author="heta.sheth" dbms="mssql" context="frontend">
+		<comment>LEGI-11500</comment>
+		<update tableName="EmailTemplates">
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"> <html> <head>  <title></title>  <meta charset="utf-8" />  <style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }  </style> </head> <body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0"> <table border="0" cellpadding="0" cellspacing="0" width="100%">  <tbody>   <tr>    <td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->    <center>    <table border="0" cellpadding="0" cellspacing="0" width="560">     <tbody>      <tr>       <td height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>      </tr>      <tr>       <td colspan="5" height="30" style="height:30px; font-size:0; line-height:0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display:block;" width="26" /></a></td>      </tr>      <tr>       <td height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>      </tr>     </tbody>    </table>    </center>    <!-- HEADER ENDS --></td>   </tr>   <tr>    <td valign="top">    <center>    <table border="0" cellpadding="0" cellspacing="0" width="600">     <tbody>      <tr>       <td bgcolor="#ffffff" style="background:#ffffff;" valign="top">       <table border="0" cellpadding="0" cellspacing="0" width="600">        <tbody>         <tr>          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>          <td valign="top"><!-- CONTENT STARTS -->          <table border="0" cellpadding="0" cellspacing="0" width="100%">           <tbody>            <tr>             <td height="40" style="height:40px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td valign="top">             <table border="0" cellpadding="0" cellspacing="0" width="100%">              <tbody>               <tr>                <td colspan="2" style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top">&nbsp;</td>               </tr>               <tr>                <td colspan="2" height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>               </tr>               <tr>                <td style="font-family: Arial, Helvetica, sans-serif; font-size:15px; line-height:19px; color:#333333; text-align:left;" valign="top" width="50%"><strong>{$AlertFrequency}</strong></td>                <td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:right;" valign="top" width="50%"><a href="{$UnsubscribeLink}" style="font-size:12px; color:{$SITE_COLOR}; text-decoration:none;" target="_blank">Stop e-mails voor deze attendering</a></td>               </tr>              </tbody>             </table>             </td>            </tr>            <tr>             <td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td bgcolor="#f0f0f0" style="background:#f0f0f0;" valign="top">             <table border="0" cellpadding="0" cellspacing="0" width="100%">              <tbody>               <tr>                <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>                <td bgcolor="#f0f0f0" style="background:#f0f0f0;" valign="top">{$Header}</td>                <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>               </tr>              </tbody>             </table>             </td>            </tr>            <tr>             <td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td valign="top">             <table border="0" cellpadding="0" cellspacing="0" width="100%">              <tbody>               <tr>                <td colspan="2" style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top">{$BreadCrumb}</td>               </tr>               <tr>                <td colspan="2" height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>               </tr>               <tr>                <td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top" width="50%">{$TotalResult}</td>                <td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:right;" valign="top" width="50%"><a href="{$ReplayAlert}" style="font-size:12px; color:{$SITE_COLOR}; text-decoration:none;display:{$ShowOrHideReplayAlert};" target="_blank">Bekijk in {$SITE_NAME}</a></td>               </tr>              </tbody>             </table>             </td>            </tr>            <tr>             <td height="27" style="height:27px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="27" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td valign="top">             <table border="0" cellpadding="0" cellspacing="0" width="100%">{$Results}             </table>             </td>            </tr>            <tr>             <td height="10" style="height:10px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="10" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td colspan="3" height="1" style="height:1px; border-top:1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>            </tr>            <tr>             <td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>            </tr>            <tr>             <td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>            </tr>            <tr>             <td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>            </tr>            <tr>             <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>            </tr>            <tr>             <td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>            </tr>            <tr>             <td colspan="3" height="1" style="height:1px; border-top:1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>            </tr>           </tbody>          </table>          <!-- CONTENT ENDS --></td>          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>         </tr>         <tr>          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>          <td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>         </tr>         <tr>          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>          <td>          <table border="0" cellpadding="0" cellspacing="0" width="560">           <tbody>            <tr>             <td height="1" style="height:1px; border-top:1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" /></td>            </tr>            <tr>             <td valign="top"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>            </tr>           </tbody>          </table>          </td>         </tr>        </tbody>       </table>       </td>      </tr>     </tbody>    </table>    </center>    </td>   </tr>   <tr>    <td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>   </tr>  </tbody> </table> </body> </html>]]></column>
+			<where>Name='AlertsGenerator_AlertEmail' And CultureCode='nl-BE'</where>
+		</update>
+	</changeSet>
+	<changeSet id="update-emailTemplates-AlertsGenerator_AlertEmail-fr-BE" author="heta.sheth" dbms="mssql" context="frontend">
+		<comment>LEGI-11500</comment>
+		<update tableName="EmailTemplates">
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"> <html> <head>  <title></title>  <meta charset="utf-8" />  <style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }  </style> </head> <body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0"> <table border="0" cellpadding="0" cellspacing="0" width="100%">  <tbody>   <tr>    <td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->    <center>    <table border="0" cellpadding="0" cellspacing="0" width="560">     <tbody>      <tr>       <td height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>      </tr>      <tr>       <td colspan="5" height="30" style="height:30px; font-size:0; line-height:0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display:block;" width="26" /></a></td>      </tr>      <tr>       <td height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>      </tr>     </tbody>    </table>    </center>    <!-- HEADER ENDS --></td>   </tr>   <tr>    <td valign="top">    <center>    <table border="0" cellpadding="0" cellspacing="0" width="600">     <tbody>      <tr>       <td bgcolor="#ffffff" style="background:#ffffff;" valign="top">       <table border="0" cellpadding="0" cellspacing="0" width="600">        <tbody>         <tr>          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>          <td valign="top"><!-- CONTENT STARTS -->          <table border="0" cellpadding="0" cellspacing="0" width="100%">           <tbody>            <tr>             <td height="40" style="height:40px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td valign="top">             <table border="0" cellpadding="0" cellspacing="0" width="100%">              <tbody>               <tr>                <td colspan="2" style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top">&nbsp;</td>               </tr>               <tr>                <td colspan="2" height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>               </tr>               <tr>                <td style="font-family: Arial, Helvetica, sans-serif; font-size:15px; line-height:19px; color:#333333; text-align:left;" valign="top" width="50%"><strong>{$AlertFrequency}</strong></td>                <td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:right;" valign="top" width="50%"><a href="{$UnsubscribeLink}" style="font-size:12px; color:{$SITE_COLOR}; text-decoration:none;" target="_blank">Arrêter les e-mails pour cette alerte</a></td>               </tr>              </tbody>             </table>             </td>            </tr>            <tr>             <td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td bgcolor="#f0f0f0" style="background:#f0f0f0;" valign="top">             <table border="0" cellpadding="0" cellspacing="0" width="100%">              <tbody>               <tr>                <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>                <td bgcolor="#f0f0f0" style="background:#f0f0f0;" valign="top">{$Header}</td>                <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>               </tr>              </tbody>             </table>             </td>            </tr>            <tr>             <td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td valign="top">             <table border="0" cellpadding="0" cellspacing="0" width="100%">              <tbody>               <tr>                <td colspan="2" style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top">{$BreadCrumb}</td>               </tr>               <tr>                <td colspan="2" height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>               </tr>               <tr>                <td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top" width="50%">{$TotalResult}</td>                <td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:right;" valign="top" width="50%"><a href="{$ReplayAlert}" style="font-size:12px; color:{$SITE_COLOR}; text-decoration:none;" target="_blank">Vu dans {$SITE_NAME}</a></td>               </tr>              </tbody>             </table>             </td>            </tr>            <tr>             <td height="27" style="height:27px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="27" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td valign="top">             <table border="0" cellpadding="0" cellspacing="0" width="100%">{$Results}             </table>             </td>            </tr>            <tr>             <td height="10" style="height:10px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="10" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>            </tr>            <tr>             <td colspan="3" height="1" style="height:1px; border-top:1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>            </tr>            <tr>             <td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>            </tr>            <tr>             <td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>            </tr>            <tr>             <td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>            </tr>            <tr>             <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>            </tr>            <tr>             <td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>            </tr>           </tbody>          </table>          <!-- CONTENT ENDS --></td>          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>         </tr>        </tbody>       </table>       </td>      </tr>     </tbody>    </table>    </center>    </td>   </tr>   <tr>    <td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>   </tr>  </tbody> </table> </body> </html>]]></column>
+			<where>Name='AlertsGenerator_AlertEmail' And CultureCode='fr-BE'</where>
+		</update>
+	</changeSet>
+	<changeSet id="create-table-NpsFeedbackCampaignDrivers" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<tableExists tableName="NpsFeedbackCampaignDrivers"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-11482</comment>
+        <createTable tableName="NpsFeedbackCampaignDrivers">
+		    <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_NpsFeedbackCampaignDrivers"/>
+            </column>
+			<column name="NpsFeedbackCampaignId" type="${bigint}">
+				<constraints nullable="false" foreignKeyName="FK_NpsFeedbackCampaignDrivers_NpsFeedbackCampaign" references="NpsFeedbackCampaign(Id)"/>
+			</column>
+			<column name="Code" type="varchar(200)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Remarks" type="nvarchar(2000)">
+				<constraints nullable="true"/>
+			</column>
+        </createTable>
+    </changeSet>
+	<changeSet id="add-column-Telephone-NpsFeedbackCampaign" author="kiranjeet.damana" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="NpsFeedbackCampaign" columnName="Telephone" />
+			</not>
+		</preConditions>	
+		<comment>LEGI-11514</comment>
+        <addColumn tableName="NpsFeedbackCampaign">
+            <column name="Telephone" type="varchar(30)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="NpsFeedbackCampaign" columnName="Telephone"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-EmailAddress-NpsFeedbackCampaign" author="kiranjeet.damana" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="NpsFeedbackCampaign" columnName="EmailAddress" />
+			</not>
+		</preConditions>	
+		<comment>LEGI-11514</comment>
+        <addColumn tableName="NpsFeedbackCampaign">
+            <column name="EmailAddress" type="varchar(100)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="NpsFeedbackCampaign" columnName="EmailAddress"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-Remarks-NpsFeedbackCampaign" author="kiranjeet.damana" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="NpsFeedbackCampaign" columnName="Remarks" />
+			</not>
+		</preConditions>	
+		<comment>LEGI-11514</comment>
+        <addColumn tableName="NpsFeedbackCampaign">
+            <column name="Remarks" type="nvarchar(500)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="NpsFeedbackCampaign" columnName="Remarks"/>
+		</rollback>
+    </changeSet>	
+</databaseChangeLog>

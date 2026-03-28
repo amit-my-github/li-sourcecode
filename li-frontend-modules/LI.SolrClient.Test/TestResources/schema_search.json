@@ -1,0 +1,579 @@
+{
+  "responseHeader":{
+    "status":0,
+    "QTime":2},
+  "schema":{
+    "name":"Default",
+    "version":1.5,
+    "uniqueKey":"ID",
+    "defaultSearchField":"Text_Text_2",
+    "solrQueryParser":{
+      "defaultOperator":"AND"},
+    "fieldTypes": [
+      {
+        "name": "authorSearch",
+        "class": "solr.TextField",
+        "positionIncrementGap": "100",
+        "analyzer": {
+          "tokenizer": {
+            "class": "solr.WhitespaceTokenizerFactory"
+          },
+          "filters": [
+            {
+              "class": "solr.WordDelimiterFilterFactory",
+              "preserveOriginal": "0",
+              "generateNumberParts": "1",
+              "catenateWords": "1",
+              "generateWordParts": "1",
+              "catenateAll": "1",
+              "catenateNumbers": "1"
+            },
+            {
+              "class": "solr.LowerCaseFilterFactory"
+            },
+            {
+              "class": "solr.ASCIIFoldingFilterFactory"
+            }
+          ]
+        }
+      },
+      {
+        "name": "autocomplete",
+        "class": "solr.TextField",
+        "indexAnalyzer": {
+          "tokenizer": {
+            "class": "solr.KeywordTokenizerFactory"
+          },
+          "filters": [
+            {
+              "class": "solr.LowerCaseFilterFactory"
+            }
+          ]
+        },
+        "queryAnalyzer": {
+          "tokenizer": {
+            "class": "solr.KeywordTokenizerFactory"
+          },
+          "filters": [
+            {
+              "class": "solr.LowerCaseFilterFactory"
+            }
+          ]
+        }
+      },
+      {
+        "name": "binary",
+        "class": "solr.BinaryField"
+      },
+      {
+        "name": "boolean",
+        "class": "solr.BoolField",
+        "sortMissingLast": true
+      },
+      {
+        "name": "date",
+        "class": "solr.TrieDateField",
+        "precisionStep": "0",
+        "positionIncrementGap": "0"
+      },
+      {
+        "name": "double",
+        "class": "solr.TrieDoubleField",
+        "precisionStep": "0",
+        "positionIncrementGap": "0"
+      },
+      {
+        "name": "float",
+        "class": "solr.TrieFloatField",
+        "precisionStep": "0",
+        "positionIncrementGap": "0"
+      },
+      {
+        "name": "ignored",
+        "class": "solr.StrField",
+        "indexed": false,
+        "stored": false
+      },
+      {
+        "name": "pdate",
+        "class": "solr.DatePointField"
+      },
+      {
+        "name": "pdouble",
+        "class": "solr.DoublePointField"
+      },
+      {
+        "name": "pfloat",
+        "class": "solr.FloatPointField"
+      },
+      {
+        "name": "pint",
+        "class": "solr.IntPointField"
+      },
+      {
+        "name": "plong",
+        "class": "solr.LongPointField"
+      },
+      {
+        "name": "int",
+        "class": "solr.TrieIntField",
+        "precisionStep": "0",
+        "positionIncrementGap": "0"
+      },
+      {
+        "name": "location",
+        "class": "solr.LatLonType",
+        "subFieldSuffix": "_coordinate"
+      },
+      {
+        "name": "location_rpt",
+        "class": "solr.SpatialRecursivePrefixTreeFieldType",
+        "distErrPct": "0.025",
+        "geo": "true",
+        "maxDistErr": "0.000009",
+        "units": "degrees"
+      },
+      {
+        "name": "long",
+        "class": "solr.TrieLongField",
+        "precisionStep": "0",
+        "positionIncrementGap": "0"
+      },
+      {
+        "name": "normText_NL",
+        "class": "solr.TextField",
+        "positionIncrementGap": "100",
+        "indexAnalyzer": {
+          "tokenizer": {
+            "class": "solr.WhitespaceTokenizerFactory"
+          },
+          "filters": [
+            {
+              "class": "solr.StopFilterFactory",
+              "words": "stopWords_Solr.txt",
+              "ignoreCase": "true"
+            },
+            {
+              "class": "solr.WordDelimiterFilterFactory",
+              "preserveOriginal": "0",
+              "generateNumberParts": "0",
+              "splitOnCaseChange": "0",
+              "catenateWords": "1",
+              "generateWordParts": "1",
+              "catenateAll": "1",
+              "catenateNumbers": "1"
+            },
+            {
+              "class": "solr.LowerCaseFilterFactory"
+            },
+            {
+              "class": "com.legalintelligence.collexis.etiketta.CollexisNormFilterFactory",
+              "maxBufferSize": "5000",
+              "extraMappings": "E:\\Programs\\Collexis\\CollexisCore\\Normalizers\\Collexis_Lemma\\data\\norm_ex.txt",
+              "normalizerDLL": "E:\\Programs\\Collexis\\CollexisCore\\Normalizers\\Collexis_Lemma\\lib\\Collexis_Lemma.dll",
+              "normalizerConfig": "E:\\Programs\\Collexis\\CollexisCore\\Normalizers\\Collexis_Lemma\\config\\CollLemma_nl-r.cfg"
+            },
+            {
+              "class": "solr.ASCIIFoldingFilterFactory"
+            },
+            {
+              "class": "solr.RemoveDuplicatesTokenFilterFactory"
+            }
+          ]
+        },
+        "queryAnalyzer": {
+          "tokenizer": {
+            "class": "solr.WhitespaceTokenizerFactory"
+          },
+          "filters": [
+            {
+              "class": "solr.StopFilterFactory",
+              "words": "stopWords_Solr.txt",
+              "ignoreCase": "true"
+            },
+            {
+              "class": "solr.WordDelimiterFilterFactory",
+              "preserveOriginal": "0",
+              "generateNumberParts": "0",
+              "splitOnCaseChange": "0",
+              "catenateWords": "1",
+              "generateWordParts": "0",
+              "catenateAll": "1",
+              "catenateNumbers": "1"
+            },
+            {
+              "class": "solr.LowerCaseFilterFactory"
+            },
+            {
+              "class": "com.legalintelligence.collexis.etiketta.CollexisNormFilterFactory",
+              "extraMappings": "E:\\Programs\\Collexis\\CollexisCore\\Normalizers\\Collexis_Lemma\\data\\norm_ex.txt",
+              "normalizerDLL": "E:\\Programs\\Collexis\\CollexisCore\\Normalizers\\Collexis_Lemma\\lib\\Collexis_Lemma.dll",
+              "normalizerConfig": "E:\\Programs\\Collexis\\CollexisCore\\Normalizers\\Collexis_Lemma\\config\\CollLemma_nl-r.cfg"
+            },
+            {
+              "class": "solr.ASCIIFoldingFilterFactory"
+            },
+            {
+              "class": "solr.RemoveDuplicatesTokenFilterFactory"
+            }
+          ]
+        }
+      },
+      {
+        "name": "pdate",
+        "class": "solr.DateField",
+        "sortMissingLast": true
+      },
+      {
+        "name": "pdouble",
+        "class": "solr.DoubleField"
+      },
+      {
+        "name": "pfloat",
+        "class": "solr.FloatField"
+      },
+      {
+        "name": "pint",
+        "class": "solr.IntField"
+      },
+      {
+        "name": "plong",
+        "class": "solr.LongField"
+      },
+      {
+        "name": "point",
+        "class": "solr.PointType",
+        "dimension": "2",
+        "subFieldSuffix": "_d"
+      },
+      {
+        "name": "random",
+        "class": "solr.RandomSortField",
+        "indexed": true
+      },
+      {
+        "name": "sint",
+        "class": "solr.SortableIntField",
+        "sortMissingLast": true,
+        "omitNorms": true
+      },
+      {
+        "name": "slong",
+        "class": "solr.SortableLongField",
+        "sortMissingLast": true,
+        "omitNorms": true
+      },
+      {
+        "name": "string",
+        "class": "solr.StrField",
+        "sortMissingLast": true
+      },
+      {
+        "name": "tdate",
+        "class": "solr.TrieDateField",
+        "precisionStep": "6",
+        "positionIncrementGap": "0"
+      },
+      {
+        "name": "tdouble",
+        "class": "solr.TrieDoubleField",
+        "precisionStep": "8",
+        "positionIncrementGap": "0"
+      },
+      {
+        "name": "tfloat",
+        "class": "solr.TrieFloatField",
+        "precisionStep": "8",
+        "positionIncrementGap": "0"
+      },
+      {
+        "name": "thesConcepts",
+        "class": "solr.TextField",
+        "positionIncrementGap": "100",
+        "analyzer": {
+          "tokenizer": {
+            "class": "solr.WhitespaceTokenizerFactory"
+          }
+        }
+      },
+      {
+        "name": "tint",
+        "class": "solr.TrieIntField",
+        "precisionStep": "8",
+        "positionIncrementGap": "0"
+      },
+      {
+        "name": "tlong",
+        "class": "solr.TrieLongField",
+        "precisionStep": "8",
+        "positionIncrementGap": "0"
+      },
+      {
+        "name": "date",
+        "class": "solr.DatePointField",
+        "positionIncrementGap": "0"
+      }
+    ],
+    "fields":[{
+        "name":"AccessCode",
+        "type":"string",
+        "multiValued":true,
+        "indexed":true,
+        "required":true,
+        "stored":true},
+      {
+        "name":"Annotated",
+        "type":"boolean",
+        "indexed":true,
+        "stored":true},
+      {
+        "name":"Authors",
+        "type":"string",
+        "default":"Onbekend",
+        "multiValued":true,
+        "indexed":true,
+        "stored":true},
+      {
+        "name":"Authors_Search",
+        "type":"authorSearch",
+        "multiValued":true,
+        "indexed":true,
+        "stored":true},
+      {
+        "name":"AutoComplete",
+        "type":"autocomplete",
+        "indexed":true,
+        "stored":true},
+      {
+        "name":"CaseNumber",
+        "type":"string",
+        "indexed":true,
+        "stored":true},
+      {
+        "name": "DateCommencement",
+        "type": "date",
+        "indexed": true,
+        "stored": true
+      },      
+      {
+        "name":"DSD",
+        "type":"string",
+        "indexed":true,
+        "stored":true},
+      {
+        "name":"DateAdd",
+        "type":"date",
+        "indexed":true,
+        "stored":true},      
+      {
+        "name":"DocumentVisibility",
+        "type":"string",
+        "multiValued":true,
+        "indexed":true,
+        "stored":true},
+      {
+        "name": "DateEnactment",
+        "type": "date",
+        "indexed": true,
+        "stored": true
+      },
+      {
+        "name":"ExecutionId",
+        "type":"string",
+        "indexed":true,
+        "stored":true},
+      {
+        "name":"ID",
+        "type":"string",
+        "indexed":true,
+        "required":true,
+        "stored":true},
+      {
+        "name":"ISBNISSN",
+        "type":"string",
+        "indexed":false,
+        "stored":true},
+      {
+        "name":"IssueNumber",
+        "type":"string",
+        "indexed":true,
+        "stored":true},
+      {
+        "name":"IssueYear",
+        "type":"string",
+        "indexed":true,
+        "stored":true},      
+      {
+        "name":"IssuingInstitution",
+        "type":"string",
+        "default":"Onbekend",
+        "indexed":true,
+        "stored":true},      
+      {
+        "name":"Job",
+        "type":"string",
+        "indexed":true,
+        "stored":true},      
+      {
+        "name":"KeyWord",
+        "type":"string",
+        "multiValued":true,
+        "indexed":true,
+        "stored":true},
+      {
+        "name":"LawArea",
+        "type":"string",
+        "default":"Onbekend",
+        "multiValued":true,
+        "indexed":true,
+        "stored":true},
+      {
+        "name":"LawID",
+        "type":"string",
+        "indexed":true,
+        "stored":true},
+      {
+        "name":"LawName",
+        "type":"string",
+        "default":"Onbekend",
+        "multiValued":true,
+        "indexed":true,
+        "stored":true},    
+      {
+        "name":"ParlDossierNumber",
+        "type":"string",
+        "default":"Onbekend",
+        "multiValued":true,
+        "indexed":true,
+        "stored":true},
+      {
+        "name": "DatePublication",
+        "type": "date",
+        "indexed": true,
+        "stored": true
+      },      
+      {
+        "name":"PublicationNumber",
+        "type":"string",
+        "indexed":true,
+        "stored":true},
+      {
+        "name":"Publisher",
+        "type":"string",
+        "indexed":true,
+        "stored":true},
+      {
+        "name":"PurchaseInfo",
+        "type":"string",
+        "indexed":false,
+        "stored":true},
+      {
+        "name":"RunID",
+        "type":"string",
+        "indexed":true,
+        "stored":true},
+      {
+        "name":"SearchNumber",
+        "type":"string",
+        "indexed":true,
+        "stored":true},
+      {
+        "name":"SortNumber",
+        "type":"string",
+        "indexed":true,
+        "stored":true},
+      {
+        "name":"Source",
+        "type":"string",
+        "multiValued":true,
+        "indexed":true,
+        "required":true,
+        "stored":true},
+      {
+        "name":"SourceType",
+        "type":"string",
+        "multiValued":true,
+        "indexed":true,
+        "stored":true},
+      {
+        "name":"Summary_DocRef",
+        "type":"thesConcepts",
+        "indexed":true,
+        "required":false,
+        "stored":false,
+        "termVectors":true},
+      {
+        "name":"Summary_LITh",
+        "type":"thesConcepts",
+        "indexed":true,
+        "required":false,
+        "termVectors":true,
+        "stored":true},     
+      {
+        "name":"Summary_Text",
+        "type":"normText_NL",
+        "indexed":true,
+        "required":false,
+        "stored":true,
+        "termVectors":true,
+        "termOffsets":true},      
+      {
+        "name":"Text_NotAnalysed",
+        "type":"authorSearch",
+        "indexed":true,
+        "required":false,
+        "stored":false,
+        "termVectors":true,
+        "termOffsets":true},
+      {
+        "name":"Title_Text",
+        "type":"normText_NL",
+        "indexed":true,
+        "required":true,
+        "stored":true,
+        "termVectors":true,
+        "termOffsets":true},      
+      {
+        "name":"Topic",
+        "type":"string",
+        "multiValued":true,
+        "indexed":true,
+        "stored":true},
+      {
+        "name":"URL",
+        "type":"string",
+        "indexed":true,
+        "required":true,
+        "stored":true},
+      {
+        "name": "DateWithdrawal",
+        "type": "date",
+        "indexed": true,
+        "stored": true
+      },
+      {
+        "name":"_version_",
+        "type":"long",
+        "multiValued":false,
+        "indexed":true,
+        "stored":true},
+      {
+        "name":"timestamp",
+        "type":"pdate",
+        "default":"NOW",
+        "multiValued":false,
+        "indexed":true,
+        "stored":true}],
+    "dynamicFields":[{
+        "name":"*_HF",
+        "type":"string",
+        "multiValued":true,
+        "indexed":true,
+        "required":false,
+        "stored":true}],
+    "copyFields":[{
+        "source":"Authors",
+        "dest":"Authors_Search"},
+      {
+        "source":"Text_Text_2",
+        "dest":"Text_NotAnalysed"}]}}

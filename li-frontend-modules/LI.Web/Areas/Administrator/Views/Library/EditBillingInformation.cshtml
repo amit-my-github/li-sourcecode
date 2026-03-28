@@ -1,0 +1,98 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.BillingInformationViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+
+@section scripts
+{
+  <script type="text/javascript">
+    $(document).ready(function () {
+        $("#top-navigation #menu-digibieb-shop-order").parent().addClass("active");
+        $("#menu-billing-info").parent().addClass("active bg-primary-active");
+    });
+  </script>
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.AdminDigibiebShop</span></li>
+        <li class="c-primary"><span>@TextResources.BillingInformation</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+      <div class="page-navigation">
+      @Html.Partial(PartialViewPath.DigibiebShopSubmenu)
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@using (Html.BeginForm("EditBillingInformation", "Library", null, FormMethod.Post))
+{
+  <div id="actionMessage">
+      @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+      {
+          @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+      }
+  </div>
+  @Html.ValidationSummary(false, string.Empty)
+  @Html.AntiForgeryToken()
+  <section class="main-container" id="page-content">
+    <div class="div-billing-information admin-wrapper">
+      <div class="admin-container">
+        <div class="single-block-ui">
+          <div class="form-title c-primary">
+            @TextResources.BillingInformation
+          </div>
+          <div>
+            <div>
+              <div class="form-row">
+                <div class="form-col-left">
+                  <div class="form-data">
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.Address)</label>
+                      @Html.CustomTextAreaFor(m => m.Address, new { @class = "billing-info-textareabox", @placeholder = TextResources.BillingAddress })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.Postcode)</label>
+                      @Html.TextBoxFor(model => model.Postcode, new { @class = "textbox", @placeholder = TextResources.Postcode })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.City)</label>
+                      @Html.TextBoxFor(m => m.City, new { @class = "textbox", @placeholder = TextResources.City })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.EmailAddress)</label>
+                      @Html.TextBoxFor(model => model.EmailAddress, new { @class = "textbox", @placeholder = TextResources.EmailAddress })
+                      <div class="clear"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="clear"></div>
+              </div>
+            </div>
+          </div>
+          <div class="billing-information-button-block">
+            <div class="admin-button-area">
+              <input type="submit" id="btnSave" class="button bg-secondary c-secondary" value="@TextResources.Save" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}

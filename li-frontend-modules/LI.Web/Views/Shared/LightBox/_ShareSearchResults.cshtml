@@ -1,0 +1,146 @@
+﻿@using LI.Core.Search
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.ShareSearchResultViewModel
+@{
+  Layout = null;
+}
+@System.Web.Optimization.Scripts.Render(ScriptBundleConfig.ShareResultBundle)
+
+@using (Html.BeginForm("Share", "ShareDocument", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  switch (Model.ShareOrExportType)
+  {
+    case DocumentExportType.ShareFromSocialMedia:
+      @Html.LightBoxHeader(TextResources.Share, "popup-icon-share-result")
+      break;
+    case DocumentExportType.DossierExportPdf:
+      @Html.LightBoxHeader(TextResources.SearchResultsShareResultExportToPdfHeader, "ic-document-file-pdf")
+      break;
+    case DocumentExportType.DossierExportXml:
+      @Html.LightBoxHeader(TextResources.SearchResultsShareResultExportToXmlHeader, "ic-document-file-xml")
+      break;
+  }
+
+  <div id="actionMessages">
+    @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+  </div>
+  if (string.Equals(Model.ShareOrExportType, DocumentExportType.ShareFromSocialMedia))
+  {
+    if (Model.IsViewSocialMedia)
+    {
+      <div class="popup-row-border" id="social-media">
+        <div class="social-icons"><a href="javascript:void(0)" class="linkedin" onclick="shareOnLinkedin()"></a><a href="javascript:void(0)" class="fb" onclick="shareOnFacebook()"></a><a href="javascript:void(0)" class="twitter" onclick="shareOnTwitter()"></a><a href="javascript:void(0)" class="email" onclick="displayEmailInput()"></a></div>
+      </div>
+      @*Hidden Field Use for the share social media post data *@
+      @Html.HiddenFor(model => model.ShareSocialMediaRequestViewModel.DocumentId, new { @id = "shareMediaId" })
+      @Html.HiddenFor(model => model.ShareSocialMediaRequestViewModel.Title, new { @id = "shareMediaTitle" })
+      @Html.HiddenFor(model => model.ShareSocialMediaRequestViewModel.Url, new { @id = "shareMediaUrl" })
+      @Html.HiddenFor(model => model.ShareSocialMediaRequestViewModel.IsPendingNote, new { @id = "shareMediaIsPendingNote" })
+    }
+  }
+  <div class="popup-data" id="email-data" onkeypress="javascript: return fireDefaultButton(event, 'btnShareSearchResult', false);">
+    <div>
+      @Html.ValidationSummary(false, string.Empty)
+    </div>
+    <div class="popup-form border-bottom-none">
+      @Html.AntiForgeryToken()
+      <div class="popup-form-row">
+        <p class="title">@TextResources.SearchResultsShareResultEmailSendTo</p>
+        <p>
+          @Html.TextAreaFor(model => model.OtherEmailAddress, new { @class = "textareabox60", @id = "txtAutocompleteList", placeholder = TextResources.SearchResultsShareResultRecipientsPlaceholder })
+        </p>
+        <p>
+          @TextResources.SearchResultsShareResultNote
+        </p>
+      </div>
+      <div class="popup-form-row">
+        <p class="checkboxradio padrt8">
+          @Html.CheckBoxFor(model => model.IsSendCopyToYourself, new { @class = "checkbox", @id = "IsSendCopyToYourself" })
+          @* ReSharper disable Html.IdNotResolved *@
+          <label class="bold-text-black" for="IsSendCopyToYourself">@TextResources.SearchResultsShareResultSendCopyToYourself</label>
+          @* ReSharper restore Html.IdNotResolved *@
+        </p>
+        <div class="clear"></div>
+        @if (Model.RecentEmailAddresses != null)
+        {
+          <p class="title dossier-recent-email-title">@TextResources.SearchResultsShareResultResentEmail</p>
+          <div id="recent-email-list">
+            @{
+              foreach (var items in Model.RecentEmailAddresses)
+              {
+                <p class="checkboxradio padrt8">
+                  <input type="checkbox" class="checkEmail" name="chkemail" value="@items" />
+                  <label class="user-email-address">@items</label>
+                  <a class="ic-trash c-primary remove" href="javascript:void(0)" onclick="deleteRecentEmailAddress(this)" title="@TextResources.Delete"></a>
+                </p>
+              }
+            }
+          </div>
+          <div class="clear"></div>
+        }
+      </div>
+      <div class="display-bottom-border"></div>
+      <div class="popup-form-row">
+        <p class="title">@TextResources.SearchResultsShareResultEmailSubject</p>
+        @Html.TextBoxFor(model => model.EmailSubject, new { @class = "textbox", placeholder = TextResources.SearchResultsShareResultEmailSubjectPlaceholder })
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        <div class="title">@TextResources.SearchResultsShareResultEmailText</div>
+        <div>
+          @if (string.Equals(Model.ShareOrExportType, DocumentExportType.ShareFromSocialMedia))
+          {
+            @Html.TextAreaFor(model => model.EmailGreeting, new { @class = "emailtextareabox" })
+            <div class="emailtextdescription">@TextResources.SearchResultsEmailSearchResultsEmailFormatDescription</div>
+            <div class="emailtextheader">@Model.ShareSocialMediaRequestViewModel.Title</div>
+            <div class="emailtextdescription">@Model.ShareSocialMediaRequestViewModel.Subtitle</div>
+            @Html.TextAreaFor(model => model.EmailSignature, new { @class = "emailtextareabox" })
+            @Html.HiddenFor(model => model.EmailText)
+          }
+          else
+          {
+            @Html.TextAreaFor(model => model.EmailText, new { @class = "textareabox" })
+          }
+        </div>
+      </div>
+    </div>
+    <div class="popup-button">
+      @if (string.Equals(Model.ShareOrExportType, DocumentExportType.ShareFromSocialMedia))
+      {
+        <input type="button" value="@TextResources.SearchResultsShareResultButtonSendEmail" id="btnShareSearchResult" onclick="shareSearchResultsPostData()" class="button bg-secondary c-secondary" />
+      }
+      else
+      {
+        <input type="button" value="@TextResources.Send" id="btnShareSearchResult" onclick="shareSearchResultsExportToPdfData()" class="button bg-secondary c-secondary" />
+      }
+    </div>
+  </div>
+  @Html.HiddenFor(model => model.SelectedDocId)
+  @Html.HiddenFor(model => model.Hash)
+  @Html.HiddenFor(model => model.DossierType)
+  @Html.HiddenFor(model => model.ShareOrExportType)
+  @Html.HiddenFor(model => model.IsExportSubDossierCall)
+  @Html.HiddenFor(model => model.SubDossierId)
+}
+<script type="text/javascript">
+  var socialMediaShare = '@Url.Action("SocialMediaShare", "ShareDocument")';
+  var shareEmailOrMediaUrl = '@Url.Action("Share", "ShareDocument")';
+  var deleteRecentEmailAddressUrl = '@Url.Action("DeleteRecentEmailAddress", "ShareDocument")';
+  var isDisplaySocialMedia = '@Model.IsViewSocialMedia';
+  $(document).ready(function () {
+    var objtxtAutocompleteList = $('#txtAutocompleteList');
+    if (objtxtAutocompleteList.length > 0) {
+      setTimeout(function () { objtxtAutocompleteList.focus(); }, 500);
+    }
+    if (isDisplaySocialMedia == 'True') {
+      $('#email-data').hide();
+    }
+  });
+  function displayEmailInput() {
+    $('#social-media').hide();
+    $('#email-data').show();
+   }
+</script>

@@ -1,0 +1,110 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.12">
+        <tagDatabase tag="pre-frontend-release-12.12.1"/>
+    </changeSet>
+	<changeSet id="add-column-SourceId-BookLicense" author="amit.gupta" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="BookLicense" columnName="SourceId" />
+			</not>
+        </preConditions>
+		<comment>LEGI-10498</comment>
+        <addColumn tableName="BookLicense">
+            <column name="SourceId" type="int">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="BookLicense" columnName="SourceId"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-SourceId-BookPurchase" author="amit.gupta" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="BookPurchase" columnName="SourceId" />
+			</not>
+        </preConditions>
+		<comment>LEGI-10498</comment>
+        <addColumn tableName="BookPurchase">
+            <column name="SourceId" type="int">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="BookPurchase" columnName="SourceId"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-SourceId-BookReadingLock" author="amit.gupta" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="BookReadingLock" columnName="SourceId" />
+			</not>
+        </preConditions>
+		<comment>LEGI-10498</comment>
+        <addColumn tableName="BookReadingLock">
+            <column name="SourceId" type="int">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="BookReadingLock" columnName="SourceId"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="alter-BookLicense-Source-column-as-nullable" author="amit.gupta" context="frontend">
+		<comment>LEGI-10498</comment>		
+		<dropNotNullConstraint tableName="BookLicense" columnName="Source" columnDataType="nvarchar(300)"/>		
+	</changeSet>
+	<changeSet id="alter-BookPurchase-Source-column-as-nullable" author="amit.gupta" context="frontend">
+		<comment>LEGI-10498</comment>		
+		<dropNotNullConstraint tableName="BookPurchase" columnName="Source" columnDataType="nvarchar(300)"/>		
+	</changeSet>
+	<changeSet id="alter-BookReadingLock-Source-column-as-nullable" author="amit.gupta" context="frontend">
+		<comment>LEGI-10498</comment>			
+		<dropNotNullConstraint tableName="BookReadingLock" columnName="Source" columnDataType="nvarchar(300)"/>		
+	</changeSet>
+	<changeSet id="update-BookLicense-SourceId" author="amit.gupta" dbms="mssql" context="frontend">
+        <comment>LEGI-10498</comment>
+        <sql>
+            UPDATE BookLicense SET BookLicense.SourceId = PublicationTitles.Id
+            FROM BookLicense LEFT JOIN PublicationTitles ON BookLicense.Source = PublicationTitles.DisplayCode;
+        </sql>
+        <rollback/>
+    </changeSet>
+	<changeSet id="update-BookPurchase-SourceId" author="amit.gupta" dbms="mssql" context="frontend">
+        <comment>LEGI-10498</comment>
+        <sql>
+            UPDATE BookPurchase SET BookPurchase.SourceId = PublicationTitles.Id
+            FROM BookPurchase LEFT JOIN PublicationTitles ON BookPurchase.Source = PublicationTitles.DisplayCode;
+        </sql>
+        <rollback/>
+    </changeSet>
+	<changeSet id="update-BookReadingLock-SourceId" author="amit.gupta" dbms="mssql" context="frontend">
+        <comment>LEGI-10498</comment>
+        <sql>
+            UPDATE BookReadingLock SET BookReadingLock.SourceId = PublicationTitles.Id
+			FROM BookReadingLock LEFT JOIN PublicationTitles ON BookReadingLock.Source = PublicationTitles.DisplayCode;
+        </sql>
+        <rollback/>
+    </changeSet>
+    <changeSet id="add-column-SAPIdContactPerson-table-Company" author="jainik.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="Company" columnName="SAPIdContactPerson" />
+			</not>
+        </preConditions>
+		<comment>LEGI-10491</comment>
+        <addColumn tableName="Company">
+            <column name="SAPIdContactPerson" type="varchar(10)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="SAPIdContactPerson"/>
+		</rollback>
+    </changeSet>
+</databaseChangeLog>

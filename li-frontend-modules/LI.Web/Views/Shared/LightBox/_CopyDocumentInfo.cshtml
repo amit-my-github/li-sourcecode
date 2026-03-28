@@ -1,0 +1,55 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.CopyDocumentInfoViewModel
+@Html.LightBoxHeader(TextResources.CopyDocumentTitle, "popup-icon-copy")
+<div class="popup-data">
+  <div class="pad-top10">
+    <div class="popup-form-row">
+      <p class="normal-desc">@TextResources.CopyDocumentInfoDescription</p>
+    </div>
+    <div class="popup-form-row">
+      <p class="title">
+        @Html.LabelFor(model => model.Title)
+      </p>
+      <div class="copydocinfo-textarea" id="title-area">@Model.Title</div>
+      <div class="clear"></div>
+    </div>
+    <div class="popup-form-row">
+      <p class="title">
+        @Html.LabelFor(model => model.Url)
+      </p>
+      <div class="copydocinfo-textarea" id="url-code">@Model.Url</div>
+      <div class="clear"></div>
+    </div>
+    @if (!string.IsNullOrEmpty(Model.SourceUrl))
+    {
+      <div class="popup-form-row">
+        <p class="title">
+          @Html.LabelFor(model => model.SourceUrl)
+        </p>
+        <div class="copydocinfo-textarea">@Model.SourceUrl</div>
+        <div class="clear"></div>
+      </div>
+    }
+    <button onclick="copyTextToClipboard()" class="button bg-secondary c-secondary copy-btn-design">@TextResources.CopyTextAndUrlTitle</button>
+  </div>
+</div>
+<br />
+<div class="clear"></div>
+<div class="clear"></div>
+
+<script type="text/javascript">
+  var copyTextSuccessMessage = '@Html.Raw(TextResources.CopyTextSuccessMessage)';
+  var copyTextFailureMessage = '@Html.Raw(TextResources.CopyTextFailMessage)';
+  var copyTextNotSupportedMessage = '@TextResources.CopyTextNotSupportedMessage';
+  function copyTextToClipboard() {
+    var titleText = $("#title-area").text();
+    var urlText = $("#url-code").text();
+    var clipboard = new copyToClipboard();
+    clipboard.setSuccessMessage(copyTextSuccessMessage);
+    clipboard.setFailureMessage(copyTextFailureMessage);
+    clipboard.setNotSupportedMessage(copyTextNotSupportedMessage);
+    clipboard.copyText(titleText + "\n" + urlText);
+    closeAllLightBox();
+  }
+</script>

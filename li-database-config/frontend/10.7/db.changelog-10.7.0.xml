@@ -1,0 +1,53 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.7">
+        <tagDatabase tag="pre-frontend-release-10.7.0"/>
+    </changeSet>
+	<changeSet id="add-content-RegistrationContentMessage" author="deval.dholariya" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='RegistrationContentMessage'</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8206</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="RegistrationContentMessage"/>
+			<column name="Content">
+			<![CDATA[ <ol>
+                  <li>Vul onderstaande gegevens in en klik vervolgens op registereren.</li>
+                  <li>Je ontvangt een e-mail, Klik op de bevestigingslink om de registratie te voltooien.</li>
+                  <li>Meer informatie?Bekijk <a href="https://www.legalintelligence.com/files/QRC_LI_rijksoverheid.pdf">hier</a> de volledige handleiding voor Rijksoverheid.</li>
+                </ol>]]> 	
+			</column>
+        </insert>
+        <rollback>
+          <delete tableName="Contents">         	
+            <where>Name='RegistrationContentMessage'</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="add-content-WachtwoordVergeten_TopText3" author="deval.dholariya" context="frontend">
+    <preConditions onFail="MARK_RAN">
+        <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='WachtwoordVergeten_TopText3'</sqlCheck>
+    </preConditions>
+	<comment>LEGI-8207</comment>
+	<insert tableName="Contents">
+		<column name="Name" value="WachtwoordVergeten_TopText3"/>
+		<column name="Content">
+			<![CDATA[ <ol>
+              <li>Vul het e-mailadres in dat is gekoppeld aan je Legal Intelligence account</li>
+              <li>Klik op "Wachtwoord resetten"</li>
+              <li>Je ontvangt een mail om een nieuw Wachtwoord aan te maken. Dit kan even duren. vraag ondertussen alstublieft niet ponieuw een wachtwoord aan.</li>
+            </ol> ]]> 	
+		</column>
+    </insert>
+    <rollback>
+      <delete tableName="Contents">         	
+		<where>Name='WachtwoordVergeten_TopText3'</where>
+	</delete>
+    </rollback>  
+	</changeSet>
+</databaseChangeLog>

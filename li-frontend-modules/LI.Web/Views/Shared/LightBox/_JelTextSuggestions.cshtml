@@ -1,0 +1,72 @@
+﻿@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.Lexicon.JelTextSearchSuggestionViewModel
+@Html.LightBoxHeader(TextResources.JuridischEconomischLexicon, "ic-translate popup-icon-add")
+
+<script>
+  $(document).ready(function () {
+    ko.applyBindings(searchViewModel, document.getElementById('jel'));
+  });
+  jelSearchText = '';
+  @if (Model.SearchTexts != null && Model.SearchTexts.Count > 0) {
+    @: jelSearchText = '@Html.Raw(Model.SearchTexts[0].JavaScriptEscapeSingleQuote())';
+  }
+</script>
+
+@if (Model != null)
+{
+  <div class="jel-search-text-container">
+    @if (Model.SearchTexts != null && Model.SearchTexts.Count > 0)
+    {
+      <span class="jel-search-text-label">@TextResources.SearchTextInsideLexicon:</span>
+      for (var i = 0; i < Model.SearchTexts.Count; i++)
+      {
+        <a id="jel-search-text-@i" class="jel-search-text-link" href="javascript:void(0);" onclick="getJelTextSuggestions('@Html.Raw(Model.SearchTexts[i].JavaScriptEscapeSingleQuote())', @i)">@Model.SearchTexts[i]</a>
+      }
+    }
+  </div>
+  <div id="jel-error-message">
+    @{
+      if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+      {
+        @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+      }
+    }
+    @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+  </div>
+}
+<div class="jel-filter-container" id="jel">
+  <div id="jelLoader" class="jel-loader"></div>
+  <div id="jel-content" class="jel-content">
+    <!--ko if: displayAllJelTextSuggestions() != null && displayAllJelTextSuggestions().length > 0 -->
+    <ul data-bind="foreach: displayAllJelTextSuggestions">
+      <li>
+        <!--ko if:Term != null && Term != '' -->
+        <span class="jel-term-label">@TextResources.JuridischEconomischLexiconTerm</span>
+        <span class="jel-term" data-bind="text: Term"></span>
+        <!-- /ko -->
+        <ul data-bind="foreach: Dictionaries" id="jel-dictionary">
+          <li id="jel-dictionary-list">
+            <div class=" jel-dictionary-label">
+              <a class="title-link" href="javascript:void(0);" data-bind="text: DisplayDictionary, click: $root.openJelDeepLink.bind($data)"></a>
+            </div>
+            <ul data-bind="foreach: Meanings" class="jel-meanings">
+              <!--ko if: ($index() < 5 && !$parent.ShowAllMeanings) || ($parent.ShowAllMeanings) -->
+              <li>
+                <a class="jel-title-link" href="javascript:void(0);" data-bind="text: $data, click: $root.setSearchText.bind($data.Meanings), attr: { title: '@TextResources.JuridischEconomischLexiconToolTipAddSearchText' }"></a>
+                <div class="clear"></div>
+              </li>
+              <!-- /ko -->
+            </ul>
+            <a class="c-primary jel-external-product-link" href="javascript:void(0);" data-bind="click: $root.openJelDeepLink.bind($data)"> @TextResources.JuridischEconomischLexiconExternalProductLinkText</a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+    <!-- /ko -->
+    <div class="clear"></div>
+  </div>
+  <div class="clear"></div>
+</div>

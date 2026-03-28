@@ -1,0 +1,346 @@
+<databaseChangeLog 
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-14.2">
+        <tagDatabase tag="pre-frontend-release-14.2.1"/>
+    </changeSet>
+	<changeSet id="insert-event-303" author="amit.gupta" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=303</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11573</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="303"/>
+			<column name="Name" value="Prevented alumni company user to create new account using university SSO."/>
+			<column name="Description" value="Event logged when alumni company user prevented to create new account using university SSO."/>
+			<column name="Type" value="S"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=303</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="alter-storedProcedure-usp_GetAlertListing_V2-Jan-2023" author="manish.solanki" dbms="mssql" context="frontend">
+		<comment>LEGI-8389</comment>
+		<createProcedure procedureName="usp_GetAlertListing_V2">	
+				<![CDATA[
+					ALTER PROCEDURE [dbo].[usp_GetAlertListing_V2]   
+						@UserId int,
+						@FromRow INT,
+						@ToRow INT,
+						@SortBy NVARCHAR(250),
+						@TypeWhereClause VARCHAR(4000),
+						@ShareWhereClause VARCHAR(4000),
+						@EmailWhereClause VARCHAR(4000),
+						@AlertNameClause VARCHAR(500),
+						@SiteID int,
+						@TagNameClause VARCHAR(4000),
+						@OwnerNameClause VARCHAR(500),
+						@ShowPHPAlert bit,
+						@ShowNewsletter bit  
+					AS  
+						DECLARE @SQL1 NVARCHAR(MAX)
+						DECLARE @SQL2 NVARCHAR(MAX)
+						DECLARE @SQL3 NVARCHAR(MAX)
+						DECLARE @SQL4 NVARCHAR(MAX)
+						Declare @SQL5 NVARCHAR(200)
+						DECLARE @SQL6 NVARCHAR(4000)
+						DECLARE @TagWhereClause NVARCHAR(Max)
+						DECLARE @PHPWhereClause NVARCHAR(Max)
+						DECLARE @NewsletterWhereClause NVARCHAR(Max)
+						
+						IF @ShowPHPAlert = 1  
+						SET @PHPWhereClause = ' AND Alert.ID IN (SELECT AwarenessId FROM HomepageAwareness WHERE UserId=@P_UserId AND AwarenessType=''ALERT'' AND IsDeleted <> 1)'           
+						ELSE
+						BEGIN
+						SET @PHPWhereClause = ''
+						END
+						
+						IF @ShowNewsletter = 1
+						SET @NewsletterWhereClause = ' AND Alert.ID IN (SELECT a.ID FROM DossierHeader dh INNER JOIN DossierDoc dd ON dd.DossierHeaderID = dh.ID LEFT OUTER JOIN DossierHeaderAlertMapping dham ON dham.DossierHeaderID = dd.DossierHeaderID and dham.DossierID = dd.DossierID LEFT OUTER JOIN Alert a ON a.ID = dham.AlertID AND a.MarkDeleted = 0  AND a.SearchType <> ''Dossiers'' WHERE dd.DossierID IN (select id FROM Dossier WHERE UserID=@P_UserId and DossierType =''DOSSIER'' and MarkDeleted = 0) AND dd.DossierHeaderID IS NOT NULL and a.ID IS NOT NULL) '
+						ELSE
+						BEGIN
+						SET @NewsletterWhereClause = ''
+						END
+						
+						IF ISNULL( @TagNameClause,'') <> ''
+						SET @TagWhereClause = '  AND  Alert.ID IN (SELECT AlertID FROM  AlertTag INNER JOIN AlertTagMapping ON AlertTag.ID = AlertTagMapping.AlertTagID WHERE 1=1  '+ @TagNameClause +' ) '
+						ELSE
+						BEGIN
+						SET @TagNameClause='';  
+						SET @TagWhereClause='';
+						END  
+						
+						SET @SQL1 = 'SELECT TypeName,COUNT(*)  AS Total ,ItemId FROM
+						(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  
+							   WHEN 0 THEN ''NOT_SHARED'' 
+							   ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) 
+							   WHEN 0 then ''SHARED_WITH_ME'' ELSE ''SHARED_BY_ME'' END END) AS Share,'''' AS TypeName,Type AS ItemId 
+						FROM Alert WHERE Alert.SearchType<>''Library'' AND userid=@P_UserId AND Alert.SiteID=@P_SiteID AND Alert.markdeleted=0 ' + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' '+@TagWhereClause+' '+@OwnerNameClause+''+ @PHPWhereClause +''+ @NewsletterWhereClause +'
+						UNION ALL 
+						SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  
+							   WHEN 0 THEN ''NOT_SHARED'' 
+							   ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND SD.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) 
+							   WHEN 0 THEN ''SHARED_BY_ME'' ELSE ''SHARED_WITH_ME'' END  END) AS Share,'''' AS TypeName,Type AS ItemId 
+						FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE Alert.SearchType<>''Library'' AND SharedAlerts.UserID =@P_UserId  AND Alert.SiteID=@P_SiteID  AND 
+						Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') AND Alert.markdeleted=0 ' + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NewsletterWhereClause+')AS ShareTable ' + @ShareWhereClause + ' GROUP BY TypeName,ItemId'
+						
+						SET @SQL2 = 'SELECT Share,COUNT(*)  AS Total  FROM
+						(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  
+							WHEN 0 THEN ''NOT_SHARED'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND SD.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) 
+							WHEN 0 then ''SHARED_WITH_ME'' ELSE ''SHARED_BY_ME'' END END) AS Share 
+						FROM Alert WHERE Alert.SearchType<>''Library'' AND userid=@P_UserId AND Alert.SiteID=@P_SiteID AND Alert.markdeleted=0 ' + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NewsletterWhereClause +'
+						UNION ALL
+						SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  
+							WHEN 0 THEN ''NOT_SHARED'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) 
+							WHEN 0 THEN ''SHARED_BY_ME'' ELSE ''SHARED_WITH_ME'' END END) AS Share 
+						FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE Alert.SearchType<>''Library'' AND SharedAlerts.UserID =@P_UserId  AND Alert.SiteID=@P_SiteID AND 
+							Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') AND Alert.markdeleted=0 ' + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NewsletterWhereClause +') AS ShareTable ' + @ShareWhereClause + ' GROUP BY Share '
+						
+						SET @SQL3 = 'SELECT id,UserID,Name,SaveDate,SaveDateSort,EmailText,TypeName,ItemID,Share,Active,SearchType,
+							SendAlertEmail,(ROW_NUMBER() OVER(ORDER BY ' + @SortBy + ')) AS ROWNUMBER, LastSearchDate,ISNULL(ResultCount,0) as ResultCount,OwnerName 
+							FROM   (SELECT Alert.ID,Alert.UserID,Name,
+							ISNULL(CriteriaModifiedOn,DateCreated) AS SaveDate,
+							ISNULL(DateModified, DateCreated) AS SaveDateSort,
+							(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''NO'' ELSE ''YES'' END) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,
+							(CASE (SELECT count(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) 
+							   WHEN 0 THEN ''NOT_SHARED'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) 
+							   WHEN 0 THEN ''SHARED_WITH_ME'' ELSE ''SHARED_BY_ME'' END  END) AS Share,
+							Active,SearchType,ISNULL(SendAlertEmail,1) AS SendAlertEmail,
+							ISNULL(LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDate,  
+							Alert.AlertsSent AS ResultCount,
+							(SELECT FullName FROM AppUser au WHERE au.UserID=Alert.UserID and au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName 
+							FROM Alert WHERE Alert.SearchType<>''Library'' AND userid=@P_UserId AND Alert.SiteID=@P_SiteID AND Alert.markdeleted=0 ' + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' ' +@TagWhereClause+  ' '+@OwnerNameClause+' ' + @PHPWhereClause +' '+ @NewsletterWhereClause +'
+						UNION ALL
+						SELECT Alert.id,Alert.UserID,Name,
+							ISNULL(CriteriaModifiedOn,DateCreated) AS SaveDate,
+							ISNULL(DateModified, DateCreated) AS SaveDateSort,        
+							(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''NO'' ELSE ''YES'' END) AS EmailText,'''' AS TypeName,
+							Alert.Type AS ItemId,(CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id and SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) 
+							   WHEN 0 THEN ''NOT_SHARED'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) 
+							   WHEN 0 THEN ''SHARED_BY_ME'' ELSE ''SHARED_WITH_ME'' END END) AS Share,Active,SearchType,ISNULL(SendAlertEmail,1) AS SendAlertEmail,
+							ISNULL(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDate,
+							SharedAlerts.AlertsSent AS ResultCount,
+							(SELECT FullName FROM AppUser AU WHERE AU.UserID=alert.UserID AND AU.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName 
+							FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE Alert.SearchType<>''Library'' AND SharedAlerts.UserID =@P_UserId  AND Alert.SiteID=@P_SiteID
+							AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') AND Alert.markdeleted=0 '  + @TypeWhereClause + @EmailWhereClause + @AlertNameClause +  @TagWhereClause+ @OwnerNameClause+ @PHPWhereClause + @NewsletterWhereClause +') AS MyAlert1 ' + @ShareWhereClause + '' 
+						
+						IF OBJECT_ID('tempdb..#TempAlert1') IS NOT NULL 
+							   DROP TABLE #TempAlert1;
+
+						CREATE TABLE #TempAlert1 (ID INT ,UserID INT ,Name NVARCHAR(200) NULL,SaveDate datetime NULL,SaveDateSort datetime NULL,EmailText VARCHAR(3) ,TypeName VARCHAR(1),  ItemID INT NULL,Share VARCHAR(20) ,Active BIT NULL,SearchType VARCHAR(50) NULL,SendAlertEmail BIT ,rownumber INT not NULL,LastSearchDate datetime NULL,ResultCount INT,OwnerName nvarchar(512))  
+						
+						SET @SQL5='SELECT *  FROM   #TempAlert1'
+						IF @FromRow > 0    
+						SET @SQL5 = @SQL5 + ' WHERE ROWNUMBER BETWEEN @PG1 AND @PG2 ORDER BY ' + @SortBy
+						SET @SQL4 = 'SELECT EmailText,COUNT(*)  AS Total ,SendAlertEmail FROM
+						(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''NOT_SHARED'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''SHARED_WITH_ME'' ELSE ''SHARED_BY_ME'' END  END) AS Share,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''NO'' Else ''YES'' END) AS EmailText,  ISNULL(Alert.SendAlertEmail,1) AS SendAlertEmail FROM Alert WHERE Alert.SearchType<>''Library'' AND userid=@P_UserId AND Alert.SiteID=@P_SiteID AND Alert.markdeleted=0 ' + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause+ @PHPWhereClause + @NewsletterWhereClause+'
+						UNION ALL 
+						SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''NOT_SHARED'' Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''SHARED_BY_ME'' ELSE ''SHARED_WITH_ME'' END END) AS Share,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''NO'' Else ''YES'' END) AS EmailText, ISNULL(SendAlertEmail,1) AS SendAlertEmail FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE Alert.SearchType<>''Library'' AND SharedAlerts.UserID=@P_UserId AND Alert.SiteID=@P_SiteID AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') AND Alert.markdeleted=0' + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NewsletterWhereClause+') AS EmailTable ' + @ShareWhereClause + 'GROUP BY EmailText,SendAlertEmail'
+						
+						IF ISNULL( @TagNameClause,'') <> '' SET @TagWhereClause =  @TagNameClause  ELSE BEGIN SET @TagNameClause=''; SET @TagWhereClause=''; END  
+
+						SET @SQL6 = 'SELECT ID,Name,Total,''Tag'' AS Type FROM (SELECT AlertTag.ID AS ID ,TagName AS Name,COUNT(TagName) AS Total FROM AlertTagMapping INNER JOIN  AlertTag ON AlertTagMapping.AlertTagID = AlertTag.ID WHERE  AlertTagMapping.AlertID IN (SELECT ID FROM #TempAlert1  )' + @TagWhereClause + ' GROUP BY TagName,AlertTag.ID) AS TAB1  ORDER BY Name ' 
+						
+						EXEC sp_executesql @SQL1, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+						EXEC sp_executesql @SQL2, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+						INSERT INTO #TempAlert1 EXEC sp_executesql @SQL3, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID  
+						EXEC sp_executesql @SQL5, N'@PG1 int, @PG2 int',@PG1=@FromRow, @PG2=@ToRow  
+						EXEC sp_executesql @SQL4, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID    
+						EXEC sp_executesql @SQL6 
+						SELECT ID,Name,Total,'Owner' as Type FROM (SELECT UserID AS ID,OwnerName as Name ,COUNT(OwnerName) AS Total FROM #TempAlert1 GROUP BY OwnerName,UserID) AS Tmp
+				]]>
+		</createProcedure>
+	    <rollback>
+			<createProcedure procedureName="usp_GetAlertListing_V2">
+				<![CDATA[
+					ALTER PROCEDURE [dbo].[usp_GetAlertListing_V2]   
+					@UserId int,
+						@FromRow INT,
+						@ToRow INT,
+						@SortBy NVARCHAR(250),
+						@TypeWhereClause VARCHAR(4000),
+						@ShareWhereClause VARCHAR(4000),
+						@EmailWhereClause VARCHAR(4000),
+						@AlertNameClause VARCHAR(500),
+						@SiteID int,
+						@TagNameClause VARCHAR(4000),
+						@OwnerNameClause VARCHAR(500),
+						@ShowPHPAlert bit,
+						@ShowNewsletter bit  
+					AS  
+						DECLARE @SQL1 NVARCHAR(MAX)
+						DECLARE @SQL2 NVARCHAR(MAX)
+						DECLARE @SQL3 NVARCHAR(MAX)
+						DECLARE @SQL4 NVARCHAR(MAX)
+						Declare @SQL5 NVARCHAR(200)
+						DECLARE @SQL6 NVARCHAR(4000)
+						DECLARE @TagWhereClause NVARCHAR(Max)
+						DECLARE @PHPWhereClause NVARCHAR(Max)
+						DECLARE @NewsletterWhereClause NVARCHAR(Max)
+						
+						IF @ShowPHPAlert = 1  
+						SET @PHPWhereClause = ' AND Alert.ID IN (SELECT AwarenessId FROM HomepageAwareness WHERE UserId=@P_UserId AND AwarenessType=''ALERT'' AND IsDeleted <> 1)'           
+						ELSE
+						BEGIN
+						SET @PHPWhereClause = ''
+						END
+						
+						IF @ShowNewsletter = 1
+						SET @NewsletterWhereClause = ' AND Alert.ID IN (SELECT a.ID FROM DossierHeader dh INNER JOIN DossierDoc dd ON dd.DossierHeaderID = dh.ID LEFT OUTER JOIN DossierHeaderAlertMapping dham ON dham.DossierHeaderID = dd.DossierHeaderID and dham.DossierID = dd.DossierID LEFT OUTER JOIN Alert a ON a.ID = dham.AlertID AND a.MarkDeleted = 0  AND a.SearchType <> ''Dossiers'' WHERE dd.DossierID IN (select id FROM Dossier WHERE UserID=@P_UserId and DossierType =''DOSSIER'' and MarkDeleted = 0) AND dd.DossierHeaderID IS NOT NULL and a.ID IS NOT NULL) '
+						ELSE
+						BEGIN
+						SET @NewsletterWhereClause = ''
+						END
+						
+						IF ISNULL( @TagNameClause,'') <> ''
+						SET @TagWhereClause = '  AND  Alert.ID IN (SELECT AlertID FROM  AlertTag INNER JOIN AlertTagMapping ON AlertTag.ID = AlertTagMapping.AlertTagID WHERE 1=1  '+ @TagNameClause +' ) '
+						ELSE
+						BEGIN
+						SET @TagNameClause='';  
+						SET @TagWhereClause='';
+						END  
+						
+						SET @SQL1 = 'SELECT TypeName,COUNT(*)  AS Total ,ItemId FROM
+						(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  
+							   WHEN 0 THEN ''NOT_SHARED'' 
+							   ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) 
+							   WHEN 0 then ''SHARED_WITH_ME'' ELSE ''SHARED_BY_ME'' END END) AS Share,'''' AS TypeName,Type AS ItemId 
+						FROM Alert WHERE Alert.SearchType<>''Library'' AND userid=@P_UserId AND Alert.SiteID=@P_SiteID AND Alert.markdeleted=0 ' + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' '+@TagWhereClause+' '+@OwnerNameClause+''+ @PHPWhereClause +''+ @NewsletterWhereClause +'
+						UNION ALL 
+						SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  
+							   WHEN 0 THEN ''NOT_SHARED'' 
+							   ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND SD.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) 
+							   WHEN 0 THEN ''SHARED_BY_ME'' ELSE ''SHARED_WITH_ME'' END  END) AS Share,'''' AS TypeName,Type AS ItemId 
+						FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE Alert.SearchType<>''Library'' AND SharedAlerts.UserID =@P_UserId  AND Alert.SiteID=@P_SiteID  AND 
+						Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') AND Alert.markdeleted=0 ' + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NewsletterWhereClause+')AS ShareTable ' + @ShareWhereClause + ' GROUP BY TypeName,ItemId'
+						
+						SET @SQL2 = 'SELECT Share,COUNT(*)  AS Total  FROM
+						(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  
+							WHEN 0 THEN ''NOT_SHARED'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND SD.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) 
+							WHEN 0 then ''SHARED_WITH_ME'' ELSE ''SHARED_BY_ME'' END END) AS Share 
+						FROM Alert WHERE Alert.SearchType<>''Library'' AND userid=@P_UserId AND Alert.SiteID=@P_SiteID AND Alert.markdeleted=0 ' + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NewsletterWhereClause +'
+						UNION ALL
+						SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  
+							WHEN 0 THEN ''NOT_SHARED'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) 
+							WHEN 0 THEN ''SHARED_BY_ME'' ELSE ''SHARED_WITH_ME'' END END) AS Share 
+						FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE Alert.SearchType<>''Library'' AND SharedAlerts.UserID =@P_UserId  AND Alert.SiteID=@P_SiteID AND 
+							Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') AND Alert.markdeleted=0 ' + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NewsletterWhereClause +') AS ShareTable ' + @ShareWhereClause + ' GROUP BY Share '
+						
+						SET @SQL3 = 'SELECT id,UserID,Name,SaveDate,SaveDateSort,EmailText,TypeName,ItemID,Share,Active,SearchType,
+							SendAlertEmail,(ROW_NUMBER() OVER(ORDER BY ' + @SortBy + ')) AS ROWNUMBER, LastSearchDate,ISNULL(ResultCount,0) as ResultCount,OwnerName 
+							FROM   (SELECT Alert.ID,Alert.UserID,Name,
+							ISNULL(CriteriaModifiedOn,DateCreated) AS SaveDate,
+							ISNULL(DateModified, DateCreated) AS SaveDateSort,
+							(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''NO'' ELSE ''YES'' END) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,
+							(CASE (SELECT count(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) 
+							   WHEN 0 THEN ''NOT_SHARED'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) 
+							   WHEN 0 THEN ''SHARED_WITH_ME'' ELSE ''SHARED_BY_ME'' END  END) AS Share,
+							Active,SearchType,ISNULL(SendAlertEmail,1) AS SendAlertEmail,
+							ISNULL(LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDate,  
+							Alert.AlertsSent AS ResultCount,
+							(SELECT FullName FROM AppUser au WHERE au.UserID=Alert.UserID and au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName 
+							FROM Alert WHERE Alert.SearchType<>''Library'' AND userid=@P_UserId AND Alert.SiteID=@P_SiteID AND Alert.markdeleted=0 ' + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' ' +@TagWhereClause+  ' '+@OwnerNameClause+' ' + @PHPWhereClause +' '+ @NewsletterWhereClause +'
+						UNION ALL
+						SELECT Alert.id,Alert.UserID,Name,
+							ISNULL(CriteriaModifiedOn,DateCreated) AS SaveDate,
+							ISNULL(DateModified, DateCreated) AS SaveDateSort,        
+							(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''NO'' ELSE ''YES'' END) AS EmailText,'''' AS TypeName,
+							Alert.Type AS ItemId,(CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id and SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) 
+							   WHEN 0 THEN ''NOT_SHARED'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) 
+							   WHEN 0 THEN ''SHARED_BY_ME'' ELSE ''SHARED_WITH_ME'' END END) AS Share,Active,SearchType,ISNULL(SendAlertEmail,1) AS SendAlertEmail,
+							ISNULL(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDate,
+							SharedAlerts.LastAlertDocumentCount AS ResultCount,
+							(SELECT FullName FROM AppUser AU WHERE AU.UserID=alert.UserID AND AU.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName 
+							FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE Alert.SearchType<>''Library'' AND SharedAlerts.UserID =@P_UserId  AND Alert.SiteID=@P_SiteID
+							AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') AND Alert.markdeleted=0 '  + @TypeWhereClause + @EmailWhereClause + @AlertNameClause +  @TagWhereClause+ @OwnerNameClause+ @PHPWhereClause + @NewsletterWhereClause +') AS MyAlert1 ' + @ShareWhereClause + '' 
+						
+						IF OBJECT_ID('tempdb..#TempAlert1') IS NOT NULL 
+							   DROP TABLE #TempAlert1;
+
+						CREATE TABLE #TempAlert1 (ID INT ,UserID INT ,Name NVARCHAR(200) NULL,SaveDate datetime NULL,SaveDateSort datetime NULL,EmailText VARCHAR(3) ,TypeName VARCHAR(1),  ItemID INT NULL,Share VARCHAR(20) ,Active BIT NULL,SearchType VARCHAR(50) NULL,SendAlertEmail BIT ,rownumber INT not NULL,LastSearchDate datetime NULL,ResultCount INT,OwnerName nvarchar(512))  
+						
+						SET @SQL5='SELECT *  FROM   #TempAlert1'
+						IF @FromRow > 0    
+						SET @SQL5 = @SQL5 + ' WHERE ROWNUMBER BETWEEN @PG1 AND @PG2 ORDER BY ' + @SortBy
+						SET @SQL4 = 'SELECT EmailText,COUNT(*)  AS Total ,SendAlertEmail FROM
+						(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''NOT_SHARED'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''SHARED_WITH_ME'' ELSE ''SHARED_BY_ME'' END  END) AS Share,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''NO'' Else ''YES'' END) AS EmailText,  ISNULL(Alert.SendAlertEmail,1) AS SendAlertEmail FROM Alert WHERE Alert.SearchType<>''Library'' AND userid=@P_UserId AND Alert.SiteID=@P_SiteID AND Alert.markdeleted=0 ' + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause+ @PHPWhereClause + @NewsletterWhereClause+'
+						UNION ALL 
+						SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''NOT_SHARED'' Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''SHARED_BY_ME'' ELSE ''SHARED_WITH_ME'' END END) AS Share,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''NO'' Else ''YES'' END) AS EmailText, ISNULL(SendAlertEmail,1) AS SendAlertEmail FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE Alert.SearchType<>''Library'' AND SharedAlerts.UserID=@P_UserId AND Alert.SiteID=@P_SiteID AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') AND Alert.markdeleted=0' + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NewsletterWhereClause+') AS EmailTable ' + @ShareWhereClause + 'GROUP BY EmailText,SendAlertEmail'
+						
+						IF ISNULL( @TagNameClause,'') <> '' SET @TagWhereClause =  @TagNameClause  ELSE BEGIN SET @TagNameClause=''; SET @TagWhereClause=''; END  
+
+						SET @SQL6 = 'SELECT ID,Name,Total,''Tag'' AS Type FROM (SELECT AlertTag.ID AS ID ,TagName AS Name,COUNT(TagName) AS Total FROM AlertTagMapping INNER JOIN  AlertTag ON AlertTagMapping.AlertTagID = AlertTag.ID WHERE  AlertTagMapping.AlertID IN (SELECT ID FROM #TempAlert1  )' + @TagWhereClause + ' GROUP BY TagName,AlertTag.ID) AS TAB1  ORDER BY Name ' 
+						
+						EXEC sp_executesql @SQL1, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+						EXEC sp_executesql @SQL2, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+						INSERT INTO #TempAlert1 EXEC sp_executesql @SQL3, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID  
+						EXEC sp_executesql @SQL5, N'@PG1 int, @PG2 int',@PG1=@FromRow, @PG2=@ToRow  
+						EXEC sp_executesql @SQL4, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID    
+						EXEC sp_executesql @SQL6 
+						SELECT ID,Name,Total,'Owner' as Type FROM (SELECT UserID AS ID,OwnerName as Name ,COUNT(OwnerName) AS Total FROM #TempAlert1 GROUP BY OwnerName,UserID) AS Tmp
+				]]>
+			</createProcedure>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-event-300" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=300</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11762</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="300"/>
+			<column name="Name" value="Search result page combine filters click operation"/>
+			<column name="Description" value="Event logged when combine filters is clicked from search result page."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=300</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-301" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=301</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11762</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="301"/>
+			<column name="Name" value="Dossier result page combine filters click operation"/>
+			<column name="Description" value="Event logged when combine filters is clicked from dossier result page."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=301</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-302" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=302</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11762</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="302"/>
+			<column name="Name" value="Sources page combine filters click operation"/>
+			<column name="Description" value="Event logged when combine filters is clicked from sources page."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=302</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+</databaseChangeLog>
+

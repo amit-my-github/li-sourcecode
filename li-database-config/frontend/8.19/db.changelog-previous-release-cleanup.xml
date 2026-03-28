@@ -1,0 +1,48 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet id="drop-column-allowpasswordgeneration-pt1" author="amit.gupta" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CustomerSSODetail" columnName="AllowPasswordGeneration"/>
+        </preConditions>
+        <comment>LI-5403</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'CustomerSSODetail','AllowPasswordGeneration';
+            Exec usp_RemoveIndex 'CustomerSSODetail','AllowPasswordGeneration';
+            Exec usp_RemoveColumnConstraint 'CustomerSSODetail','AllowPasswordGeneration';
+            Exec usp_RemoveForeignKeyConstraint 'CustomerSSODetail','AllowPasswordGeneration';
+        </sql>
+        <rollback/>
+    </changeSet>
+    <changeSet id="drop-column-allowpasswordgeneration-pt2" author="amit.gupta" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CustomerSSODetail" columnName="AllowPasswordGeneration"/>
+        </preConditions>
+        <comment>LI-5403</comment>
+        <dropColumn tableName="CustomerSSODetail" columnName="AllowPasswordGeneration"/>
+        <rollback/>
+    </changeSet>
+    <changeSet id="drop-column-useuserlevelpasswordgeneration-pt1" author="amit.gupta" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CustomerSSODetail" columnName="UseUserLevelPasswordGeneration"/>
+        </preConditions>
+        <comment>LI-5403</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'CustomerSSODetail','UseUserLevelPasswordGeneration';
+            Exec usp_RemoveIndex 'CustomerSSODetail','UseUserLevelPasswordGeneration';
+            Exec usp_RemoveColumnConstraint 'CustomerSSODetail','UseUserLevelPasswordGeneration';
+            Exec usp_RemoveForeignKeyConstraint 'CustomerSSODetail','UseUserLevelPasswordGeneration';
+        </sql>
+        <rollback/>
+    </changeSet>
+    <changeSet id="drop-column-useuserlevelpasswordgeneration-pt2" author="amit.gupta" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CustomerSSODetail" columnName="UseUserLevelPasswordGeneration"/>
+        </preConditions>
+        <comment>LI-5403</comment>
+        <dropColumn tableName="CustomerSSODetail" columnName="UseUserLevelPasswordGeneration"/>
+        <rollback/>
+    </changeSet>
+</databaseChangeLog>

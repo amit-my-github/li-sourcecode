@@ -1,0 +1,160 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-14.4">
+        <tagDatabase tag="pre-frontend-release-14.4-cleanup"/>
+    </changeSet>	
+	<changeSet id="drop-column-CustomerSSODetail-InOfficeSPAutheAdapterID-remove-dependency" author="kiranjeet.damana" dbms="mssql" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CustomerSSODetail" columnName="InOfficeSPAutheAdapterID"/>
+        </preConditions>
+		<comment>LEGI-11712</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'CustomerSSODetail','InOfficeSPAutheAdapterID';
+            Exec usp_RemoveIndex 'CustomerSSODetail','InOfficeSPAutheAdapterID';
+            Exec usp_RemoveColumnConstraint 'CustomerSSODetail','InOfficeSPAutheAdapterID';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-CustomerSSODetail-InOfficeSPAutheAdapterID" author="kiranjeet.damana" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CustomerSSODetail" columnName="InOfficeSPAutheAdapterID"/>
+        </preConditions>
+        <comment>LEGI-11712</comment>
+        <dropColumn tableName="CustomerSSODetail" columnName="InOfficeSPAutheAdapterID"/>
+		<rollback/>
+    </changeSet>
+	<changeSet id="drop-column-CustomerSSODetail-OutOfficeSPAutheAdapterID-remove-dependency" author="kiranjeet.damana" dbms="mssql" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CustomerSSODetail" columnName="OutOfficeSPAutheAdapterID"/>
+        </preConditions>
+		<comment>LEGI-11712</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'CustomerSSODetail','OutOfficeSPAutheAdapterID';
+            Exec usp_RemoveIndex 'CustomerSSODetail','OutOfficeSPAutheAdapterID';
+            Exec usp_RemoveColumnConstraint 'CustomerSSODetail','OutOfficeSPAutheAdapterID';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-CustomerSSODetail-OutOfficeSPAutheAdapterID" author="kiranjeet.damana" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CustomerSSODetail" columnName="OutOfficeSPAutheAdapterID"/>
+        </preConditions>
+        <comment>LEGI-11712</comment>
+        <dropColumn tableName="CustomerSSODetail" columnName="OutOfficeSPAutheAdapterID"/>
+		<rollback/>
+    </changeSet>
+	<changeSet id="drop-column-CustomerSSODetail-AdditionalSSOParam-remove-dependency" author="kiranjeet.damana" dbms="mssql" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CustomerSSODetail" columnName="AdditionalSSOParam"/>
+        </preConditions>
+		<comment>LEGI-11712</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'CustomerSSODetail','AdditionalSSOParam';
+            Exec usp_RemoveIndex 'CustomerSSODetail','AdditionalSSOParam';
+            Exec usp_RemoveColumnConstraint 'CustomerSSODetail','AdditionalSSOParam';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-CustomerSSODetail-AdditionalSSOParam" author="kiranjeet.damana" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CustomerSSODetail" columnName="AdditionalSSOParam"/>
+        </preConditions>
+        <comment>LEGI-11712</comment>
+        <dropColumn tableName="CustomerSSODetail" columnName="AdditionalSSOParam"/>
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-LI_LIBRARY_VIEWER_CONTENT_HIGHLIGHTS-FeatureRoleAccess" author="deval.dholariya" context="frontend" dbms="mssql">
+		<comment>LEGI-11755</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code = 'LI_LIBRARY_VIEWER_CONTENT_HIGHLIGHTS')</where>
+		</delete>	
+		<rollback/>
+	</changeSet>
+	<changeSet id="delete-LI_LIBRARY_VIEWER_CONTENT_HIGHLIGHTS-FeatureUserAccess" author="deval.dholariya" context="frontend" dbms="mssql">
+		<comment>LEGI-11755</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code = 'LI_LIBRARY_VIEWER_CONTENT_HIGHLIGHTS')</where>
+		</delete>	
+		<rollback/>
+	</changeSet>
+	<changeSet id="delete-LI_LIBRARY_VIEWER_CONTENT_HIGHLIGHTS-Feature" author="deval.dholariya" context="frontend" dbms="mssql">
+		<comment>LEGI-11755</comment>
+		<delete tableName="Feature">
+			<where>Code = 'LI_LIBRARY_VIEWER_CONTENT_HIGHLIGHTS'</where>
+		</delete>	
+		<rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="LI_LIBRARY_VIEWER_CONTENT_HIGHLIGHTS"/>
+				<column name="Name" value="Li library viewer content highlights"/>
+				<column name="Remarks" value="Feature used for adding Notes and HighLights in LI Library viewer"/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_true}"/>
+			</insert>
+        </rollback>
+	</changeSet>
+	<changeSet id="delete-NEW_PDF_LIBRARY-FeatureRoleAccess" author="kiranjeet.damana" context="frontend" dbms="mssql">
+		<comment>LEGI-11753</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code = 'NEW_PDF_LIBRARY')</where>
+		</delete>	
+		<rollback/>
+	</changeSet>
+	<changeSet id="delete-NEW_PDF_LIBRARY-FeatureUserAccess" author="kiranjeet.damana" context="frontend" dbms="mssql">
+		<comment>LEGI-11753</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code = 'NEW_PDF_LIBRARY')</where>
+		</delete>	
+		<rollback/>
+	</changeSet>
+	<changeSet id="delete-NEW_PDF_LIBRARY-Feature" author="kiranjeet.damana" context="frontend" dbms="mssql">
+		<comment>LEGI-11753</comment>
+		<delete tableName="Feature">
+			<where>Code = 'NEW_PDF_LIBRARY'</where>
+		</delete>	
+		<rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="NEW_PDF_LIBRARY"/>
+				<column name="Name" value="New PDF library"/>
+				<column name="Remarks" value="Uses new PDF library (iText over NReco) for features like, dossier export, export in content viewer, email help center content, etc."/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_true}"/>
+			</insert>
+        </rollback>
+	</changeSet>
+	<changeSet id="delete-LAW_CONVERSION_TABLE-FeatureRoleAccess" author="heta.sheth" context="frontend" dbms="mssql">
+		<comment>LEGI-11754</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code = 'LAW_CONVERSION_TABLE')</where>
+		</delete>	
+		<rollback/>
+	</changeSet>
+	<changeSet id="delete-LAW_CONVERSION_TABLE-FeatureUserAccess" author="heta.sheth" context="frontend" dbms="mssql">
+		<comment>LEGI-11754</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code = 'LAW_CONVERSION_TABLE')</where>
+		</delete>	
+		<rollback/>
+	</changeSet>
+	<changeSet id="delete-LAW_CONVERSION_TABLE-Feature" author="heta.sheth" context="frontend" dbms="mssql">
+		<comment>LEGI-11754</comment>
+		<delete tableName="Feature">
+			<where>Code = 'LAW_CONVERSION_TABLE'</where>
+		</delete>	
+		<rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="LAW_CONVERSION_TABLE"/>
+				<column name="Name" value="Law conversion table"/>
+				<column name="Remarks" value="Feature used for Law conversion table"/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_true}"/>
+			</insert>
+        </rollback>
+	</changeSet>
+</databaseChangeLog>

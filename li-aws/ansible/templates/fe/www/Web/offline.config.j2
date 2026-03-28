@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>   
+	<system.web>
+		<compilation debug="false" targetFramework="4.8"> 
+		</compilation>
+	</system.web>  
+	<system.webServer>    
+		<rewrite>
+			<rules>
+				<rule name="OfflineWeb" stopProcessing="true">
+					<match url=".*" />
+					<conditions logicalGrouping="MatchAny">
+							<add input="{REQUEST_URI}" pattern="(.*\.htm|.*\.css|.*\.gif|.*\.png|.*\.jpg)" negate="true" />
+					</conditions>
+					<action type="Redirect" url="https://{{ fe_web_domain }}/OfflineContent/_App_Offline.htm" appendQueryString="false" redirectType="Temporary" />
+				</rule>
+			</rules>
+		</rewrite>            
+	</system.webServer>  
+</configuration>

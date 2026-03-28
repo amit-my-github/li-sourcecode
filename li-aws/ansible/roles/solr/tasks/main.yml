@@ -1,0 +1,56 @@
+---
+#
+# LI_SOLR ROLE FOR INSTALLING AND CONFIGURING SOLR
+- name: "SOLR ROLE MAIN.YML | CHECK IF SOLR {{ solr_version }} IS ALREADY INSTALLED"
+  stat:
+    path: "/usr/local/solr-{{ solr_version }}"
+  register: solr_installed
+  #
+  # DOWNLOAD AND INSTALL SOLR
+- name: "SOLR ROLE MAIN.YML | DOWNLOAD AND INSTALL SOLR {{ solr_version }}"
+  block:
+    - name: "SOLR ROLE MAIN.YML | DOWNLOAD SOLR TO INSTANCE"
+      get_url:
+        url: "{{ solr_download_url }}"
+        dest: /tmp/solr.tgz
+        checksum: "sha512:https://archive.apache.org/dist/lucene/solr/{{ solr_version }}/solr-{{ solr_version }}.tgz.sha512"
+
+    - name: "SOLR ROLE MAIN.YML | EXTRACT SOLR"
+      unarchive:
+        src: /tmp/solr.tgz
+        dest: "{{ solr_unpack_dir }}/"
+        owner: solr
+        group: solr
+        remote_src: yes
+      become: true
+
+    - name: "SOLR ROLE MAIN.YML | ADD SOLR SYMLINK"
+      file:
+        src: "{{ solr_unpack_dir }}/solr-{{ solr_version }}"
+        dest: "{{ solr_install_dir }}"
+        owner: solr
+        group: solr
+        state: link
+      become: true
+
+  when: not solr_installed.stat.exists
+
+- name: "SOLR ROLE MAIN.YML | ENABLE SOLR SERVICE"
+  ansible.builtin.service:
+    name: solr
+    enabled: true
+  become: true
+  tags:
+    - enable_solr
+
+- name: "SOLR ROLE MAIN.YML | CLEAN-UP"
+  file:
+    path: "{{ item }}"
+    state: absent
+  with_items:
+    - "/tmp/solr.tgz"
+    - "/usr/local/solr/server/solr/configsets/sample_techproducts_configs"
+    - "{{ solr_unpack_dir }}/solr-{{ solr_previous_version }}"
+  become: true
+  tags:
+    - solr_clean_up

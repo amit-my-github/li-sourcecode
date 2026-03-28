@@ -1,0 +1,345 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Common.Constants.Report
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.Areas.Administrator.ViewModel.Reports.CatalogUsageReportViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+@Styles.Render(CssBundleConfig.Select2Bundle)
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.HighChartStockBundle)
+  @Scripts.Render(ScriptBundleConfig.MomentBundle)
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.AutoCompleteBundle)
+  @Scripts.Render(ScriptBundleConfig.CatalogUsageReportViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.Select2Bundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+<script type="text/javascript">
+    var allPlaceholderText = '@TextResources.All';
+    window.incorrectDateErrorMessage = "@Html.Raw(TextResources.IncorrectDateErrorMessage)";
+    window.reportType.CurrentPeriod = "@SearchReportGroup.CurrentPeriod";
+    window.reportType.PreviousYear = "@SearchReportGroup.PreviousYear";
+    window.reportTitle.CurrentPeriod = "@Html.Raw(TextResources.CurrentPeriod)";
+    window.reportTitle.PreviousYear = "@Html.Raw(TextResources.PreviousPeriod)";
+    window.emptyDateMessage = "@TextResources.ReportBlankDateMessage";
+    window.noDataFoundForReport = "@Html.Raw(TextResources.AdminReportNotFoundMessage)";
+    window.invalidReportPeriodSelectMessage = "@Html.Raw(TextResources.InvalidReportPeriodSelectMessage)";
+    window.invalidDateMessage = '@TextResources.ReportDateNotValidMessage';
+    window.invalidStartAndEndDatePeriod = '@Html.Raw(TextResources.ReportDateDifferenceMessage)';
+    window.maxDaysForReporting = '@ConfigurationParameter.MaxDaysForReportExport';
+    window.maximumDateMessage = '@Html.Raw(TextResources.SearchReportMaximumDateMessage)';
+    window.totalCatalogUsageChartTitle = '@TextResources.TotalUsageReportTitle';
+    window.catalogCheckInCheckOutChartTitle = "@Html.Raw(TextResources.CatalogCheckInCheckOutReportTitle)";
+    window.customerSegment = '@TextResources.CustomerSegment';
+    window.sendEmailMessage = "@Html.Raw(TextResources.ReportExportRequestSuccess)";
+    $(document).ready(function () {
+      $('body').addClass('reports-gray-bg');
+      $("#top-navigation .reports").parent().addClass("active");
+      window.getPublishersUrl = "@Url.Action("GetPublishers", "CatalogUsageReport")";
+      window.getReportDataUrl = "@Url.Action("GetReportData", "CatalogUsageReport")";
+      window.sendCatalogUsageReportUrl = "@Url.Action("SendCatalogUsageReportData", "CatalogUsageReport")";
+      datePickerBinding();
+      $("#select-multiple-company-ids, #select-multiple-customer-segment-ids, #select-multiple-customer-sub-segment-ids, #select-multiple-publishers,#checkin-checkout-select-multiple-company-ids,#checkin-checkout-select-multiple-customer-segment-ids, #checkin-checkout-select-multiple-customer-sub-segment-ids,#checkin-checkout-select-multiple-publishers").select2({ placeholder: allPlaceholderText });
+      catalogUsageReportViewModel.availablePublishers(JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.Publishers).JavaScriptEscapeSingleQuote())'));
+    });
+</script>
+}
+@using (Html.BeginForm())
+{
+  @Html.CustomAntiForgeryToken()
+  <div id="actionMessages">
+    @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+  </div>
+  <section id="admin-reports" class="content reports-gray-bg">
+    <section class="page-info-center" data-section="content-section">
+      <div class="reports-page-content">
+        <h1 class="reports-page-title">@TextResources.LICatalogReportTitle</h1>
+        <span>@TextResources.CatalogReportDescription</span>
+      </div>
+    </section>
+    <section class="page-info-center reports-content-section" data-section="content-section">
+      <div id="report-main-filters" class="content-row">
+        <p>
+          <a href="@Url.Action("Index", "LIAdminReport")" class="page-back-link">
+            <span class="ic-arrow-left arrow-left"></span>
+            <span class="report-margin-left">@TextResources.ReportBackToOverview</span>
+          </a>
+        </p>
+        <div class="reports-content reports-title">
+          <h2>@TextResources.CatalogUsageReportTitle</h2>
+        </div>
+        <div class="reports-content">
+          <div class="reports-common-row">
+            <div class="common-form-row">
+              <div class="half-width">
+                <span class="form-caption">@Html.LabelFor(model => model.SubSiteId)</span>
+                <div class="form-select">
+                  <label>
+                    @Html.DropDownListFor(model => model.SubSiteId, new SelectList(Model.SubSites, "Id", "Name", Model.SubSiteId))
+                  </label>
+                </div>
+              </div>
+              <div class="half-width">
+                <span class="form-caption">@Html.LabelFor(model => model.ApplicationId)</span>
+                <div class="form-select">
+                  <label>
+                    @Html.DropDownListFor(model => model.ApplicationId, new SelectList(Model.Applications, "Id", "ApplicationName", Model.ApplicationId))
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="reports-form-data-row">
+              <label class="reports-form-caption-select2">@TextResources.Customer</label>
+              <div class="form-select full-length">
+                <label>
+                  @Html.DropDownList("select-multiple-company-ids", new SelectList(Model.Companies, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select multiple-select-company" })
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div class="reports-form-data-row">
+              <label class="reports-form-caption-select2">@TextResources.CustomerSegment</label>
+              <div class="form-select full-length">
+                <label>
+                  @Html.DropDownList("select-multiple-customer-segment-ids", new SelectList(Model.CustomerSegmentUnits, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select multiple-select-customer-segment" })
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div class="reports-form-data-row">
+              <label class="reports-form-caption-select2">@TextResources.CustomerSubsegment</label>
+              <div class="form-select full-length">
+                <label>
+                  @Html.DropDownList("select-multiple-customer-sub-segment-ids", new SelectList(Model.CustomerSegments, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select multiple-select-customer-sub-segment" })
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div class="common-form-row">
+              <div class="half-width">
+                <span>@Html.LabelFor(model => model.StartDate)</span>
+                @Html.TextBox("startingDate", Model.StartDate, new { @class = "textbox  reports-date" })
+              </div>
+              <div class="half-width">
+                <span>@Html.LabelFor(model => model.EndDate)</span>
+                @Html.TextBox("endingDate", Model.EndDate, new { @class = "textbox  reports-date" })
+              </div>
+            </div>
+          </div>
+          <div class="reports-common-row">
+            <div class="common-form-row">
+              <div class="half-width">
+                <span class="form-caption">@Html.LabelFor(model => model.ReportPeriod)</span>
+                <div class="form-select">
+                  <label>
+                    @Html.DropDownList("report-period", new SelectList(Model.ReportPeriods, "Value", "Text", Model.ReportPeriod))
+                    @Html.HiddenFor(model => model.ReportPeriod)
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="reports-form-data-row">
+              <span class="reports-form-caption-select2"><label>@TextResources.Publishers</label></span>
+              <div class="form-select full-length">
+                <label id="publisher-data">
+                  <select multiple="multiple" class="report-multiple-select" name="select-multiple-publishers" id="select-multiple-publishers" data-bind="options: availablePublishers"></select>
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div class="common-form-row">
+              <div class="report-type">
+                <p class="checkboxradio">
+                  <input type="radio" name="report-option" id="current-period" checked="checked" value="@SearchReportGroup.CurrentPeriod" />
+                  <label for="current-period">@TextResources.SearchTextFilterCurrentPeriodOption</label>
+                </p>
+                <p class="clear"></p>
+                <p class="checkboxradio">
+                  <input type="radio" name="report-option" id="compare-with-previous-year" value="@SearchReportGroup.PreviousYear" />
+                  <label for="compare-with-previous-year">@TextResources.SearchTextFilterPreviousYearOption</label>
+                </p>
+                <p class="clear"></p>
+              </div>
+            </div>
+            <div class="common-form-row">
+              <div class="report-action-button-panel">
+                <div class="generate-report">
+                  <input type="button" class="button bg-secondary c-secondary" onclick="showReport('@CatalogUsageReportType.DocumentUsageReport')" value="@TextResources.Show" aria-invalid="false">
+                </div>
+                <div class="float-right">
+                  <input type="button" id="print-total-usage-filter" class="button bg-secondary c-secondary reports-button-disabled" onclick="printTotalUsageCatalogReport()" value="@TextResources.Print">&nbsp;&nbsp;
+                  <input type="button" id="email-total-usage-filter" class="button bg-secondary c-secondary " onclick="sendTotalUsageReport('@CatalogUsageReportType.DocumentUsageReport')" value="@TextResources.EmailExport">
+                </div>
+                <div class="clear"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ko if:actionMessage != "" && actionMessage().length > 0 -->
+        <div>
+          <div id="error-catalog-usage" class="message-bar" data-bind="visible: isDisplayCatalogUsageMessage" style="display: none">
+            <div class="message-bar">
+              <img id="error-catalog-usage-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="warning-image" />
+              <span id="error-catalog-usage-action-message" class="message-font" data-bind="text:actionMessage"></span>
+            </div>
+          </div>
+        </div>
+        <!-- /ko -->
+        <div class="clear"></div>
+      </div>
+    </section>
+
+    <!-- ko if:showReport()-->
+    <div id="catalog-usage-chart-parent">
+      <div id="catalog-usage-chart-child" class="reports-chart">
+        <div id="catalog-usage-chart-containers"></div>
+      </div>
+      <div class="clear"></div>
+    </div>
+    <!-- /ko -->
+    <section id="checkin-checkout" class="page-info-center reports-content-section" data-section="content-section">
+      <div id="report-main-filters" class="content-row">
+        <div class="reports-content reports-title">
+          <h2>@TextResources.CatalogCheckInCheckOutReportTitle</h2>
+        </div>
+        <div class="reports-content">
+          <div class="reports-common-row">
+            <div class="common-form-row">
+              <div class="half-width">
+                <span class="form-caption">@Html.LabelFor(model => model.SubSiteId)</span>
+                <div class="form-select">
+                  <label>
+                    @Html.DropDownListFor(model => model.SubSiteId, new SelectList(Model.SubSites, "Id", "Name", Model.SubSiteId))
+                  </label>
+                </div>
+              </div>
+              <div class="half-width">
+                <span class="form-caption">@Html.LabelFor(model => model.ApplicationId)</span>
+                <div class="form-select">
+                  <label>
+                    @Html.DropDownListFor(model => model.ApplicationId, new SelectList(Model.Applications, "Id", "ApplicationName", Model.ApplicationId))
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="reports-form-data-row">
+              <label class="reports-form-caption-select2">@TextResources.Customer</label>
+              <div class="form-select full-length">
+                <label>
+                  @Html.DropDownList("checkin-checkout-select-multiple-company-ids", new SelectList(Model.Companies, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select multiple-select-company" })
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div class="reports-form-data-row">
+              <label class="reports-form-caption-select2">@TextResources.CustomerSegment</label>
+              <div class="form-select full-length">
+                <label>
+                  @Html.DropDownList("checkin-checkout-select-multiple-customer-segment-ids", new SelectList(Model.CustomerSegmentUnits, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select multiple-select-customer-segment" })
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div class="reports-form-data-row">
+              <label class="reports-form-caption-select2">@TextResources.CustomerSubsegment</label>
+              <div class="form-select full-length">
+                <label>
+                  @Html.DropDownList("checkin-checkout-select-multiple-customer-sub-segment-ids", new SelectList(Model.CustomerSegments, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select multiple-select-customer-sub-segment" })
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div class="common-form-row">
+              <div class="half-width">
+                <span>@Html.LabelFor(model => model.StartDate)</span>
+                @Html.TextBox("checkin-checkout-startingDate", Model.StartDate, new { @class = "textbox  reports-date" })
+              </div>
+              <div class="half-width">
+                <span>@Html.LabelFor(model => model.EndDate)</span>
+                @Html.TextBox("checkin-checkout-endingDate", Model.EndDate, new { @class = "textbox  reports-date" })
+              </div>
+            </div>
+          </div>
+          <div class="reports-common-row">
+            <div class="common-form-row">
+              <div class="half-width">
+                <span class="form-caption">@Html.LabelFor(model => model.ReportPeriod)</span>
+                <div class="form-select">
+                  <label>
+                    @Html.DropDownList("checkin-checkout-report-period", new SelectList(Model.ReportPeriods, "Value", "Text", Model.ReportPeriod))
+                    @Html.HiddenFor(model => model.ReportPeriod)
+                  </label>
+                </div>
+              </div>
+              <div class="half-width">
+                <span class="form-caption">@Html.LabelFor(model => model.CatalogTransactionType)</span>
+                <div class="form-select">
+                  <label>
+                    @Html.DropDownList("checkin-checkout-type", new SelectList(Model.CatalogTransactionTypes, "Value", "Text", Model.CatalogTransactionType))
+                    @Html.HiddenFor(model => model.CatalogTransactionTypes)
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="common-form-row">
+              <div class="report-type">
+                <p class="checkboxradio">
+                  <input type="radio" name="checkin-checkout-report-option" id="checkin-checkout-current-period" checked="checked" value="@SearchReportGroup.CurrentPeriod" />
+                  <label for="checkin-checkout-current-period">@TextResources.SearchTextFilterCurrentPeriodOption</label>
+                </p>
+                <p class="clear"></p>
+                <p class="checkboxradio">
+                  <input type="radio" name="checkin-checkout-report-option" id="checkin-checkout-compare-with-previous-year" value="@SearchReportGroup.PreviousYear" />
+                  <label for="checkin-checkout-compare-with-previous-year">@TextResources.SearchTextFilterPreviousYearOption</label>
+                </p>
+                <p class="clear"></p>
+              </div>
+            </div>
+            <div class="common-form-row">
+              <div class="report-action-button-panel">
+                <div class="generate-report">
+                  <input type="button" class="button bg-secondary c-secondary" onclick="loadCheckInCheckOutReport('@CatalogUsageReportType.CheckInCheckOutReport')" value="@TextResources.Show" aria-invalid="false">
+                </div>
+                <div class="float-right">
+                  <input type="button" id="print-checkin-checkout-filter" class="button bg-secondary c-secondary reports-button-disabled" onclick="printCheckInCheckOutReport()" value="@TextResources.Print">&nbsp;&nbsp;
+                  <input type="button" id="email-checkin-checkout-filter" class="button bg-secondary c-secondary" onclick="sendCheckInCheckOutUsageReport('@CatalogUsageReportType.CheckInCheckOutReport')" value="@TextResources.EmailExport">
+                </div>
+                <div class="clear"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ko if:actionMessageForCheckInCheckOut != "" && actionMessageForCheckInCheckOut().length > 0 -->
+        <div>
+          <div id="error-catalog-checkin-checkout" class="message-bar" data-bind="visible: isDisplayCheckInCheckOutMessage" style="display: none">
+            <div class="message-bar">
+              <img id="error-catalog-checkin-checkout-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="warning-image" />
+              <span id="error-catalog-checkin-checkout-action-message" class="message-font" data-bind="text:actionMessageForCheckInCheckOut"></span>
+            </div>
+          </div>
+        </div>
+        <!-- /ko -->
+        <div class="clear"></div>
+      </div>
+    </section>
+    <!-- ko if:isShowCheckInCheckOutReport()-->
+    <div id="catalog-checkin-checkout-chart-parent">
+      <div id="catalog-checkin-checkout-chart-child" class="reports-chart">
+        <div id="catalog-checkin-checkout-chart-containers"></div>
+      </div>
+      <div class="clear"></div>
+    </div>
+    <!-- /ko -->
+    <div class="clear"></div>
+    <span class="data-loading"></span>
+  </section>
+}

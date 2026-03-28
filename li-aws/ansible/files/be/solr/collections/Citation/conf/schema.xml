@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Schema.xml	- Legal Intelligence schema for Solr index storing citation data
+-->
+<schema name="Citation" version="1.6">
+    <types>
+        <fieldType name="string" class="solr.StrField" sortMissingLast="true" omitNorms="true"/>
+        <fieldType name="int" class="solr.IntPointField" positionIncrementGap="0"/>
+        <fieldType name="long" class="solr.LongPointField" positionIncrementGap="0"/>
+        <fieldType name="date" class="solr.DatePointField" positionIncrementGap="0"/>
+        <fieldType name="text" class="solr.TextField"/>
+
+        <fieldType name="citationExtraction" class="solr.TextField" positionIncrementGap="100">
+            <analyzer type="index">
+                <tokenizer class="com.legalintelligence.lucene.sentencesplitter.OpenNLPSentenceTokenizerFactory" sentenceModelFile="com/legalintelligence/lucene/sentencesplitter/NL_Sentences.bin"/>
+                <filter class="com.legalintelligence.thesaurus.special.NormalizingSentenceToWordFilterFactory" oi_dnf_lang="nl" oi_dnf_format="dd-MM-yyyy" oi_dnf_lowerDateThresHold="1800-01-01" oi_dnf_ignoreShortDateFormats="true" oi_formatAsUTC="false" patternFile="${solr.languageDir}/LegalNumberPatterns-index.txt"/>
+                <filter class="com.legalintelligence.thesaurus.special.DateFilterFactory"/>
+                <filter class="com.legalintelligence.lucene.analysis.PunctuationFilterFactory" generateSubTokens="true"/>
+                <filter class="com.legalintelligence.thesaurus.special.PostcodeFilterFactory"/>
+                <filter class="solr.SynonymGraphFilterFactory" synonyms="${solr.languageDir}/nl/index_synonyms.txt" ignoreCase="true" expand="false"/>
+                <filter class="com.legalintelligence.thesaurus.special.SpecialConceptFilterFactory" searchtime="true"/>
+                <filter class="solr.SynonymGraphFilterFactory" synonyms="${solr.languageDir}/nl/numbers_nl.txt" ignoreCase="true" expand="false"/>
+                <filter class="com.legalintelligence.thesaurus.docref.NumberTaggerFilterFactory" numberPropsFile="${solr.languageDir}/nl/number_labels_index.txt"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+                <filter class="solr.ASCIIFoldingFilterFactory"/>
+                <filter class="solr.StopFilterFactory" ignoreCase="true" words="${solr.languageDir}/nl/stopwords_nl.txt"/>
+                <filter class="solr.SynonymGraphFilterFactory" synonyms="${solr.languageDir}/nl/spellmistakes_nl.txt" ignoreCase="true" expand="false"/>
+                <filter class="solr.KeywordMarkerFilterFactory" protected="${solr.languageDir}/nl/protectedwords_nl.txt"/>
+                <filter class="solr.StemmerOverrideFilterFactory" dictionary="${solr.languageDir}/nl/stemmeroverride_nl.txt" ignoreCase="true"/>
+                <filter class="io.openindex.obscene.analysis.miscellaneous.SuffixOverrideFilterFactory" dictionary="${solr.languageDir}/nl/suffix_nl.txt" ignoreCase="false"/>
+                <filter class="solr.SnowballPorterFilterFactory" language="Kp"/>
+                <filter class="com.legalintelligence.thesaurus.filter.ThesaurusFilterFactory" ignoreTokenTypes="NUMBER_ART" noSlopTokenTypes="NUMBER,LABEL_ART,NUMBER_ART,LABEL_SUB,NUMBER_SUB" slop="3" searchtime="true" configName="nlsearch" storageProperties="${etiketta.properties}"/>
+                <filter class="solr.TypeTokenFilterFactory" types="${solr.languageDir}/stoptypes.txt"/>
+                <filter class="com.legalintelligence.thesaurus.docref.DocRefLookupFilterFactory" searchtime="true"/>
+                <filter class="com.legalintelligence.thesaurus.special.NormalizeCitationFilterFactory"/>
+                <filter class="solr.TypeTokenFilterFactory" types="${solr.languageDir}/citationStoptypes.txt"/>
+                <filter class="solr.RemoveDuplicatesTokenFilterFactory"/>
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="com.legalintelligence.lucene.sentencesplitter.OpenNLPSentenceTokenizerFactory" sentenceModelFile="com/legalintelligence/lucene/sentencesplitter/NL_Sentences.bin"/>
+                <filter class="com.legalintelligence.thesaurus.special.NormalizingSentenceToWordFilterFactory" oi_dnf_lang="nl" oi_dnf_format="dd-MM-yyyy" oi_dnf_lowerDateThresHold="1800-01-01" oi_dnf_ignoreShortDateFormats="true" oi_formatAsUTC="false" patternFile="${solr.languageDir}/LegalNumberPatterns-index.txt"/>
+                <filter class="com.legalintelligence.thesaurus.special.DateFilterFactory"/>
+                <filter class="com.legalintelligence.lucene.analysis.PunctuationFilterFactory" generateSubTokens="true"/>
+                <filter class="com.legalintelligence.thesaurus.special.PostcodeFilterFactory"/>
+                <filter class="solr.SynonymGraphFilterFactory" synonyms="${solr.languageDir}/nl/index_synonyms.txt" ignoreCase="true" expand="false"/>
+                <filter class="com.legalintelligence.thesaurus.special.SpecialConceptFilterFactory" searchtime="true"/>
+                <filter class="solr.SynonymGraphFilterFactory" synonyms="${solr.languageDir}/nl/numbers_nl.txt" ignoreCase="true" expand="false"/>
+                <filter class="com.legalintelligence.thesaurus.docref.NumberTaggerFilterFactory" numberPropsFile="${solr.languageDir}/nl/number_labels_index.txt"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+                <filter class="solr.ASCIIFoldingFilterFactory"/>
+                <filter class="solr.StopFilterFactory" ignoreCase="true" words="${solr.languageDir}/nl/stopwords_nl.txt"/>
+                <filter class="solr.SynonymGraphFilterFactory" synonyms="${solr.languageDir}/nl/spellmistakes_nl.txt" ignoreCase="true" expand="false"/>
+                <filter class="solr.KeywordMarkerFilterFactory" protected="${solr.languageDir}/nl/protectedwords_nl.txt"/>
+                <filter class="solr.StemmerOverrideFilterFactory" dictionary="${solr.languageDir}/nl/stemmeroverride_nl.txt" ignoreCase="true"/>
+                <filter class="io.openindex.obscene.analysis.miscellaneous.SuffixOverrideFilterFactory" dictionary="${solr.languageDir}/nl/suffix_nl.txt" ignoreCase="false"/>
+                <filter class="solr.SnowballPorterFilterFactory" language="Kp"/>
+                <filter class="com.legalintelligence.thesaurus.filter.ThesaurusFilterFactory" ignoreTokenTypes="NUMBER_ART" noSlopTokenTypes="NUMBER,LABEL_ART,NUMBER_ART,LABEL_SUB,NUMBER_SUB" slop="3" searchtime="true" configName="nlsearch" storageProperties="${etiketta.properties}"/>
+                <filter class="solr.TypeTokenFilterFactory" types="${solr.languageDir}/stoptypes.txt"/>
+                <filter class="com.legalintelligence.thesaurus.docref.DocRefLookupFilterFactory" searchtime="true"/>
+                <filter class="com.legalintelligence.thesaurus.special.NormalizeCitationFilterFactory"/>
+                <filter class="solr.TypeTokenFilterFactory" types="${solr.languageDir}/citationStoptypes.txt"/>
+                <filter class="solr.RemoveDuplicatesTokenFilterFactory"/>
+            </analyzer>
+        </fieldType>
+    </types>
+
+    <fields>
+        <field name="_version_" indexed="true" stored="true" type="long"/>
+
+        <field name="ID" type="string" indexed="true" docValues="true" omitNorms="true" required="true"/>
+        <!-- The Citations field uses solr.TextField, in this case docValues="true" won't be supported, we have to use stored="true" -->
+        <field name="Citations" type="citationExtraction" indexed="true" stored="false" termVectors="true" termPositions="true" termOffsets="true"/>
+        <!-- A Citation is useful if at least a document can be found in our Legal index (via SearchNumber field) -->
+        <field name="UsefulCitations" type="string" indexed="true" docValues="true" multiValued="true"/>
+        <field name="UsefulCitationText" type="string" indexed="true" docValues="true" multiValued="true"/>
+        <field name="OtherCitationText" type="string" indexed="true" docValues="true" multiValued="true"/>
+        <field name="Text" type="text" indexed="false" stored="true"/>
+        <field name="timestamp" type="date" indexed="true" docValues="true" default="NOW"/>
+    </fields>
+
+    <copyField source="Citations" dest="Text"/>
+
+    <uniqueKey>ID</uniqueKey>
+
+</schema>

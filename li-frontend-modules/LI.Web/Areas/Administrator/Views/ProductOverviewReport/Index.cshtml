@@ -1,0 +1,286 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Extension
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.Areas.Administrator.ViewModel.Reports.ProductOverviewReportViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+  var isCompanyAdmin = SessionManager.UserRoles.Contains(LI.Core.Common.Constants.UserRole.CompanyAdministrator) && !Model.IsFromSalesReportPage;
+  var isLiAdmin = SessionManager.UserRoles.Contains(LI.Core.Common.Constants.UserRole.LegalIntelligenceAdministrator, StringComparer.OrdinalIgnoreCase) && !Model.IsFromSalesReportPage;
+}
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.AutoCompleteBundle)
+  @Scripts.Render(ScriptBundleConfig.ProductOverviewReportViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+  @Scripts.Render(ScriptBundleConfig.ReportExportScheduleViewModelBundle)
+  <script type="text/javascript">
+       var reportBackToOverviewUrl = "@Model.IsFromSalesReportPage" == "True"
+      ? "@Url.Action("Index", "SalesReport")"
+      : "@isCompanyAdmin" == "True" ? "@Url.Action("Index", "CompanyAdminReport")" : "@Url.Action("Index", "LIAdminReport")";
+       window.productOverviewReportDataUrl = "@Url.Action("GetProductOverviewDetails", "ProductOverviewReport")";
+       window.sendReportDataUrl = "@Url.Action("Export", "ProductOverviewReport")";
+       window.sendEmailMessage = "@Html.Raw(TextResources.ReportExportRequestSuccess)";
+       previousButtonText = "@TextResources.Previous";
+       nextButtonText = "@TextResources.Next";
+       window.noDataFoundForReport = "@Html.Raw(TextResources.AdminReportNotFoundMessage)";
+       window.isFromSalesReportPage = "@Model.IsFromSalesReportPage" == "True";
+       window.sourceAccessRightsChangeReportUrl = "@Url.Action("GetSourceAccessRightChangeReport", "ProductOverviewReport")";
+       window.exportSourceAccessRightChangeReportUrl = "@Url.Action("ExportSourceAccessRightChangeReport", "ProductOverviewReport")";
+       window.loadSaveExportScheduleUrl = "@Url.Action("LoadSaveExportSchedule", "ReportExportSchedule")";
+       window.getReportSchedulesUrl = "@Url.Action("GetExportSchedules", "ProductOverviewReport")";
+       window.saveReportExportScheduleUrl = "@Url.Action("SaveReportExportSchedule", "ProductOverviewReport")";
+       var companies = @Html.Raw(JsonConvert.SerializeObject(Model.Companies).JavaScriptEscapeSingleQuote());
+       var reportPeriodsUrl = '@Url.Action("GetReportPeriodsByCompanyId", "ProductOverviewReport")';
+       var isCompanyAdmin = "@isCompanyAdmin" == "True";
+       $(document).ready(function () {
+         $('body').addClass('reports-gray-bg');
+         $("#top-navigation .reports").parent().addClass("active");
+       });
+  </script>
+}
+
+@Html.CustomAntiForgeryToken()
+<div id="actionMessages">
+  @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+</div>
+<section id="admin-reports" class="content reports-gray-bg">
+  <section class="page-info-center" data-section="content-section">
+    <div class="reports-page-content">
+      <h1 class="reports-page-title">@TextResources.ProductOverviewReportTitle</h1>
+      <span>@TextResources.ProductOverviewReportDescription</span>
+    </div>
+  </section>
+  <section class="page-info-center reports-content-section" data-section="content-section">
+    @Html.HiddenFor(model => model.SalesReportPageHashCode)
+    <div id="product-overview-report-filters" class="content-row">
+      <p>
+        <a href="javascript:window.location=reportBackToOverviewUrl" class="page-back-link">
+          <span class="ic-arrow-left arrow-left"></span>
+          <span class="report-margin-left">@TextResources.ReportBackToOverview</span>
+        </a>
+      </p>
+      <div class="reports-content reports-title">
+        <h2>@TextResources.ProductOverviewReportTitle</h2>
+      </div>
+      <div class="reports-content">
+        <div class="reports-common-row">
+          <div class="common-form-row">
+            <div class="half-width">
+              <span class="form-caption">@Html.LabelFor(model => model.SubSiteId)</span>
+              <div class="form-select">
+                <label>
+                  @Html.DropDownListFor(model => model.SubSiteId, new SelectList(Model.SubSites, "Id", "Name", Model.SubSiteId))
+                </label>
+              </div>
+            </div>
+            <div class="half-width">
+              <span class="form-caption">@Html.LabelFor(model => model.AccessType)</span>
+              <div class="form-select">
+                <label>
+                  @Html.DropDownListFor(model => model.AccessType, new SelectList(Model.AccessType, "Value", "Text"))
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="reports-common-row">
+          <div class="common-form-row">
+            <div class="half-width">
+              <span class="form-caption">@Html.LabelFor(model => model.LawAreaOptions)</span>
+              <div class="form-select">
+                <label>
+                  @Html.DropDownListFor(model => model.LawAreaOptions, new SelectList(Model.LawAreaOptions, "Value", "Text"))
+                </label>
+              </div>
+            </div>
+            <div class="half-width">
+              <span class="form-caption">@Html.LabelFor(model => model.SourceTypes)</span>
+              <div class="form-select">
+                <label>
+                  @Html.DropDownListFor(model => model.SourceTypes, new SelectList(Model.SourceTypes, "Type", "Text", Model.SourceTypes))
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+        @if ((isLiAdmin || Model.IsFromSalesReportPage) && !isCompanyAdmin)
+        {
+          <div class="reports-common-row">
+            <div class="reports-form-data-row">
+              <span class="reports-form-caption-select2">@Html.LabelFor(model => model.Companies)</span>
+              <div class="form-select">
+                <label>
+                  @Html.DropDownListFor(model => model.Companies, new SelectList(Model.Companies, "Value", "Text"))
+                </label>
+              </div>
+            </div>
+          </div>
+        }
+        <div class="reports-common-row">
+          <div class="common-form-row">
+            <div class="report-action-button-panel">
+              <div class="generate-report">
+                <input type="button" class="button bg-secondary c-secondary" onclick="showReport()" value="@TextResources.Show" aria-invalid="false">
+              </div>
+              <div class="float-right">
+                <input type="button" id="export-total-search-filter" class="button bg-secondary c-secondary" onclick="openSaveReportSchedule('@LI.Core.Common.Constants.Report.ReportType.ProductOverview', '@LI.Core.Security.DataValidator.GetHash(LI.Core.Common.Constants.Report.ReportType.ProductOverview)');" value="@TextResources.ConfigureReportExportText"> &nbsp; &nbsp;
+                <!--ko if: $root.showExportButton() == true -->
+                <input type="button" id="email-product-overview-filter" class="button bg-secondary c-secondary" onclick="sendReport()" value="@TextResources.EmailExport">
+                <!-- /ko -->
+                <!--ko if: $root.showExportButton() == false -->
+                <input type="button" id="email-product-overview-filter" class="button bg-secondary c-secondary reports-button-disabled" value="@TextResources.EmailExport">
+                <!-- /ko -->
+              </div>
+              <div class="clear"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- ko if:actionMessage != "" && actionMessage().length > 0 -->
+      <div style="display: none;" data-bind="visible:true">
+        <div id="error-product-overview-usage" class="message-bar">
+          <div class="message-bar">
+            <img id="error-product-overview-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="warning-image" />
+            <span id="error-product-overview-action-message" class="message-font" data-bind="text:actionMessage"></span>
+          </div>
+        </div>
+      </div>
+      <!-- /ko -->
+      <div class="clear"></div>
+    </div>
+  </section>
+  <div id="product-overview-data" class="data-info-center content-row reports-content-section report-data-content" style="display: none;">
+    <div id="product-overview-filter" class="reports-common-row">
+      <div id="product-overview-filter-container" class="admin-list-table">
+        <!--ko if: $root.productDetails() != null && $root.productDetails().length > 0 -->
+        <table class="table-normal">
+          <thead>
+            <tr>
+              <th class="publication-title-text">@TextResources.PublicationTitleText</th>
+              <th class="product-overview-header">@TextResources.Publisher</th>
+              <th class="product-overview-header">@TextResources.AccessType</th>
+              <th class="source-type">@TextResources.SourceType</th>
+              <th>@TextResources.LawArea</th>
+            </tr>
+          </thead>
+          <tbody data-bind="foreach: $root.productDetails">
+            <tr>
+              <td data-label="PublicationName"><a target="_blank" data-bind="attr: { href: Permalink }"><span data-bind="text: PublicationName"></span></a></td>
+              <td data-label="PublisherName"><span data-bind="text: PublisherName"></span></td>
+              <td data-label="AccessType"><span data-bind="text: AccessType"></span></td>
+              <td data-label="SourceType"><span data-bind="text: SourceType"></span></td>
+              <td data-label="LawArea"><span data-bind="text: LawArea"></span></td>
+            </tr>
+          </tbody>
+        </table>
+        <!-- /ko -->
+        <div id="product-overview-report-paging-area" class="noprint"></div>
+      </div>
+      <div class="clear"></div>
+    </div>
+    <div class="clear"></div>
+  </div>
+  <div class="clear"></div>
+  @if (isCompanyAdmin || isLiAdmin)
+  {
+    <section class="page-info-center reports-content-section" data-section="content-section">
+      <div id="source-access-rights-report-filters" class="content-row">
+        <div class="reports-content reports-title">
+          <h2>@TextResources.SourceAccessChange</h2>
+        </div>
+        <div class="reports-content">
+          <div class="reports-common-row">
+            <div class="common-form-row">
+              @if (isLiAdmin && !isCompanyAdmin)
+              {
+                <div class="half-width">
+                  <span class="form-caption">@Html.LabelFor(model => model.Companies)</span>
+                  <div class="form-select">
+                    <label>
+                      @Html.DropDownListFor(model => model.Companies, new SelectList(Model.Companies, "Value", "Text"), TextResources.SelectCompany, new { data_bind = "value: selectedCompany" })
+                    </label>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+              }
+              else
+              {
+                <div class="half-width">
+                  <span class="form-caption">@TextResources.Customer</span>
+                  <span class="company-name source-access-report">@Model.CompanyName</span>
+                </div>
+              }
+              <div class="half-width">
+                <span class="form-caption">@TextResources.SourceAccessChangeReportPeriod</span>
+                <div class="form-select">
+                  <label>
+                    <select id="report-period-dropdown" data-bind="options: reportPeriods, optionsText: 'Value', optionsValue: 'Key', value: selectedReportPeriod"></select>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="reports-common-row">
+            <div class="common-form-row">
+              <div class="report-action-button-panel">
+                <div class="generate-report">
+                  <input type="button" id="show-report" class="button bg-secondary c-secondary" onclick="showSourceAccessRightChangeReport()" value="@TextResources.Show" aria-invalid="false">
+                </div>
+                <div class="float-right">
+                  <input type="button" id="email-source-access-rights-report" class="button bg-secondary c-secondary" onclick="exportSourceAccessRight()" value="@TextResources.EmailExport">
+                </div>
+                <div class="clear"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ko if:sourceAccessChangeReportActionMessage != "" && sourceAccessChangeReportActionMessage().length > 0 -->
+        <div style="display: none;" data-bind="visible:true">
+          <div id="error-report-bar" class="message-bar">
+            <div class="message-bar">
+              <img id="error-product-overview-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="warning-image" />
+              <span id="error-product-overview-action-message" class="message-font" data-bind="text:sourceAccessChangeReportActionMessage"></span>
+            </div>
+          </div>
+        </div>
+        <!-- /ko -->
+        <div class="clear"></div>
+      </div>
+    </section>
+    <div id="general-info-filter-chart" class="source-access-right-change-report content-row reports-content-section report-data-content" style="display: none;">
+      <div id="general-info-filter" class="reports-common-row">
+        <div id="general-info-filter-container" class="admin-list-table">
+          <!--ko if: $root.showSourceAccessRightChangeReportList() != null && $root.showSourceAccessRightChangeReportList().length > 0 -->
+          <table class="table-normal">
+            <thead>
+              <tr>
+                <th>@TextResources.SourceAccessChangeReportPublisher</th>
+                <th>@TextResources.SourceAccessChangeReportTitle</th>
+                <th>@TextResources.SourceAccessChangeReportChangeType</th>
+              </tr>
+            </thead>
+            <tbody data-bind="foreach: $root.showSourceAccessRightChangeReportList">
+              <tr>
+                <td data-label="Publisher"><span class="wrap-text" data-bind="text: Publisher"></span></td>
+                <td data-label="Title"><span data-bind="text: Title"></span></td>
+                <td data-label="ChangeType"><span data-bind="text: ChangeType"></span></td>
+              </tr>
+            </tbody>
+          </table>
+          <!-- /ko -->
+          <div id="general-info-paging-area" class="noprint"></div>
+        </div>
+        <div class="clear"></div>
+      </div>
+      <div class="clear"></div>
+    </div>
+    <div class="clear"></div>
+  }
+</section>

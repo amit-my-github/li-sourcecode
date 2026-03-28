@@ -1,0 +1,3015 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.5.xsd">
+
+    <changeSet author="Full DB - Shared/BE tables" id="legacy-db-creation-1" context="backend, frontend">
+        <createTable tableName="AppUser">
+            <column autoIncrement="true" name="UserID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_AppUser"/>
+            </column>
+            <column name="FullName" type="varchar(512)"/>
+            <column name="Department" type="varchar(100)"/>
+            <column name="Telephone" type="varchar(512)"/>
+            <column name="Email" type="varchar(100)"/>
+            <column name="Password" type="varchar(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="V" name="Status" remarks="STATUS = 'N' - NEW, 'B' - BLOCKED, 'V' - VALID,U-UnBlocked"
+                type="char(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="InvLogonCount" type="${int}"/>
+            <column defaultValueComputed="${current_date}" name="CreateDate" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="N" name="MarkDeleted" type="char(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="D" name="ActiveStatus" type="varchar(5)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CurrentLogIn" type="${datetime}"/>
+            <column name="LastLogIn" type="${datetime}"/>
+            <column name="StartDate" type="${datetime}"/>
+            <column name="EndDate" type="${datetime}"/>
+            <column name="BlockedOnDate" type="${datetime}"/>
+            <column defaultValueComputed="${bool_false}" name="IsIgnoreSSO" type="${bool}"/>
+            <column defaultValue="R" name="SSOStatus" type="varchar(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SAMLSubject" type="varchar(100)"/>
+            <column defaultValueComputed="${bool_false}" name="IncludeInMailings" type="${bool}"/>
+            <column name="FunctionArea" type="varchar(200)"/>
+            <column name="DeactivationDate" type="${datetime}"/>
+            <column name="AlternativeUserID" type="varchar(200)"/>
+            <column name="IsEmailVerified" type="${bool}"/>
+            <column name="iPadUDID" type="varchar(100)"/>
+            <column defaultValue="N" name="iPadActivationStatus" type="varchar(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="iPadActivationKey" type="varchar(20)"/>
+            <column name="iPadLastActivityOn" type="${datetime}"/>
+            <column defaultValueComputed="${bool_false}" name="IsFree" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UserGUID" type="varchar(100)"/>
+            <column name="ActivationDate" type="${datetime}"/>
+            <column name="DeletedOn" type="${datetime}"/>
+            <column name="APNSDeviceToken" type="varchar(150)"/>
+            <column name="APNSTokenRegisteredOn" type="${datetime}"/>
+            <column name="Title" type="varchar(20)"/>
+            <column name="Address" type="varchar(500)"/>
+            <column name="Postcode" type="varchar(15)"/>
+            <column name="City" type="varchar(100)"/>
+            <column name="StudentNumber" type="varchar(100)"/>
+            <column name="DateOfBirth" type="${datetime}"/>
+            <column name="UniversityBookshopEmail" type="varchar(100)"/>
+            <column name="LastActivityOn" type="${datetime}"/>
+            <column name="SelfServiceUserLastActivatedOn" type="${datetime}"/>
+            <column name="IsSsoPasswordGenerated" type="${bool}"/>
+            <column name="LastLogOnBySso" type="${datetime}"/>
+            <column name="IsSlideShowDisplayed" type="${bool}"/>
+            <column defaultValueNumeric="0" name="LogOnCount" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ApiSecretKey" type="varchar(100)"/>
+            <column name="IsAllowUserLevelPasswordGeneration" type="${bool}"/>
+            <column name="UniqueID" type="varchar(100)"/>
+        </createTable>
+
+        <createTable tableName="AppUserRole">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_AppUserRole"/>
+            </column>
+            <column name="UserID" type="${smallid}"/>
+            <column name="Authority" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>       
+
+        <createTable tableName="Category">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_Category"/>
+            </column>
+            <column name="FacetID" type="${id}"/>
+            <column name="CategoryGroupID" type="${id}"/>
+            <column name="VALUE" type="varchar(500)"/>
+            <column name="SortingPrio" type="${int}"/>
+            <column defaultValueComputed="${bool_false}" name="IncludeOnCSPage" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Notes" type="nvarchar(200)"/>
+            <column defaultValueComputed="${bool_false}" name="ExcludeFromCSPage" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_non_sql_subscribed" type="${int}"/>
+            <column defaultValueComputed="${current_date}" name="DateCreated" type="${datetime}"/>
+            <column defaultValueComputed="${current_date}" name="LastModified" type="${datetime}"/>
+            <column name="AccentInsensitiveValue" type="varchar(500)"/>
+        </createTable>
+
+        <createTable tableName="CategoryMapping">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_CategoryMapping"/>
+            </column>
+            <column name="FacetID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CategoryID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="MappedValue" type="varchar(500)"/>
+            <column defaultValueComputed="${current_date}" name="DateAdded" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${current_date}" name="DateModified" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="CategoryRelation">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_CategoryRelation"/>
+            </column>
+            <column name="ObjectCategoryID" type="${id}"/>
+            <column name="ObjectCategoryGroupID" type="${id}"/>
+            <column name="SubjectCategoryID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Relation" type="varchar(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DateCreated" type="${datetime}" defaultValueComputed="${current_date}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="DocRef">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_DocRef"/>
+            </column>
+            <column name="Type" type="varchar(20)"/>
+            <column name="ArticleCheck" type="${bool}"/>
+            <column name="PublicationNumber" type="varchar(50)"/>
+            <column name="DocumentID" type="${id}"/>
+            <column name="URL" type="varchar(500)"/>
+            <column name="Name" type="varchar(2000)"/>
+            <column name="ExternalID" type="varchar(20)"/>
+            <column name="Synonyms" type="varchar(1500)"/>
+            <column name="Abbreviations" type="varchar(1000)"/>
+            <column name="AdditionalSynonyms" type="varchar(1000)"/>
+            <column name="IgnoreForSearch" type="${bool}"/>
+            <column name="BWBID" type="varchar(20)"/>
+            <column name="SolrInstanceID" type="${bigint}"/>
+            <column name="MetaFilterField" type="varchar(100)"/>
+            <column defaultValueComputed="${bool_false}" name="MarkDeleted" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="Draft" name="Status" type="varchar(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DocumentLinkTypeID" type="${smallid}"/>
+            <column name="SolrFilter" type="nvarchar(500)"/>
+            <column defaultValueComputed="${current_date}" name="DateCreated" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${current_date}" name="LastModified" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="BroaderTermID" type="${id}"/>
+            <column name="MetaFilterType" type="varchar(20)"/>
+        </createTable>
+
+        <createTable tableName="SolrInstance">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_SolrInstance_New"/>
+            </column>
+            <column name="Name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="URL" type="varchar(300)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Type" type="char(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CompID" type="${smallid}"/>
+            <column defaultValueComputed="${bool_true}" name="UseForAlert" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_true}" name="UseForIntradayAlert" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="IsMaster" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="MonitorLimit" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_true}" name="IsEnabled" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="Document">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000"/>
+            <column name="URL" type="varchar(1024)"/>
+            <column name="DateAdded" type="${datetime}"/>
+            <column name="SourceFile" type="varchar(200)"/>
+            <column name="SolrInstanceID" type="${bigint}"/>
+            <column name="URL2" type="varchar(500)"/>
+            <column name="LastModified" type="${datetime}"/>
+        </createTable>        
+
+        <createTable tableName="DocumentTree">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_DocumentTree"/>
+            </column>
+            <column name="Title" type="varchar(1024)"/>
+            <column name="Source" type="varchar(500)"/>
+            <column name="Location" type="varchar(128)"/>
+            <column name="DateCreated" type="${datetime}"/>
+            <column name="DocumentID" type="${id}"/>
+            <column name="ParentID" type="${id}"/>
+            <column name="SortOrder" type="${int}"/>
+            <column name="Hash" type="char(40)"/>
+            <column name="AccessCode" type="varchar(75)"/>
+            <column name="lastModified" type="${datetime}"/>
+            <column defaultValueDate="1900-01-01T00:00:00" name="StartDate" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueDate="2999-12-31T00:00:00" name="EndDate" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="KnowhowCustomer">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_KnowhowCustomer"/>
+            </column>
+            <column name="CompanyID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ContactPersonName" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ContactPersonEmail" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ContactPersonTelephone" type="varchar(15)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TechnicalPersonName" type="varchar(100)"/>
+            <column name="TechnicalPersonEmail" type="varchar(100)"/>
+            <column name="TechnicalPersonTelephone" type="varchar(15)"/>
+            <column defaultValueComputed="${bool_false}" name="MarkDeleted" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${current_date}" name="DateCreated" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DateModified" type="${datetime}"/>
+            <column name="SyncProgramDownloadPath" type="varchar(1000)"/>
+        </createTable>
+
+        <createTable tableName="KnowhowCustomerIntegration">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_KnowhowCustomerIntegration"/>
+            </column>
+            <column name="KnowhowCustomerID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="KnowhowLibrarySystemID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AccountName" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AccountPassword" type="varchar(50)"/>
+            <column name="RemotePath" type="varchar(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CustomerBaseUrl" type="varchar(500)"/>
+            <column defaultValueNumeric="3" name="Priority" type="${smallint}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Threshold" type="${int}"/>
+            <column name="AccessCode" type="varchar(50)"/>
+            <column defaultValueComputed="${bool_true}" name="IsActive" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="KnowhowLibrarySystem">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_KnowhowLibrarySystem"/>
+            </column>
+            <column name="Name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="Publishers">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_Publishers"/>
+            </column>
+            <column name="Name" type="varchar(50)"/>
+            <column name="Status" type="char(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ContentBaseDirectory" type="varchar(100)"/>
+            <column name="ArchiveUploadDirectory" type="varchar(100)"/>
+            <column name="ContentFTPDirectory" type="varchar(100)"/>
+            <column name="BIFileDirectory" type="varchar(100)"/>
+            <column name="DSDFileName" type="varchar(100)"/>
+            <column name="ScheduleCommand" type="varchar(100)"/>
+            <column name="dateCreated" type="${datetime}"/>
+            <column name="lastmodified" type="${datetime}"/>
+        </createTable>
+
+        <createTable tableName="PublicationTitles">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_PublicationTitles"/>
+            </column>
+            <column name="PublisherID" type="${smallid}"/>
+            <column name="Name" type="varchar(150)"/>
+            <column name="Displaycode" type="varchar(150)"/>
+            <column name="SearchCode" type="varchar(150)"/>
+            <column defaultValue="Y" name="Status" type="char(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IssueNumber" type="varchar(20)"/>
+            <column name="PublicationDate" type="${datetime}"/>
+            <column defaultValueComputed="${bool_false}" name="IsInCC" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="IsInPB" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AccessCode" type="varchar(50)"/>
+            <column name="InSourcePage" type="${bool}"/>
+            <column name="InBasicService" type="${bool}"/>
+            <column name="PublicationStart" type="varchar(10)"/>
+            <column name="PubAvailibilityLI" type="${clob}"/>
+            <column name="PubAvailibilityBS" type="${clob}"/>
+            <column name="PubDesc" type="${clob}"/>
+            <column name="PubOrderInfo" type="${clob}"/>
+            <column defaultValueComputed="${bool_false}" name="IsInNS" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PublicationEnd" type="varchar(10)"/>
+            <column defaultValueComputed="${bool_false}" name="IsinNsUitgave" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="ManageContent" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FileNamePrefix" type="char(35)"/>
+            <column name="PubSpecFeatures" type="${clob}"/>
+            <column name="IsNaslagwerk" type="${bool}"/>
+            <column name="IsOverAllTitle" type="${bool}"/>
+            <column name="HasParts" type="${bool}"/>
+            <column name="PartOf" type="${int}"/>
+            <column name="ContentsURL" type="varchar(500)"/>
+            <column name="IsOptionalYearNo" type="${bool}"/>
+            <column name="MappingCode" type="varchar(150)"/>
+            <column name="URL_2" type="varchar(500)"/>
+            <column name="PublisherCode" type="varchar(1024)"/>
+            <column name="ThumbnailImageURL" type="varchar(150)"/>
+            <column defaultValueComputed="${bool_false}" name="IsDisplayOnCompanyPortal" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="IsSummaryDocuments" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="IsCheckAllIn" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="IsHiddenOnAccessRights" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PublisherCode2" type="varchar(500)"/>
+            <column name="AccessCodeID" type="${smallid}"/>
+            <column defaultValueComputed="${current_date}" name="dateCreated" type="${datetime}"/>
+            <column defaultValueComputed="${current_date}" name="lastmodified" type="${datetime}"/>
+            <column defaultValueComputed="${bool_false}" name="NotIndexed" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsScannedContent" type="${bool}"/>
+            <column defaultValueComputed="${bool_false}" name="ShowOnExplicitAccess" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ExternalCode" type="varchar(1024)"/>
+            <column defaultValueComputed="${bool_false}" name="AllowFallback" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="ExcludeFromAllInSubscription" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Type" type="varchar(32)"/>
+            <column defaultValueNumeric="-1" name="MonitorLimit" type="${int}"/>
+            <column defaultValue="" name="FeedURL" type="varchar(500)"/>
+        </createTable>
+
+        <createTable tableName="PublicationTitleCodes">
+            <column name="PublicationTitleID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ExternalCode" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsPrimary" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${current_date}" name="dateCreated" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="PublicationTitleMappings">
+            <column name="PublicationTitleID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CategoryID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="PublicationTitleRelations">
+            <column name="ObjectTitleID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SubjectTitleID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Relation" type="varchar(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DateCreated" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="AccessCodes">
+            <column autoIncrement="true" name="AccessCodeID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_AccessCodes"/>
+            </column>
+            <column name="AccessCode" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Description" type="varchar(1000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="URL_Prifix" type="varchar(100)"/>
+            <column name="SolrInstanceID" type="${smallid}"/>
+            <column name="CompID" type="${smallid}"/>
+            <column name="DocumentLinkCheck" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsFree" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DateCreated" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LastModified" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+    </changeSet>
+
+    <changeSet author="Full DB - FE tables" id="legacy-db-creation-2" context="frontend">
+
+        <createTable tableName="AccessRightsDetails">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_AccessRightsDetails"/>
+            </column>
+            <column name="PublisherID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UserID" type="${smallid}"/>
+            <column name="Remarks" type="${longunicode}"/>
+            <column name="InvoicingMethod" type="varchar(20)"/>
+        </createTable>
+
+        <createTable tableName="AccessRightsProfile">
+            <column name="ID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ProfileName" type="varchar(100)"/>
+            <column name="ProfileType" type="varchar(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PublisherID" type="${smallid}"/>
+            <column name="SiteID" type="${smallid}"/>
+            <column name="ProductID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="AccessRightsProfileDetails">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_AccessProfileDetails"/>
+            </column>
+            <column name="ProfileID" type="${smallid}"/>
+            <column name="AccessCode_PubTitle_ID" type="${smallid}"/>
+            <column name="IsAccessToAllUsers" type="${bool}"/>
+            <column defaultValueComputed="${bool_false}" name="IsExcluded" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="Alert">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_UserAlert"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Frequency" type="char(1)"/>
+            <column defaultValueComputed="${bool_true}" name="Active" type="${bool}"/>
+            <column name="LastAlertCheckDate" type="${datetime}"/>
+            <column name="LastAlertSendDate" type="${datetime}"/>
+            <column defaultValueComputed="0" name="AlertsSent" type="${int}"/>
+            <column name="SearchType" type="varchar(50)"/>
+            <column name="SearchInfo_V4" type="${clob}"/>
+            <column name="Fingerprint" type="${clob}"/>
+            <column name="SourceFilter" type="${clob}"/>
+            <column name="NumberSearhFilter" type="${clob}"/>
+            <column name="Name" type="varchar(200)"/>
+            <column name="ParlHistLastNumResults" type="${int}"/>
+            <column name="PrivateCollexionFilter" type="${clob}"/>
+            <column name="CopyTo" type="varchar(500)"/>
+            <column name="DeptName_V5" type="varchar(100)"/>
+            <column defaultValueNumeric="2501" name="Type" type="${int}"/>
+            <column defaultValueComputed="${bool_true}" name="isSeparateCC" type="${bool}"/>
+            <column name="Day" type="varchar(1)"/>
+            <column name="PhrasesFingerprint" type="${clob}"/>
+            <column defaultValueComputed="${bool_false}" name="MarkDeleted" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="SendNotification" type="${bool}"/>
+            <column name="Remarks" type="varchar(500)"/>
+            <column name="NoAlertToOwner" type="${bool}"/>
+            <column name="SearchFilters" type="${clob}"/>
+            <column name="FilterQueries" type="${clob}"/>
+            <column name="SearchInfo" type="${clob}"/>
+            <column defaultValueComputed="${bool_true}" name="SendAlertEmail" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CompanyAccessRights" type="varchar(1)"/>
+            <column name="MigratedProfileID" type="${smallid}"/>
+            <column name="LastSearchDate" type="${datetime}"/>
+            <column name="LastReplayID" type="${id}"/>
+            <column name="LastSearchDateIPad" type="${datetime}"/>
+            <column name="SearchInfo_V62" type="${clob}"/>
+            <column name="LastAlertCheckIntraDayDate" type="${datetime}"/>
+            <column name="SearchInfo_V63" type="${clob}"/>
+            <column name="PreselectionProfileID_V65" type="${int}"/>
+            <column name="PastPreselectionProfileData" type="${clob}"/>
+            <column defaultValueComputed="${bool_false}" name="IsExternalPreSelectionProfileUsed" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SiteID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="LastAlertDocumentCount" type="${int}"/>
+            <column defaultValueNumeric="0" name="AlertsSentBackup" type="${int}"/>
+            <column defaultValueComputed="${current_date}" name="DateCreated" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DateModified" type="${datetime}"/>
+            <column name="CriteriaModifiedOn" type="${datetime}"/>
+            <column name="FilterQueries_V8_17" type="${clob}"/>
+        </createTable>
+
+        <createTable tableName="AlertNotification">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_AlertNotification"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AlertID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ViewID" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="AlertPreselectionProfileMapping">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_AlertPreselectionProfileMapping"/>
+            </column>
+            <column name="AlertID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PreselectionProfileID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="AlertTag">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_AlertTag"/>
+            </column>
+            <column name="TagName" type="nvarchar(50)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="AlertTagMapping">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_AlertTagMapping"/>
+            </column>
+            <column name="AlertID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AlertTagID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="AppUser_ExtraData">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_AppUser_ExtraData"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FieldName" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FieldValue" type="varchar(50)"/>
+        </createTable>
+
+        <createTable tableName="Application">
+            <column name="AppID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AppName" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_true}" name="IsEnabled" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="ApplicationSettings">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_ApplicationSettings"/>
+            </column>
+            <column name="Keyword" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="VALUE" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="Company">
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ConPerName" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Address" type="varchar(250)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PostCode" type="varchar(15)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="City" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PhoneNo" type="varchar(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Contract_Start" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Contract_End" type="${datetime}"/>
+            <column name="MaxUsers" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="MarkDeleted" type="char(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="WCLogging" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SearchTextLogging" type="${bool}"/>
+            <column name="Theme_V68" type="varchar(100)"/>
+            <column defaultValueComputed="${bool_false}" name="AllowAlertLogging" type="${bool}"/>
+            <column defaultValueComputed="${bool_false}" name="IsDispNonAvailSource" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsHelpdesk" type="${bool}"/>
+            <column name="HelpdeskEmail" type="varchar(50)"/>
+            <column name="FeedbackText" type="varchar(500)"/>
+            <column name="SendBlockNotification" type="${bool}"/>
+            <column name="PublisherID" type="${smallid}"/>
+            <column name="IsPublisher" type="${bool}"/>
+            <column name="IsAccesstoFrontEnd" type="${bool}"/>
+            <column name="IsExternalReporting" type="${bool}"/>
+            <column name="IsReportingtoPublisher" type="${bool}"/>
+            <column name="SubscriptionType" type="varchar(1)"/>
+            <column name="ContractAgreements" type="${longunicode}"/>
+            <column name="IsPilot" type="${bool}"/>
+            <column name="IsBasisdienst" type="${bool}"/>
+            <column name="RepreConPerName" type="varchar(100)"/>
+            <column name="CompHOAddress" type="varchar(250)"/>
+            <column name="CompHOPostCode" type="varchar(15)"/>
+            <column name="CompHOPlace" type="varchar(100)"/>
+            <column name="ReprePhone" type="varchar(30)"/>
+            <column name="ReprePerEmailAdd" type="varchar(100)"/>
+            <column name="PriContPerEmailAdd" type="varchar(100)"/>
+            <column name="ReprePerFunction" type="varchar(200)"/>
+            <column name="PriContPerFunction" type="varchar(200)"/>
+            <column defaultValueComputed="${bool_true}" name="NotifyInternalNews" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DefaultSortingBronnen" type="varchar(50)"/>
+            <column defaultValueComputed="${bool_false}" name="SRUXMLLogging" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="AllowSRU" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="IsUseKluwerEIP" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="IsAllowExternalPreSelectionProfiles" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="InternalDocumentTitle" type="nvarchar(100)"/>
+            <column defaultValueComputed="${bool_false}" name="IsAllowInternalContent" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="IsMailToAdmins" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_true}" name="IsAllowRecentSearchesLogging" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_true}" name="IsAllowAccountDeactivation" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PreselectionProfileID_V68" type="${int}"/>
+            <column defaultValueComputed="${bool_false}" name="EnablePreselSharingByNonAdmins" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="StartPage_V68" type="varchar(30)"/>
+            <column defaultValueComputed="${bool_true}" name="IsExcludeKluwerAccessRightsCheck" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="IsSendUserMailsForPilot" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SendUserMailsAfterDays" type="${smallint}"/>
+            <column defaultValueComputed="${bool_false}" name="IsUserMailsSent" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SolrFunctionQuery_V68" type="nvarchar(500)"/>
+            <column name="PHPTemplateID" type="${smallid}"/>
+            <column defaultValueComputed="${bool_true}" name="IsNoAutoCorrectKluwerAccessRights" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsAllowSRUPubSubscriptionInfo" type="${bool}"/>
+            <column name="IPAddressForSRUPubSubscriptionInfo" type="varchar(300)"/>
+            <column defaultValueComputed="${bool_true}" name="IsPostToSocialMedia" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DeletedOn" type="${datetime}"/>
+            <column name="ProductID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="ShowUniversityBookshop" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="EnableEnhancedInternalKnowHowAccess" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="EnableNewsletter" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="AllowSelfService" type="${bool}"/>
+            <column name="CustomerNumber" type="varchar(100)"/>
+            <column defaultValueComputed="${bool_false}" name="IsShowCompanyContentOutsideOfSsoNetwork" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="REGULAR" name="CompanyType" type="nvarchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AllowReferralCampaign" type="${bool}"/>
+            <column defaultValueComputed="${bool_true}" name="IsDisplayKnowhowOnPhp" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_true}" name="IsDisplayNewsletterOnPhp" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AllowInterCompanyDossierSharing" type="${bool}"/>
+            <column name="EnableKiosk" type="${bool}"/>
+            <column name="EnableHelpDeskChat" type="${bool}"/>
+        </createTable>
+
+        <createTable tableName="CompanyAccess">
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AccessCodeID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsAccessToAllUsers" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="IsExcluded" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SiteID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="IsInactive" type="${bool}"/>
+        </createTable>
+
+        <createTable tableName="CompanyData">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_CompanyData"/>
+            </column>
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LogoImage" type="${blob}"/>
+            <column name="LogoImageContentType" type="varchar(200)"/>
+        </createTable>
+
+        <createTable tableName="CompanySSO">
+            <column name="CompanyID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SSOID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SessionRequestVariable" type="varchar(100)"/>
+        </createTable>
+
+        <createTable tableName="CompanySSOSAMLData">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_CompanySAMLData"/>
+            </column>
+            <column name="ParamName" type="nvarchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ParamValue" type="nvarchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SSOID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="CompanySiteAccess">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_CompanySiteAccess"/>
+            </column>
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SiteID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="StartPage" type="varchar(30)"/>
+            <column name="Theme" type="varchar(100)"/>
+            <column name="PreselectionProfileID" type="${smallid}"/>
+            <column name="SolrFunctionQuery" type="nvarchar(500)"/>
+            <column name="ThemeColor" type="varchar(7)"/>
+        </createTable>
+
+        <createTable tableName="CompanySolrInstanceAccess">
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SolrInstanceID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsAccessToAllUsers" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="CompanyStatistics">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_CompanyStatistics"/>
+            </column>
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Year" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Month" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TotalPaidUsers" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TotalFreeUsers" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="MaxUsers" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+		<createTable tableName="Contents">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_Contents"/>
+            </column>
+            <column name="Name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Content" type="${longvarchar}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Description" type="varchar(500)"/>
+            <column defaultValueComputed="${bool_false}" name="IsiPadContent" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SiteID" type="${smallid}"/>
+            <column defaultValueComputed="${bool_false}" name="IsUniversityBookshopContent" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CompID" type="${smallid}"/>
+        </createTable>
+
+        <createTable tableName="CustomerEmailSuffix">
+            <column name="ID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="EmailSuffix" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="CustomerIP">
+            <column name="ID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IPAddress" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="CustomerSSODetail">
+            <column name="SSOID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SSOStatus" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AllowAutoAccCreation" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CheckUserLimit" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PartnerIdPID" type="varchar(100)"/>
+            <column name="InOfficeSPAutheAdapterID" type="varchar(100)"/>
+            <column name="OutOfficeSPAutheAdapterID" type="varchar(100)"/>
+            <column name="AdditionalSSOParam" type="varchar(100)"/>
+            <column name="Code" type="varchar(50)"/>
+            <column name="UseAlternativeUserIdentification" type="${bool}"/>
+            <column name="FullSSOURL" type="nvarchar(1000)"/>
+            <column name="ServerDetailType" type="varchar(20)"/>
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AllowPasswordGeneration" type="${bool}"/>
+            <column name="ValidateEmailDomain" type="${bool}"/>
+            <column name="UseUserLevelPasswordGeneration" type="${bool}"/>
+        </createTable>
+
+        <createTable tableName="DeactivatedNewsletter">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_DeactivatedNewsletter"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NewsletterID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="DocRef_NoIndexAbbr">
+            <column name="ID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Term" type="varchar(250)"/>
+            <column defaultValueComputed="${bool_false}" name="MarkDeleted" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsSearch" type="${bool}"/>
+        </createTable>
+
+        <createTable tableName="DocRef_NoSearchAbbr">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Term" type="varchar(250)"/>
+            <column name="MarkDeleted" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="DocumentToken">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_DocumentToken"/>
+            </column>
+            <column name="iPadUDID" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Token" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DateAdded" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="Dossier">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_Dossier"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LastChangedDate" type="${datetime}"/>
+            <column name="Remarks" type="varchar(500)"/>
+            <column defaultValueNumeric="2501" name="Type" type="${int}"/>
+            <column defaultValueComputed="${bool_false}" name="IsPublic" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="MarkDeleted" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="SendNotification" type="${bool}"/>
+            <column name="CompanyAccessRights" type="varchar(1)"/>
+            <column name="SiteID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LastNewsletterSentOn" type="${datetime}"/>
+            <column defaultValueNumeric="2501" name="NewsletterDistributionListType" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="EnableSharingWithExternalCompany" type="${bool}"/>
+            <column name="ParentNewsletterID" type="${id}"/>
+            <column name="ArchiveCreatedBy" type="${smallid}"/>
+            <column name="DossierType" type="varchar(30)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="DossierDoc">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_DossierDoc"/>
+            </column>
+            <column name="DossierID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DocumentID" type="varchar(100)"/>
+            <column name="Remarks_V66" type="varchar(500)"/>
+            <column name="DocAddedDate" type="${datetime}"/>
+            <column name="DocType" type="varchar(10)"/>
+            <column defaultValueComputed="${bool_false}" name="IsDocRefDoc" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SortingPrio" type="${int}"/>
+            <column name="DossierHeaderID" type="${id}"/>
+            <column name="DossierNoteID" type="${id}"/>
+            <column name="RefDossierHeaderAlertMappingID" type="${smallid}"/>
+        </createTable>
+
+        <createTable tableName="DossierDocExternalPortalMapping">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_DossierDocExternalPortalMapping"/>
+            </column>
+            <column name="DossierExternalPortalMappingID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DossierDocumentID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ExternalObjectID" type="${id}"/>
+        </createTable>
+
+        <createTable tableName="DossierDocTag">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_DossierDocTag"/>
+            </column>
+            <column name="DossierDocID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TagID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="DossierExternalPortalMapping">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_DossierExternalPortalMapping"/>
+            </column>
+            <column name="DossierID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ExternalPortalConnectionID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ExternalObjectID" type="${id}"/>
+            <column name="PushedBy" type="${smallid}"/>
+            <column name="PushedOn" type="${datetime}"/>
+        </createTable>
+
+        <createTable tableName="DossierHeader">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_DossierHeader"/>
+            </column>
+            <column name="Name" type="nvarchar(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Level" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="DossierHeaderAlertMapping">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_DossierHeaderAlertMapping"/>
+            </column>
+            <column name="DossierID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DossierHeaderID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AlertID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ConnectedOn" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NewResults" type="${int}"/>
+            <column defaultValueNumeric="0" name="MappedBy" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="DossierNote">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_DossierNote"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Uuid" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DocumentID" type="varchar(100)"/>
+            <column name="DossierDocID" type="${id}"/>
+            <column name="Title" type="nvarchar(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Text" type="${longunicode}"/>
+            <column defaultValueComputed="${current_date}" name="DateAdded" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DateModified" type="${datetime}"/>
+            <column name="ModifiedByUserID" type="${smallid}"/>
+            <column defaultValue="PENDING" name="Status" type="varchar(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="IsPublic" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SortPrio" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="MigratedWeblinkID" type="${id}"/>
+            <column name="MigratedWeblinkDossierID" type="${id}"/>
+            <column name="MigratedNoteParentWeblinkID" type="${id}"/>
+            <column name="Url" type="varchar(500)"/>
+            <column name="Authors" type="varchar(200)"/>
+            <column name="PublicationDate" type="${datetime}"/>
+        </createTable>
+
+        <createTable tableName="DossierTag">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_DossierTag"/>
+            </column>
+            <column name="TagName" type="nvarchar(50)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="DossierTagMapping">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_DossierTagMapping"/>
+            </column>
+            <column name="DossierID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DossierTagID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="EmailPlaceholders">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_EmailPlaceholders"/>
+            </column>
+            <column name="Name" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="VALUE" type="${clob}"/>
+            <column name="Description" type="varchar(500)"/>
+            <column defaultValue="F" name="Type" type="char(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SiteID" type="${smallid}"/>
+        </createTable>
+
+        <createTable tableName="EmailTemplates">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_EmailTemplates"/>
+            </column>
+            <column name="Name" type="varchar(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="VALUE" type="${clob}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Description" type="varchar(500)"/>
+            <column name="Subject" type="varchar(200)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="Event">
+            <column name="EventID" type="${numeric}(18,0)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Description" type="varchar(200)"/>
+            <column name="Type" remarks="TYPE = 'U' - APPLICATION USAGE, 'E' - APPLICATION ERROR, 'S' - SECURITY"
+                type="char(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AppID" type="${smallid}"/>
+        </createTable>
+
+        <createTable tableName="ExcludedPreSelectionProfiles">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_ExcludedSourceProfiles"/>
+            </column>
+            <column name="ProfileID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="ExcludedPublicSources">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_ExcludedPublicSources"/>
+            </column>
+            <column name="PubTitleID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SiteID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="ExcludedPublisherCode">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_ExcludedPublisherCode"/>
+            </column>
+            <column name="Code" type="varchar(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Comment" type="nvarchar(500)"/>
+            <column name="dateCreated" type="${datetime}"/>
+        </createTable>
+
+        <createTable tableName="ExternalDossierEmailDomainWhitelist">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_dbo.ExternalDossierCompanyWhitelist"/>
+            </column>
+            <column name="CompanyID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="EmailDomain" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CreatedBy" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="ExternalPortalConnection">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_ExternalPortalConnection"/>
+            </column>
+            <column name="Name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ConnectionType" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CompanyID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="InstanceUrl" type="varchar(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ClientID" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ClientSecret" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="RootFolderID" type="${smallid}"/>
+            <column name="IsEnabled" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AccessToken" type="varchar(1000)"/>
+            <column name="AccessTokenExpireOn" type="${datetime}"/>
+            <column name="RefreshToken" type="varchar(1000)"/>
+            <column name="RefreshTokenExpireOn" type="${datetime}"/>
+            <column name="CreatedBy" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CreatedOn" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LastModifiedBy" type="${smallid}"/>
+            <column name="LastModifiedOn" type="${datetime}"/>
+        </createTable>
+
+        <createTable tableName="FallbackDetails">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_FallbackDetails"/>
+            </column>
+            <column name="PublisherID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PublicationTitleID" type="${smallid}"/>
+            <column name="ProductID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="HighLightDocuments">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_HighLightDocuments"/>
+            </column>
+            <column name="DocURLPrefix" type="varchar(500)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="HomepageAwareness">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_HomepageAwareness"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AwarenessType" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AwarenessID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsPinned" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ModifiedDate" type="${datetime}"/>
+        </createTable>
+
+        <createTable tableName="HomepageBronnen">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_HomepageBronnen"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TitleID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SiteID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsPinned" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ModifiedDate" type="${datetime}"/>
+        </createTable>
+
+        <createTable tableName="HomepageDossier">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_HomepageDossier"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DossierID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SubDossierDocID" type="${id}"/>
+            <column name="IsPinned" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ModifiedDate" type="${datetime}"/>
+        </createTable>
+
+        <createTable tableName="HomepageRssFeed">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_HomepageRssFeed"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FeedUrl" type="varchar(1000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="MaxFeed" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LastCheckOn" type="${datetime}"/>
+        </createTable>
+
+        <createTable tableName="HomepageTemplate">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_HomepageTemplate"/>
+            </column>
+            <column name="TemplateName" type="varchar(250)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SharingType" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CompanyID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${current_date}" name="DateCreated" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DateModified" type="${datetime}"/>
+        </createTable>
+
+        <createTable tableName="HomepageTemplateAwareness">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_HomepageTemplateAwareness"/>
+            </column>
+            <column name="HomepageTemplateID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AwarenessID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AwarenessType" type="varchar(15)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="HomepageTemplateDossier">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_HomepageTemplateDossier"/>
+            </column>
+            <column name="HomepageTemplateID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DossierID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SubDossierDocID" type="${id}"/>
+        </createTable>
+
+        <createTable tableName="HomepageTemplateSource">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_HomepageTemplateSource"/>
+            </column>
+            <column name="HomepageTemplateID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TitleID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SiteID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="HomepageUserPreference">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_HomepageUserPreference"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="WidgetID" type="${smallint}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsCollapsed" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="InternalDocumentSources">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_InternalDocumentSources"/>
+            </column>
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DisplayCode" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="News">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_News"/>
+            </column>
+            <column name="Header" type="varchar(1000)"/>
+            <column name="News" type="${longvarchar}"/>
+            <column defaultValueComputed="${bool_false}" name="IsArchive" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DateAdded" type="${datetime}"/>
+            <column defaultValueComputed="${bool_true}" name="IsEnable" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="IsInternalNews" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AssociatedPublication_V6" type="varchar(100)"/>
+            <column name="CompID" type="${smallid}"/>
+            <column name="CreatedBy" type="${smallid}"/>
+            <column name="ExpiryDays" type="${int}"/>
+            <column name="AccessCodeID" type="${smallid}"/>
+            <column name="SiteID" type="${smallid}"/>
+            <column name="ProductID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CompanyType" type="${int}"/>
+            <column name="Url" type="varchar(500)"/>
+            <column name="StartDate" type="${datetime}"/>
+            <column name="VisibleUpto" type="${datetime}"/>
+            <column name="DeactivationDate" type="${datetime}"/>
+            <column name="ImageName" type="varchar(200)"/>
+            <column name="IsNewsletter" type="${bool}"/>
+        </createTable>
+
+        <createTable tableName="NewsletterRecipient">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_NewsletterRecipient"/>
+            </column>
+            <column name="DossierID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AddedFrom" type="varchar(1)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="NewsletterRecipientDept">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_NewsletterRecipientDept"/>
+            </column>
+            <column name="DossierID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DepartmentName" type="varchar(100)"/>
+        </createTable>
+
+        <createTable tableName="PreSelectionProfileSiteMapping">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_PreSelectionProfileSiteMapping"/>
+            </column>
+            <column name="PreSelectionProfileID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SiteID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="PreSelectionProfiles">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_SourceProfiles"/>
+            </column>
+            <column name="Name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Remarks" type="varchar(500)"/>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="IsShared_V6" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="MarkDeleted" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ProfileData" type="${clob}"/>
+            <column defaultValueNumeric="2501" name="SharingType" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="SendNotification" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TextFilterData" type="${longunicode}"/>
+            <column defaultValueComputed="${current_date}" name="CreateDate" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LastUpdateDate" type="${datetime}"/>
+            <column name="GroupID" type="${smallid}"/>
+            <column defaultValueNumeric="0" name="SortingPrio" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="PreselectionProfileGroup">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_PreselectionProfileGroup"/>
+            </column>
+            <column name="Name" type="nvarchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="SortingPrio" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="Product">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_Product"/>
+            </column>
+            <column name="Name" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Code" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="PubTitleContract">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_PubTitleContract"/>
+            </column>
+            <column name="AccessCodeID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="StartDate" type="${datetime}"/>
+            <column name="EndDate" type="${datetime}"/>
+            <column name="Type" type="varchar(1)"/>
+            <column name="SiteID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="PublicSourcesAccess">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_PublicSourcesAccess"/>
+            </column>
+            <column name="PubTitleID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SiteID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="PublicationTitleIssues">
+            <column name="ID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PublicationTitleID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Year" type="${int}"/>
+            <column name="IssueNr" type="varchar(20)"/>
+            <column name="ArticleNrFrom" type="${int}"/>
+            <column name="ArticleNrTo" type="${int}"/>
+            <column name="IssueDate" type="${datetime}"/>
+            <column name="IssueType" type="char(11)"/>
+            <column defaultValueComputed="${current_date}" name="TimeStamp" type="${datetime}"/>
+            <column name="DateAdded" type="${datetime}"/>
+            <column name="ContentArchiveFile" type="varchar(100)"/>
+            <column defaultValueComputed="${bool_false}" name="UpdateCCIndicator" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Status" type="varchar(15)"/>
+            <column name="TotalArticles" type="${smallint}"/>
+        </createTable>
+
+        <createTable tableName="PublisherContract">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_PublisherContract"/>
+            </column>
+            <column name="PublisherID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="StartDate" type="${datetime}"/>
+            <column name="EndDate" type="${datetime}"/>
+            <column name="Remarks" type="${longunicode}"/>
+            <column name="ContractType" type="varchar(100)"/>
+            <column name="SiteID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="PublisherSSOURLPrefix">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_PublisherSSOURLPrefix"/>
+            </column>
+            <column name="SSOID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DocURLPrefix" type="varchar(500)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="RecentSearches">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_RecentSearches"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SearchText" type="${longunicode}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SearchDate" type="${datetime}"/>
+            <column name="TotalResults" type="${bigint}"/>
+        </createTable>
+
+        <createTable tableName="RecentlyViewedCompany">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_RecentlyViewedCompany"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ViewedOn" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="SSODetails">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_SSODetails"/>
+            </column>
+            <column name="Name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DocURLPrefix_V67" type="varchar(500)"/>
+            <column defaultValueComputed="${bool_true}" name="Enabled" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SessionRequestURL" type="varchar(500)"/>
+            <column name="Protocol" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SessionRequestSessionID" type="varchar(100)"/>
+            <column name="SOAPFunctionName" type="varchar(100)"/>
+            <column defaultValueComputed="${bool_false}" name="SOAPUseMTOM" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SOAPFunctionParams" type="varchar(500)"/>
+            <column name="SOAPProxyClassFilePath" type="varchar(200)"/>
+            <column name="SOAPProxyClassType" type="varchar(100)"/>
+            <column name="SOAPFunctionValue" type="varchar(200)"/>
+            <column name="URLParameters" type="nvarchar(500)"/>
+            <column name="AgentConfigFilePath" type="varchar(200)"/>
+            <column name="ProductID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ExtraUrlParameters" type="varchar(1000)"/>
+        </createTable>
+
+        <createTable tableName="SSOSAMLData">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_SSOSAMLData"/>
+            </column>
+            <column name="ParamName" type="nvarchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ParamValue" type="nvarchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SSOID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="SearchResultEmailHistory">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_SearchResultEmailHistory"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Email" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="InsertDate" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="SearchType">
+            <column name="SearchTypeID" type="${numeric}(18,0)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="SecurityRole">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_SecurityRole"/>
+            </column>
+            <column name="Name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Code" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Description" type="varchar(300)"/>
+        </createTable>
+
+        <createTable tableName="SelfServiceEmailSuffix">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_SelfServiceEmailSuffix"/>
+            </column>
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="EmailSuffix" type="varchar(200)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="ShareAlertDept">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_ShareAlertDept"/>
+            </column>
+            <column name="AlertID" type="${smallid}"/>
+            <column name="DepartmentName" type="varchar(100)"/>
+            <column name="AccessRights" type="varchar(1)"/>
+        </createTable>
+
+        <createTable tableName="ShareDossierDept">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_ShareDossierDept"/>
+            </column>
+            <column name="DossierID" type="${id}"/>
+            <column name="DepartmentName" type="varchar(100)"/>
+            <column name="AccessRights" type="varchar(1)"/>
+        </createTable>
+
+        <createTable tableName="ShareHomepageTemplateDepartment">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_ShareHomepageTemplateDepartment"/>
+            </column>
+            <column name="HomepageTemplateID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DepartmentName" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="ShareHomepageTemplateIndividual">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_ShareHomepageTemplateIndividual"/>
+            </column>
+            <column name="HomepageTemplateID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="SharePreSelectionProfileDept">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_SharePreSelectionProfileDept"/>
+            </column>
+            <column name="PreSelectionProfileID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DepartmentName" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="SharePreSelectionProfiles">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_SharePreSelectionProfiles"/>
+            </column>
+            <column name="PreSelectionProfileID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsAccess" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="SharedAlerts">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_sharedalerts"/>
+            </column>
+            <column name="AlertID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AccessRights" type="varchar(1)"/>
+            <column defaultValue="I" name="AddedFrom" type="varchar(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LastSearchDate" type="${datetime}"/>
+            <column name="LastReplayID" type="${id}"/>
+            <column name="LastSearchDateIPad" type="${datetime}"/>
+            <column defaultValueComputed="${bool_true}" name="IsSubscribedForEmail" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="LastAlertDocumentCount" type="${int}"/>
+            <column defaultValueNumeric="0" name="AlertsSent" type="${int}"/>
+        </createTable>
+
+        <createTable tableName="SharedDossiers">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_SharedDossiers"/>
+            </column>
+            <column name="DossierID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AccessRights" type="varchar(1)"/>
+            <column defaultValue="I" name="AddedFrom" type="varchar(1)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsInvitationAccepted" type="${bool}"/>
+            <column name="ApprovalStatus" type="varchar(10)"/>
+            <column name="ApprovalStatusChangedBy" type="${smallid}"/>
+        </createTable>
+
+        <createTable tableName="SiteAccessCodeMapping">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_SiteAccessCodeMapping"/>
+            </column>
+            <column name="AccessCodeID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SiteID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="SiteInformation">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_SiteInformation"/>
+            </column>
+            <column name="Name" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Code" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DefaultTheme" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${bool_false}" name="IsDefault" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ProductID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="SiteStatistics">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_SiteStatistics"/>
+            </column>
+            <column name="Name" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Text" type="${clob}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Description" type="varchar(500)"/>
+            <column name="ProductID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="SiteUserPreferences">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_SiteUserPreferences"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SiteID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="StartPage" type="varchar(30)"/>
+            <column defaultValueComputed="${bool_false}" name="IsPSPPrefChanged" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="MaxNewsID" type="${smallid}"/>
+        </createTable>
+
+        <createTable tableName="SolrInstanceProductMapping">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_SolrInstanceSiteMapping"/>
+            </column>
+            <column name="SolrInstanceID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ProductID" type="${smallid}"/>
+        </createTable>
+
+        <createTable tableName="SyncProgramRegistrationCode">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_SyncProgramRegistrationCode"/>
+            </column>
+            <column name="RegistrationName" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="RegistrationCode" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CompanyID" type="${smallid}"/>
+        </createTable>
+
+        <createTable tableName="Tag">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_Tag"/>
+            </column>
+            <column name="TagName" type="nvarchar(50)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="UploadBatch">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_Uploadbatch"/>
+            </column>
+            <column name="CompID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="${current_date}" name="Timestamp" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="UploadedDocument">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_UploadedDocument"/>
+            </column>
+            <column name="DocumentID" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UploadBatchID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FileName" type="varchar(250)"/>
+            <column name="DocumentTitle" type="nvarchar(500)"/>
+            <column name="DocumentType" type="nvarchar(100)"/>
+            <column name="DocumentSubType" type="nvarchar(100)"/>
+            <column name="PublicationDate" type="varchar(10)"/>
+            <column name="EnactmentDate" type="varchar(10)"/>
+            <column name="LocalFileName" type="varchar(500)"/>
+            <column name="Action" type="varchar(50)"/>
+        </createTable>
+
+        <createTable tableName="UserAccess">
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AccessCodeID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsAccess" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SiteID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="UserPreferences">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_UserPreferences"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DatePreference" type="varchar(50)"/>
+            <column name="SortingPreference" type="varchar(50)"/>
+            <column name="SourceDisplayType" type="varchar(50)"/>
+            <column name="SortingBronnen" type="varchar(50)"/>
+            <column name="StartPage_V68" type="varchar(30)"/>
+            <column defaultValueComputed="${bool_false}" name="SendCombineAlertEmail" type="${bool}"/>
+            <column defaultValueComputed="${bool_true}" name="ShowTips" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="InternalNewsNotification" type="${bool}"/>
+            <column name="SendInternalNewsEmail" type="${bool}"/>
+            <column name="PreselectionProfileID_V65" type="${smallid}"/>
+            <column name="IsPSPPrefChanged_V68" type="${bool}"/>
+            <column name="LastVisitedSiteID" type="${smallid}"/>
+            <column name="SRULastVisitedSiteID" type="${smallid}"/>
+            <column name="IPadLastVisitedSiteID" type="${smallid}"/>
+            <column name="DisableReferralCampaign" type="${bool}"/>
+            <column defaultValueComputed="${bool_false}" name="IsHomepageTemplateModified" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="UserPreselectionProfilePreference">
+            <column autoIncrement="true" name="ID" type="${smallid}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_UserPreselectionProfilePreference"/>
+            </column>
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PreselectionProfileID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SiteID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="UserSolrInstanceAccess">
+            <column name="UserID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SolrInstanceID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsAccess" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+    </changeSet>
+
+    <changeSet author="Full DB - Shared/BE constraints" id="legacy-db-creation-60" context="backend, frontend">
+        <addPrimaryKey columnNames="PublicationTitleID, ExternalCode" constraintName="PK_PublicationTitleCodes"
+            tableName="PublicationTitleCodes"/>
+        <addPrimaryKey columnNames="PublicationTitleID, CategoryID" constraintName="PK_PublicationTitleMappings"
+            tableName="PublicationTitleMappings"/>
+        <addPrimaryKey columnNames="ObjectTitleID, Relation, SubjectTitleID"
+            constraintName="PK_PublicationTitleRelations" tableName="PublicationTitleRelations"/>
+        <addUniqueConstraint columnNames="AccessCode" constraintName="Constraint_AccessCodes_AccessCode"
+            tableName="AccessCodes"/>
+    </changeSet>
+    <changeSet author="Full DB - Shared/BE constraints MSSql" id="legacy-db-creation-61" dbms="mssql"
+        context="backend, frontend">
+        <addPrimaryKey columnNames="ID" constraintName="PK_Document" tableName="Document" clustered="false"/>
+    </changeSet>
+    <changeSet author="Full DB - Shared/BE constraints Derby" id="legacy-db-creation-61" dbms="derby"
+        context="backend, frontend">
+        <addPrimaryKey columnNames="ID" constraintName="PK_Document" tableName="Document"/>
+    </changeSet>
+    <changeSet author="Full DB - FE constraints" id="legacy-db-creation-62" context="frontend">
+        <addPrimaryKey columnNames="ID" constraintName="PK_AccessRightsProfile" tableName="AccessRightsProfile"/>
+        <addPrimaryKey columnNames="AppID" constraintName="PK_Application" tableName="Application"/>
+        <addPrimaryKey columnNames="CompID" constraintName="PK_Company" tableName="Company"/>
+        <addPrimaryKey columnNames="SSOID" constraintName="PK_CompanySSODetail" tableName="CustomerSSODetail"/>
+        <addPrimaryKey columnNames="ID" constraintName="PK_CustomerEmailSuffix" tableName="CustomerEmailSuffix"/>
+        <addPrimaryKey columnNames="ID" constraintName="PK_CustomerIP" tableName="CustomerIP"/>
+        <addPrimaryKey columnNames="EventID" constraintName="PK_Event" tableName="Event"/>
+        <addPrimaryKey columnNames="ID" constraintName="PK_PublicationTitleIssues" tableName="PublicationTitleIssues"/>
+        <addPrimaryKey columnNames="SearchTypeID" constraintName="PK_SEARCHTYPEMASTER" tableName="SearchType"/>        
+        <addUniqueConstraint columnNames="UserID" constraintName="Constraint_UserPreferences_UserID"
+            tableName="UserPreferences"/>
+        <addUniqueConstraint columnNames="CompID, SiteID" constraintName="uc_CompanySiteAccess_CompID_SiteID"
+            tableName="CompanySiteAccess"/>
+    </changeSet>
+
+    <changeSet author="Full DB - Shared/BE FK MSSql" id="legacy-db-creation-302" dbms="mssql"
+        context="backend, frontend">
+        <addForeignKeyConstraint baseColumnNames="CategoryID" baseTableName="CategoryMapping"
+            constraintName="FK_CategoryMapping_Category" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Category"/>
+
+        <addForeignKeyConstraint baseColumnNames="KnowhowCustomerID" baseTableName="KnowhowCustomerIntegration"
+            constraintName="FK_KnowhowCustomerIntegration_KnowhowCustomer" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="KnowhowCustomer"/>
+
+        <addForeignKeyConstraint baseColumnNames="KnowhowLibrarySystemID" baseTableName="KnowhowCustomerIntegration"
+            constraintName="FK_KnowhowCustomerIntegration_KnowhowLibrarySystem" deferrable="false"
+            initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="KnowhowLibrarySystem"/>
+    </changeSet>
+
+    <changeSet author="Full DB - FE FK MSSql" id="legacy-db-creation-304" dbms="mssql" context="frontend">
+        <addForeignKeyConstraint baseColumnNames="AlertID" baseTableName="AlertPreselectionProfileMapping"
+            constraintName="FK_AlertPreselectionProfileMapping_Alert" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Alert"/>
+
+        <addForeignKeyConstraint baseColumnNames="PreselectionProfileID" baseTableName="AlertPreselectionProfileMapping"
+            constraintName="FK_AlertPreselectionProfileMapping_PreSelectionProfiles" deferrable="false"
+            initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="PreSelectionProfiles"/>
+
+        <addForeignKeyConstraint baseColumnNames="AlertID" baseTableName="AlertTagMapping"
+            constraintName="FK_AlertTagMapping_AlertID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Alert"/>
+
+        <addForeignKeyConstraint baseColumnNames="AlertTagID" baseTableName="AlertTagMapping"
+            constraintName="FK_AlertTagMapping_AlertTagID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="AlertTag"/>
+
+        <addForeignKeyConstraint baseColumnNames="SiteID" baseTableName="Alert" constraintName="FK_Alert_SiteID"
+            deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION"
+            referencedColumnNames="ID" referencedTableName="SiteInformation"/>
+
+        <addForeignKeyConstraint baseColumnNames="CompID" baseTableName="CompanyData"
+            constraintName="FK_CompanyData_CompID" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION"
+            onUpdate="NO ACTION" referencedColumnNames="CompID" referencedTableName="Company"/>
+
+        <addForeignKeyConstraint baseColumnNames="SSOID" baseTableName="CompanySSOSAMLData"
+            constraintName="FK_CompanySSOSAMLData_SSODetails" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="SSODetails"/>
+
+        <addForeignKeyConstraint baseColumnNames="CompID" baseTableName="CompanySiteAccess"
+            constraintName="FK_CompanySiteAccess_Company" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="CompID" referencedTableName="Company"/>
+
+        <addForeignKeyConstraint baseColumnNames="PreselectionProfileID" baseTableName="CompanySiteAccess"
+            constraintName="FK_CompanySiteAccess_PreselectionProfileID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="PreSelectionProfiles"/>
+
+        <addForeignKeyConstraint baseColumnNames="SiteID" baseTableName="CompanySiteAccess"
+            constraintName="FK_CompanySiteAccess_SiteInformation" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="SiteInformation"/>
+
+        <addForeignKeyConstraint baseColumnNames="CompID" baseTableName="CompanyStatistics"
+            constraintName="FK_CompanyStatistics_Company" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="CompID" referencedTableName="Company"/>
+
+        <addForeignKeyConstraint baseColumnNames="ProductID" baseTableName="Company"
+            constraintName="FK_Company_ProductID" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION"
+            onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Product"/>
+
+        <addForeignKeyConstraint baseColumnNames="CompID" baseTableName="Contents" constraintName="FK_Contents_CompID"
+            deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION"
+            referencedColumnNames="CompID" referencedTableName="Company"/>
+
+        <addForeignKeyConstraint baseColumnNames="SiteID" baseTableName="Contents" constraintName="FK_Contents_SiteID"
+            deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION"
+            referencedColumnNames="ID" referencedTableName="SiteInformation"/>
+
+        <addForeignKeyConstraint baseColumnNames="CompID" baseTableName="CustomerSSODetail"
+            constraintName="FK_CustomerSSODetail_CompID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="CompID" referencedTableName="Company"/>
+
+        <addForeignKeyConstraint baseColumnNames="UserID" baseTableName="DeactivatedNewsletter"
+            constraintName="FK_DeactivatedNewsletter_AppUser" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="UserID" referencedTableName="AppUser"/>
+
+        <addForeignKeyConstraint baseColumnNames="NewsletterID" baseTableName="DeactivatedNewsletter"
+            constraintName="FK_DeactivatedNewsletter_News" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="News"/>
+
+        <addForeignKeyConstraint baseColumnNames="DossierExternalPortalMappingID"
+            baseTableName="DossierDocExternalPortalMapping"
+            constraintName="FK_DossierDocExternalPortalMapping_DossierDocExternalPortalMappingID" deferrable="false"
+            initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="DossierExternalPortalMapping"/>
+
+        <addForeignKeyConstraint baseColumnNames="DossierDocumentID" baseTableName="DossierDocExternalPortalMapping"
+            constraintName="FK_DossierDocExternalPortalMapping_DossierDocumentID" deferrable="false"
+            initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="DossierDoc"/>
+
+        <addForeignKeyConstraint baseColumnNames="DossierDocID" baseTableName="DossierDocTag"
+            constraintName="FK_DossierDocTag_DossierDoc" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="DossierDoc"/>
+
+        <addForeignKeyConstraint baseColumnNames="TagID" baseTableName="DossierDocTag"
+            constraintName="FK_DossierDocTag_Tag" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION"
+            onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Tag"/>
+
+        <addForeignKeyConstraint baseColumnNames="DossierID" baseTableName="DossierDoc"
+            constraintName="FK_DossierDoc_Dossier" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION"
+            onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Dossier"/>
+
+        <addForeignKeyConstraint baseColumnNames="DossierHeaderID" baseTableName="DossierDoc"
+            constraintName="FK_DossierDoc_DossierHeader" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="DossierHeader"/>
+
+        <addForeignKeyConstraint baseColumnNames="DossierNoteID" baseTableName="DossierDoc"
+            constraintName="FK_DossierDoc_DossierNote" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION"
+            onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="DossierNote"/>
+
+        <addForeignKeyConstraint baseColumnNames="DossierID" baseTableName="DossierExternalPortalMapping"
+            constraintName="FK_DossierExternalPortalMapping_DossierID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Dossier"/>
+
+        <addForeignKeyConstraint baseColumnNames="ExternalPortalConnectionID"
+            baseTableName="DossierExternalPortalMapping"
+            constraintName="FK_DossierExternalPortalMapping_ExternalPortalConnectionID" deferrable="false"
+            initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="ExternalPortalConnection"/>
+
+        <addForeignKeyConstraint baseColumnNames="PushedBy" baseTableName="DossierExternalPortalMapping"
+            constraintName="FK_DossierExternalPortalMapping_PushedBy" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="UserID" referencedTableName="AppUser"/>
+
+        <addForeignKeyConstraint baseColumnNames="AlertID" baseTableName="DossierHeaderAlertMapping"
+            constraintName="FK_DossierHeaderAlertMapping_AlertID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Alert"/>
+
+        <addForeignKeyConstraint baseColumnNames="DossierHeaderID" baseTableName="DossierHeaderAlertMapping"
+            constraintName="FK_DossierHeaderAlertMapping_DossierHeaderID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="DossierHeader"/>
+
+        <addForeignKeyConstraint baseColumnNames="DossierID" baseTableName="DossierHeaderAlertMapping"
+            constraintName="FK_DossierHeaderAlertMapping_DossierID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Dossier"/>
+
+        <addForeignKeyConstraint baseColumnNames="MappedBy" baseTableName="DossierHeaderAlertMapping"
+            constraintName="FK_DossierHeaderAlertMapping_MappedBy" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="UserID" referencedTableName="AppUser"/>
+
+        <addForeignKeyConstraint baseColumnNames="DossierDocID" baseTableName="DossierNote"
+            constraintName="FK_DossierNote_DossierDoc" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION"
+            onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="DossierDoc"/>
+
+        <addForeignKeyConstraint baseColumnNames="DossierID" baseTableName="DossierTagMapping"
+            constraintName="FK_DossierTagMapping_DossierID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Dossier"/>
+
+        <addForeignKeyConstraint baseColumnNames="DossierTagID" baseTableName="DossierTagMapping"
+            constraintName="FK_DossierTagMapping_DossierTagID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="DossierTag"/>
+
+        <addForeignKeyConstraint baseColumnNames="ArchiveCreatedBy" baseTableName="Dossier"
+            constraintName="FK_Dossier_ArchiveCreatedBy" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="UserID" referencedTableName="AppUser"/>
+
+        <addForeignKeyConstraint baseColumnNames="ParentNewsletterID" baseTableName="Dossier"
+            constraintName="FK_Dossier_ParentNewsletterID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Dossier"/>
+
+        <addForeignKeyConstraint baseColumnNames="SiteID" baseTableName="Dossier" constraintName="FK_Dossier_SiteID"
+            deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION"
+            referencedColumnNames="ID" referencedTableName="SiteInformation"/>
+
+        <addForeignKeyConstraint baseColumnNames="SiteID" baseTableName="EmailPlaceholders"
+            constraintName="FK_EmailPlaceholders_SiteID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="SiteInformation"/>
+
+        <addForeignKeyConstraint baseColumnNames="ProfileID" baseTableName="ExcludedPreSelectionProfiles"
+            constraintName="FK_ExcludedPreSelectionProfiles_ProfileID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="PreSelectionProfiles"/>
+
+        <addForeignKeyConstraint baseColumnNames="CompanyID" baseTableName="ExternalPortalConnection"
+            constraintName="FK_ExternalPortalConnection_CompanyID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="CompID" referencedTableName="Company"/>
+
+        <addForeignKeyConstraint baseColumnNames="ProductID" baseTableName="FallbackDetails"
+            constraintName="FK_FallbackDetails_ProductID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Product"/>
+
+        <addForeignKeyConstraint baseColumnNames="UserID" baseTableName="HomepageAwareness"
+            constraintName="FK_HomepageAwareness_UserID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="UserID" referencedTableName="AppUser"/>
+
+        <addForeignKeyConstraint baseColumnNames="SiteID" baseTableName="HomepageBronnen"
+            constraintName="FK_HomepageBronnen_SiteID" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION"
+            onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="SiteInformation"/>
+
+        <addForeignKeyConstraint baseColumnNames="UserID" baseTableName="HomepageBronnen"
+            constraintName="FK_HomepageBronnen_UserID" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION"
+            onUpdate="NO ACTION" referencedColumnNames="UserID" referencedTableName="AppUser"/>
+
+        <addForeignKeyConstraint baseColumnNames="SubDossierDocID" baseTableName="HomepageDossier"
+            constraintName="FK_HomepageDossier_SubDossierDocID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="DossierDoc"/>
+
+        <addForeignKeyConstraint baseColumnNames="UserID" baseTableName="HomepageDossier"
+            constraintName="FK_HomepageDossier_UserID" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION"
+            onUpdate="NO ACTION" referencedColumnNames="UserID" referencedTableName="AppUser"/>
+
+        <addForeignKeyConstraint baseColumnNames="UserID" baseTableName="HomepageRssFeed"
+            constraintName="FK_HomepageRssFeed_UserID" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION"
+            onUpdate="NO ACTION" referencedColumnNames="UserID" referencedTableName="AppUser"/>
+
+        <addForeignKeyConstraint baseColumnNames="HomepageTemplateID" baseTableName="HomepageTemplateAwareness"
+            constraintName="FK_HomepageTemplateAwareness_HomepageTemplateID" deferrable="false"
+            initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="HomepageTemplate"/>
+
+        <addForeignKeyConstraint baseColumnNames="DossierID" baseTableName="HomepageTemplateDossier"
+            constraintName="FK_HomepageTemplateDossier_DossierID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Dossier"/>
+
+        <addForeignKeyConstraint baseColumnNames="HomepageTemplateID" baseTableName="HomepageTemplateDossier"
+            constraintName="FK_HomepageTemplateDossier_HomepageTemplateID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="HomepageTemplate"/>
+
+        <addForeignKeyConstraint baseColumnNames="HomepageTemplateID" baseTableName="HomepageTemplateSource"
+            constraintName="FK_HomepageTemplateSource_HomepageTemplateID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="HomepageTemplate"/>
+
+        <addForeignKeyConstraint baseColumnNames="SiteID" baseTableName="HomepageTemplateSource"
+            constraintName="FK_HomepageTemplateSource_SiteID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="SiteInformation"/>
+
+        <addForeignKeyConstraint baseColumnNames="CompanyID" baseTableName="HomepageTemplate"
+            constraintName="FK_HomepageTemplate_CompanyID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="CompID" referencedTableName="Company"/>
+
+        <addForeignKeyConstraint baseColumnNames="CompanyID" baseTableName="KnowhowCustomer"
+            constraintName="FK_KnowhowCustomer_Company" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="CompID" referencedTableName="Company"/>
+
+        <addForeignKeyConstraint baseColumnNames="ProductID" baseTableName="News" constraintName="FK_News_ProductID"
+            deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION"
+            referencedColumnNames="ID" referencedTableName="Product"/>
+
+        <addForeignKeyConstraint baseColumnNames="DossierID" baseTableName="NewsletterRecipientDept"
+            constraintName="FK_NewsletterRecipientDept_DossierID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Dossier"/>
+
+        <addForeignKeyConstraint baseColumnNames="DossierID" baseTableName="NewsletterRecipient"
+            constraintName="FK_NewsletterRecipient_DossierID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Dossier"/>
+
+        <addForeignKeyConstraint baseColumnNames="UserID" baseTableName="NewsletterRecipient"
+            constraintName="FK_NewsletterRecipient_UserID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="UserID" referencedTableName="AppUser"/>
+
+        <addForeignKeyConstraint baseColumnNames="PreSelectionProfileID" baseTableName="PreSelectionProfileSiteMapping"
+            constraintName="FK_PreSelectionProfileSiteMapping_PreSelectionProfiles" deferrable="false"
+            initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="PreSelectionProfiles"/>
+
+        <addForeignKeyConstraint baseColumnNames="SiteID" baseTableName="PreSelectionProfileSiteMapping"
+            constraintName="FK_PreSelectionProfileSiteMapping_SiteInformation" deferrable="false"
+            initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="SiteInformation"/>
+
+        <addForeignKeyConstraint baseColumnNames="GroupID" baseTableName="PreSelectionProfiles"
+            constraintName="FK_PreselGroupID" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION"
+            onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="PreselectionProfileGroup"/>
+
+        <addForeignKeyConstraint baseColumnNames="SSOID" baseTableName="PublisherSSOURLPrefix"
+            constraintName="FK_PublisherSSOURLPrefix_SSODetails" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="SSODetails"/>
+
+        <addForeignKeyConstraint baseColumnNames="UserID" baseTableName="RecentlyViewedCompany"
+            constraintName="FK_RecentlyViewedCompany_AppUser" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="UserID" referencedTableName="AppUser"/>
+
+        <addForeignKeyConstraint baseColumnNames="CompID" baseTableName="RecentlyViewedCompany"
+            constraintName="FK_RecentlyViewedCompany_Company" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="CompID" referencedTableName="Company"/>
+
+        <addForeignKeyConstraint baseColumnNames="ProductID" baseTableName="SSODetails"
+            constraintName="FK_SSODetails_ProductID" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION"
+            onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Product"/>
+
+        <addForeignKeyConstraint baseColumnNames="SSOID" baseTableName="SSOSAMLData"
+            constraintName="FK_SSOSAMLData_SSODetails" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION"
+            onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="SSODetails"/>
+
+        <addForeignKeyConstraint baseColumnNames="CompID" baseTableName="SelfServiceEmailSuffix"
+            constraintName="FK_SelfServiceEmailSuffix_Company" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="CompID" referencedTableName="Company"/>
+
+        <addForeignKeyConstraint baseColumnNames="HomepageTemplateID" baseTableName="ShareHomepageTemplateDepartment"
+            constraintName="FK_ShareHomepageTemplateDepartment_HomepageTemplateID" deferrable="false"
+            initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="HomepageTemplate"/>
+
+        <addForeignKeyConstraint baseColumnNames="HomepageTemplateID" baseTableName="ShareHomepageTemplateIndividual"
+            constraintName="FK_ShareHomepageTemplateIndividual_HomepageTemplateID" deferrable="false"
+            initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="HomepageTemplate"/>
+
+        <addForeignKeyConstraint baseColumnNames="UserID" baseTableName="ShareHomepageTemplateIndividual"
+            constraintName="FK_ShareHomepageTemplateIndividual_UserID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="UserID" referencedTableName="AppUser"/>
+
+        <addForeignKeyConstraint baseColumnNames="PreSelectionProfileID" baseTableName="SharePreSelectionProfileDept"
+            constraintName="FK_SharePreSelectionProfileDept_PreSelectionProfileID" deferrable="false"
+            initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="PreSelectionProfiles"/>
+
+        <addForeignKeyConstraint baseColumnNames="PreSelectionProfileID" baseTableName="SharePreSelectionProfiles"
+            constraintName="FK_SharePreSelectionProfiles_PreSelectionProfileID" deferrable="false"
+            initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="PreSelectionProfiles"/>
+
+        <addForeignKeyConstraint baseColumnNames="ApprovalStatusChangedBy" baseTableName="SharedDossiers"
+            constraintName="FK_SharedDossiers_ApprovalStatusChangedBy" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="UserID" referencedTableName="AppUser"/>
+
+        <addForeignKeyConstraint baseColumnNames="DossierID" baseTableName="SharedDossiers"
+            constraintName="FK_SharedDossiers_Dossier" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION"
+            onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Dossier"/>
+
+        <addForeignKeyConstraint baseColumnNames="ProductID" baseTableName="SiteInformation"
+            constraintName="FK_SiteInformation_ProductID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Product"/>
+
+        <addForeignKeyConstraint baseColumnNames="ProductID" baseTableName="SiteStatistics"
+            constraintName="FK_SiteStatistics_ProductID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Product"/>
+
+        <addForeignKeyConstraint baseColumnNames="SiteID" baseTableName="SiteUserPreferences"
+            constraintName="FK_SiteUserPreferences_SiteInformation" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="SiteInformation"/>
+
+        <addForeignKeyConstraint baseColumnNames="ProductID" baseTableName="SolrInstanceProductMapping"
+            constraintName="FK_SolrInstanceProductMapping_ProductID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Product"/>
+
+        <addForeignKeyConstraint baseColumnNames="SolrInstanceID" baseTableName="SolrInstanceProductMapping"
+            constraintName="FK_SolrInstanceSiteMapping_SolrInstance" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="SolrInstance"/>
+
+        <addForeignKeyConstraint baseColumnNames="CompanyID" baseTableName="SyncProgramRegistrationCode"
+            constraintName="FK_SyncProgramRegistrationCode_Company" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="CompID" referencedTableName="Company"/>
+
+        <addForeignKeyConstraint baseColumnNames="UploadBatchID" baseTableName="UploadedDocument"
+            constraintName="FK_UploadBatchID" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION"
+            onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="UploadBatch"/>
+
+        <addForeignKeyConstraint baseColumnNames="IPadLastVisitedSiteID" baseTableName="UserPreferences"
+            constraintName="FK_UserPreferences_IPadLastVisitedSiteID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="SiteInformation"/>
+
+        <addForeignKeyConstraint baseColumnNames="LastVisitedSiteID" baseTableName="UserPreferences"
+            constraintName="FK_UserPreferences_LastVisitedSiteID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="SiteInformation"/>
+
+        <addForeignKeyConstraint baseColumnNames="SRULastVisitedSiteID" baseTableName="UserPreferences"
+            constraintName="FK_UserPreferences_SRULastVisitedSiteID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="SiteInformation"/>
+
+        <addForeignKeyConstraint baseColumnNames="PreselectionProfileID"
+            baseTableName="UserPreselectionProfilePreference"
+            constraintName="FK_UserPreselectionProfilePreference_PreSelectionProfiles" deferrable="false"
+            initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="PreSelectionProfiles"/>
+
+        <addForeignKeyConstraint baseColumnNames="SiteID" baseTableName="UserPreselectionProfilePreference"
+            constraintName="FK_UserPreselectionProfilePreference_SiteID" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="SiteInformation"/>
+
+        <addForeignKeyConstraint baseColumnNames="CompanyID" baseTableName="ExternalDossierEmailDomainWhitelist"
+            constraintName="FK_dbo.ExternalDossierCompanyWhitelist_Company" deferrable="false" initiallyDeferred="false"
+            onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="CompID" referencedTableName="Company"/>
+
+        <addForeignKeyConstraint baseColumnNames="AlertID" baseTableName="SharedAlerts"
+            constraintName="FK_sharedalerts_alert" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION"
+            onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Alert"/>
+    </changeSet>
+
+    <changeSet author="Full DB - Shared/BE indices" id="legacy-db-creation-63" context="backend, frontend">
+        
+        <createIndex indexName="dta_index_CategoryMapping_MappedValue_Facet" tableName="CategoryMapping">
+            <column name="MappedValue"/>
+            <column name="FacetID"/>
+            <column name="CategoryID"/>
+        </createIndex>
+
+        <createIndex indexName="IX_CategoryRelation_ObjectCategory" tableName="CategoryRelation">
+            <column name="ObjectCategoryID"/>
+            <column name="Relation"/>
+            <column name="SubjectCategoryID"/>
+        </createIndex>
+
+        <createIndex indexName="IX_CategoryRelation_ObjectCategoryGroup" tableName="CategoryRelation">
+            <column name="ObjectCategoryGroupID"/>
+            <column name="Relation"/>
+            <column name="SubjectCategoryID"/>
+        </createIndex>
+
+        <createIndex indexName="IX_CategoryRelation_SubjectCategory" tableName="CategoryRelation">
+            <column name="SubjectCategoryID"/>
+            <column name="Relation"/>
+            <column name="ObjectCategoryID"/>
+            <column name="ObjectCategoryGroupID"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Category_FacetID_ID" tableName="Category">
+            <column name="FacetID"/>
+            <column name="ID"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Category_FacetId_Value" tableName="Category">
+            <column name="FacetID"/>
+            <column name="VALUE"/>
+        </createIndex>
+
+        <createIndex indexName="IX_DocRef_BWBID" tableName="DocRef">
+            <column name="BWBID"/>
+            <column name="Type"/>
+            <column name="MarkDeleted"/>
+        </createIndex>
+
+        <createIndex indexName="IX_DocRef_ExternalID" tableName="DocRef">
+            <column name="ExternalID"/>
+            <column name="Type"/>
+            <column name="MarkDeleted"/>
+        </createIndex>
+
+        <createIndex indexName="IX_DocRef_PublicationNumber" tableName="DocRef">
+            <column name="PublicationNumber"/>
+        </createIndex>
+
+        <createIndex indexName="IX_DocumentTree_Document" tableName="DocumentTree">
+            <column name="DocumentID"/>
+            <column name="Source"/>
+            <column name="StartDate"/>
+            <column name="EndDate"/>
+        </createIndex>
+
+        <createIndex indexName="IX_DocumentTree_Parent" tableName="DocumentTree">
+            <column name="ParentID"/>
+            <column name="ID"/>
+            <column name="Source"/>
+            <column name="Location"/>
+            <column name="DocumentID"/>
+        </createIndex>
+
+        <createIndex indexName="IX_DocumentTree_SourceLocation" tableName="DocumentTree">
+            <column name="Source"/>
+            <column name="Location"/>
+            <column name="DocumentID"/>
+            <column name="ParentID"/>
+            <column name="ID"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Document_URL2" tableName="Document">
+            <column name="URL2"/>
+        </createIndex>
+		
+        <createIndex indexName="indx_PublicationTitleCodes_IsPrimary" tableName="PublicationTitleCodes">
+            <column name="IsPrimary"/>
+        </createIndex>
+
+        <createIndex indexName="PublicationTitles_AccessCodeID" tableName="PublicationTitles">
+            <column name="AccessCodeID"/>
+        </createIndex>
+
+        <createIndex indexName="PublicationTitles_PartOf" tableName="PublicationTitles">
+            <column name="PartOf"/>
+        </createIndex>
+
+        <createIndex indexName="PublicationTitles_PublisherID" tableName="PublicationTitles">
+            <column name="PublisherID"/>
+        </createIndex>
+
+        <createIndex indexName="dta_index_PublicationTitles_1" tableName="PublicationTitles">
+            <column name="ID"/>
+            <column name="IsOverAllTitle"/>
+            <column name="Status"/>
+            <column name="PartOf"/>
+            <column name="IsInPB"/>
+            <column name="PublisherID"/>
+            <column name="Name"/>
+            <column name="AccessCodeID"/>
+        </createIndex>
+
+        <createIndex indexName="dta_index_PublicationTitles_2" tableName="PublicationTitles">
+            <column name="PublisherID"/>
+            <column name="AccessCodeID"/>
+            <column name="ID"/>
+            <column name="IsInPB"/>
+            <column name="Status"/>
+            <column name="IsOverAllTitle"/>
+            <column name="PartOf"/>
+            <column name="Name"/>
+        </createIndex>
+
+        <createIndex indexName="dta_index_PublicationTitles_3" tableName="PublicationTitles">
+            <column name="IsOverAllTitle"/>
+            <column name="ID"/>
+            <column name="IsInPB"/>
+            <column name="AccessCodeID"/>
+            <column name="Status"/>
+            <column name="PublisherID"/>
+            <column name="PartOf"/>
+            <column name="Name"/>
+        </createIndex>
+
+        <createIndex indexName="dta_index_PublicationTitles_4" tableName="PublicationTitles">
+            <column name="Name"/>
+            <column name="ID"/>
+            <column name="AccessCodeID"/>
+            <column name="Status"/>
+            <column name="IsOverAllTitle"/>
+            <column name="IsInPB"/>
+        </createIndex>
+
+        <createIndex indexName="indx_PublicationTitles_DISPLAYCODE" tableName="PublicationTitles" unique="true">
+            <column name="Displaycode"/>
+        </createIndex>
+
+        <createIndex indexName="indx_AppUser_CompID" tableName="AppUser">
+            <column name="CompID"/>
+        </createIndex>
+
+        <createIndex indexName="indx_AppUser_Email" tableName="AppUser">
+            <column name="Email"/>
+        </createIndex>
+
+        <createIndex indexName="indx_AppUser_FullName" tableName="AppUser">
+            <column name="FullName"/>
+        </createIndex>
+
+        <createIndex indexName="indx_AppUser_MarkDeleted" tableName="AppUser">
+            <column name="MarkDeleted"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="Full DB - FE indices" id="legacy-db-creation-64" context="frontend">
+        
+        <createIndex indexName="AppUser_iPadUDID" tableName="AppUser">
+            <column name="iPadUDID"/>
+        </createIndex>
+
+        <createIndex indexName="CompanySSO_SSOID" tableName="CompanySSO">
+            <column name="SSOID"/>
+        </createIndex>
+
+        <createIndex indexName="DocumentToken_Token" tableName="DocumentToken">
+            <column name="Token"/>
+        </createIndex>
+
+        <createIndex indexName="DocumentToken_iPadUDID" tableName="DocumentToken">
+            <column name="iPadUDID"/>
+        </createIndex>
+
+        <createIndex indexName="DossierDoc_DossierID" tableName="DossierDoc">
+            <column name="DossierID"/>
+        </createIndex>
+
+        <createIndex indexName="PublisherContract_PublisherID" tableName="PublisherContract">
+            <column name="PublisherID"/>
+        </createIndex>
+
+        <createIndex indexName="PubtitleContract_AccessCodeID" tableName="PubTitleContract">
+            <column name="AccessCodeID"/>
+        </createIndex>
+
+        <createIndex indexName="ShareDossierDept_DepartmentName" tableName="ShareDossierDept">
+            <column name="DepartmentName"/>
+        </createIndex>
+
+        <createIndex indexName="SharedAlerts_AlertID" tableName="SharedAlerts">
+            <column name="AlertID"/>
+        </createIndex>
+
+        <createIndex indexName="SharedDossiers_DossierID" tableName="SharedDossiers">
+            <column name="DossierID"/>
+        </createIndex>
+
+        <createIndex indexName="UserAccess_UserID_AccessCodeID_IsAccess" tableName="UserAccess">
+            <column name="UserID"/>
+        </createIndex>
+
+        <createIndex indexName="indx_Alert_MarkDeleted_INC_ID_UserID_Name_AlertsSent_SendAlertEmail" tableName="Alert">
+            <column name="MarkDeleted"/>
+        </createIndex>
+
+        <createIndex indexName="indx_Alert_UserID" tableName="Alert">
+            <column name="UserID"/>
+        </createIndex>
+
+        <createIndex indexName="indx_AppUserRole_UserID_INC_Authority" tableName="AppUserRole">
+            <column name="UserID"/>
+        </createIndex>
+
+        <createIndex indexName="indx_CompanyAccess_CompID_IsExcluded_IsInactive_INCLUDE_AccessCodeID"
+            tableName="CompanyAccess">
+            <column name="CompID"/>
+            <column name="IsExcluded"/>
+            <column name="IsInactive"/>
+        </createIndex>
+
+        <createIndex indexName="indx_CompanySSO_CompanyID" tableName="CompanySSO">
+            <column name="CompanyID"/>
+        </createIndex>
+
+        <createIndex indexName="indx_DossierDocID_TagID" tableName="DossierDocTag">
+            <column name="TagID"/>
+        </createIndex>
+
+        <createIndex indexName="indx_DossierDocTag_DossierDocID" tableName="DossierDocTag">
+            <column name="DossierDocID"/>
+        </createIndex>
+
+        <createIndex indexName="indx_DossierDoc_DocumentID" tableName="DossierDoc">
+            <column name="DocumentID"/>
+        </createIndex>
+
+        <createIndex indexName="indx_Dossier_UserID" tableName="Dossier">
+            <column name="UserID"/>
+        </createIndex>
+
+        <createIndex indexName="indx_ExcludedPreSelectionProfiles_CompID_ProfileID"
+            tableName="ExcludedPreSelectionProfiles">
+            <column name="CompID"/>
+            <column name="ProfileID"/>
+        </createIndex>
+
+        <createIndex indexName="indx_InternalDocumentSources_CompID" tableName="InternalDocumentSources">
+            <column name="CompID"/>
+        </createIndex>
+
+        <createIndex indexName="indx_InternalDocumentSources_CompID_DisplayCode" tableName="InternalDocumentSources">
+            <column name="CompID"/>
+            <column name="DisplayCode"/>
+        </createIndex>
+
+        <createIndex indexName="indx_PreSelectionProfiles_SharingType_MarkDeleted_UserID_ID_Name"
+            tableName="PreSelectionProfiles">
+            <column name="SharingType"/>
+            <column name="MarkDeleted"/>
+            <column name="UserID"/>
+            <column name="ID"/>
+            <column name="Name"/>
+        </createIndex>
+
+        <createIndex indexName="indx_PubTitleContract_CompID_INC_AccessCodeID__StartDate_EndDate"
+            tableName="PubTitleContract">
+            <column name="CompID"/>
+        </createIndex>
+
+        <createIndex indexName="indx_PublisherContract_CompID_INC_PublisherID_StartDate_EndDate"
+            tableName="PublisherContract">
+            <column name="CompID"/>
+        </createIndex>
+
+        <createIndex indexName="indx_SharedAlerts_UserID" tableName="SharedAlerts">
+            <column name="UserID"/>
+        </createIndex>
+
+        <createIndex indexName="indx_SharedDossiers_DossierID_UserID_INC_ID" tableName="SharedDossiers">
+            <column name="DossierID"/>
+            <column name="UserID"/>
+        </createIndex>
+
+        <createIndex indexName="indx_SharedDossiers_UserID" tableName="SharedDossiers">
+            <column name="UserID"/>
+        </createIndex>
+
+        <createIndex indexName="indx_UserID_RecentSearches" tableName="RecentSearches">
+            <column name="UserID"/>
+        </createIndex>
+
+    </changeSet>
+
+    <changeSet author="Full DB - Shared/BE indices MSSql (Clustered)" id="legacy-db-creation-328" dbms="mssql"
+        context="backend, frontend">
+        <createIndex clustered="true" indexName="IX_Document_URL" tableName="Document" unique="true">
+            <column name="URL"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="Full DB - Shared/BE indices Derby" id="legacy-db-creation-303" dbms="derby">
+        <createIndex indexName="IX_Document_URL" tableName="Document" unique="true">
+            <column name="URL"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="Full DB - FE indices MSSql (Clustered)" id="legacy-db-creation-350" dbms="mssql"
+        context="frontend">
+        <createIndex clustered="true" indexName="PK_CompanyAccess" tableName="CompanyAccess" unique="true">
+            <column name="CompID"/>
+            <column name="AccessCodeID"/>
+            <column name="SiteID"/>
+        </createIndex>
+
+        <createIndex clustered="true" indexName="PK_CompanySolrInstanceAccess" tableName="CompanySolrInstanceAccess"
+            unique="true">
+            <column name="CompID"/>
+            <column name="SolrInstanceID"/>
+        </createIndex>
+
+        <createIndex clustered="true" indexName="PK_UserAccess" tableName="UserAccess" unique="true">
+            <column name="UserID"/>
+            <column name="AccessCodeID"/>
+            <column name="SiteID"/>
+        </createIndex>
+
+        <createIndex clustered="true" indexName="PK_UserSolrInstanceAccess" tableName="UserSolrInstanceAccess"
+            unique="true">
+            <column name="UserID"/>
+            <column name="SolrInstanceID"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="Full DB - FE indices Derby" id="legacy-db-creation-351" dbms="derby" context="frontend">
+        <createIndex indexName="PK_CompanyAccess" tableName="CompanyAccess" unique="true">
+            <column name="CompID"/>
+            <column name="AccessCodeID"/>
+            <column name="SiteID"/>
+        </createIndex>
+
+        <createIndex indexName="PK_CompanySolrInstanceAccess" tableName="CompanySolrInstanceAccess" unique="true">
+            <column name="CompID"/>
+            <column name="SolrInstanceID"/>
+        </createIndex>
+
+        <createIndex indexName="PK_UserAccess" tableName="UserAccess" unique="true">
+            <column name="UserID"/>
+            <column name="AccessCodeID"/>
+            <column name="SiteID"/>
+        </createIndex>
+
+        <createIndex indexName="PK_UserSolrInstanceAccess" tableName="UserSolrInstanceAccess" unique="true">
+            <column name="UserID"/>
+            <column name="SolrInstanceID"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

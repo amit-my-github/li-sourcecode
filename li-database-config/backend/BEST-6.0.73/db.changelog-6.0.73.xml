@@ -1,0 +1,157 @@
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+  <changeSet author="Tigran Gyozalyan" id="BEST-4110 ContentRepos.Log" failOnError="true"
+    context="backend"
+    dbms="mssql">
+    <preConditions onFail="MARK_RAN">
+      <columnExists columnName="field" tableName="Log" schemaName="ContentRepos"/>
+    </preConditions>
+    <dropIndex indexName="IX_Log_Code" tableName="Log" schemaName="ContentRepos"/>
+    <comment>BEST-4110</comment>
+    <modifyDataType columnName="field" newDataType="nvarchar(128)" tableName="Log"
+      schemaName="ContentRepos"/>
+    <createIndex indexName="IX_Log_Code" tableName="Log" schemaName="ContentRepos">
+      <column name="code"/>
+      <column name="field"/>
+      <column name="VALUE"/>
+    </createIndex>
+  </changeSet>
+
+  <changeSet author="Tigran Gyozalyan" id="BEST-4110 backend.PublicationTitles" failOnError="true"
+    context="backend"
+    dbms="mssql">
+    <preConditions onFail="MARK_RAN">
+      <columnExists columnName="Type" tableName="PublicationTitles" schemaName="backend"/>
+    </preConditions>
+    <comment>BEST-4110</comment>
+    <modifyDataType columnName="Type" newDataType="nvarchar(64)" tableName="PublicationTitles"
+      schemaName="backend"/>
+    <dropDefaultValue tableName="PublicationTitles" columnName="FeedURL" schemaName="backend"
+      columnDataType="varchar(500)"/>
+    <modifyDataType columnName="FeedURL" newDataType="nvarchar(1000)" tableName="PublicationTitles"
+      schemaName="backend"/>
+    <addDefaultValue tableName="PublicationTitles" columnName="FeedURL" schemaName="backend" defaultValue="DF_PublicationTitles_FeedURL"/>
+  </changeSet>
+
+  <changeSet author="Tigran Gyozalyan" id="BEST-4110 backend.PublicationTitleCodes"
+    failOnError="true" context="backend"
+    dbms="mssql">
+    <preConditions onFail="MARK_RAN">
+      <columnExists columnName="ExternalCode" tableName="PublicationTitleCodes"
+        schemaName="backend"/>
+    </preConditions>
+    <sql><![CDATA[
+      ALTER TABLE backend.PublicationTitleCodes
+        DROP CONSTRAINT PK_PubTitleCodes
+      ]]>
+    </sql>
+    <comment>BEST-4110</comment>
+
+    <modifyDataType columnName="ExternalCode" newDataType="nvarchar(300)"
+      tableName="PublicationTitleCodes" schemaName="backend"/>
+    <addNotNullConstraint tableName="PublicationTitleCodes" columnName="ExternalCode" columnDataType="nvarchar(300)"  schemaName="backend"/>
+    <sql><![CDATA[
+      ALTER TABLE backend.PublicationTitleCodes
+        ADD CONSTRAINT PK_PubTitleCodes PRIMARY KEY (PublicationTitleID, ExternalCode);
+      ]]>
+    </sql>
+  </changeSet>
+
+  <changeSet author="Tigran Gyozalyan" id="BEST-4110 ContentRepos.Executions" failOnError="true"
+    context="backend"
+    dbms="mssql">
+    <preConditions onFail="MARK_RAN">
+      <columnExists columnName="serverID" tableName="Executions" schemaName="ContentRepos"/>
+    </preConditions>
+    <comment>BEST-4110</comment>
+    <modifyDataType columnName="serverID" newDataType="nvarchar(200)" tableName="Executions"
+      schemaName="ContentRepos"/>
+  </changeSet>
+
+  <changeSet author="Tigran Gyozalyan" id="BEST-4110 ContentRepos.FieldOverride" failOnError="true"
+    context="backend"
+    dbms="mssql">
+    <preConditions onFail="MARK_RAN">
+      <columnExists columnName="logCode" tableName="FieldOverride" schemaName="ContentRepos"/>
+      <columnExists columnName="field" tableName="FieldOverride" schemaName="ContentRepos"/>
+    </preConditions>
+    <comment>BEST-4110</comment>
+    <modifyDataType columnName="logCode" newDataType="nvarchar(18)" tableName="FieldOverride"
+      schemaName="ContentRepos"/>
+    <modifyDataType columnName="field" newDataType="nvarchar(128)" tableName="FieldOverride"
+      schemaName="ContentRepos"/>
+  </changeSet>
+
+  <changeSet author="Tigran Gyozalyan" id="BEST-4110 ContentRepos.Packs" failOnError="true"
+    context="backend"
+    dbms="mssql">
+    <preConditions onFail="MARK_RAN">
+      <columnExists columnName="tag" tableName="Packs" schemaName="ContentRepos"/>
+    </preConditions>
+    <dropIndex indexName="IX_Pack_Tag" tableName="Packs" schemaName="ContentRepos"/>
+    <comment>BEST-4110</comment>
+    <modifyDataType columnName="tag" newDataType="nvarchar(1024)" tableName="Packs"
+      schemaName="ContentRepos"/>
+    <createIndex indexName="IX_Pack_Tag" tableName="Packs" schemaName="ContentRepos">
+      <column name="tag"/>
+    </createIndex>
+  </changeSet>
+
+  <changeSet author="Tigran Gyozalyan" id="BEST-4110 ContentRepos.Deliveries" failOnError="true"
+    context="backend"
+    dbms="mssql">
+    <preConditions onFail="MARK_RAN">
+      <columnExists columnName="name" tableName="Deliveries" schemaName="ContentRepos"/>
+      <columnExists columnName="uuid" tableName="Deliveries" schemaName="ContentRepos"/>
+      <columnExists columnName="reason" tableName="Deliveries" schemaName="ContentRepos"/>
+    </preConditions>
+    <dropIndex indexName="IX_Deliveries_Name" tableName="Deliveries" schemaName="ContentRepos"/>
+    <dropIndex indexName="IX_Deliveries_UUID" tableName="Deliveries" schemaName="ContentRepos"/>
+    <dropIndex indexName="NonClusteredIndex-20160405-134929" tableName="Deliveries"
+      schemaName="ContentRepos"/>
+    <comment>BEST-4110</comment>
+    <modifyDataType columnName="name" newDataType="nvarchar(1024)" tableName="Deliveries"
+      schemaName="ContentRepos"/>
+    <modifyDataType columnName="uuid" newDataType="nvarchar(80)" tableName="Deliveries"
+      schemaName="ContentRepos"/>
+    <modifyDataType columnName="reason" newDataType="nvarchar(1024)" tableName="Deliveries"
+      schemaName="ContentRepos"/>
+    <createIndex indexName="IX_Deliveries_Name" tableName="Deliveries" schemaName="ContentRepos">
+      <column name="name"/>
+      <column name="status"/>
+    </createIndex>
+    <createIndex indexName="IX_Deliveries_UUID" tableName="Deliveries" schemaName="ContentRepos">
+      <column name="uuid"/>
+    </createIndex>
+    <createIndex indexName="NonClusteredIndex-20160405-134929" tableName="Deliveries"
+      schemaName="ContentRepos">
+      <column name="reason"/>
+      <column name="ID"/>
+    </createIndex>
+  </changeSet>
+
+  <changeSet author="Tigran Gyozalyan" id="BEST-4110 ContentRepos.CMUser" failOnError="true"
+    context="backend"
+    dbms="mssql">
+    <preConditions onFail="MARK_RAN">
+      <columnExists columnName="Email" tableName="CMUser" schemaName="ContentRepos"/>
+    </preConditions>
+    <comment>BEST-4110</comment>
+    <modifyDataType columnName="Email" newDataType="nvarchar(200)" tableName="CMUser"
+      schemaName="ContentRepos"/>
+  </changeSet>
+
+  <changeSet author="Tigran Gyozalyan" id="BEST-4110 backend.Publishers" failOnError="true"
+    context="backend"
+    dbms="mssql">
+    <preConditions onFail="MARK_RAN">
+      <columnExists columnName="Name" tableName="Publishers" schemaName="backend"/>
+    </preConditions>
+    <comment>BEST-4110</comment>
+    <modifyDataType columnName="Name" newDataType="nvarchar(100)" tableName="Publishers"
+      schemaName="backend"/>
+  </changeSet>
+</databaseChangeLog>

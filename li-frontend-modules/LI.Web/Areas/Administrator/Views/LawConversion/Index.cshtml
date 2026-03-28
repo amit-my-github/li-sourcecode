@@ -1,0 +1,130 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+  @Scripts.Render(ScriptBundleConfig.LawConversionViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+  <script type="text/javascript">
+    $(document).ready(function() {
+        $("#top-navigation .settings").parent().addClass("active");
+        $(".page-navigation #submenu-overview").parent().addClass("active bg-primary-active");
+    });
+    noRecordFound = "@TextResources.NoResultFound";
+    getLawConversionsUrl = "@Url.Action("GetLawConversions", "LawConversion")";
+    lawConversionUrl = "@Url.Action("GetLawConversion", "LawConversion")";
+    loadDeleteLawConversionUrl = "@Url.Action("LoadDeleteLightBox", "LawConversion")";
+    deleteLawConversionUrl = "@Url.Action("Delete", "LawConversion")";
+    exportLawConversionUrl = "@Url.Action("Export", "LawConversion")";
+    var recordsFoundMessage = '@Html.Raw(TextResources.RecordsFoundMessage)';
+  </script>
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Settings</span></li>
+        <li class="c-primary"><span>@TextResources.AdminLawConversion</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.AntiForgeryToken()
+@Html.CustomAntiForgeryToken()
+<section class="main-container content-auto" id="page-content">
+  <div class="admin-wrapper">
+    <div class="admin-container">
+      <div class="single-block-ui" id="div-law-conversion">
+        <div data-valmsg-summary="true" class="validation-summary-valid validation-summary-errors-administrator">
+          <ul></ul>
+        </div>
+        <div class="client-details-block">
+          <div class="add-client-block add-client-block-law-conversion">
+            <span>@TextResources.AdminLawConversion</span>
+          </div>
+          <table class="law-conversion-table">
+            <tr>
+              <td>
+                <div class="search-block law-conversion">
+                  <div class="search-upper">
+                    <label>
+                      @TextResources.AdminSearchLawConversionLabel
+                    </label>
+                    <input type="text" class="searchinbox" id="law-conversion-search" onkeypress="javscript:searchTextLawConversionListKeyPress(event);" />
+                    <button type="button" class="admin-search-button"><span class="ic-search admin-search-button-icon"></span></button>
+                    <div class="clear"></div>
+                  </div>
+                  <div class="search-info search-info-law-conversion">
+                    @TextResources.AdminSearchLawConversionNote
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="admin-button-area">
+                  <input type="button" class="button bg-secondary c-secondary" value="@TextResources.AdminLawConversionImport" onclick="window.location = '@Url.Action("Import", "LawConversion")'" />
+                  &nbsp;
+                  <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Export" onclick="return exportLawConversion();" />
+                </div>
+              </td>
+            </tr>
+          </table>
+        </div>
+        <div class="accordion-block">
+          <div class="accordion-title active c-primary">
+            <a class="c-primary c-primary-link" href="#">@TextResources.AdminLawConversion</a>
+          </div>
+          <div class="accordion-container active">
+            <div class="total-law-conversions float-left">
+              <label data-bind="text: formatNumber(lawConversionListVM.totalResult()) + ' ' + recordsFoundMessage"></label>
+            </div>
+            <div class="admin-list-table">
+              <table class="table-normal">
+                <thead>
+                  <tr>
+                    <th>@TextResources.AdminLawConversionFromSearchNumber</th>
+                    <th>@TextResources.AdminLawConversionFromLawName</th>
+                    <th>@TextResources.AdminLawConversionFromLabel</th>
+                    <th>@TextResources.AdminLawConversionToSearchNumber</th>
+                    <th>@TextResources.AdminLawConversionToLawName</th>
+                    <th>@TextResources.AdminLawConversionToLabel</th>
+                    <th>@TextResources.Action</th>
+                  </tr>
+                </thead>
+                <tbody data-bind="foreach: lawConversionList">
+                  <tr>
+                    <td class="company-name-column" data-label="@TextResources.AdminLawConversionFromSearchNumber"><div data-bind="text: FromSearchNumber"></div></td>
+                    <td data-label="@TextResources.AdminLawConversionFromLawName"><span data-bind="text:FromLawName"></span></td>
+                    <td class="company-name-column" data-label="@TextResources.AdminLawConversionFromLabel"><div data-bind="text: FromLabel"></div></td>
+                    <td data-label="@TextResources.AdminLawConversionToSearchNumber"><span data-bind="text:ToSearchNumber"></span></td>
+                    <td data-label="@TextResources.AdminLawConversionToLawName"><span data-bind="text:ToLawName"></span></td>
+                    <td data-label="@TextResources.AdminLawConversionToLabel"><span data-bind="text:ToLabel"></span></td>
+                    <td data-label="@TextResources.Action">
+                      <a title="@TextResources.Edit" class="ic-pencil law-conversion-edit" data-bind="attr: { href: lawConversionUrl + '/' + $data.Id }"></a>
+                      <a title="@TextResources.Delete" href="javascript:void(0)" class="ic-trash law-conversion-delete" data-bind="click: $parent.openDeleteLawConversion.bind($data)"></a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="paging-area" class="noprint"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="dummyLoad" style="display: none;"></div>

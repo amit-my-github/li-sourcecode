@@ -1,0 +1,61 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.NewsItemViewModel
+@using (Html.BeginForm("Delete", "News", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.AdminNewsDeleteText, "popup-icon-delete")
+  <div class="popup-data" id="news-delete">
+    <div id="actionMessages">
+      @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+    <div>
+      <div class="popup-row-border">
+        @TextResources.AdminNewsDeleteConfirmMessage
+      </div>
+    </div>
+    <div class="popup-data-content">
+      @Html.AntiForgeryToken()
+      <div class="popup-row-border">
+        <p class="font12">
+          @Model.Header
+          @Html.HiddenFor(model => model.Id)
+        </p>
+        <div class="clear"></div>
+      </div>
+    </div>
+    <div class="popup-form-row float-right">
+      <a class="redBtn add-link bg-secondary c-secondary margin-right-small" href="javascript:void(0);" id="apisecretkey-cancel-button" onclick="javascript:closeAllLightBox();">@TextResources.Close</a>
+      <a class="redBtn add-link bg-secondary c-secondary" href="javascript:void(0);" id="news-delete-button" onclick="deleteNews();">@TextResources.Delete</a>
+    </div>
+  </div>
+  <div class="clear"></div>
+}
+<script type="text/javascript">
+  function deleteNews() {
+    var form = $("#frmLightBox");
+    var deleteNewsPostUrl = form[0].action;
+    $.ajax({
+      type: 'POST',
+      cache: false,
+      url: deleteNewsPostUrl,
+      data: addRequestVerificationToken({ id: $("#Id").val() }),
+      dataType: 'json',
+      success: function (result) {
+        if (result.success) {
+          closeAllLightBox();
+          newsListVM.viewNews();
+        }
+        else if (result.response == '@ResponseStatus.NoAccess') {
+          $('#news-delete-button').remove();
+          showErrorMessage('@TextResources.AdminNewsAccessDeniedMessage');
+        }
+      },
+      error: function (xhr, textStatus, errorThrown) {
+        showAjaxRequestFailMessage(xhr, errorThrown);
+      }
+    });
+}
+</script>

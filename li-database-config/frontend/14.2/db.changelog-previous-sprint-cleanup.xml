@@ -1,0 +1,123 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-14.2">
+        <tagDatabase tag="pre-frontend-release-14.2-cleanup"/>
+    </changeSet>	
+	<changeSet id="drop-column-Alert-LastAlertDocumentCount-remove-dependency" author="manish.solanki" dbms="mssql" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="LastAlertDocumentCount"/>
+        </preConditions>
+		<comment>LEGI-7968</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Alert','LastAlertDocumentCount';
+            Exec usp_RemoveIndex 'Alert','LastAlertDocumentCount';
+            Exec usp_RemoveColumnConstraint 'Alert','LastAlertDocumentCount';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Alert-LastAlertDocumentCount" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="LastAlertDocumentCount"/>
+        </preConditions>
+        <comment>LEGI-7968</comment>
+        <dropColumn tableName="Alert" columnName="LastAlertDocumentCount"/>
+		<rollback>
+			<addColumn tableName="Alert">
+				<column name="LastAlertDocumentCount" type="${int}">
+					<constraints nullable="true" />
+				</column>
+			</addColumn>
+		</rollback>
+    </changeSet>
+	<changeSet id="drop-column-SharedAlerts-LastAlertDocumentCount-remove-dependency" author="manish.solanki" dbms="mssql" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <columnExists tableName="SharedAlerts" columnName="LastAlertDocumentCount"/>
+        </preConditions>
+		<comment>LEGI-7968</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'SharedAlerts','LastAlertDocumentCount';
+            Exec usp_RemoveIndex 'SharedAlerts','LastAlertDocumentCount';
+            Exec usp_RemoveColumnConstraint 'SharedAlerts','LastAlertDocumentCount';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-SharedAlerts-LastAlertDocumentCount" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="SharedAlerts" columnName="LastAlertDocumentCount"/>
+        </preConditions>
+        <comment>LEGI-7968</comment>
+        <dropColumn tableName="SharedAlerts" columnName="LastAlertDocumentCount"/>
+		<rollback>
+			<addColumn tableName="SharedAlerts">
+				<column name="LastAlertDocumentCount" type="${int}">
+					<constraints nullable="true" />
+				</column>
+			</addColumn>
+		</rollback>
+    </changeSet>
+	<changeSet id="drop-table-AlertMigrationFilterData" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="AlertMigrationFilterData"/>
+		</preConditions>
+		<comment>LEGI-7968</comment>
+		<dropTable tableName="AlertMigrationFilterData"/>
+		<rollback>
+			<createTable tableName="AlertMigrationFilterData">
+				<column name="Id" type="${id}" autoIncrement="true">
+					<constraints nullable="false"/>
+				</column>
+				<column name="Environment" type="varchar(20)">
+					<constraints nullable="false"/>
+				</column>
+				<column name="AlertId" type="${int}">
+					<constraints nullable="false"/>
+				</column>					
+				<column name="Field" type="varchar(200)">
+					<constraints nullable="false"/>
+				</column>
+				<column name="Value" type="varchar(2000)">
+					<constraints nullable="false"/>
+				</column>
+				<column name="NSPField" type="varchar(200)">
+					<constraints nullable="true"/>
+				</column>
+				<column name="NSPValue" type="varchar(2000)">
+					<constraints nullable="true"/>
+				</column>
+				<column name="Status" type="varchar(200)">
+					<constraints nullable="true"/>
+				</column>
+			</createTable>
+		</rollback>
+	</changeSet>
+	<changeSet id="drop-column-Alert-LastAlertCheckDate-remove-dependency" author="manish.solanki" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="Alert" columnName="LastAlertCheckDate"/>
+		</preConditions>
+		<comment>LEGI-7968</comment>
+		<sql>
+			Exec usp_RemoveColumnStatistic 'Alert','LastAlertCheckDate';
+			Exec usp_RemoveIndex 'Alert','LastAlertCheckDate';
+			Exec usp_RemoveColumnConstraint 'Alert','LastAlertCheckDate';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Alert-LastAlertCheckDate" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="Alert" columnName="LastAlertCheckDate"/>
+		</preConditions>
+		<comment>LEGI-7968</comment>
+		<dropColumn tableName="Alert" columnName="LastAlertCheckDate"/>
+		<rollback>
+			<addColumn tableName="Alert">
+				<column name="LastAlertCheckDate" type="${datetime}">
+					<constraints nullable="true" />
+				</column>
+			</addColumn>
+		</rollback>
+	</changeSet>
+</databaseChangeLog>

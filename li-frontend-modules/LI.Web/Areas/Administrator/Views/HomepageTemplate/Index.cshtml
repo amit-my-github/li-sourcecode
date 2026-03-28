@@ -1,0 +1,308 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Areas.Administrator.Models
+@using LI.Web.Core.General
+@using LI.Core.Common.Constants
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.HomepageTemplateViewModel
+
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.HomepageTemplateBundle)
+  @Scripts.Render(ScriptBundleConfig.HomepageTemplateViewModelBundle)
+
+<script type="text/javascript">
+        $(document).ready(function () {
+            var isCompanyAdmin = "@Model.IsCompanyAdmin";
+            if (isCompanyAdmin == "True") {
+                $("#top-navigation .settings").parent().addClass("active");
+            } else {
+                $("#top-navigation .customers").parent().addClass("active");
+            }
+            $(".page-navigation #submenu-phptemplate").parent().addClass("active bg-primary-active");
+            phpTemplateVM.getTemplateList();
+        });
+        var loadAddRssFeedOnPersonalHomepageUrl = '@Url.Action("LoadAddRssFeedOnPersonalHomepage", "HomepageTemplate")';
+        var getHomepageTemplateRssListUrl = '@Url.Action("GetHomepageTemplateRssList", "HomepageTemplate")';
+        var SaveAddRssFeedOnPersonalHomepageUrl = '@Url.Action("SaveAddRssFeedOnPersonalHomepage", "HomepageTemplate")';
+        var deleteHomepageTemplateRssUrl = '@Url.Action("Delete", "HomepageTemplate")';
+        var loadAddCustomLinkOnPersonalHomepageUrl = '@Url.Action("LoadAddCustomLinkLightBox", "HomepageTemplate")';
+        var loadApplyTemplateHomepageUrl = '@Url.Action("LoadApplyTemplateLightBox", "HomepageTemplate")';
+        var getHomepageTemplateCustomLinkListUrl = '@Url.Action("GetHomepageTemplateCustomLinkList", "HomepageTemplate")';
+        var deleteHomepageTemplateCustomLinkUrl = '@Url.Action("DeleteHomepageTemplateCustomLink", "HomepageTemplate")';
+        var loadAddCustomFilterOnPhpTemplateUrl = '@Url.Action("LoadAddCustomFilterOnHomepageTemplate", "HomepageTemplate")';
+        var getHomepageTemplateCustomFilterListUrl = '@Url.Action("GetHomepageTemplateCustomFilterList", "HomepageTemplate")';
+        var addCustomFilterOnHomepageTemplateUrl = '@Url.Action("AddCustomFilterOnHomepageTemplate", "HomepageTemplate")';
+        var deleteHomepageTemplateCustomFilterUrl = '@Url.Action("DeleteHomepageTemplateCustomFilter", "HomepageTemplate")';
+        var loadAddDossierOnPhpTemplateUrl = '@Url.Action("LoadAddDossierOnPersonalHomepageTemplate", "HomepageTemplate")';
+        var addDossierOnHomepageTemplateUrl = '@Url.Action("AddDossierOnHomepageTemplate", "HomepageTemplate")';
+        var getHomepageTemplateDossierListUrl = '@Url.Action("GetHomepageTemplateDossierList", "HomepageTemplate")';
+        var deleteHomepageTemplateDossierUrl = '@Url.Action("DeleteHomepageTemplateDossier", "HomepageTemplate")';
+        var getHomepageTemplateListUrl = '@Url.Action("GetHomepageTemplateList", "HomepageTemplate")';
+        var loadAddAwarenessOnPersonalHomepageTemplateUrl = '@Url.Action("LoadAddAwarenessOnPersonalHomepageTemplate", "HomepageTemplate")';
+        var addAwarenessOnHomepageTemplateUrl = '@Url.Action("AddAwarenessOnHomepageTemplate", "HomepageTemplate")';
+        var deleteHomepageTemplateAwarenessUrl = '@Url.Action("DeleteHomepageTemplateAwareness", "HomepageTemplate")';
+        var getHomepageTemplateAwarenessListUrl = '@Url.Action("GetHomepageTemplateAwarenessList", "HomepageTemplate")';
+        var addSourceOnHomepageTemplateUrl = '@Url.Action("AddSourceOnHomepageTemplate", "HomepageTemplate")';
+        var deleteHomepageTemplateSourceUrl = '@Url.Action("DeleteHomepageTemplateSource", "HomepageTemplate")';
+        var getHomepageTemplateSourceListUrl = '@Url.Action("GetHomepageTemplateSourceList", "HomepageTemplate")';
+        var loadSourceOnPersonalHomepageTemplateUrl = '@Url.Action("LoadSourceOnPersonalHomepageTemplate", "HomepageTemplate")';
+        var backToSourceOnPersonalHomepageTemplateUrl = '@Url.Action("BackToSourceOnPersonalHomepageTemplate", "HomepageTemplate")';
+        var deleteHomepageTemplateUrl = '@Url.Action("DeleteHomepageTemplate", "HomepageTemplate")';
+        var getSelectedSourceTypeDataUrl = '@Url.Action("GetSelectedSourceTypeData", "HomepageTemplate")';
+        var getSelectedSourceDataBySearchTextUrl = '@Url.Action("GetSelectedSourceDataBySearchText", "HomepageTemplate")';
+        var getSelectedSourceDataByGroupIdAndDisplayModeUrl = '@Url.Action("GetSelectedSourceDataByGroupIdAndDisplayMode", "HomepageTemplate")';
+        var loadShareTemplateUrl = '@Url.Action("LoadShareTemplate", "HomepageTemplate")';
+        var applyTemplateUrl = '@Url.Action("ApplyTemplate", "HomepageTemplate")';
+        var configureWidgetOnTemplateUrl = '@Url.Action("LoadConfigWidgetsForTemplate", "HomepageTemplate")';
+        var getHomepageWidgetsPositionByTemplateIdUrl = '@Url.Action("GetHomepageWidgetsPositionByTemplateId", "HomepageTemplate")';
+        var sharedWithEntireCompany = "@TextResources.SharedWithEntireCompany";
+        var notShared = "@Html.Raw(TextResources.NotShared)";
+        var applyTemplateSuccessMessage = "@TextResources.HomepageTemplateApplyTemplateSuccessMessage";
+        var noTemplateFound = "@Html.Raw(TextResources.HomepageTemplateNoTemplateFound)";
+        var layoutTemplate = "@HomepageTemplateScope.Layout";
+        var itemTemplate = "@HomepageTemplateScope.Item";
+        var layoutAndItemTemplate = "@HomepageTemplateScope.LayoutAndItem";
+
+        phpCustomFilterWidgetNoDataFoundMessage = '@TextResources.PhpCustomFilterWidgetNoDataFoundMessage';
+        phpDossierWidgetNoDataFoundMessage = '@TextResources.PhpDossierWidgetNoDataFoundMessage';
+        phpRssWidgetNoDataFoundMessage = '@TextResources.PersonalHomepageRssWidgetNoDataFoundMessage';
+        phpSourceWidgetNoDataFoundMessage = '@TextResources.PersonalHomepageSourceWidgetNoDataFoundMessage';
+        phpAwarenessWidgetNoDataFoundMessage = '@TextResources.PersonalHomepageAwarenessWidgetNoDataFoundMessage';
+        phpLatestSearchWidgetNoDataFoundMessage = '@TextResources.PersonalHomepageLatestSearchWidgetNoDataFoundMessage';
+        phpCustomLinkWidgetNodataFoundMessage = '@TextResources.PersonalHomepageCustomLinkWidgetNoDataFoundMessage';
+        phpKnowhowWidgetNodataFoundMessage = '@TextResources.PersonalHomepageKnowhowWidgetNoDataFoundMessage';
+        widgetKnowHowHeader = '@TextResources.PersonalHomepageHeaderKnowhow';
+        widgetNewsHeader = '@TextResources.PersonalHomepageHeaderNews';
+        widgetSuggestionHeader = '@TextResources.PersonalHomepageHeaderSuggestion';
+        widgetSourceHeader = '@TextResources.Sources';
+        widgetAlertHeader = '@TextResources.Alerts';
+        widgetDossierHeader = '@TextResources.Dossiers';
+        widgetCustomFilterHeader = '@TextResources.CustomFilters';
+        widgetRssHeader = '@TextResources.PersonalHomepageHeaderRss';
+        widgetCustomLinkHeader = '@TextResources.CustomLinks';
+        widgetCompanyInternalNewsHeader = "@TextResources.PersonalHomepageHeaderCompanyInternalNews";
+        widgetHomepageTemplateMaxLimitMessage = "@TextResources.AdminHomepageTemplateMaxLimitMessage";
+        widgetRecentlyOpenedDocumentHeader = "@TextResources.PersonalHomepageRecentlyOpenedDocuments";
+</script>
+
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        @if (Model.IsCompanyAdmin)
+        {
+          <li><span>@TextResources.Settings</span></li>
+        }
+        else
+        {
+          <li><span>@TextResources.Customers</span></li>
+
+        }
+        <li class="c-primary"><span>@TextResources.CompanySubmenuPersonalHomepageTemplate</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @(Model.IsCompanyAdmin ? Html.Partial(PartialViewPath.AdministratorCompanySettingSubmenu) : Html.Partial(PartialViewPath.AdministratorCompanySubmenu, new CompanySubmenuData { CompanyId = Model.CompanyId, IsCompanyDetailPage = true }))
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+@Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorHomepageLimitMessageBar", @class = "message-bar" })
+<div id="templateActionMessageBar" class="message-bar" style="display: none">
+  <img src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="" />
+  <span id="templateActionMessage"></span>
+</div>
+
+@Html.CustomAntiForgeryToken()
+<section class="main-container" id="page-content">
+  <div>
+    <div class="admin-wrapper">
+      <div class="admin-container">
+        <div class="page-title c-primary">
+          @Model.CompanyName
+        </div>
+        <div class="personal-details">
+          <div class="personal-details-left"><span>@TextResources.HomepageTemplatePageHeader</span> </div>
+          <div class="personal-details-right">
+            <!--search text box -->
+            <div class=""><a href="javascript:void(0)" onclick="openShareTemplateLightBox()" class="largered-btn bg-secondary c-secondary">@TextResources.HomepageTemplateButtonCreateTemplate</a> </div>
+          </div>
+        </div>
+        <div class="clear"></div>
+        <div class="template-list" id="templates">
+          <div class="">
+            <ul class="dynamic-list" data-bind="foreach: templateList">
+              <li>
+                <div class="left-icon"><a class="arrow" data-bind="click: $parent.templateToggleExpandCollapse, attr: { id: 'div-template_' + $index() }" t-type="main" href="javascript:void(0)"></a></div>
+                <div class="dynamic-content-block  ">
+                  <div class="data-desc">
+                    <div class="data-title" data-bind="text: $parent.getTemplateName($data)"></div>
+                    <div class="data-details" data-bind=" attr: { id: 'share_' + $index() }, text: '@Html.Raw(@TextResources.SharedWith)' + ': ' + $parent.getSharingDetails($data) "></div>
+                    <div class="clear"></div>
+                  </div>
+                  <div class="ico-block">
+                    <a class="ic-home apply-php-template" href="javascript:void(0)" data-bind="click: openLoadApplyTemplateLightBox, attr: { id: $data}" title="@TextResources.ButtonApplyTemplate">&nbsp;</a>
+                    <a class="ic-move move-php-template" href="javascript:void(0)" data-bind="click: $parent.loadWidgetOnAdd" id="config-widgets" title="@TextResources.PersonalHomepageShowConfigButton">&nbsp;</a>
+                    <a class="edit-ico" href="javascript:void(0)" data-bind="click: $parent.editTemplate">&nbsp;</a>
+                    <a class="remove-ico" href="javascript:void(0)" data-bind="click: $root.deleteHomepageTemplate">&nbsp;</a>
+                  </div>
+                </div>
+                <div class="clear"></div>
+                <div class="data-div common-child-block" id="div-template-content" data-bind="attr: { parentmainid : 'div-template_' + $index() }" t-type="block">
+                  <div class="inner-listing">
+                    <div class="inner-listing-content">
+                      <a class="arrow expand-link" data-bind="attr: { id: 's_' + $index(), sectionId: 's' } " onclick="templateContentToggleExpandCollapse(this.id, phpTemplateWidgets.Source);" href="javascript:void(0)"></a>
+                      <div class="in-cont">
+                        <span class="title-link">@TextResources.Sources</span>
+                        <!--ko if: phpTemplateVM.homepageTemplateSources().length > 0 -->
+                        <div class="child-block common-child-block" data-bind="attr: { parentId: 's_' + $index() } " style="display: none;">
+                          <ul data-bind="foreach: phpTemplateVM.homepageTemplateSources">
+                            <li>
+                              <span data-bind="text: SourceName + ' ('+ SiteCode + ')' "></span>
+                              <div class="ico-block"><a class="remove-ico" href="javascript:void(0)" data-bind="click: $root.deleteSourceFromHomepageTemplate">&nbsp;</a></div>
+                            </li>
+                          </ul>
+                        </div>
+                        <!-- /ko -->
+                      </div>
+                      <div class="ico-btn-block "><a href="javascript:void(0)" onclick="openAddSourceOnTemplateLightBox()" class="add-link bg-secondary c-secondary">@TextResources.Add</a></div>
+                    </div>
+                  </div>
+                  <div class="inner-listing">
+                    <div class="inner-listing-content">
+                      <a class="arrow expand-link" data-bind="attr: { id: 'd_' + $index(), sectionId: 'd' } " onclick="templateContentToggleExpandCollapse(this.id, phpTemplateWidgets.Dossier);" href="javascript:void(0)"></a>
+                      <div class="in-cont">
+                        <span class="title-link">@TextResources.Dossiers</span>
+                        <div class="clear"></div>
+                        <!--ko if: phpTemplateVM.homepageTemplateDossiers().length > 0 -->
+                        <div class="child-block common-child-block" data-bind="attr: { parentId: 'd_' + $index() } " style="display: none;">
+                          <ul data-bind="foreach: phpTemplateVM.homepageTemplateDossiers">
+                            <li>
+                              <span data-bind="text: Name"></span>
+                              <div class="ico-block"><a class="remove-ico" href="javascript:void(0)" data-bind="click: $root.deleteDossierFromHomepageTemplate">&nbsp;</a></div>
+                            </li>
+                          </ul>
+                        </div>
+                        <!-- /ko -->
+                      </div>
+                      <div class="ico-btn-block "><a href="javascript:void(0)" onclick="openAddDossierOnTemplateLightBox()" class="add-link bg-secondary c-secondary">@TextResources.Add</a></div>
+                    </div>
+                  </div>
+                  <div class="inner-listing">
+                    <div class="inner-listing-content">
+                      <a class="arrow expand-link" data-bind="attr: { id: 'a_' + $index(), sectionId: 'a' } " onclick="templateContentToggleExpandCollapse(this.id, phpTemplateWidgets.Awareness);" href="javascript:void(0)"></a>
+                      <div class="in-cont">
+                        <span class="title-link">@TextResources.Alerts</span>
+                        <!--ko if: phpTemplateVM.homepageTemplateAwarenessList().length > 0 -->
+                        <div class="child-block common-child-block" data-bind="attr: { parentId: 'a_' + $index() } " style="display: none;">
+                          <ul data-bind="foreach: phpTemplateVM.homepageTemplateAwarenessList">
+                            <li>
+                              <span data-bind="text: AwarenessName"></span>
+                              <div class="ico-block">
+                                <a class="remove-ico" href="javascript:void(0)" data-bind="click: $root.deleteAwarenessFromHomepageTemplate">&nbsp;</a>
+                              </div>
+                            </li>
+                          </ul>
+                        </div>
+                        <!-- /ko -->
+                      </div>
+                      <div class="ico-btn-block ">
+                        <a href="javascript:void(0)" onclick="openAddAwarenessOnTemplateLightBox()" class="add-link bg-secondary c-secondary">@TextResources.Add</a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="inner-listing">
+                    <div class="inner-listing-content">
+                      <a class="arrow expand-link" data-bind="attr: { id: 'c_' + $index(), sectionId: 'c' } " onclick="templateContentToggleExpandCollapse(this.id, phpTemplateWidgets.CustomFilters);" href="javascript:void(0)"></a>
+                      <div class="in-cont">
+                        <span class="title-link">@TextResources.CustomFilters</span>
+                        <!--ko if: phpTemplateVM.homepageTemplateCustomFiltersList().length > 0 -->
+                        <div class="child-block common-child-block" data-bind="attr: { parentId: 'c_' + $index() } " style="display: none;">
+                          <ul data-bind="foreach: phpTemplateVM.homepageTemplateCustomFiltersList">
+                            <li>
+                              <span data-bind="text: Name"></span>
+                              <div class="ico-block">
+                                <a class="remove-ico" href="javascript:void(0)" data-bind="click: $root.deleteCustomFilterFromHomepageTemplate">&nbsp;</a>
+                              </div>
+                            </li>
+                          </ul>
+                        </div>
+                        <!-- /ko -->
+                      </div>
+                      <div class="ico-btn-block ">
+                        <a href="javascript:void(0)" onclick="openAddCustomFilterTemplateLightBox();" class="add-link bg-secondary c-secondary">@TextResources.Add</a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="inner-listing">
+                    <div class="inner-listing-content">
+                      <a class="arrow expand-link" data-bind="attr: { id: 'l_' + $index(), sectionId: 'l' } " onclick="templateContentToggleExpandCollapse(this.id, phpTemplateWidgets.Rss);" href="javascript:void(0)"></a>
+                      <div class="in-cont">
+                        <span class="title-link">@TextResources.PersonalHomepageHeaderRss</span>
+                        <!--ko if: phpTemplateVM.homepageTemplateRssList().length > 0 -->
+                        <div class="child-block common-child-block" data-bind="attr: { parentId: 'l_' + $index() } " style="display: none;">
+                          <ul data-bind="foreach: phpTemplateVM.homepageTemplateRssList">
+                            <li>
+                              <span data-bind="text: Name"></span>
+                              <div class="ico-block">
+                                <a class="remove-ico" href="javascript:void(0)" data-bind="click: $root.deleteRssFromHomepageTemplate">&nbsp;</a>
+                              </div>
+                            </li>
+                          </ul>
+                        </div>
+                        <!-- /ko -->
+                      </div>
+                      <div class="ico-btn-block ">
+                        <a href="javascript:void(0)" onclick="openAddRssFeedTemplateLightBox(this.id, phpTemplateWidgets.Rss);" class="add-link bg-secondary c-secondary">@TextResources.Add</a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="inner-listing">
+                    <div class="inner-listing-content">
+                      <a class="arrow expand-link" data-bind="attr: { id: 'o_' + $index(), sectionId: 'c' } " onclick="templateContentToggleExpandCollapse(this.id, phpTemplateWidgets.CustomLink);" href="javascript:void(0)"></a>
+                      <div class="in-cont">
+                        <span class="title-link">@TextResources.CustomLinks</span>
+                        <!--ko if: phpTemplateVM.homepageTemplateCustomLinkList().length > 0 -->
+                        <div class="child-block common-child-block" data-bind="attr: { parentId: 'o_' + $index() } " style="display: none;">
+                          <ul data-bind="foreach: phpTemplateVM.homepageTemplateCustomLinkList">
+                            <li>
+                              <span data-bind="text: Name"></span>
+                              <div class="ico-block"><a class="remove-ico" href="javascript:void(0)" data-bind="click: $root.deleteCustomLinkFromHomepageTemplate">&nbsp;</a></div>
+                            </li>
+                          </ul>
+                        </div>
+                        <!-- /ko -->
+                      </div>
+                      <div class="ico-btn-block "><a href="javascript:void(0)" onclick="openAddCustomLinkTemplateLightBox();" class="add-link bg-secondary c-secondary">@TextResources.Add</a></div>
+                    </div>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="clear"></div>
+      </div>
+    </div>
+  </div>
+</section>
+@if (Model.CompanyId != null)
+{
+  @Html.HiddenFor(model => model.CompanyId)
+}

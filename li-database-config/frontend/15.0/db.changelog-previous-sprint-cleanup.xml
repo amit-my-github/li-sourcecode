@@ -1,0 +1,24 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-15.0">
+        <tagDatabase tag="pre-frontend-release-15.0-cleanup"/>
+    </changeSet>
+<changeSet id="drop-column-QueryAssistantConfiguration-ModelVersion" author="anand.suchak" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="QueryAssistantConfiguration" columnName="ModelVersion"/>
+        </preConditions>
+        <comment>LEGI-12485</comment>
+        <dropColumn tableName="QueryAssistantConfiguration" columnName="ModelVersion"/>
+		<rollback>
+			<addColumn tableName="QueryAssistantConfiguration">
+				<column name="ModelVersion" type="varchar(100)">
+					<constraints nullable="true" />
+				</column>
+			</addColumn>
+		</rollback>
+</changeSet>
+</databaseChangeLog>

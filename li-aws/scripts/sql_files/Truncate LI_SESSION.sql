@@ -1,0 +1,4 @@
+TRUNCATE TABLE LI_SESSION.dbo.ASPStateTempApplications;
+GO
+TRUNCATE TABLE LI_SESSION.dbo.ASPStateTempSessions;
+GO

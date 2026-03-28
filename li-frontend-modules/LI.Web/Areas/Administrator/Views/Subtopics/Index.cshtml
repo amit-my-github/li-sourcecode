@@ -1,0 +1,102 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.HelpCenterTopicsViewModel
+@{
+    Layout = LayoutPath.LayoutAdministrator;
+}
+<script type="text/javascript">
+  window.getViewSubtopicUrl = "@Url.Action("GetSubtopics", "Subtopics")";
+  var subtopicsUrl = "@Url.Action("Index", "Subtopics")";
+  var topicsUrl = "@Url.Action("Index", "Topics")";
+  var deleteTopicsUrl = '@Url.Action("LoadDeleteLightBox", "Subtopics")';
+  var stepsListUrl = "@Url.Action("Index", "Steps")";
+  var subtopicsNotFound = '@TextResources.HelpCenterSubtopicNoFound';
+  $(document).ready(function () {
+    helpCenterSubtopicVM.getSubtopics();
+    $("#top-navigation .settings").parent().addClass("active");
+  });
+</script>
+
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.SubtopicsViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.HistoryBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Settings</span></li>
+        <li><span>@TextResources.AdministratorMenuHelpCenter</span></li>
+        <li><a class="breadcrumb-helpcenter" data-bind="attr:{ href: topicsUrl }">@TextResources.HelpCenterTopic</a></li>
+        <li class="c-primary"><span>@TextResources.Subtopics</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+<section class="main-container content-auto" id="page-content">
+  <div class="admin-wrapper">
+  <div id="divSubtopics">
+    <div class="admin-container">
+      <div class="single-block-ui" id="result-list">
+        <div data-valmsg-summary="true" class="validation-summary-valid validation-summary-errors-administrator">
+          <ul></ul>
+        </div>
+        <div class="client-details-block">
+          <div class="add-client-block">
+           <span class="label"> @Model.Title</span>
+           </div>
+          <span class="admin-button-area">
+           <a data-bind="attr:{ href: topicsUrl + '/' + @Model.TopicId+ '/subtopics/create' }" class="redBtn add-link bg-secondary c-secondary"> @TextResources.AddText </a>
+         </span>
+        </div>
+        <div class="accordion-block">
+            <div class="accordion-title active c-primary">
+              <a id="subtopics" class="c-primary c-primary-link" href="#">@TextResources.Subtopics</a>
+            </div>
+            <div class="accordion-container active">
+              <div class="admin-list-table">
+                <table class="table-normal">
+                  <thead>
+                  <tr>
+                    <th>@TextResources.Title</th>
+                    <th>@TextResources.HelpCenterStepsCount </th>
+                    <th>@TextResources.HelpCenterPublished</th>
+                    <th>@TextResources.Action </th>
+                  </tr>
+                  </thead>
+                  <tbody data-bind="foreach: $root.subtopics"> 
+                  <tr data-bind="">
+                    <td class="subtopics-title-column" data-label="@TextResources.Title"><a data-bind="text: Title, attr: { href: topicsUrl + '/' + TopicId +'/'+'subtopics'+'/'+Id }"></a></td>
+                    <td class="subtopics-totalsteps-count" id="subtopics-steps-count" data-label="StepsCount"><span data-bind="text: StepsCount"></span></td>
+                    <td class="subtopics-publish" data-label="Published" id="subtopics-publisher-publish"><span data-bind="text: IsEnabled ? '@TextResources.Yes' : '@TextResources.No'"></span></td>
+                    <td class="subtopics-delete" data-label="@TextResources.Delete" >
+                      <a data-bind="attr:{ href: topicsUrl + '/' + TopicId +'/'+'subtopics'+'/'+Id+'/'+'steps' }" class="ic-layout-list subtopics-left" title="@TextResources.HelpCenterGotoSteps"></a>
+                      &nbsp;
+                      <a data-bind="click: $root.deleteSubtopic.bind($data)" title="@TextResources.Delete" href="javascript:void(0)" class="ic-trash subtopics-left"></a>
+                    </td>
+                   </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div id="paging-area" class="noprint"></div>
+            </div>
+        </div>
+      </div>
+    </div>
+   </div>
+   </div>
+ </section>
+<div id="dummyLoad" style="display: none;"></div>

@@ -1,0 +1,52 @@
+@import '../../../constants/styles';
+@import '../../../constants/note';
+
+.reply-area-container {
+  border-top: 1px solid var(--divider);
+  display: flex;
+
+  .reply-button-container {
+    display: flex;
+    justify-content: flex-end;
+    flex-direction: column;
+  }
+
+  .reply-button {
+    width: 28px;
+    height: 28px;
+    @include button-reset;
+    // for IE only
+    @media all and (-ms-high-contrast: none), (-ms-high-contrast: active) {
+      width: 80px;
+    }
+    right: 10px;
+    bottom: 12px;
+    
+    &:hover {
+      background: var(--blue-1)
+    }
+
+    &.disabled {
+      cursor: not-allowed;
+    }
+  }
+}
+
+.reply-area {
+  position: relative;
+  flex: 1;
+  margin: 13px 17px 12px 12px;
+  border-radius: 4px;
+  align-items: center;
+  &.unread {
+    background: rgba($color:$pdftron-blue, $alpha: 0.08);
+  }
+
+  .comment-textarea .ql-container .ql-editor.ql-blank {
+    padding: 4px 4px 4px 4px;
+
+    &::before {
+      left: 4px;
+    }
+  }
+}

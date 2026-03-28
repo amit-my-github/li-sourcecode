@@ -1,0 +1,83 @@
+<section class="main-wrapper p-3 p-lg-3">
+    <div class="row">
+      <div class="col">
+        <h5 class="text-secondary mb-0">{{ appConstants.FACETS }}</h5>
+        <nav class="wk-breadcrumb wk-breadcrumb-default" aria-label="You are here">
+          <app-breadcrumb></app-breadcrumb>
+        </nav>
+      </div>
+      <!-- <div class="col-auto">
+        <a class="btn btn-outline-secondary" routerLink="new"><span title="plus" class="wk-icon-plus fs-6"></span>
+          {{ appConstants.CREATE_CATAGORY }}</a>
+      </div> -->
+    </div>
+    <div class="mt-3 wk-advanced-table">
+      <div class="wk-table-permit-overflow ag-root-wrapper">
+        <ng-container *ngIf="facetsResponse$ | async as response">
+          <table class="wk-table wk-table-small wk-table-striped" aria-describedby="list of facets">
+            <thead *ngIf="response.totalItems > 0">
+              <tr>
+                <th scope="col" >
+                 {{ appConstants.FACET_NAME }}
+                </th>
+                <th scope="col">{{ appConstants.SOLR_FILED_NAME }}</th>
+                <th scope="col">{{ appConstants.FACET_DESCRIPTION }}</th>
+                <th scope="col" class="wk-is-centered">{{ appConstants.ACTION}}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngIf="response.totalItems > 0; else noDataFound">
+                <tr *ngFor="let facet of response.facets" >
+                  <td>{{ facet.facetName }}</td>
+                  <td>{{ facet.solrField }}</td>
+                  <td>{{ facet.description }}</td>
+                  <td class="wk-is-centered">
+                    <a class="btn-link" [routerLink]="[facet.id]">
+                      <span title="redirect to categories" class="wk-icon-pencil fs-5"></span>
+                    </a>
+                  </td>
+                </tr>
+              </ng-container>
+              <ng-template #noDataFound>
+                <tr>
+                  <td colspan="3" class="text-center">
+                    {{ appMessage.NO_DATAFOUND }}
+                  </td>
+                </tr>
+              </ng-template>
+            </tbody>
+          </table>
+          <div class="wk-table border-top-0 p-2 px-3 align-items-center" *ngIf="response.totalItems > 0">
+            <nav class="wk-pagination-bar" aria-label="pagination bar">
+              <div class="wk-pagination-results">
+                {{ getRangeLabel() }}
+              </div>
+              <div class="wk-field wk-field-secondary wk-field-small wk-field-custom-select mb-0">
+                <div class="row align-items-center">
+                  <div class="col-auto">
+                    <label class="mb-0 pt-1">{{ appConstants.PAGE_SIZE_LABLE }}</label>
+                  </div>
+                  <div class="col-auto">
+                    <div class="wk-field mb-0">
+                      <div class="wk-field-body pt-1" id="page-size-input">
+                        <input type="number" [(ngModel)]="pageSize" (change)="onLimitChange(pageSize)" min="1"
+                          class="form-control" id="wk-field-input" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <nav aria-label="pagination">
+                <div [style.margin]="'5px'">
+                  <pagination (onNextArrowClick)="onNextArrowClick()" (onPreviousArrowClick)="onPreviousArrowClick()"
+                    (onPageClick)="onPageClick($event)" [pageIndex]="this.pageIndex" [controlMode]="'controlled'"
+                    [pageCount]="this.pageCount">
+                  </pagination>
+                </div>
+              </nav>
+            </nav>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </section>

@@ -1,0 +1,497 @@
+---
+# WAITING FOR SYSTEM TO BE READY
+- hosts:
+    - "tag_fe_www_{{ lookup('env', 'BUILD_ENV') }}"
+    - "tag_fe_app_{{ lookup('env', 'BUILD_ENV') }}"
+  gather_facts: false
+  tasks:
+    - name: "DEPLOY_FE.YML | WAIT FOR MACHINE TO BECOME READY"
+      wait_for_connection:
+        timeout: 300
+
+# PREPARE DEPLOYMENT
+- hosts:
+    - tag_be_bastion_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+
+  tasks:
+    - name: "DEPLOY_FE.YML | INCLUDE VARS"
+      include_vars:
+        file: group_vars/tag_li_fe.yml
+      tags:
+        - release_file
+
+    - name: "DEPLOY_FE.YML | INCLUDE VARS"
+      include_vars:
+        file: "group_vars/tag_li_fe_{{ lookup('env', 'BUILD_ENV') }}.yml"
+      tags:
+        - release_file
+
+    - name: "DEPLOY_FE.YML | CHECK IF FILE IS DOWNLOADED"
+      stat:
+        path: "{{ fe_release_download_dir }}/{{ fe_release_file }}"
+      register: deploy_file_downloaded
+      tags:
+        - release_file
+
+    - name: "DEPLOY_FE.YML | RELEASE FILE"
+      block:
+        - name: "DEPLOY_FE.YML | CREATE DOWNLOAD DIR"
+          file:
+            path: "{{ fe_release_download_dir }}"
+            state: directory
+          check_mode: no
+
+        - name: "DEPLOY_FE.YML | DOWNLOAD CHECKSUM"
+          uri:
+            url: "{{ fe_release_file_url }}/checksum.txt"
+            url_username: LI_Sentia_Deploy
+            url_password: "{{ lookup('aws_ssm', '/all/passwords/LI_Sentia_Deploy', region=aws_region) }}"
+            return_content: true
+          register: release_checksum
+          check_mode: no
+
+        - set_fact:
+            release_file_checksum: "{{release_checksum.content.split('\t')[0] }}"
+
+        - name: "DEPLOY_FE.YML | DOWNLOAD {{ fe_release_file_url }}"
+          get_url:
+            url: "{{ fe_release_file_url }}/{{ fe_release_file }}"
+            url_username: LI_Sentia_Deploy
+            url_password: "{{ lookup('aws_ssm', '/all/passwords/LI_Sentia_Deploy', region=aws_region) }}"
+            checksum: "sha512:{{ release_file_checksum }}"
+            dest: "{{ fe_release_download_dir }}/{{ fe_release_file }}"
+            force: yes
+          check_mode: no
+
+      when: not deploy_file_downloaded.stat.exists
+      tags:
+        - release_file
+
+    - name: "DEPLOY_FE.YML | REMOVE CURRENT REPOS FROM DISK"
+      file:
+        path: "{{ item.dest }}"
+        state: absent
+      with_items: "{{ git_repos }}"
+      become: true
+      tags:
+        - git_repos
+
+    - name: "DEPLOY_FE.YML | GIT CLONE/PULL REPOS"
+      git:
+        repo: "{{ item.url }}"
+        dest: "{{ item.dest }}"
+        version: "{{ item.version }}"
+        key_file: "{{ bitbucket_key }}"
+        accept_hostkey: yes
+        force: "{{ item.force }}"
+      with_items: "{{ git_repos }}"
+      check_mode: no
+      tags:
+        - git_repos
+
+# DEREGISTER WWW FROM LB
+- hosts:
+    - "tag_fe_www_{{ lookup('env', 'BUILD_ENV') }}"
+  gather_facts: false
+
+  tasks:
+    - name: "DEPLOY_FE.YML | DEREGISTER {{ inventory_hostname }} FROM LB"
+      community.aws.elb_target:
+        target_group_name: TG-FE-WWW
+        target_id: "{{ instance_id }}"
+        state: absent
+        target_status: unused
+        target_status_timeout: 300
+      delegate_to: localhost
+      tags:
+        - deregister_www_from_lb
+
+# DEREGISTER APP FROM LB
+- hosts:
+    - "tag_fe_app_{{ lookup('env', 'BUILD_ENV') }}"
+  gather_facts: false
+
+  tasks:
+    - name: "DEPLOY_FE.YML | DEREGISTER {{ inventory_hostname }} FROM LB"
+      community.aws.elb_target:
+        target_group_name: "{{ item }}"
+        target_id: "{{ instance_id }}"
+        state: absent
+        target_status: unused
+        target_status_timeout: 300
+      with_items:
+        - "TG-FE-APP-API-9100"
+        - "TG-FE-APP-SERVICES-9901"
+        - "TG-FE-APP-SERVICES-TCP-9900"
+      delegate_to: localhost
+      when: '"APP03" not in inventory_hostname'
+      tags:
+        - deregister_app_from_lb
+
+# RESTORE LB CONFIG
+- hosts:
+    - "tag_fe_www_{{ lookup('env', 'BUILD_ENV') }}"
+  gather_facts: false
+  tasks:
+
+    - name: "DEPLOY_FE.YML | RESTORE LB CONFIG"
+      block:
+
+        - name: "DEPLOY_FE.YML | RESTORE LB GET DATETIME"
+          ansible.builtin.setup:
+            filter:
+              - "ansible_date_time"
+
+        - name: "DEPLOY_FE.YML | RESTORE LB TEMPLATE CONFIG FILES"
+          ansible.windows.win_template:
+            src: "{{ item.src }}"
+            dest: "{{ fe_install_drive }}:\\{{ fe_env }}\\FrontEnd\\{{ item.dest }}"
+          with_items:
+            - { src: 'fe/www/Api/Config/AppSettings.config.j2', dest: 'Api\\Config\\Appsettings.config' }
+            - { src: 'fe/www/Web/Config/AppSettings.config.j2', dest: 'Web\\Config\\Appsettings.config' }
+            - { src: 'fe/www/Web/Config/ServiceClient.config.j2', dest: 'Web\\Config\\ServiceClient.config' }
+
+        - name: "DEPLOY_FE.YML | RESTORE LB RESTART IIS SERVICES"
+          win_shell: iisreset /restart
+
+        - name: "DEPLOY_FE.YML | RESTORE LB CHECK IIS SERVICES"
+          uri:
+            url: "http://{{ ansible_host }}:81/health/getstatus"
+            return_content: yes
+            status_code: 200
+          retries: 3
+          delay: 5
+          delegate_to: localhost
+
+      when: restore_lb_config is defined
+      tags:
+        - restore_lb_config
+
+# DEPLOY
+- hosts:
+    - "tag_fe_www_{{ lookup('env', 'BUILD_ENV') }}"
+    - "tag_fe_app_{{ lookup('env', 'BUILD_ENV') }}"
+  gather_facts: false
+  tasks:
+    - name: "DEPLOY_FE.YML | GET DATETIME"
+      ansible.builtin.setup:
+        filter:
+          - "ansible_date_time"
+      tags:
+        - always
+
+    - name: "DEPLOY_BE_CM.YML | DEPLOY BLOCK"
+      block:
+        - name: "DEPLOY_FE.YML | STOP SERVICES"
+          win_service:
+            name: "{{ item.name }}"
+            path: "{{ item.path }}"
+            state: stopped
+          with_items: "{{ fe_app_services }}"
+          ignore_errors: true
+          when: fe_app_services is defined
+
+        - name: "DEPLOY_FE.YML | KILL RUNNING LI PROCESSES"
+          win_shell: |
+            if ( Get-Process {{ item }} -ErrorAction SilentlyContinue ) {
+              Stop-Process -Force -Name {{ item }}
+              Write-Output "{{ item }} killed"
+            }
+          with_items:
+            - "{{ batch_processes }}"
+          when: batch_processes is defined
+          register: kill_process
+          changed_when: ('killed' in kill_process.stdout)
+          ignore_errors: true
+
+        - name: "DEPLOY_FE.YML | UNINSTALL SERVICES"
+          win_service:
+            name: "{{ item.name }}"
+            state: absent
+          with_items:
+            - "{{ fe_app_services }}"
+          ignore_errors: true
+          when: fe_app_services is defined
+
+        - name: "DEPLOY_FE.YML | REMOVE DIRECTORIES AND FILES BEFORE COPYING NEW ONES"
+          win_file:
+            path: "{{ item.path }}"
+            state: absent
+          with_items: "{{ fe_release_delete_directories }}"
+
+        - name: "DEPLOY_FE.YML | CHECK IF DEPLOY FILE IS ALREADY UPLOADED"
+          win_stat:
+            path: "{{ fe_release_upload_path }}\\{{ fe_version }}\\{{ fe_release_file }}"
+          register: deploy_file_uploaded
+          tags:
+            - release_file
+
+        - name: "DEPLOY_FE.YML | RELEASE FILE"
+          block:
+            - name: "DEPLOY_FE.YML | CREATE UPLOAD PATH"
+              win_file:
+                path: "{{ fe_release_upload_path }}\\{{ fe_version }}"
+                state: directory
+
+            - name: "DEPLOY_FE.YML | UPLOAD ARCHIVE FROM BASTION"
+              ansible.windows.win_copy:
+                src: "{{ fe_release_download_dir }}/{{ fe_release_file }}"
+                dest: "{{ fe_release_upload_path }}\\{{ fe_version }}\\{{ fe_release_file }}"
+
+          when: not deploy_file_uploaded.stat.exists
+          tags:
+            - release_file
+
+        - name: "DEPLOY_FE.YML | UNPACK ARCHIVE"
+          win_unzip:
+            src: "{{ fe_release_upload_path }}\\{{ fe_version }}\\{{ fe_release_file }}"
+            dest: "{{ fe_release_unpack_path }}"
+
+        - name: "DEPLOY_FE.YML | CREATE DEPLOYMENT DIRECTORIES"
+          win_file:
+            path: "{{ item.path }}"
+            state: directory
+          with_items: "{{ deployment_instance_directories }}"
+          when: deployment_instance_directories is defined
+
+        - name: "DEPLOY_FE.YML | COPY CONFIG FILES"
+          ansible.windows.win_copy:
+            src: "{{ item.src }}"
+            dest: "{{ fe_install_drive }}:\\{{ fe_env }}\\FrontEnd\\{{ item.path | regex_replace('\\\/', '\\\\') }}"
+          with_filetree:
+            - "{{ fe_files_path }}"
+          when: item.state == 'file'
+          tags:
+            - copy_config_files
+
+        - name: "DEPLOY_FE.YML | TEMPLATE CONFIG FILES"
+          ansible.windows.win_template:
+            src: "{{ item.src }}"
+            dest: "{{ fe_install_drive }}:\\{{ fe_env }}\\FrontEnd\\{{ item.path | regex_replace('\\.j2$', '') | regex_replace('\\\/', '\\\\') }}"
+          with_filetree:
+            - "{{ fe_template_path }}"
+          when: item.state == 'file' and fe_template_path is defined
+          tags:
+            - template_config_files
+
+        - name: "DEPLOY_FE.YML | CREATE/UPDATE PF AGENT FILES"
+          ansible.windows.win_template:
+            src: fe/PingFederate/agent-config.txt.j2
+            dest: "{{ fe_install_drive }}:\\{{ fe_env }}\\FrontEnd\\PingFederate\\{{ item.file_name }}"
+            newline_sequence: "\n"
+          with_items:
+            - "{{ pf_agent_config }}"
+          when: pf_agent_config is defined
+          no_log: true
+          tags:
+            - pf_agent_config_files
+
+        - name: "DEPLOY_FE.YML | LIQUIBASE DEPLOYMENT"
+          block:
+            - name: "DEPLOY_FE.YML | COPY LIQUIBASE CHANGE LOG FILES"
+              ansible.windows.win_copy:
+                src: "{{ liquibase_changelog_source_path }}/{{ item }}"
+                dest: "{{ liquibase_changelog_path }}\\{{ item }}"
+              with_items: "{{ liquibase_changelog_files }}"
+
+            - name: "DEPLOY_FE.YML | LIQUIBASE TEMPLATES"
+              ansible.windows.win_template:
+                src: "{{ item.src }}"
+                dest: "{{ item.dest }}"
+              with_items:
+                - "{{ liquibase_templates }}"
+
+            - name: "DEPLOY_FE.YML | UPDATE DATABASE"
+              win_shell: "{{ liquibase_unpack_path }}\\liquibase.bat update"
+              args:
+                chdir: "{{ liquibase_unpack_path }}"
+              register: liquibase_update
+
+            - debug:
+                msg: "{{ liquibase_update }}"
+                verbosity: 2
+
+          when:
+            - liquibase_update_database is defined
+            - liquibase_update_database|bool
+          tags:
+            - liquibase_deploy
+
+        - name: "DEPLOY_FE.YML | INSTALL AND START SERVICES"
+          win_service:
+            name: "{{ item.name }}"
+            display_name: "{{ item.display_name }}"
+            path: "{{ item.path }}"
+            description: "{{ item.description }}"
+            state: started
+          with_items: "{{ fe_app_services }}"
+          when: fe_app_services is defined
+
+        - name: "DEPLOY_FE.YML | BATCH SERVER"
+          block:
+            - name: "DEPLOY_FE.YML | ENSURE SCHEDULED TASKS DIR EXISTS"
+              win_file:
+                path: "{{ batch_tasks_dir }}"
+                state: directory
+
+            - name: "DEPLOY_FE.YML | COPY SCHEDULED TASKS FILES"
+              ansible.windows.win_copy:
+                src: "{{ item }}"
+                dest: "{{ batch_tasks_dir }}\\{{ item | basename }}"
+              with_fileglob:
+                - "fe/app/batch/*"
+
+            - name: "DEPLOY_FE.YML | COPY SCHEDULED TASKS TEMPLATES"
+              ansible.windows.win_template:
+                src: fe/batch/Config.ps1.j2
+                dest: "{{ batch_tasks_dir }}\\Config.ps1"
+              ignore_errors: true
+
+            - name: "DEPLOY_FE.YML | CONFIGURE SCHEDULED TASKS"
+              win_shell: |
+                # attach the Task Scheduler com object
+                $service = new-object -ComObject("Schedule.Service")
+                # connect to the local machine.
+                $service.Connect()
+                # gives jinja error $service.GetFolder() with backslash
+                $rootFolder = $service.GetFolder("")
+
+                $TaskDefinition = $service.NewTask(0)
+                $TaskDefinition.RegistrationInfo.Description = "{{ item.description }}"
+                $TaskDefinition.Settings.Enabled = $true
+                $TaskDefinition.Settings.AllowDemandStart = $true
+
+                $triggers = $TaskDefinition.Triggers
+                $now = [datetime]::Now.ToString("yyyy-MM-dd")
+
+                {% for trigger in item.triggers %}
+                {% if trigger.type == "Daily" %}
+                $trigger = $triggers.Create(2)
+                {% elif trigger.type == "Weekly" %}
+                $trigger = $triggers.Create(3)
+                $trigger.DaysOfWeek = {% if "Sunday" in trigger.daysOfWeek %}1+{% endif %}{% if "Monday" in trigger.daysOfWeek %}2+{% endif %}{% if "Tuesday" in trigger.daysOfWeek %}4+{% endif %}{% if "Wednesday" in trigger.daysOfWeek %}8+{% endif %}{% if "Thursday" in trigger.daysOfWeek %}16+{% endif %}{% if "Friday" in trigger.daysOfWeek %}32+{% endif %}{% if "Saturday" in trigger.daysOfWeek %}64+{% endif %}0
+                $trigger.WeeksInterval = 1
+                {% elif trigger.type == "Monthly" %}
+                $trigger = $triggers.Create(4)
+                #https://msdn.microsoft.com/en-us/library/aa380735(v=vs.85).aspx
+                $trigger.DaysOfMonth = {% for dayNr in trigger.daysOfMonth.split(',') %}[math]::pow(2,{{ dayNr }}-1) + {% endfor %}0
+                {% endif %}
+
+                $trigger.StartBoundary = ("{0}T{1}" -f $now, "{{ trigger.at }}")
+                $trigger.Enabled = {{ item.trigger_enabled }}
+                {% endfor %}
+
+                $Action = $TaskDefinition.Actions.Create(0)
+                $action.Path = "{{ item.action_path }}"
+                $action.Arguments = "{{ item.action_arguments }}"
+
+                #http://msdn.microsoft.com/en-us/library/windows/desktop/aa381365(v=vs.85).aspx
+                $rootFolder.RegisterTaskDefinition("{{ item.name }}",$TaskDefinition,6,"System",$null,5)
+              with_items: "{{ li_scheduled_tasks }}"
+              tags: actions
+              ignore_errors: yes
+
+          when: batch_files is defined
+          tags:
+            - batch_scheduled_tasks
+
+        - name: "DEPLOY_FE.YML | RESTART IIS SERVICES"
+          block:
+
+            - name: "DEPLOY_FE.YML | RESTART IIS SERVICES"
+              win_shell: iisreset /restart
+
+            # - name: "DEPLOY_FE.YML | CHECK IIS SERVICES"
+            #   uri:
+            #     url: "http://{{ ansible_host }}:81/health/getstatus"
+            #     return_content: yes
+            #     status_code: 200
+            #   retries: 3
+            #   delay: 5
+            #   delegate_to: localhost
+
+          when: "'WEB' in inventory_hostname"
+          tags:
+            - iisreset
+
+        - name: "DEPLOY_FE.YML | CLEAN-UP"
+          block:
+            - name: "DEPLOY_FE.YML | GET OLD RELEASE DIRS"
+              win_find:
+                paths:
+                  - "{{ fe_release_upload_path }}"
+                file_type: directory
+                recurse: true
+              register: release_files
+
+            - name: "DEPLOY_FE.YML | CLEAN-UP FILES/DIRECTORIES"
+              win_file:
+                path: "{{ item.path }}"
+                state: absent
+              with_items:
+                - "{{ clean_up_paths }}"
+                - "{{ release_files.files }}"
+              when: fe_version|string is not in item.path
+
+          tags:
+            - clean_up
+
+# REGISTER WWW TO LB
+- hosts:
+    - "tag_fe_www_{{ lookup('env', 'BUILD_ENV') }}"
+  gather_facts: false
+
+  tasks:
+    - name: "DEPLOY_FE.YML | REGISTER {{ inventory_hostname }} TO LB"
+      community.aws.elb_target:
+        target_group_name: TG-FE-WWW
+        target_id: "{{ instance_id }}"
+        state: present
+        target_status: healthy
+        target_status_timeout: 300
+      delegate_to: localhost
+      tags:
+        - register_www_to_lb
+
+# REGISTER APP SERVER TO LB
+- hosts:
+    - "tag_fe_app_{{ lookup('env', 'BUILD_ENV') }}"
+  gather_facts: false
+
+  tasks:
+    - name: "DEPLOY_FE.YML | REGISTER {{ inventory_hostname }} TO LB"
+      community.aws.elb_target:
+        target_group_name: "{{ item }}"
+        target_id: "{{ instance_id }}"
+        state: present
+        target_status: healthy
+        target_status_timeout: 300
+      with_items:
+        - "TG-FE-APP-API-9100"
+        - "TG-FE-APP-SERVICES-9901"
+        - "TG-FE-APP-SERVICES-TCP-9900"
+      delegate_to: localhost
+      when: '"APP03" not in inventory_hostname'
+      tags:
+        - register_app_to_lb
+
+# NEW RELIC DEPLOYMENT MARKERS
+- hosts:
+    - tag_be_bastion_{{ lookup('env', 'BUILD_ENV') }}
+  tasks:
+    - name: "DEPLOY_FE.YML | UPDATE NEWRELIC DEPLOYMENT"
+      newrelic_deployment:
+        token: "{{ newrelic_api_token }}"
+        app_name: "{{ item }}"
+        user: "{{ build_user }}"
+        revision: "{{ fe_version_dir }}|{{ fe_version }}"
+      with_items:
+        - "{{ aws_env | upper }} - FrontEnd - MVC (AWS)"
+        - "{{ aws_env | upper }} - IIS Services (AWS)"
+        - "{{ aws_env | upper }} - API (AWS)"
+        - "{{ aws_env | upper }} - Application Services (AWS)"
+      ignore_errors: true
+      when: create_newrelic_deployment is defined
+      tags:
+        - newrelic_deployment

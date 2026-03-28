@@ -1,0 +1,28 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet author="Hayk Aloyan" id="BEST-4079 remove AccessCode column" failOnError="true"
+               context="backend" dbms="mssql">
+      <preConditions onFail="MARK_RAN">
+          <columnExists columnName="AccessCode" tableName="PublicationTitles" schemaName="backend"/>
+      </preConditions>
+      <comment>Remove unused columns from backend.PublicationTitles.AccessCode</comment>
+      <dropColumn tableName="PublicationTitles" columnName="AccessCode" schemaName="backend"/>
+    </changeSet>
+
+
+    <changeSet author="Hayk Aloyan" id="BEST-4079 remove ExternalCode column" failOnError="true"
+              context="backend" dbms="mssql">
+      <preConditions onFail="MARK_RAN">
+       <columnExists columnName="ExternalCode" tableName="PublicationTitles" schemaName="backend"/>
+     </preConditions>
+      <comment>Remove unused columns from backend.PublicationTitles.ExternalCode and TRIGGER</comment>
+      <sql><![CDATA[
+        DROP TRIGGER backend.TRG_PublicationTitles_ExternalCode_InsertUpdate;
+        ]]>
+      </sql>
+      <dropColumn tableName="PublicationTitles" columnName="ExternalCode" schemaName="backend"/>
+   </changeSet>
+</databaseChangeLog>

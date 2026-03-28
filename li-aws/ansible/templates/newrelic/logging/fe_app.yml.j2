@@ -1,0 +1,13 @@
+## {{ ansible_managed }}
+## file: templates/newrelic/logging/fe_app.yml.j2
+logs:
+{% for log in new_relic_fe_app_logs %}
+  - name: {{ log.name }}
+    file: {{ log.file }}
+    attributes:
+      application: {{ log.application }}
+      department: frontend
+      maintainer: ruud.koorevaar@wolterskluwer.com
+      logtype: {{ log.logtype }}
+    max_line_kb: 256
+{% endfor %}

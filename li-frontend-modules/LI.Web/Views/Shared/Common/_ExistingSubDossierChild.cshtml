@@ -1,0 +1,32 @@
+﻿@model LI.Model.BusinessModel.Dossier.ExistingDossiersResponse
+@using System.Globalization
+@using LI.Core.Extensions
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebConstants
+
+@if (Model.ExistingDossierList != null)
+{
+    foreach(var item in Model.ExistingDossierList)
+  {
+      var dossierName = item.Name.ToString(CultureInfo.InvariantCulture).JavaScriptEscapeDoubleQuote();
+      <li class="@(item.ExistingDossierList.HasItem() ? "" : "move-subdossier-no-child")">
+         
+          @if(item.ExistingDossierList.HasItem())
+          {
+              <a class="add-dossier-arrow c-primary-imp" id="@item.DossierDocId"></a>
+              <a href="javascript:void(0)"  did="@item.DossierDocId" onclick="javascipt:saveInExistingDocument(@item.DossierId,'@dossierName', @item.DossierDocId, '@item.Hash'); " class="click-effect c-primary-imp">@item.Name</a>
+          }
+          else
+          {
+              <a href="javascript:void(0)"  did="@item.DossierDocId" onclick="javascipt:saveInExistingDocument(@item.DossierId,'@dossierName', @item.DossierDocId, '@item.Hash'); " class="click-effect move-subdossier-pop-list-hierarchy c-primary-imp">@item.Name</a>  
+          }
+          <div class="clear"></div>
+          @if(item.ExistingDossierList.HasItem())
+          {
+              <ul parentId="@item.DossierDocId">
+                  @Html.Partial(PartialViewPath.ExistingSubDossierChild, item)
+              </ul>
+          }
+      </li>
+  }
+}

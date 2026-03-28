@@ -1,0 +1,134 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.EditLawConversionViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+
+@section scripts
+{
+  <script type="text/javascript">
+    $(document).ready(function () {
+      $("#top-navigation .settings").parent().addClass("active");
+      $(".page-navigation #submenu-accessrights").parent().addClass("active");
+      $("#back-law-conversion").click(function () {
+          window.location = "@Url.Action("Index", "LawConversion")";
+      });
+    });
+  </script>
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Settings</span></li>
+        <li class="c-primary"><span>@TextResources.AdminLawConversion</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@using (Html.BeginForm("Update", "LawConversion", null, FormMethod.Post))
+{
+  if (Model.FrontEndActionMessageViewModel != null)
+  {
+    <div id="actionMessages">
+      @{
+        if (Model.FrontEndActionMessageViewModel != null)
+        {
+          @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+        }
+      }
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+  }
+  @Html.ValidationSummary(false, string.Empty)
+  @Html.AntiForgeryToken()
+  <section class="main-container" id="page-content">
+    <div id="div-law-conversion-form" class="admin-wrapper">
+      <div class="admin-container">
+        <div class="single-block-ui">
+          <div class="form-title c-primary">
+            @TextResources.AdminLawConversionDetails
+          </div>
+          <div>
+            <div>
+              <div class="form-row">
+                <div class="form-col-left">
+                  <div class="form-data">
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.FromSearchNumber)</label>
+                      @Html.TextBoxFor(m => m.FromSearchNumber, new { @class = "textbox", @placeholder = TextResources.AdminLawConversionFromSearchNumber })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.FromLawName)</label>
+                      @Html.TextBoxFor(model => model.FromLawName, new { @class = "textbox", @placeholder = TextResources.AdminLawConversionFromLawName })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.FromLabel)</label>
+                      @Html.TextBoxFor(m => m.FromLabel, new { @class = "textbox", @placeholder = TextResources.AdminLawConversionFromLabel })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.FromType)</label>
+                      @Html.TextBoxFor(m => m.FromType, new { @class = "textbox", @placeholder = TextResources.AdminLawConversionFromType })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.ToSearchNumber)</label>
+                      @Html.TextBoxFor(model => model.ToSearchNumber, new { @class = "textbox", @placeholder = TextResources.AdminLawConversionToSearchNumber })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.ToLawName)</label>
+                      @Html.TextBoxFor(m => m.ToLawName, new { @class = "textbox", @placeholder = TextResources.AdminLawConversionToLawName })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.ToLabel)</label>
+                      @Html.TextBoxFor(model => model.ToLabel, new { @class = "textbox", @placeholder = TextResources.AdminLawConversionToLabel })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.ToType)</label>
+                      @Html.TextBoxFor(model => model.ToType, new { @class = "textbox", @placeholder = TextResources.AdminLawConversionToType })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.Subject)</label>
+                      @Html.TextBoxFor(m => m.Subject, new { @class = "textbox", @placeholder = TextResources.LawConversionTableSubject })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.Comment)</label>
+                      @Html.TextBoxFor(model => model.Comment, new { @class = "textbox", @placeholder = TextResources.LawConversionTableComment })
+                      <div class="clear"></div>
+                    </div>
+                    @Html.HiddenFor(model => model.Id)
+                  </div>
+                </div>
+                <div class="clear"></div>
+              </div>
+            </div>
+            <div id="law-conversion-button-block">
+              <div class="admin-button-area">
+                <input type="button" id="back-law-conversion" class="button bg-secondary c-secondary" value="@TextResources.Back" />
+                &nbsp;
+                <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.Save" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}

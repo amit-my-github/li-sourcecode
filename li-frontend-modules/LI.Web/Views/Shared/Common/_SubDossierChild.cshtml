@@ -1,0 +1,28 @@
+﻿@model LI.Model.BusinessModel.Dossier.SubDossierListResponse
+@using LI.Core.Extensions
+@using LI.Web.Core.General.WebConstants
+
+@if (Model.SubDossierList != null)
+{
+  foreach (var item in Model.SubDossierList)
+  {
+    <li class="@(item.SubDossierList.HasItem() ? "" : "move-subdossier-no-child")">
+      @if (item.SubDossierList.HasItem())
+      {
+        <a class="move-subdossier-arrow" id="@item.DossierDocumentId"></a>
+        <a href="javascript:void(0)"  did="@item.DossierDocumentId" onclick=" javascipt:moveToSubDossier(@item.DossierDocumentId, @item.Level); " class="click-effect">@item.Name</a>
+      }
+      else
+      {
+        <a href="javascript:void(0)"  did="@item.DossierDocumentId" onclick="javascipt:moveToSubDossier(@item.DossierDocumentId,@item.Level); " class="click-effect move-subdossier-pop-list-hierarchy">@item.Name</a>  
+      }
+      <div class="clear"></div>
+      @if (item.SubDossierList.HasItem())
+      {
+        <ul parentId="@item.DossierDocumentId">
+          @Html.Partial(PartialViewPath.SubDossierChild, item)
+        </ul>
+      }
+    </li>
+  }
+}

@@ -1,0 +1,124 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-12.14">
+        <tagDatabase tag="pre-frontend-release-12.14-cleanup"/>
+    </changeSet>
+	<changeSet id="drop-column-LibraryCatalog-Topic-remove-dependency" author="yesha.shah" dbms="mssql" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <columnExists tableName="LibraryCatalog" columnName="Topic"/>
+        </preConditions>
+		<comment>LEGI-10597</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'LibraryCatalog','Topic';
+            Exec usp_RemoveIndex 'LibraryCatalog','Topic';
+            Exec usp_RemoveColumnConstraint 'LibraryCatalog','Topic';
+            Exec usp_RemoveForeignKeyConstraint 'LibraryCatalog','Topic';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-LibraryCatalog-Topic" author="yesha.shah" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="LibraryCatalog" columnName="Topic"/>
+        </preConditions>
+        <comment>LEGI-10597</comment>
+        <dropColumn tableName="LibraryCatalog" columnName="Topic"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-HORIZONTAL_FILTERS-feature-flag-FeatureRoleAccess" author="jaimin.patel" context="frontend" dbms="mssql">
+        <comment>LEGI-10596</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='HORIZONTAL_FILTERS')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-HORIZONTAL_FILTERS-feature-flag-FeatureUserAccess" author="jaimin.patel" context="frontend" dbms="mssql">
+        <comment>LEGI-10596</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='HORIZONTAL_FILTERS')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-HORIZONTAL_FILTERS-feature-flag" author="jaimin.patel" context="frontend" dbms="mssql">
+        <comment>LEGI-10596</comment>
+		<delete tableName="Feature">
+			<where>Code='HORIZONTAL_FILTERS'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="HORIZONTAL_FILTERS"/>
+				<column name="Name" value="Horizontal filters"/>
+				<column name="Remarks" value="This feature enables horizontal filters"/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_false}"/>
+			</insert>
+        </rollback>
+	</changeSet>
+	<changeSet id="drop-column-BookLicense-Source-Others" author="amit.gupta" dbms="mssql" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <columnExists tableName="BookLicense" columnName="Source"/>
+        </preConditions>
+		<comment>LEGI-10498</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'BookLicense','Source';
+            Exec usp_RemoveIndex 'BookLicense','Source';
+            Exec usp_RemoveColumnConstraint 'BookLicense','Source';
+            Exec usp_RemoveForeignKeyConstraint 'BookLicense','Source';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-BookLicense-Source" author="amit.gupta" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="BookLicense" columnName="Source"/>
+        </preConditions>
+        <comment>LEGI-10498</comment>
+        <dropColumn tableName="BookLicense" columnName="Source"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-BookPurchase-Source-Others" author="amit.gupta" dbms="mssql" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <columnExists tableName="BookPurchase" columnName="Source"/>
+        </preConditions>
+		<comment>LEGI-10498</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'BookPurchase','Source';
+            Exec usp_RemoveIndex 'BookPurchase','Source';
+            Exec usp_RemoveColumnConstraint 'BookPurchase','Source';
+            Exec usp_RemoveForeignKeyConstraint 'BookPurchase','Source';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-BookPurchase-Source" author="amit.gupta" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="BookPurchase" columnName="Source"/>
+        </preConditions>
+        <comment>LEGI-10498</comment>
+        <dropColumn tableName="BookPurchase" columnName="Source"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-BookReadingLock-Source-Others" author="amit.gupta" dbms="mssql" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <columnExists tableName="BookReadingLock" columnName="Source"/>
+        </preConditions>
+		<comment>LEGI-10498</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'BookReadingLock','Source';
+            Exec usp_RemoveIndex 'BookReadingLock','Source';
+            Exec usp_RemoveColumnConstraint 'BookReadingLock','Source';
+            Exec usp_RemoveForeignKeyConstraint 'BookReadingLock','Source';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-BookReadingLock-Source" author="amit.gupta" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="BookReadingLock" columnName="Source"/>
+        </preConditions>
+        <comment>LEGI-10498</comment>
+        <dropColumn tableName="BookReadingLock" columnName="Source"/>
+        <rollback/>
+    </changeSet>	
+</databaseChangeLog>

@@ -1,0 +1,61 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-13.14">
+        <tagDatabase tag="pre-frontend-release-13.14.1"/>
+    </changeSet>			
+	<changeSet id="insert-securityrole-ROLE_SSO_ADMIN" author="kiranjeet.damana" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM SecurityRole WHERE code='ROLE_SSO_ADMIN'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11489</comment>
+		<insert tableName="SecurityRole">
+            <column name="Name" value="SSO administrator"/>
+            <column name="Code" value="ROLE_SSO_ADMIN"/>
+            <column name="Description" value="This user has right to manage SSO configurations."/>
+		</insert>
+        <rollback>
+            <delete tableName="SecurityRole">
+                <where>Code='ROLE_SSO_ADMIN'</where>
+            </delete>
+        </rollback>
+	</changeSet>
+	<changeSet id="insert-feature-Collection-Navigation-Filter" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='COLLECTION_NAVIGATION_FILTER'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11399</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="COLLECTION_NAVIGATION_FILTER"/>
+			<column name="Name" value="Collection navigation filter"/>
+			<column name="Remarks" value="Feature used for showing new collection navigation filter"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='COLLECTION_NAVIGATION_FILTER'</where>
+			</delete>
+		</rollback>
+	</changeSet>	
+	<changeSet id="add-column-SourceId-table-DocumentBookmark" author="deval.dholariya" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="DocumentBookmark" columnName="SourceId"/>
+			</not>			
+		</preConditions>
+		<comment>LEGI-11552</comment>
+        <addColumn tableName="DocumentBookmark">
+			<column name="SourceId" type="${int}">
+				<constraints nullable="true"/>
+			</column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="DocumentBookmark" columnName="SourceId"/>
+		</rollback>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,144 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-8.37">
+        <tagDatabase tag="pre-frontend-release-8.37.0"/>
+    </changeSet>
+    <changeSet id="drop-storedProcedure-usp_GetUBSPaymentExportDataReport" author="jaimin.patel" dbms="mssql" context="frontend">		
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">SELECT COUNT(*) FROM sys.objects WHERE object_id=OBJECT_ID(N'usp_GetUBSPaymentExportDataReport') AND type IN (N'P', N'PC')</sqlCheck>
+        </preConditions>
+        <comment>LI-6249</comment>
+        <dropProcedure procedureName="usp_GetUBSPaymentExportDataReport" schemaName="dbo" />
+        <rollback />
+    </changeSet>
+    <changeSet id="drop-storedProcedure-usp_GetUBSPaymentExportDetailsReport" author="jaimin.patel" dbms="mssql" context="frontend">		
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">SELECT COUNT(*) FROM sys.objects WHERE object_id=OBJECT_ID(N'usp_GetUBSPaymentExportDetailsReport') AND type IN (N'P', N'PC')</sqlCheck>
+        </preConditions>
+        <comment>LI-6249</comment>
+        <dropProcedure procedureName="usp_GetUBSPaymentExportDetailsReport" schemaName="dbo" />
+        <rollback />
+    </changeSet>
+    <changeSet id="drop-storedProcedure-usp_GetUBSPaymentReport" author="jaimin.patel" dbms="mssql" context="frontend">		
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">SELECT COUNT(*) FROM sys.objects WHERE object_id=OBJECT_ID(N'usp_GetUBSPaymentReport') AND type IN (N'P', N'PC')</sqlCheck>
+        </preConditions>
+        <comment>LI-6249</comment>
+        <dropProcedure procedureName="usp_GetUBSPaymentReport" schemaName="dbo" />
+        <rollback />
+    </changeSet>
+    <changeSet id="drop-storedProcedure-usp_GetUBSSalesExportDataReport" author="jaimin.patel" dbms="mssql" context="frontend">		
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">SELECT COUNT(*) FROM sys.objects WHERE object_id=OBJECT_ID(N'usp_GetUBSSalesExportDataReport') AND type IN (N'P', N'PC')</sqlCheck>
+        </preConditions>
+        <comment>LI-6249</comment>
+        <dropProcedure procedureName="usp_GetUBSSalesExportDataReport" schemaName="dbo" />
+        <rollback />
+    </changeSet>
+    <changeSet id="drop-storedProcedure-usp_GetUBSSalesReport" author="jaimin.patel" dbms="mssql" context="frontend">		
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">SELECT COUNT(*) FROM sys.objects WHERE object_id=OBJECT_ID(N'usp_GetUBSSalesReport') AND type IN (N'P', N'PC')</sqlCheck>
+        </preConditions>
+        <comment>LI-6249</comment>
+        <dropProcedure procedureName="usp_GetUBSSalesReport" schemaName="dbo" />
+        <rollback />
+    </changeSet>
+    <changeSet id="drop-storedProcedure-usp_GetUBSBookDownloadReportData" author="jaimin.patel" dbms="mssql" context="frontend">		
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">SELECT COUNT(*) FROM sys.objects WHERE object_id=OBJECT_ID(N'usp_GetUBSBookDownloadReportData') AND type IN (N'P', N'PC')</sqlCheck>
+        </preConditions>
+        <comment>LI-6249</comment>
+        <dropProcedure procedureName="usp_GetUBSBookDownloadReportData" schemaName="dbo" />
+        <rollback />
+    </changeSet>
+    <changeSet id="drop-storedProcedure-usp_ExportUBSBookDownloadReportData" author="jaimin.patel" dbms="mssql" context="frontend">		
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">SELECT COUNT(*) FROM sys.objects WHERE object_id=OBJECT_ID(N'usp_ExportUBSBookDownloadReportData') AND type IN (N'P', N'PC')</sqlCheck>
+        </preConditions>
+        <comment>LI-6249</comment>
+        <dropProcedure procedureName="usp_ExportUBSBookDownloadReportData" schemaName="dbo" />
+        <rollback />
+    </changeSet>
+    <changeSet id="remove-IPAD_ADVERTISE-EmailPlaceholders" author="amit.gupta" dbms="mssql" context="frontend">
+        <comment>LI-6562</comment>
+        <delete tableName="EmailPlaceholders">
+            <where>Name='IPAD_ADVERTISE'</where>
+        </delete>
+        <rollback>
+            <sql>
+                <![CDATA[
+        INSERT INTO EmailPlaceholders (Name,Value,Description,Type) VALUES ('IPAD_ADVERTISE','&nbsp;','iPAD advertisement','F');
+    ]]>
+            </sql>
+        </rollback>
+    </changeSet>
+	<changeSet id="alter-table-UserPreferences" author="moon.verma" context="frontend">
+        <comment>LI-6649</comment>
+        <addColumn tableName="UserPreferences">
+            <column name="IsShowThreeColumnsOnPhp" type="${bool}" defaultValue="0">
+				<constraints nullable="false"/>
+			</column>
+			<column name="IsShowInternalKnowhowWidgetOnPhp" type="${bool}" defaultValue="1">
+				<constraints nullable="false"/>
+			</column>
+			<column name="IsShowSourceWidgetOnPhp" type="${bool}" defaultValue="1">
+				<constraints nullable="false"/>
+			</column>
+			<column name="IsShowAlertWidgetOnPhp" type="${bool}" defaultValue="1">
+				<constraints nullable="false"/>
+			</column>
+			<column name="IsShowDossierWidgetOnPhp" type="${bool}" defaultValue="1">
+				<constraints nullable="false"/>
+			</column>
+			<column name="IsShowLastSearchWidgetOnPhp" type="${bool}" defaultValue="1">
+				<constraints nullable="false"/>
+			</column>
+			<column name="IsShowCustomFilterWidgetOnPhp" type="${bool}" defaultValue="1">
+				<constraints nullable="false"/>
+			</column>
+			<column name="IsShowRssFeedWidgetOnPhp" type="${bool}" defaultValue="1">
+				<constraints nullable="false"/>
+			</column>
+        </addColumn>
+    </changeSet>
+	<changeSet id="feature-modifiedby-add-not-null-constraint" author="bhavesh.gohel" context="frontend">
+	<comment>LI-6714</comment>
+    <dropNotNullConstraint tableName="Feature" columnName="ModifiedBy" columnDataType="${int}"/>
+	</changeSet>
+	<changeSet id="insert-feature-newpersonalhomepage" author="bhavesh.gohel" context="frontend">
+        <comment>LI-6714</comment>
+        <insert tableName="Feature">
+            <column name="Code" value="NEW_PHP"/>
+            <column name="Name" value="New personal homepage"/>
+            <column name="Remarks" value="Feature for new personal homepage"/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+        </insert>
+        <rollback>
+            <delete tableName="Feature">
+                <where>Code='NEW_PHP'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-event-206" author="moon.verma" context="frontend">
+	<comment>LI-6713</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="206"/>
+            <column name="Name" value="Edit item on personal homepage"/>
+            <column name="Description" value="Edit item on personal homepage"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=206</where>
+			</delete>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>
+

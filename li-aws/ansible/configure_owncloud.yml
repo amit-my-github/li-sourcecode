@@ -1,0 +1,164 @@
+---
+# FILE: CONFIGURE_OWNCLOUD.YML
+- hosts:
+    - tag_li_owncloud_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+
+  tasks:
+    - debug: var=owncloud_db_user,owncloud_rds_db_identifier
+
+    - name: "CONFIGURE_FE_CMS.YML | WAITING FOR CONNECTION"
+      wait_for_connection:
+        timeout: 300
+
+    - name: "CONFIGURE_FE_CMS.YML | SYSPREP"
+      include_role:
+        name: sysprep
+      tags:
+        - always
+        - sysprep
+
+    - name: "CONFIGURE_OWNCLOUD.YML | CONFIGURE DATABASE"
+      block:
+        - debug: var=owncloud_rds_endpoint
+
+        - name: "CONFIGURE_OWNCLOUD.YML | CREATE OWCLOUD DATABASE"
+          community.mysql.mysql_db:
+            login_host: "{{ owncloud_rds_endpoint }}"
+            login_user: "{{ owncloud_rds_admin_user }}"
+            login_password: "{{owncloud_rds_admin_password }}"
+            name: "{{ owncloud_database_name }}"
+            state: present
+          no_log: false
+
+        - name: "CONFIGURE_OWNCLOUD.YML | REMOVES ANONYMOUS USER ACCOUNT"
+          community.mysql.mysql_user:
+            login_host: "{{ owncloud_rds_endpoint }}"
+            login_user: "{{ owncloud_rds_admin_user }}"
+            login_password: "{{owncloud_rds_admin_password }}"
+            name: ""
+            state: absent
+
+        # - debug: var=owncloud_db_user_password,owncloud_db_user
+
+        - name: "CONFIGURE_OWNCLOUD.YML | CONFIGURING DB ACCESS FOR DB_OWNCLOUD USER"
+          community.mysql.mysql_user:
+            login_host: "{{ owncloud_rds_endpoint }}"
+            login_user: "{{ owncloud_rds_admin_user }}"
+            login_password: "{{ owncloud_rds_admin_password }}"
+            name: "{{ owncloud_db_user }}"
+            host: "{{ ansible_host }}"
+            password: "{{owncloud_db_user_password }}"
+            priv: "*.*:USAGE/{{owncloud_database_name }}.*:SELECT,INSERT,UPDATE,CREATE,ALTER,INDEX,DELETE,DROP,REFERENCES"
+            state: present
+          when: (owncloud_db_user != "" or owncloud_db_user_password != "")
+
+      ignore_errors: true
+      tags:
+        - configure_owncloud_database
+
+    - name: "CONFIGURE_OWNCLOUD.YML | OWNCLOUD"
+      block:
+        - name: "CONFIGURE_OWNCLOUD.YML | ADD OWNCLOUD REPOSITORY"
+          yum_repository:
+            name: "{{ owncloud_repo.name }}"
+            description: Owncloud repo
+            file: "{{ owncloud_repo.name }}"
+            baseurl: "{{ owncloud_repo.baseurl }}"
+            gpgcakey: "{{ owncloud_repo.gpgcakey }}"
+            gpgcheck: yes
+            enabled: yes
+          become: true
+
+        - name: "CONFIGURE_OWNCLOUD.YML | IMPORT RPM KEY"
+          ansible.builtin.rpm_key:
+            state: present
+            key: "{{ owncloud_repo.gpgcakey }}"
+          become: true
+
+        - name: "CONFIGURE_OWNCLOUD.YML | INSTALL OWNCLOUD"
+          yum:
+            name: "{{ owncloud_version }}"
+            update_cache: true
+            state: present
+          become: true
+
+        - name: "CONFIGURE_OWNCLOUD.YML | CLEAN-UP PHP-FPM"
+          file:
+            path: "{{ item }}"
+            state: absent
+          with_items:
+            - "/etc/php-fpm.d/www.conf"
+          become: true
+          tags:
+            - clean_up
+
+        - name: "CONFIGURE_OWNCLOUD.YML | FIX OWNER"
+          file:
+            path: /var/www/html/owncloud
+            owner: owncloud
+            group: root
+            recurse: true
+          become: true
+          tags:
+            - fix_owner
+
+      tags:
+        - configure_owncloud
+
+    - name: "CONFIGURE_OWNCLOUD.YML | TEMPLATES"
+      template:
+        src: owncloud/config.php.j2
+        dest: /var/www/html/owncloud/config/config.php
+        mode: 0644
+        owner: "{{ nginx_user }}"
+        group: "{{ nginx_user }}"
+      register: nginx_templates
+      become: true
+      tags:
+        - owncloud_templates
+
+    - name: "CONFIGURE_OWNCLOUD.YML | CLEAN-UP"
+      file:
+        path: "{{ item }}"
+        state: absent
+      with_items:
+        - "/etc/php-fpm.d/www.conf"
+        - "/etc/nginx/conf.d/php-fpm.conf"
+        # - "/var/www/html/owncloud/config/config.sample.php"
+        # - "/var/www/html/owncloud/config/config.apps.sample.php"
+      become: true
+      tags:
+        - clean_up
+
+    - name: "CONFIGURE_OWNCLOUD.YML | FIX DIR ACCESS"
+      file:
+        path: "{{ item }}"
+        mode: 0755
+        state: directory
+      with_items:
+        - /var/log/owncloud
+        - /var/log/nginx
+        - /var/log/php-fpm
+      become: true
+      tags:
+        - fix_dir_access
+
+    - name: "CONFIGURE_OWNCLOUD.YML | RESTART SERVICES"
+      block:
+        - name: "CONFIGURE_OWNCLOUD.YML | ENABLE AND START NGINX, PHP-FPM"
+          service:
+            name: "{{ item }}"
+            enabled: true
+            state: restarted
+          with_items:
+            - nginx
+            - php-fpm
+          when: nginx_templates.changed
+          become: true
+      tags:
+        - configure_services
+
+    #   become: true
+    #   tags:
+    #     - clean_up

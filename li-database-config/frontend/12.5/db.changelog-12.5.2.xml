@@ -1,0 +1,39 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.5">
+        <tagDatabase tag="pre-frontend-release-12.5.2"/>
+    </changeSet>	
+	<changeSet id="insert-feature-new-function-menu-design" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='NEW_FUNCTION_MENU_DESIGN'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10122</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="NEW_FUNCTION_MENU_DESIGN"/>
+			<column name="Name" value="New function menu design"/>
+			<column name="Remarks" value="This feature flag is used to activate new function menu design in result page."/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='NEW_FUNCTION_MENU_DESIGN'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="update-column-Protocol-table-SSODetails" author="deval.dholariya" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<columnExists tableName="SSODetails" columnName="Protocol"/>
+        </preConditions>
+		<comment>LEGI-10186</comment>
+        <sql>UPDATE SSODetails SET Protocol = 'OAUTH_PASSWORD_GRANT_SDU' WHERE Protocol = 'OAUTH_PASSWORD_GRANT'</sql>
+		<rollback />
+    </changeSet>
+</databaseChangeLog>
+	
+

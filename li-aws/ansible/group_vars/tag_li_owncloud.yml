@@ -1,0 +1,114 @@
+---
+#
+# FILE: GROUP_VARS/TAG_LI_OWNCLOUD.YML
+#
+# OWNCLOUD
+owncloud_database_name: db_owncloud
+owncloud_rds_admin_user: "{{ lookup('aws_ssm', '/{{ aws_env }}/db/{{ owncloud_rds_db_identifier }}/admin/user', region=aws_region) }}"
+owncloud_rds_admin_password: "{{ lookup('aws_ssm', '/{{ aws_env }}/db/{{ owncloud_rds_db_identifier }}/admin/password', region=aws_region) }}"
+owncloud_rds_endpoint: "{{ lookup('aws_ssm', '/{{ aws_env }}/endpoints/{{ owncloud_rds_db_identifier }}', region=aws_region) }}"
+owncloud_db_user: "{{ lookup('aws_ssm', '/{{ aws_env }}/db/{{ owncloud_rds_db_identifier }}/app/user', region=aws_region) }}"
+owncloud_db_user_password: "{{ lookup('aws_ssm', '/{{ aws_env }}/db/{{ owncloud_rds_db_identifier }}/app/user/password', region=aws_region) }}"
+# owncloud_version: 5.8.1
+# OWNCLOUD REPOSITORY
+owncloud_repo:
+  name: "owncloud"
+  baseurl: "https://download.opensuse.org/repositories/isv:/ownCloud:/server:/10/RHEL_7/"
+  gpgcakey: "https://download.opensuse.org/repositories/isv:/ownCloud:/server:/10/RHEL_7/repodata/repomd.xml.key"
+# NGINX
+nginx_server_root: /var/www/html/owncloud
+nginx_server_name: owncloud
+nginx_user: owncloud
+nginx_client_max_body_size: 2048M
+# PHP-FPM
+php_fpm_config_name: owncloud
+php_fmp_catch_workers_output: true
+php_upload_max_filesize: 4096M
+php_memory_limit: 1024M
+# YUM
+baseline_extra_packages:
+  - mysql
+  - MySQL-python
+  - php-json
+  - php-pdo_mysql
+sysprep_extra_packages:
+  - php-dom
+  - php-intl
+  - php-mbstring
+  - php-gd
+  - php-process
+  - amazon-cloudwatch-agent
+# FILESYSTEM
+log_volume_size: "5.00 GB"
+data_volume_size: "1.00 TB"
+sysprep_linux_filesystems:
+  - {
+      fstype: "xfs",
+      dev: "{{ log_volume }}",
+      uuid: "{{ log_uuid | default () }}",
+      path: "/var/log/owncloud",
+      opts: "defaults,noatime",
+      owner: "owncloud",
+      group: "owncloud",
+      mode: "0755",
+    }
+  - {
+      fstype: "xfs",
+      dev: "{{ data_volume }}",
+      uuid: "{{ data_uuid | default () }}",
+      path: "/data",
+      opts: "defaults,noatime",
+      owner: "owncloud",
+      group: "owncloud",
+      mode: "0755",
+    }
+# DIRECTORIES
+sysprep_linux_instance_directories:
+  - {
+      path: "/data/owncloud/crash",
+      state: "directory",
+      mode: "0755",
+      owner: "owncloud",
+      group: "owncloud",
+    }
+# TEMPLATES
+sysprep_linux_instance_templates:
+  - {
+      src: "nginx/nginx.conf.j2",
+      dest: "/etc/nginx/nginx.conf",
+      mode: "0644",
+      owner: "root",
+      group: "root",
+    }
+  - {
+      src: "php-fpm/owncloud.conf.j2",
+      dest: "/etc/php-fpm.d/owncloud.conf",
+      mode: "0644",
+      owner: "root",
+      group: "root",
+    }
+  - {
+      src: "nginx/owncloud.conf.j2",
+      dest: "/etc/nginx/conf.d/owncloud.conf",
+      mode: "0644",
+      owner: "root",
+      group: "root",
+    }
+  - {
+      src: "php-fpm/php.ini.j2",
+      dest: "/etc/php.ini",
+      mode: "0644",
+      owner: "root",
+      group: "root",
+    }
+# BASELINE
+baseline_linux_users:
+  - {
+      comment: "Owncloud user",
+      groups: "",
+      home: "/home/owncloud",
+      name: "owncloud",
+      state: present,
+      uid: "1050",
+    }
+# baseline_linux_instance_templates:

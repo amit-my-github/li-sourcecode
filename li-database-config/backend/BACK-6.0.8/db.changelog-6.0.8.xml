@@ -1,0 +1,19 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+
+    <changeSet id="BACK-3890-change-embargo-date-type" author="Levon Aloyan" context="backend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="PublicationTitles" columnName="Embargo"/>
+        </preConditions>
+        <comment>BACK-3890 change embargo date type</comment>
+        <dropColumn tableName="PublicationTitles" columnName="Embargo"/>
+        <addColumn tableName="PublicationTitles">
+            <column name="Embargo" type="datetime"/>
+        </addColumn>
+    </changeSet>
+
+
+</databaseChangeLog>

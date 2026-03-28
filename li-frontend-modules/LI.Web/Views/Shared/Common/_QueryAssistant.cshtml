@@ -1,0 +1,112 @@
+﻿@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using LI.Web.Core.General.WebConstants
+@using System.Globalization
+@using System.Web.Optimization
+
+
+@Scripts.Render(ScriptBundleConfig.QueryAssistant)
+
+<script type="text/javascript">
+  window.queryAssistant.loadQueryAssistantSearchDataUrl = "@Url.Action("LoadQueryAssistant", "Search")";
+  window.queryAssistant.saveQueryAssistantSearchUrl = "@Url.Action("SaveQueryAssistantSearch", "Search")";
+  window.queryAssistant.getQueryAssistantSuggestionsUrl = "@Url.Action("GetQueryAssistantSuggestions", "Search")";
+  window.queryAssistant.executeQueryAssistantSearchUrl = "@Url.Action("PerformQueryAssistantSearch", "Search")";
+  window.queryAssistant.validateBooleanQueryUrl = "@Url.Action("ValidateBooleanQuery", "Search")";
+  window.queryAssistant.reconstructBooleanQueryUrl = "@Url.Action("ReconstructBooleanQuery", "Search")";
+  window.queryAssistant.resetQueryAssistantUrl = "@Url.Action("ResetQueryAssistant", "Search")";
+  window.queryAssistant.messages.MaxAllowedCharactersMessage = "@string.Format(CultureInfo.InvariantCulture, TextResources.ExceededMaxAllowedCharactersMessage, QueryAssistantSearchSetting.MaxAllowedCharacters)";
+  window.queryAssistant.messages.QueryAssistantAddYourStoryMessage = "@TextResources.QueryAssistantAddYourStoryMessage";
+  window.queryAssistant.maxAllowedCharacters = @QueryAssistantSearchSetting.MaxAllowedCharacters;
+  window.queryAssistant.messages.BooleanQueryIsRequiredMessage = "@TextResources.QueryAssistantRequiredBooleanQueryMessage";
+  window.queryAssistant.messages.RemoveFilter = "@TextResources.SearchResultLinkTitleRemoveBreadcrumb";
+  window.queryAssistant.messages.RemoveSearchTerm = "@TextResources.QueryAssistantRemoveTerm";
+</script>
+
+<div id="query-assistant" class="offcanvas">
+  <div class="offcanvas-body">
+      <div class="offcanvas-header brdc-primary c-primary">
+          <span class="offcanvas-header-title">@TextResources.QueryAssistantTitle</span>     
+          <a href="https://www.legalintelligence.com/helpcenter/topics/2/subtopics/402/steps" target="_blank" rel="noopener"><span class="c-primary ic-round-info"></span> </a>
+          <span class="ic-cross offcanvas-close" onclick="window.queryAssistant.close()"></span>
+      </div>
+    <div id="query-assistant-loader" class="offset-data-loader"></div>
+    <div class="offcanvas-content">
+      <p>@TextResources.QueryAssistantDescription</p>
+      <div class="offcanvas-section">
+        <div id="query-assistant-search-description">
+          <h2>@TextResources.QueryAssistantUserSearchDescription</h2>
+          <p id="search-description-error-message" class="error-message"></p>
+          <div class="offset-textarea-wrapper">
+            <textarea id="search-description" maxlength="@QueryAssistantSearchSetting.MaxAllowedCharacters"></textarea>
+            <span class="remaining-characters"><span class="counter">0</span>/@QueryAssistantSearchSetting.MaxAllowedCharacters</span>
+          </div>
+        </div>
+        <button id="get-suggestions" type="button" class="btn-new-design btn-primary bg-secondary c-secondary" onclick="queryAssistant.getSuggestions()">@TextResources.GenerateQuery</button>
+      </div>
+      <div id="generate-query-loader" class="offset-data-loader"></div>
+      <div class="query-assistant-message error-message"></div>
+      <div id="query-assistant-result">
+        <div id="boolean-query-filters" class="offcanvas-section">
+          <h2>@TextResources.QueryAssistantResultTitle</h2>
+          <p id="query-assistant-error-message" class="error-message"></p>
+          <div id="query-terms-badges-view">
+            <div class="suggessions">
+              <p class="error-message"></p>
+              <div class="add-search-keyword-block">
+                <input type="text" class="textbox" placeholder="@TextResources.QueryAssistantAddNewKeyword" id="new-search-keyword">
+                <button type="button" id="add-new-keyword" disabled="disabled" aria-label="@TextResources.QueryAssistantAddNewKeyword" onclick="queryAssistant.addNewKeywordToBooleanQuery()" class="btn-new-design btn-primary bg-secondary c-secondary btn-addition-sign">✚</button>
+              </div>
+              <p class="no-filter-message">@TextResources.QueryAssistantNoSearchTermFound</p>
+              <ul id="suggested-query-terms"></ul>
+            </div>
+            <div class="bottom-actions">
+              <a href="javascript:void(0);" id="show-all-query-terms" onclick="queryAssistant.displayAllQueryTerms()" class="c-primary">@TextResources.ShowAll</a>
+              <div class="align-to-right">
+                <div id="reconstruct-query-loader" class="document-metadata-loading"></div>
+                <a href="javascript:void(0);" id="show-boolean-query" onclick="queryAssistant.switchToBooleanQueryView()" class="c-primary">@TextResources.QueryAssistantViewBooleanQuery</a>
+              </div>
+            </div>
+            <div class="clear"></div>
+          </div>
+          <div id="boolean-query-editor">
+            <div class="suggessions">
+              <p class="error-message"></p>
+              <div class="offset-textarea-wrapper">
+                <textarea id="boolean-query" maxlength="@QueryAssistantSearchSetting.MaxAllowedCharacters"></textarea>
+                <span class="remaining-characters"><span class="counter">0</span>/@QueryAssistantSearchSetting.MaxAllowedCharacters</span>
+              </div>
+            </div>
+            <div class="bottom-actions">
+              <div id="query-validation-loader" class="document-metadata-loading"></div>
+              <a href="javascript:void(0);" id="back-to-query-terms-badges-view" onclick="queryAssistant.switchToQueryTermView()" class="align-to-right c-primary">@TextResources.QueryAssistantViewSearchTerms</a>
+            </div>
+            <div class="clear"></div>
+          </div>
+        </div>
+        <div id="law-areas" class="offcanvas-section">
+          <p>@TextResources.QueryAssistantJurisdictionFilterTitle</p>
+          <div class="suggessions">
+            <p class="no-filter-message">@TextResources.NoFilterMessage</p>
+            <ul id="suggested-other-filters"></ul>
+          </div>
+          <div class="bottom-actions">
+            <a href="javascript:void(0);" id="show-all-filters" onclick="queryAssistant.displayAllOtherTerms()" class="c-primary">@TextResources.ShowAll</a>
+            <div class="clear"></div>
+          </div>
+        </div>
+        <button class="btn-new-design btn-primary bg-secondary c-secondary" id="execute-search" type="button" onclick="queryAssistant.execute()">@TextResources.PerformSearch</button>
+        <button class="btn-primary btn-transparent c-secondary-bg-as-forecolor" type="button" onclick="queryAssistant.reset()" title="@TextResources.ResetAll" aria-label="@TextResources.ResetAll">
+          <span class="ic-trash"></span>
+        </button>        
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="filter-template" type="text/template">
+  <li class="delete-container">
+    <span class="filter-text">{{Term}}</span>
+    <a class="delete-breadcrumb ic-circle-cross" data-filter-type="{{FilterType}}" onclick="queryAssistant.removeFilter(this)" title="{{Title}}" href="javascript:void(0)"></a>
+  </li>
+</script>

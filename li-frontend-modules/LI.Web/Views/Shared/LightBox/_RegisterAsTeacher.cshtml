@@ -1,0 +1,87 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+
+@model LI.Web.ViewModel.RegisterAsTeacherViewModel
+@{
+  Layout = null;
+}
+<script type="text/javascript">
+  $("#Fields").select2({ tags: true, tokenSeparators: ['|'], placeholder: { text: "@Html.Raw(TextResources.UserField)" }, language: { noResults: function () { return ''; }}, width: '100%' });
+  $("#ProfessionalRoles").select2({ tags: true, tokenSeparators: ['|'], placeholder: { text: "@Html.Raw(TextResources.UserProfessionalRole)" }, language: { noResults: function () { return ''; } }, width: '100%' });
+</script>
+@Html.CustomAntiForgeryToken()
+@using (Html.BeginForm("RegisterAsTeacher", "UserProfile", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.UserDetailRegisterAsTeacher, "popup-icon-edit")
+<div class="popup-data">
+  <div>@Html.ValidationSummary(false, string.Empty)</div>
+  @if (Model != null)
+  {
+    <div>
+      @if (Model.FrontEndActionMessageViewModel != null)
+      {
+        @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+      }
+    </div>
+    <div class="form-row">
+      @Html.AntiForgeryToken()
+      <div class="form-data-row">
+        <label class="form-caption">@Html.LabelFor(model => model.Fields)</label>
+        <div class="form-select">
+          <label class="select2-hide-arrow">
+            @Html.ListBoxFor(model => model.Fields, new SelectList(Model.Fields.Select(x => new { Value = x, Text = x }), "Value", "Text"), new { multiple = "true" })
+          </label>
+          <div>
+            @TextResources.UserDetailRegisterAsTeacherAddFieldMessage
+          </div>
+        </div>
+        <div class="clear"></div>
+      </div>
+      <div class="form-data-row">
+        <label class="form-caption">@Html.LabelFor(model => model.DisciplineId)</label>
+        <div class="form-select">
+          <label>
+            @Html.DropDownListFor(model => model.DisciplineId, new SelectList(Model.Disciplines, "Value", "Text", Model.DisciplineId))
+          </label>
+        </div>
+        <div class="clear"></div>
+      </div>
+      <div class="form-data-row">
+        <label class="form-caption">@Html.LabelFor(model => model.ProfessionalRoles)</label>
+        <div class="form-select">
+          <label class="select2-hide-arrow">
+            @Html.ListBoxFor(model => model.ProfessionalRoles, new SelectList(Model.ProfessionalRoles.Select(x => new { Value = x, Text = x }), "Value", "Text"), new { multiple = "true" })
+          </label>
+          <div>
+            @TextResources.UserDetailRegisterAsTeacherAddRoleMessage
+          </div>
+        </div>
+        <div class="clear"></div>
+      </div>
+      <div class="form-data-row">
+        <label class="form-caption">@Html.LabelFor(model => model.FullName)</label>
+        @Html.TextBoxFor(model => model.FullName, new { @class = "textbox", placeholder = TextResources.UserProfilePlaceholderValueFullName })
+        <div class="clear"></div>
+      </div>
+      <div class="form-data-row">
+        <label class="form-caption">@Html.LabelFor(model => model.PhoneNo)</label>
+        @Html.TextBoxFor(model => model.PhoneNo, new { @class = "textbox", placeholder = TextResources.TelephoneNumber })
+        <div class="clear"></div>
+      </div>
+      <div class="clear"></div>
+      <div class="form-data-row">
+        @Html.HiddenFor(model => model.CompanyName)
+        <p class="checkboxradio">
+          @Html.CheckBoxFor(model => model.IsAgreed, new { @class = "styled-checkbox checkbox-term-condition" })
+          <label for="IsAgreed" class="register-teacher-agree">@Html.Raw(string.Format(TextResources.UserDetailRegisterAsTeacherCheckbox, Model.CompanyName))</label>
+        </p>
+      </div>
+      <div class="popup-button float-right">
+        <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.Registration" />
+      </div>
+      <div class="clear"></div>
+    </div>
+  }
+  <div class="clear"></div>
+</div>
+}

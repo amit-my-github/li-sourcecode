@@ -1,0 +1,39 @@
+﻿@using LI.Core.Security.Cryptography
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+
+@model LI.Web.ViewModel.HomeViewModel
+
+@{
+    Layout = LayoutPath.LayoutWithoutLogOn;
+}
+<div class="inner-container box-sizing login-page">
+  <div class="container box-sizing">
+    <div class="login-main-block">
+      <div class="login-header-block">
+        <header class="section-header">
+          <h1>@TextResources.ProfessionalLogOn</h1>
+        </header>
+      </div>
+      @Html.Partial(PartialViewPath.LogOn, Model)
+    </div>
+  </div>
+</div>
+<div class="clear"></div>
+@(!string.IsNullOrWhiteSpace(Model.LogOn.UserName) ? Html.SetFocusTo(m => m.LogOn.Password) : Html.SetFocusTo(m => m.LogOn.UserName))
+<script type="text/javascript">
+  $(document).ready(function () {
+
+    @if (Model.SiteSelection != null && Model.SiteSelection.SubSiteSelection.UserId > 0)
+    {
+      @: openLightBox("divSiteSelection", 500, "@Url.Action("LoadSiteSelectionDialog", "Home")", "", '{"siteSelectionModelJson":"@Html.Raw(CryptoServiceProvider.EncryptAES(JsonConvert.SerializeObject(Model.SiteSelection.SubSiteSelection)).JavaScriptEscapeSingleQuote())"}');
+    }
+    else if(LI.Web.Core.General.CommonFunction.ShowCapabilityMessage())
+    {
+      @: openLightBox("divBrowserCompatibilityWarning", 500, "@Url.Action("LoadBrowserCompatibilityWarningDialog", "Home")", "", null);
+    }
+  });
+</script>

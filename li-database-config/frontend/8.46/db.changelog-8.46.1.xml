@@ -1,0 +1,60 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">	  
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-8.46">
+        <tagDatabase tag="pre-frontend-release-8.46.1"/>
+    </changeSet>
+	<changeSet id="alter-table-UserPreferences" author="moon.verma" context="frontend">
+        <comment>LI-6659</comment>
+        <addColumn tableName="UserPreferences">
+			<column name="IsShowCustomLinkWidgetOnPhp" type="${bool}" defaultValue="1">
+				<constraints nullable="false"/>
+			</column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="UserPreferences" columnName="IsShowCustomLinkWidgetOnPhp"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="create-table-HomepageCustomLink" author="moon.verma" context="frontend">
+        <comment>LI-6659</comment>
+        <createTable tableName="HomepageCustomLink">
+		    <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_HomepageCustomLink"/>
+            </column>
+			<column name="UserId" type="${int}">
+              <constraints nullable="false" foreignKeyName="FK_AppUser_HomepageCustomLink" references="AppUser(UserID)"/>
+			</column>
+            <column name="Name" type="varchar(100)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Url" type="varchar(1000)">
+				<constraints nullable="false"/>
+			</column>
+            <column name="DateModified" type="${datetime}" />
+        </createTable>
+    </changeSet>
+	<changeSet id="drop-column-IsPilot-remove-dependency" author="poonam.vishwakarma" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsPilot"/>
+        </preConditions>
+		<comment>LI-7221</comment>
+		 <sql>
+            Exec usp_RemoveColumnStatistic 'Company','IsPilot';
+            Exec usp_RemoveIndex 'Company','IsPilot';
+            Exec usp_RemoveColumnConstraint 'Company','IsPilot';
+            Exec usp_RemoveForeignKeyConstraint 'Company','IsPilot';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-IsPilot" author="poonam.vishwakarma" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsPilot"/>
+        </preConditions>
+        <comment>LI-7221</comment>
+        <dropColumn tableName="Company" columnName="IsPilot"/>
+        <rollback/>
+    </changeSet>		
+</databaseChangeLog>  

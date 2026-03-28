@@ -1,0 +1,109 @@
+@using LI.Core.Common.Constants
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using System.Web.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.HelpCenter.TopicViewModel
+
+@{
+    Layout = LayoutPath.LayoutAfterLogOn;
+    var isLegalIntelligenceAdministrator = SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator);
+}
+@section header
+{
+  @Styles.Render(CssBundleConfig.Select2Bundle)
+}
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.HelpCenterTopicsViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.HelpCenterAutoCompleteBundle)
+  @Scripts.Render(ScriptBundleConfig.Select2Bundle)
+<script type="text/javascript">
+    var helpCenterExportUrl = "@Url.Action("ExportTopics", "Topics")";
+    var itemNotSelectedMessage = "@Html.Raw(TextResources.HelpCenterExportTopicSelectionMessage)";
+    var topicUrl = '@Url.Action("GetTopics", "Topics")';
+    var indexUrl = "@Url.Action("Index", "Topics")";
+    var userProfileUrl = "@Url.Action("Index", "UserProfile")";
+    autocompleteTopicsSubtopicsUrl = "@Url.Action("AutoCompleteHelpCenterContentList", "Topics")";
+    helpCenterMinimumCharacterForAutoCompleteMessage = "@Html.Raw(TextResources.HelpCenterMinimumCharacterForAutoCompleteMessage)";
+    noResultFoundMessage = "@TextResources.SearchResultNoResultFound";
+    searchingMessage = "@TextResources.SearchingMessage";
+    function loadHelpCenterList() {
+      displayLoader();
+      openLightBox("divHelpCenterExport", null, "@Url.Action("LoadTopicsExportList", "Topics")", "", null);
+    };
+
+    $(document).ready(function () {
+      topicsVM.showAll('@SessionManager.IsDisplayAllHelpCenterContents');
+      topicsVM.getTopics();
+      $('#toggle-switch').attr('checked', '@SessionManager.IsDisplayAllHelpCenterContents' == 'False' ? false : true);
+      $('body').addClass('topic-gray-bg');
+      topicSubtopicAutocomplete();
+    });
+</script>
+}
+@Html.CustomAntiForgeryToken()
+<section class="content topic-gray-bg">
+  <section class="content-container page-info-center" data-section="content-section">
+    <div class="topic-page-content">
+      <h1 class="topic-page-title">@Html.Raw(TextResources.HelpCenterTopicTitleText)</h1>
+      <span id="helpcenter-description">@Html.Raw(Model.Description)</span>
+      <p class="pad-top10">
+        @if (CommonFunction.IsNonVerifiedEmailAddress)
+        {
+            <a href="javascript:void(0);" class="email-link" onclick="redirectToUserProfile();">
+              <span class="ic-mail helpcenter-action"></span> <span class="helpcenter-action-text"> @TextResources.HelpCenterEmailText</span>
+            </a>
+        }
+        else
+        {
+            <a href="javascript:void(0);" class="email-link" onclick="loadHelpCenterList();">
+              <span class="ic-mail helpcenter-action"></span> <span class="helpcenter-action-text"> @TextResources.HelpCenterEmailText</span>
+            </a>
+        }
+      </p>
+    </div>
+    @if (isLegalIntelligenceAdministrator)
+    {
+        <div id="div-toggle" style="padding:0 15px;">
+          <ul class="float-right">
+            <li>
+              <span id="topic-toggle">
+                @TextResources.HelpCenterTopicToggleText
+              </span>
+              <label class="switch" title="@TextResources.HelpCenterTopicShowHideTooltip">
+                <input type="checkbox" id="toggle-switch">
+                <span class="slider round"></span>
+              </label>
+            </li>
+          </ul>
+        </div>
+    }
+    <div id="topic-list" class="content-row">
+      <div class="topic-content topic-title">
+        <h2>@Html.Raw(TextResources.HelpCenterTopicTileHeaderText)</h2>
+      </div>
+      <div class="topic-content">
+        <div class="help-center">
+          <select id="help-center-search" data-placeholder='@TextResources.HelpCenterSearchPlaceholder'></select>
+        </div>
+        <!--ko if: topics != null &&  topics().length > 0  -->
+        <ul class="topic-boxes" data-bind="foreach: $root.topics">
+          <li>
+            <a data-bind="attr:{ href: indexUrl + '/' + $data.Id + '/' + 'subtopics' }" class="brdc-primary c-primary">
+              <span data-bind="text: Title"></span>
+              <!--ko if: Icon != null -->
+              <i><img class="helpcenter-img" data-bind="attr:{src: 'data:image/svg+xml;base64,' + Icon}" alt=""/></i>
+              <!-- /ko -->
+            </a>
+          </li>
+        </ul>
+        <div class="clear"></div>
+        <!-- /ko -->
+      </div>
+    </div>
+  </section>
+</section>

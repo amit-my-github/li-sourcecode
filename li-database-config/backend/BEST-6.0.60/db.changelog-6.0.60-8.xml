@@ -1,0 +1,26 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet id="BEST-3248-Publishers-migrate" author="Varduhi Karapetyan" failOnError="true" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="Publishers" schemaName="backend"/>
+        </preConditions>
+        <comment>Migrate Publishers data from dbo to backend schema.</comment>
+
+        <sql>
+            <![CDATA[
+            SET IDENTITY_INSERT [backend].[Publishers] ON;
+
+            INSERT INTO [backend].[Publishers] (ID, Name, Status, ContentBaseDirectory, ArchiveUploadDirectory, ContentFTPDirectory,
+                                            BIFileDirectory, DSDFileName, ScheduleCommand, dateCreated, lastmodified)
+            SELECT ID, Name, Status, ContentBaseDirectory, ArchiveUploadDirectory, ContentFTPDirectory,
+                   BIFileDirectory, DSDFileName, ScheduleCommand, dateCreated, lastmodified
+            FROM [dbo].[Publishers];
+
+            SET IDENTITY_INSERT [backend].[Publishers] OFF;
+            ]]>
+        </sql>
+    </changeSet>
+</databaseChangeLog>

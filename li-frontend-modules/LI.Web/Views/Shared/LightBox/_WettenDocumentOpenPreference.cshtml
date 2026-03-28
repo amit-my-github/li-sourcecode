@@ -1,0 +1,62 @@
+﻿@using LI.Web.Core.Resources
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using System.Globalization
+
+@model LI.Web.ViewModel.Document.SaveWettenDocumentOpenPreferenceViewModel
+@using (Html.BeginForm("SaveUserPreferenceToOpenWettenDocument", "Search", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.WettenDocumentOpenPreferenceTitle, "ic-advance-search popup-icon-add")
+  @Html.AntiForgeryToken()
+  <div id="wetten-document-open-preference-main">
+    <div class="popup-data">
+      <div id="front-end-action-message">
+        @{
+          if (Model.FrontEndActionMessageViewModel != null)
+          {
+            if (Model.FrontEndActionMessageViewModel.MessageType == MessageType.Success)
+            {
+              <script type="text/javascript">
+                closeAllLightBox();
+                customToastr.success('@Model.FrontEndActionMessageViewModel.Message', null, { timeOut: toastrTimeout });
+              </script>
+            }
+            else
+            {
+              @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+            }
+          }
+        }
+        @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+      </div>
+      <div class="popup-form">
+        <div class="popup-form-row">
+          <p>@TextResources.WettenDocumentOpenPreferenceExplanatoryText</p>
+          <br />
+          <div class="clear"></div>
+        </div>
+        @if (Model.DocumentOpenPreferences != null)
+        {
+          foreach (var documentOpenPreference in Model.DocumentOpenPreferences)
+          {
+            <div class="popup-form-row">
+              <p class="checkboxradio">
+                @Html.RadioButtonFor(x => x.DocumentOpenPreference, documentOpenPreference.Key, new { @id = documentOpenPreference.Key })
+                <label for="@documentOpenPreference.Key">@Html.Raw(@documentOpenPreference.Value)</label><span class="checkmark box-sizing"></span>
+              </p>
+              <div class="clear"></div>
+            </div>
+          }
+          <div class="popup-form-row">
+            <p>@Html.Raw(string.Format(CultureInfo.InvariantCulture, TextResources.WettenDocumentOpenPreferenceSettingGuidelineMessage, Url.Action("Index", "UserProfile")))</p>
+            <div class="clear"></div>
+          </div>         
+        }
+      </div>
+      <div class="popup-button">
+        <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.Save" />
+        <input type="button" class="button bg-secondary c-secondary" onclick="javascript:closeAllLightBox();" value="@TextResources.Close" />
+      </div>
+    </div>
+  </div>
+}

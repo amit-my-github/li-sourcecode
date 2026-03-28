@@ -1,0 +1,76 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.Resources
+
+<!--ko if: $data.IsDisplayPreview() -->
+<div class="display-document-detail">
+  <!--ko if:$data.SourceDetails != null && $data.SourceDetails.Summary != null && $data.SourceDetails.Summary.length > 0 -->
+  <div class="detail-part">
+    <h2>@TextResources.Description</h2>
+    <p data-bind="text: $data.SourceDetails.Summary"></p>
+    <div class="clear"></div>
+  </div>
+  <!-- /ko -->
+  <!--ko if:$data.SourceDetails != null -->
+  <div class="detail-part">
+    <h2 class="c-primary-link">@TextResources.SourcesSourceProfile</h2>
+    <ul class="arrow-listing">
+        <!--ko if: $data.SourceDetails.Publisher != null && $data.SourceDetails.Publisher != '' -->
+        <li><span data-bind="text: $data.SourceDetails.Publisher"></span>&nbsp;(@TextResources.Publisher)</li>
+        <!-- /ko -->
+        <!--ko if: $data.SourceDetails.Title != null && $data.SourceDetails.Title != '' -->
+        <li><span data-bind="text: $data.SourceDetails.Title"></span>&nbsp;(@TextResources.SourcesPublicationTitle)</li>
+        <!-- /ko -->
+        <!--ko if:$data.SourceDetails.HierarchyBreadcrumb != null && $data.SourceDetails.HierarchyBreadcrumb != '' -->
+        <li><span data-bind="text: $data.SourceDetails.HierarchyBreadcrumb"></span>&nbsp;(@TextResources.Source)</li>
+        <!-- /ko -->
+        <!--ko if:$data.SourceDetails.IsbnIssn != null && $data.SourceDetails.IsbnIssn != '' -->
+        <li><span data-bind="text: $data.SourceDetails.IsbnIssn"></span>&nbsp;(@TextResources.IsbnIssn)</li>
+        <!-- /ko -->
+        <!--ko if:$data.SourceDetails.Authors != null && $data.SourceDetails.Authors != '' -->
+        <li><span data-bind="text: $data.SourceDetails.Authors"></span>&nbsp;(@TextResources.Authors)</li>
+        <!-- /ko -->
+
+    </ul>
+  </div>
+  <!-- /ko -->
+  <div class="clear"></div>
+  <!--ko if:$data.SourceDetails.LawAreas != null && $data.SourceDetails.LawAreas.length > 0 -->
+  <div class="detail-part">
+    <h2 class="c-primary-link">@TextResources.LawAreas</h2>
+    <ul class="arrow-listing" data-bind="template: { foreach: $data.SourceDetails.LawAreas, as: 'info' }">
+      <li data-bind="text: info"></li>
+    </ul>
+  </div>
+  <div class="clear"></div>
+  <!-- /ko -->
+  <!--ko if:($data.SourceDetails.IssueNumber != null && $data.SourceDetails.IssueNumber != '') || ($data.SourceDetails.LastAdditionDate != null && $data.SourceDetails.LastAdditionDate != '') ||  $data.SourceDetails.TotalAvailability != null && $data.SourceDetails.TotalAvailability != ''  -->
+  <div class="detail-part">
+    <h2>
+      <a href="#" class="c-primary-link">@TextResources.SourcesAvailability</a>
+    </h2>
+    <ul class="arrow-listing">
+      <!--ko if: $data.SourceDetails.IssueNumber != null && $data.SourceDetails.IssueNumber != '' -->
+      <li><span data-bind="text: $data.SourceDetails.IssueNumber"></span>&nbsp;(@TextResources.SourceIssueNumber)</li>
+      <!-- /ko -->
+      <!--ko if: $data.SourceDetails.LastAdditionDate != null && $data.SourceDetails.LastAdditionDate != '' -->
+      <li><span data-bind="text: $data.SourceDetails.LastAdditionDate"></span>&nbsp;(@TextResources.SourceLastAdditionDate)</li>
+      <!-- /ko -->
+      <!--ko if: $data.SourceDetails.TotalAvailability != null && $data.SourceDetails.TotalAvailability != '' -->
+      <li><span data-bind="text: $data.SourceDetails.TotalAvailability"></span>&nbsp;(@TextResources.SourcesTotalAvailability)</li>
+      <!-- /ko -->
+    </ul>
+  </div>
+  <div class="clear"></div>
+  <!-- /ko -->
+  <!--ko if:$data.SourceDetails.RelatedCollections != null && $data.SourceDetails.RelatedCollections.length > 0-->
+  <div class="detail-part">
+    <h2 class="c-primary-link">@TextResources.SourcePreviewRelatedCollections</h2>
+    <ul class="dossier-list arrow-listing" data-bind="foreach: $data.SourceDetails.RelatedCollections">
+      <li><a data-bind="text: Name, attr: { href: 'javascript:void(0)' }, click: $root.openDossierResult.bind($data)"></a>&nbsp;<label data-bind="text: DocumentAddedDate != null ? '(@TextResources.AddedOn: ' + getMomentShortDate(DocumentAddedDate) + ')' : '' "></label></li>
+    </ul>
+  </div>
+  <div class="clear"></div>
+  <!-- /ko -->
+  <div class="clear"></div>
+</div>
+<!-- /ko -->

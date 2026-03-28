@@ -1,0 +1,55 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.AcademicBookshop.AddOpenAccessBookViewModel
+@{
+  Layout = null;
+}
+@using (Html.BeginForm("SaveOpenAccessBook", "OpenAccessBooks", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.AddOpenAccessBookHeader, "ic-book-open popup-icon-add")
+  <div class="popup-data">
+    <div>
+      @{
+        if (Model != null)
+        {
+          if (Model.FrontEndActionMessageViewModel != null)
+          {
+            @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+          }
+        }
+      }
+      @Html.ValidationSummary(false, string.Empty)
+    </div>
+    <div class="popup-form">
+      @Html.AntiForgeryToken()
+      <div class="popup-form-row">
+        @TextResources.Isbn
+      </div>
+      <div class="popup-form-row">
+        @Html.TextBoxFor(model => model.Isbn, new { @class = "full-textbox" })
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        @TextResources.AccessType
+      </div>
+      <div class="popup-form-row">
+        <div class="form-select add-accesstype-dropdown-width">
+          <label>
+            @if (Model != null)
+            {
+              @Html.DropDownListFor(m => m.AccessType, new SelectList(Model.AccessTypeList, "Value", "Text"))
+            }
+          </label>
+        </div>
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        <div class="popup-button-right">
+          <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.Add" />
+        </div>
+        <div class="clear"></div>
+      </div>
+    </div>
+  </div>
+  <div class="clear"></div>
+}

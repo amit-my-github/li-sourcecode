@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Schema.xml	- Legal Intelligence schema for Solr index storing autocomplete data
+-->
+<schema name="Autocomplete" version="1.6">
+    <types>
+        <fieldType name="string" class="solr.StrField" sortMissingLast="true" omitNorms="true"/>
+        <fieldType name="int" class="solr.IntPointField" positionIncrementGap="0"/>
+        <fieldType name="long" class="solr.LongPointField" positionIncrementGap="0"/>
+        <fieldType name="date" class="solr.DatePointField" positionIncrementGap="0"/>
+
+        <fieldType name="autoCompleteQuery" class="solr.TextField" positionIncrementGap="1">
+            <analyzer type="index">
+                <tokenizer class="solr.WhitespaceTokenizerFactory"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+                <filter class="solr.ASCIIFoldingFilterFactory"/>
+                <filter class="solr.WordDelimiterGraphFilterFactory" generateWordParts="1" generateNumberParts="1"
+                        splitOnCaseChange="0" splitOnNumerics="0" stemEnglishPossessive="0"/>
+                <filter class="solr.LengthFilterFactory" min="1" max="999"/>
+                <filter class="solr.EdgeNGramFilterFactory" minGramSize="1" maxGramSize="30"/>
+                <filter class="solr.FlattenGraphFilterFactory"/> <!-- required on index analyzers after graph filters -->
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.WhitespaceTokenizerFactory"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+                <filter class="solr.ASCIIFoldingFilterFactory"/>
+            </analyzer>
+        </fieldType>
+
+        <fieldType name="autoCompleteDisplay" class="solr.TextField">
+            <analyzer type="index">
+                <tokenizer class="solr.KeywordTokenizerFactory"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.KeywordTokenizerFactory"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+            </analyzer>
+        </fieldType>
+    </types>
+
+    <fields>
+        <field name="_version_" indexed="true" stored="true" type="long"/>
+
+        <field name="ID" type="string" indexed="true" docValues="true" omitNorms="true" required="true"/>
+        <!-- The AutoComplete uses solr.TextField, in this case docValues="true" won't be supported, we have to use stored="true" -->
+        <field name="AutoComplete" type="autoCompleteDisplay" indexed="true" stored="true" omitNorms="true" required="true"/>
+        <!-- AutoCompleteQuery is the destination of a copyField, thus we have to set stored="false" and docValues="false" -->
+        <field name="AutoCompleteQuery" type="autoCompleteQuery" indexed="true" stored="false" omitNorms="true" required="true"/>
+        <field name="Freq" type="int" indexed="true" omitNorms="true" docValues="true" default="1"/>
+        <field name="AccessCode" type="string" indexed="true" docValues="true" omitNorms="true" default="Onbekend" multiValued="true"/>
+        <field name="Type" type="string" indexed="true" docValues="true" omitNorms="true" required="true"/>
+        <field name="LawID" type="string" indexed="true" docValues="true" omitNorms="true"/>
+        <field name="SearchBehavior" type="string" indexed="true" docValues="true" omitNorms="true" required="true"/>
+        <field name="SourceID" type="string" indexed="true" docValues="true" omitNorms="true"/>
+        <field name="SourceType" type="string" indexed="true" docValues="true" omitNorms="true"/>
+        <field name="URL" type="string" indexed="true" docValues="true" omitNorms="true"/>
+        
+        <field name="Signature" type="string" indexed="true" docValues="true"/>
+        <field name="timestamp" type="date" indexed="true" docValues="true" default="NOW"/>
+    </fields>
+
+    <uniqueKey>Signature</uniqueKey>
+    <copyField source="AutoComplete" dest="AutoCompleteQuery"/>
+
+</schema>

@@ -1,0 +1,48 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+					  
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-8.40">
+        <tagDatabase tag="pre-frontend-release-8.40.2"/>
+    </changeSet>
+	<changeSet id="drop-sp-usp_GetPublisherContractExportBaseData" author="moon.verma" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_GetPublisherContractExportBaseData'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_GetPublisherContractExportBaseData"/>
+	</changeSet>
+	<changeSet id="drop-sp-usp_GetPublisherContractData" author="moon.verma" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_GetPublisherContractData'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_GetPublisherContractData"/>
+	</changeSet>
+	<changeSet id="alter-table-UserPreferences" author="harshad.rathod" context="frontend">
+        <comment>LI-6748</comment>
+        <addColumn tableName="UserPreferences">
+            <column name="HidePhpDossierWidgetSuggestion" type="${bool}" defaultValue="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="UserPreferences" columnName="HidePhpDossierWidgetSuggestion"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="alter-table-UserPreferences" author="monika.patel" context="frontend">
+        <comment>LI-6720</comment>
+        <addColumn tableName="UserPreferences">
+            <column name="HidePhpSourceWidgetSuggestion" type="${bool}" defaultValue="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+	<changeSet id="drop-sp-usp_UMGetUserCounts" author="harshad.rathod" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_UMGetUserCounts'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_UMGetUserCounts"/>
+	</changeSet>	
+</databaseChangeLog>

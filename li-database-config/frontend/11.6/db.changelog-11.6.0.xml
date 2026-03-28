@@ -1,0 +1,21 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-11.6">
+        <tagDatabase tag="pre-frontend-release-11.6.0"/>
+    </changeSet>			
+	<changeSet id="add-column-IsAllowToUseDocumentApi-table-Company" author="pankti.dave" context="frontend">
+        <comment>LEGI-9296</comment>
+        <addColumn tableName="Company">
+            <column name="IsAllowToUseDocumentApi" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="IsAllowToUseDocumentApi"/>
+		</rollback>
+    </changeSet>	
+</databaseChangeLog>

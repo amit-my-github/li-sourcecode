@@ -1,0 +1,192 @@
+---
+- name: "KARAF ROLE MAIN.YML | CHECK IF {{ karaf_version }} IS INSTALLED"
+  stat:
+    path: "{{ karaf_home }}/{{ karaf_version }}"
+  register: karaf_installed
+
+- block:
+    - name: "KARAF ROLE MAIN.YML | DOWNLOAD KARAF"
+      get_url:
+        url: "{{ karaf_download_url }}"
+        dest: "{{ karaf_tmp_filename }}"
+        checksum: "{{ karaf_download_checksum }}"
+
+    - name: "KARAF ROLE MAIN.YML | UNPACK TAR FOR KARAF {{ karaf_version }}"
+      unarchive:
+        src: "{{ karaf_tmp_filename }}"
+        dest: "{{ karaf_unpack_dir }}"
+        owner: karaf
+        group: karaf
+        remote_src: yes
+      become: true
+
+    - name: "KARAF ROLE MAIN.YML | SYMLINK KARAF"
+      file:
+        src: "{{ karaf_unpack_dir }}/apache-karaf-minimal-{{ karaf_version }}"
+        dest: "{{ karaf_home }}"
+        owner: karaf
+        group: karaf
+        state: link
+      become: true
+
+    - name: "KARAF ROLE MAIN.YML | TOUCH INSTALLATION FILE FOR INSTALL CHECK"
+      file:
+        path: "{{ karaf_home }}/{{ karaf_version }}"
+        state: touch
+      become: true
+
+  when: not karaf_installed.stat.exists
+
+- name: "KARAF ROLE MAIN.YML | UPDATE KARAF-WRAPPER.CONF"
+  template:
+    src: be/karaf/karaf-wrapper.conf
+    dest: "{{ karaf_home }}/etc/{{ karaf_name }}-wrapper.conf"
+    owner: karaf
+    group: karaf
+    mode: 0644
+  become: true
+  tags:
+    - update_karaf_wrapper
+
+- name: "KARAF ROLE MAIN.YML | CREATE SYMLINKS FOR KARAF"
+  file:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    owner: karaf
+    group: karaf
+    state: link
+  with_items:
+    - { src: "{{ karaf_log_dir }}", dest: "{{ karaf_data_dir }}/log" }
+  become: true
+  ignore_errors: true
+
+- name: "KARAF ROLE MAIN.YML | FIX THE MAX HEAP SIZE AND TUNE OTHER PARAMS FOR STANDALONE START / CLIENT"
+  template:
+    src: be/karaf/setenv
+    dest: "{{ karaf_home }}/bin/setenv"
+    owner: karaf
+    group: karaf
+  become: true
+
+- name: "KARAF ROLE MAIN.YML | TEST IF KARAF WRAPPER IS ALREADY INSTALLED"
+  stat:
+    path: "{{ karaf_home }}/bin/{{ karaf_name }}-wrapper"
+  register: wrapper_installed
+
+- name: "KARAF ROLE MAIN.YML | START AND CONFIGURE KARAF TO RUN AS A SERVICE"
+  block:
+    - name: "KARAF ROLE MAIN.YML | START KARAF TO CONFIGURE SYSTEMD"
+      shell: "{{ karaf_home }}/bin/start"
+      async: 90
+      become: true
+
+    - name: role main.yml | wait for karaf to be running
+      wait_for:
+        port: 8101
+        state: started
+        timeout: 30
+
+    - name: "KARAF ROLE MAIN.YML | INSTALL FEATURE SERVICE-WRAPPER"
+      shell: "{{ karaf_home }}/bin/client feature:install service-wrapper"
+
+    - name: "KARAF ROLE MAIN.YML | INSTALL WRAPPER"
+      shell: '{{ karaf_home }}/bin/client wrapper:''install --name {{ karaf_name }} --description "{{ karaf_description }}"'''
+
+    - name: "KARAF ROLE MAIN.YML | STOP KARAF"
+      shell: "{{ karaf_home }}/bin/stop"
+
+    - name: "KARAF ROLE MAIN.YML | WAIT FOR KARAF TO BE STOPPED"
+      wait_for:
+        port: 8101
+        state: stopped
+        timeout: 30
+
+    - name: "KARAF ROLE MAIN.YML | MAKE SURE KARAF WILL BE RUNNING AS USER KARAF"
+      lineinfile:
+        path: "{{ karaf_home }}/bin/{{ karaf_name }}-service"
+        regexp: "^#?RUN_AS_USER="
+        line: "RUN_AS_USER=karaf"
+      become: true
+
+    - name: "KARAF ROLE MAIN.YML | ENABLE KARAF SERVICE"
+      shell: "systemctl enable {{ karaf_home }}/bin/{{ karaf_name }}.service"
+      become: true
+
+    - name: "KARAF ROLE MAIN.YML | DELETE CONTAINER STATE, SO THE FOLLOW UP PLAYBOOK STARTS WITH A CLEAN SLATE"
+      file:
+        path: "{{ karaf_data_dir }}/cache"
+        state: absent
+      become: true
+
+  when: not wrapper_installed.stat.exists
+
+# TET/PDFlib
+- name: "KARAF ROLE MAIN.YML | CHECK IF TET: {{ tet_version }} IS INSTALLED"
+  stat:
+    path: "{{ tet_home }}/{{ tet_version }}"
+  register: tet_installed
+  tags:
+    - tet_library
+
+- name: "KARAF ROLE MAIN.YML | TET LIBRAY"
+  block:
+    - name: "KARAF ROLE MAIN.YML | DOWNLOAD TET LIBRARY"
+      get_url:
+        url: "{{ tet_download_url }}"
+        dest: "{{ tet_tmp_filename }}"
+        checksum: "{{ tet_download_checksum }}"
+
+    - name: "KARAF ROLE MAIN.YML | UNARCHIVE TET ON TARGET SYSTEM"
+      unarchive:
+        src: "{{ tet_tmp_filename }}"
+        dest: "{{ tet_home }}"
+        extra_opts: [--strip-components=1]
+        owner: karaf
+        group: karaf
+        remote_src: true
+      become: true
+
+    - name: "KARAF ROLE MAIN.YML | CREATE TET ALREADY INSTALLED PLACEHOLDER"
+      file:
+        path: "{{ tet_home }}/{{ tet_version }}"
+        state: touch
+      become: true
+
+  when: not tet_installed.stat.exists
+  tags:
+    - tet_library
+
+- name: "KARAF ROLE MAIN.YML | CREATE SYMLINK FOR TET JAVA LIBRARY"
+  file:
+    src: "{{ tet_home }}/bind/java/libtet_java.so"
+    dest: "{{ karaf_home }}/lib/wrapper/libtet_java.so"
+    state: link
+  become: true
+  when: tet_installed.stat.exists
+  tags:
+    - tet_library
+
+- name: "KARAF ROLE MAIN.YML | FIX RIGHTS FOR KARAF USER"
+  file:
+    path: "{{ item }}"
+    owner: karaf
+    group: karaf
+    recurse: yes
+  with_items:
+    - "{{ karaf_data_dir }}"
+    - "{{ karaf_unpack_dir }}/apache-karaf-minimal-{{ karaf_version }}"
+  become: true
+
+- name: "KARAF ROLE MAIN.YML | CLEAN-UP"
+  file:
+    path: "{{ item }}"
+    state: absent
+  with_items:
+    - "{{ karaf_log_dir }}/karaf.log"
+    - "{{ tet_tmp_filename }}"
+    - "{{ karaf_tmp_filename }}"
+    - "{{ karaf_home }}/wrapper.log"
+  become: true
+  ignore_errors: true
+  tags:
+    - karaf_cleanup

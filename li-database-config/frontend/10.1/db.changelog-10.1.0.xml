@@ -1,0 +1,42 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+   <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.1">
+        <tagDatabase tag="pre-frontend-release-10.1.0"/>
+    </changeSet>
+	<changeSet id="insert-event-218" author="monika.patel" context="frontend">
+        <comment>LEGI-7635</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="218"/>
+            <column name="Name" value="Fallback on"/>
+            <column name="Description" value="Event log When fallback on"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=218</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-event-219" author="monika.patel" context="frontend">
+        <comment>LEGI-7635</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="219"/>
+            <column name="Name" value="Fallback off"/>
+            <column name="Description" value="Event log When fallback off"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=219</where>
+            </delete>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>
+

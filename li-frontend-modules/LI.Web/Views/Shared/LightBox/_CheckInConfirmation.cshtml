@@ -1,0 +1,36 @@
+﻿@using LI.Core.Common.Constants.Library
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.CheckInConfirmationViewModel
+@Html.LightBoxHeader(TextResources.DocumentOpenLibraryCatalogCheckIn, "popup-icon-show")
+<div class="popup-data">
+  <div>
+    <div class="popup-row-border">
+      @TextResources.LibraryCatalogCheckInConfirmationMessage
+    </div>
+  </div>
+  <div class="popup-button">
+    @if (string.Equals(Model.Action, LibraryCatalogCheckInConfirmationAction.FrontEnd, StringComparison.OrdinalIgnoreCase))
+    {
+      <input type="button" class="button bg-secondary c-secondary" value="@TextResources.DocumentOpenLibraryCatalogCheckIn" id="btnCheckIn" onclick="UpdateBorrow(@Model.LibraryCatalogInformationId, @Model.DocumentId, 0);" />
+    }
+    @if (string.Equals(Model.Action, LibraryCatalogCheckInConfirmationAction.PublicPage, StringComparison.OrdinalIgnoreCase))
+    {
+      <input type="button" class="button bg-secondary c-secondary" value="@TextResources.DocumentOpenLibraryCatalogCheckIn" id="btnCheckIn" onclick="UpdateBorrow(@Model.LibraryCatalogInformationId, @Model.DocumentId, @Model.UserId);" />
+    }
+    @if (string.Equals(Model.Action, LibraryCatalogCheckInConfirmationAction.CatalogAdmin, StringComparison.OrdinalIgnoreCase))
+    {
+      <input type="button" class="button bg-secondary c-secondary" value="@TextResources.DocumentOpenLibraryCatalogCheckIn" id="btnCheckIn" onclick="CheckIn(@Model.LibraryCatalogInformationId);" />
+    }
+    @if (string.Equals(Model.Action, LibraryCatalogCheckInConfirmationAction.CatalogAdminInformation, StringComparison.OrdinalIgnoreCase))
+    {
+      <input type="button" class="button bg-secondary c-secondary" value="@TextResources.DocumentOpenLibraryCatalogCheckIn" id="btnCheckIn" onclick="updateBorrowStatus(@Model.LibraryCatalogInformationId);" />
+    }
+    @if (string.Equals(Model.Action, LibraryCatalogCheckInConfirmationAction.PublicCheckInPage, StringComparison.OrdinalIgnoreCase))
+    {
+      <input type="button" class="button bg-secondary c-secondary" value="@TextResources.DocumentOpenLibraryCatalogCheckIn" id="btnCheckIn" onclick="CheckIn(@Model.LibraryCatalogInformationId, '@Model.BookCode');" />
+    }
+    <input type="button" class="button bg-secondary c-secondary" id="btnCancelCheckIn" value="@TextResources.Cancel" onclick="CloseCheckInConfirmation();" />
+  </div>
+</div>
+<div class="clear"></div>

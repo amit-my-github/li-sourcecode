@@ -1,0 +1,126 @@
+---
+# NO GBS-AGENT
+install_gbs_agents: false
+##
+# ZOOKEEPER CONFIG
+zookeeper_version: 3.7.0
+zookeeper_download_url: "https://archive.apache.org/dist/zookeeper/zookeeper-{{ zookeeper_version }}/apache-zookeeper-{{ zookeeper_version }}-bin.tar.gz"
+zookeeper_download_checksum: "sha512:https://archive.apache.org/dist/zookeeper/zookeeper-{{ zookeeper_version }}/apache-zookeeper-{{ zookeeper_version }}-bin.tar.gz.sha512"
+zookeeper_unpack_dir: "/usr/local"
+zookeeper_home: "/usr/local/zookeeper"
+zookeeper_jute_maxbuffer: 50000000
+zookeeper_data_dir: "/data/zookeeper"
+zookeeper_log_dir: "/var/log/zookeeper"
+# NEWRELIC LOGS
+fluentbit_log_files:
+  - {
+      "path": "{{ zookeeper_log_dir }}/zookeeper.log",
+      "tag": "zookeeper_log",
+      "parser": "zookeeper_regex",
+    }
+fluentbit_parsers:
+  - {
+      "name": "zookeeper_regex",
+      "regex": '/(?<timestamp>[\d-]+ [\d:.]+) (?:\[\w+\] )?(?<level>[A-Z]+)(?<message>[\s\S]*)/',
+      "format": "regex",
+    }
+# LINUX
+baseline_linux_users:
+  - {
+      comment: "Zookeeper user",
+      groups: "",
+      home: "/home/zookeeper",
+      name: "zookeeper",
+      state: present,
+      uid: "1050",
+    }
+amazon_linux_extras:
+  - { package_name: "java-openjdk11", creates: "/usr/bin/java" }
+sudoers:
+  - {
+      name: "zookeeper",
+      group: "zookeeper",
+      commands: "/usr/bin/systemctl * zookeeper",
+      passwd: "ALL=NOPASSWD:",
+    }
+baseline_linux_instance_files:
+  - {
+      src: "histories/be_zk_bash_history",
+      dest: "/home/ec2-user/.bash_history",
+      user: "ec2-user",
+      mode: "0644",
+      owner: "ec2-user",
+      group: "ec2-user",
+    }
+# LINUX DIRECTORIES
+sysprep_linux_instance_directories:
+  - {
+      path: "{{ zookeeper_data_dir }}",
+      state: "directory",
+      mode: "0755",
+      owner: "zookeeper",
+      group: "zookeeper",
+    }
+# LINUX FILESYSTEMS
+log_volume_size: "2.00 GB"
+data_volume_size: "5.00 GB"
+sysprep_linux_filesystems:
+  - {
+      fstype: "xfs",
+      dev: "{{ log_volume }}",
+      uuid: "{{ log_uuid | default () }}",
+      path: "{{ zookeeper_log_dir }}",
+      opts: "defaults,noatime",
+      owner: "zookeeper",
+      group: "zookeeper",
+      mode: "0755",
+    }
+  - {
+      fstype: "xfs",
+      dev: "{{ data_volume }}",
+      uuid: "{{ data_uuid | default () }}",
+      path: "/data",
+      opts: "defaults,noatime",
+      owner: "zookeeper",
+      group: "zookeeper",
+      mode: "0755",
+    }
+
+sysprep_linux_instance_templates:
+  - {
+      src: "be/zk/sysconfig.j2",
+      dest: "/etc/sysconfig/zookeeper",
+      mode: "0644",
+      owner: "root",
+      group: "root",
+    }
+  - {
+      src: "be/zk/systemd.conf.j2",
+      dest: "/etc/systemd/system/zookeeper.service",
+      mode: "0644",
+      owner: "root",
+      group: "root",
+    }
+
+zookeeper_templates:
+  - {
+      src: "be/zk/log4j.properties.j2",
+      dest: "{{ zookeeper_home }}/conf/log4j.properties",
+      mode: "0644",
+      owner: "zookeeper",
+      group: "zookeeper",
+    }
+  - {
+      src: "be/zk/myid.j2",
+      dest: "{{ zookeeper_data_dir }}/myid",
+      mode: "0644",
+      owner: "zookeeper",
+      group: "zookeeper",
+    }
+  - {
+      src: "be/zk/zoo.cfg.j2",
+      dest: "{{ zookeeper_home }}/conf/zoo.cfg",
+      mode: "0644",
+      owner: "zookeeper",
+      group: "zookeeper",
+    }

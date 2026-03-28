@@ -1,0 +1,37 @@
+﻿@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.DocumentBookmarksViewModel
+@{
+    Layout = null;
+}
+@Html.LightBoxHeader(TextResources.BookmarkHeader, "ic-bookmark popup-icon-add")
+
+<script type="text/javascript">
+  var removeBookmarksPageUrl = "@Url.Action("DeleteBookmark", "Search")";
+</script>
+<div class="popup-data popup-scroll" id="divCustomFilter">
+  @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+  <p class="popup-bookmark-header">@Model.Source </p>
+  <p class="popup-bookmark-header-line"></p>
+  <div class="clear"></div>
+  @if (Model != null)
+  {
+    @Html.AntiForgeryToken()
+    if (Model.Bookmarks != null && Model.Bookmarks.Count > 0)
+    {
+      foreach (var bookmark in Model.Bookmarks)
+      {
+        <div id="row_@bookmark.Id" class="popup-row">
+          <a class="advance-filter-link c-primary" data-id="@bookmark.SourceId"></a>
+          <a href='@Url.Action("Index", "Permalink", new { pubId = bookmark.SourceId, pn = bookmark.PageNumber })' target="_blank" class="advance-filter-link c-primary">@bookmark.Name</a>
+          <a href="javascript:void(0)" class="delete-icon icon-right" onclick="removeSelectedBookmark(@bookmark.Id)"></a>
+        </div>
+      }
+    }
+    else
+    {
+      @Html.MessageBar(MessageType.Error, TextResources.BookmarkNotFound, new { @class = "message-bar" })
+    }
+  }
+</div>

@@ -1,0 +1,85 @@
+﻿@using LI.Web.Core.General
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using LI.Web.Core.Configuration
+@model LI.Web.ViewModel.LawConversionTableViewModel
+@{
+  Layout = null;
+}
+@Html.LightBoxHeader(Model.Response.LawConversionText, null)
+<div id="law-conversion-table-main">
+  <div class="popup-data">
+    <div class="law-conversion-popup-row-border">
+      @if (Model.Response.LawConversions != null && Model.Response.LawConversions.Count > 0)
+      {
+        <div class="law-conversion-top-title">
+          <span> @Model.Response.LawConversionText</span>
+        </div>
+        <div class="law-conversion-info-table">
+          <table>
+            <tr>
+              <th>@TextResources.LawConversionTableSubject</th>
+              <th>@TextResources.LawConversionTableOriginalArticle</th>
+              <th>@TextResources.LawConversionTableNewArticle</th>
+              <th>@TextResources.LawConversionTableArticleAMvB</th>
+              <th>@TextResources.LawConversionTableComment</th>
+              <th>@TextResources.LawConversionTablePublicationDate</th>
+            </tr>
+            @foreach (var lc in Model.Response.LawConversions)
+            {
+              <tr>
+                <td>@lc.Subject</td>
+                <td>
+                  @if (!string.IsNullOrWhiteSpace(lc.FromUrl))
+                  {
+                    <a href="@(WebsiteUrlManager.WebsiteBaseAddress + lc.FromUrl)" target="_blank">@lc.FromLabel</a>
+                  }
+                  else
+                  {
+                    @lc.FromLabel
+                  }
+                </td>
+                <td>
+                  @if (!string.IsNullOrWhiteSpace(lc.ToUrl))
+                  {
+                    <a href="@(WebsiteUrlManager.WebsiteBaseAddress + lc.ToUrl)" target="_blank">@lc.ToLabel</a>
+                  }
+                  else
+                  {
+                    @lc.ToLabel
+                  }
+                </td>
+                <td>@lc.ArticleAMvb</td>
+                <td>@lc.Comment</td>
+                <td>@lc.CreationDate</td>
+              </tr>
+            }
+          </table>
+        </div>
+        <div class="clear"></div>
+        if (Model.ShowNavigatorLink)
+        {
+          <div class="law-conversion-navigator-link">
+            @if (CommonFunction.IsEnableInViewLabelChangeFeature())
+            {
+              <span>@Html.Raw(string.Format(TextResources.LawConversionTableInViewLink, @AppSettingManager.LawConversionTableInViewLink))</span>
+            }
+            else
+            {
+              <span>@Html.Raw(string.Format(TextResources.LawConversionTableNavigatorLink, @AppSettingManager.LawConversionTableNavigatorLink))</span>
+            }
+          </div>
+        }
+        <div class="law-conversion-row">
+          <input type="button" class="law-conversion-print button bg-secondary c-secondary" value="@TextResources.Print" title="@TextResources.Print" onclick="printLawConversion()" />
+          <div class="clear"></div>
+        </div>
+      }
+      else
+      {
+        <div>@TextResources.LawConversionTableNoInformation</div>
+        <div class="clear"></div>
+      }
+    </div>
+  </div>
+</div> 

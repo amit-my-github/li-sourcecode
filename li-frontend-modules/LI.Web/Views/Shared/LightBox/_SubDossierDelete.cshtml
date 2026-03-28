@@ -1,0 +1,28 @@
+﻿@using LI.Web.Core.General
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+
+@model LI.Web.ViewModel.SubDossierViewModel
+
+@{
+  Layout = null;
+}
+
+@using (Html.BeginForm("SubDossierRemove", "DossierResults", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.DeleteSubDossierHeader, "popup-icon-delete")
+  <div class="popup-data">
+     <div id="warning-message-bar" class="message-bar">
+        <img src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="" />
+        <span id="warningMessage">@TextResources.DeleteSubDossierConfirmationMessage</span>
+     </div>
+     @Html.AntiForgeryToken()
+      <div class="popup-button">
+        <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Delete" onclick="subDossierDelete()" />
+    </div>
+  </div>
+  <div class="clear"></div>
+  @Html.HiddenFor(m=>m.DossierId)
+  @Html.HiddenFor(m=>m.DossierDocId)
+  @Html.HiddenFor(m=>m.Hash)
+}

@@ -1,0 +1,45 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.Resources
+<script>
+  var templateId = @ViewData["Id"];
+</script>
+<div id="sharing-container">
+  <div class="popup-data">
+    <div class="popup-title bg-primary">
+      <p class="popup-heading">
+        <span class="popup-icon ic-home popup-icon-add"></span>
+        <span class="popup-icon-text">@TextResources.ButtonApplyTemplate</span>
+      </p>
+      <a href="javascript:closeAllLightBoxWithTour();" class="popup-close">close</a>
+      <div class="clear"></div>
+    </div>
+    @Html.MessageBar(MessageType.Error, TextResources.AdminHomepageTemplateApplyTemplate, new { @style = "display:none;", @id = "actionMessagesApplyTemplate", @class = "message-bar" })
+
+    <div class="popup-row-border sharing-type">
+      <div class="clear"></div>
+      <div class="form-data-row apply-template-header">
+        @TextResources.AdminHomepageTemplateApplyTemplateMessage
+      </div>
+    </div>
+    <div class="popup-row-border sharing-type">
+      <div class="clear"></div>
+      <div class="form-data-row">
+        <div class="" id="div-radio-button">
+          <p class="checkboxradio float-left">
+            <input id="applyLayout" type="checkbox" value="false" />
+            <label for="applyLayout">@TextResources.AdminHomepageTemplateApplyLayoutTemplate</label>
+          </p>
+          <p class="checkboxradio float-left">
+            <input id="applyItem" type="checkbox" value="false" />
+            <label for="applyItem">@TextResources.AdminHomepageTemplateAddItemToTemplate</label>
+          </p>
+          <div class="clear"></div>
+        </div>
+      </div>
+      <div class="admin-button-area">
+        <input type="button" value="@TextResources.AdminHomepageTemplatePassApplyTemplate" class="button margin-right-small bg-secondary c-secondary" id="btnshareTemplate" onclick=" applyTemplate(templateId) " />
+      </div>
+    </div>
+  </div>
+</div>

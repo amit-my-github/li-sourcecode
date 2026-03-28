@@ -1,0 +1,160 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-11.2">
+        <tagDatabase tag="pre-frontend-release-11.2.1"/>
+    </changeSet>
+	<changeSet id="add-column-UseBccToSendNewsletter-table-dossier" author="jainik.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="dossier" columnName="UseBccToSendNewsletter"/>
+			</not>			
+		</preConditions>
+		<comment>LEGI-8182</comment>
+        <addColumn tableName="dossier">
+            <column name="UseBccToSendNewsletter" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="dossier" columnName="UseBccToSendNewsletter"/>
+		</rollback>
+    </changeSet>	
+	<changeSet id="add-column-IsAllowToBorrowLibraryCatalog-table-Company" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="Company" columnName="IsAllowToBorrowLibraryCatalog"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-9036</comment>
+		<addColumn tableName="Company">
+			<column name="IsAllowToBorrowLibraryCatalog" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="IsAllowToBorrowLibraryCatalog"/>
+		</rollback>
+	</changeSet>
+	<changeSet id="create-table-DocumentUrlFallback" author="harshad.rathod" context="frontend">
+		<comment>LEGI-8771</comment>		
+		<createTable tableName="DocumentUrlFallback">
+			<column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_DocumentUrlFallback"/>
+            </column>
+			<column name="UrlPrefix" type="varchar(500)">
+				<constraints nullable="false"/>
+			</column>			
+		</createTable>
+	</changeSet>
+	<changeSet id="add-column-AllowAccessOfSourceUsageReportToPublisherAdmin-table-Company" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="Company" columnName="AllowAccessOfSourceUsageReportToPublisherAdmin"/>
+			</not>			
+		</preConditions>
+		<comment>LEGI-9055</comment>
+        <addColumn tableName="Company">
+            <column name="AllowAccessOfSourceUsageReportToPublisherAdmin" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="AllowAccessOfSourceUsageReportToPublisherAdmin"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="create-table-MouseFlowCampaignStatistic" author="deval.dholariya" context="frontend">
+		<comment>LEGI-8815</comment>
+		<createTable tableName="MouseFlowCampaignStatistic">
+			<column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_MouseFlowCampaignStatistic"/>
+            </column>  
+			<column name="CompanyId" type="${int}">
+				<constraints nullable="true" references="Company(CompID)" foreignKeyName="FK_MouseFlowCampaignStatistic_Company"/>
+			</column>
+			<column name="PromoterScore" type="${smallint}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="DetractorScore" type="${smallint}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="PassiveScore" type="${smallint}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Impression" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="ResponseCount" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="CampaignDate" type="${datetime}">
+				<constraints nullable="false" /> 
+			</column>				
+			<column name="Nps" type="${smallint}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="DateAdded" type="${datetime}" defaultValueComputed="getdate()">
+				<constraints nullable="false" /> 
+			</column>			
+		</createTable>
+	</changeSet>
+	<changeSet id="create-table-MouseFlowCampaign" author="deval.dholariya" context="frontend">
+		<comment>LEGI-8815</comment>
+		<createTable tableName="MouseFlowCampaign">
+			<column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_MouseFlowCampaign"/>
+            </column>  
+			<column name="CampaignDate" type="${datetime}">
+				<constraints nullable="false" /> 
+			</column>				
+			<column name="UserId" type="${int}">
+				<constraints nullable="true" references="AppUser(UserId)" foreignKeyName="FK_MouseFlowCampaign_AppUser"/>
+			</column>
+			<column name="CompanyId" type="${int}">
+				<constraints nullable="true" references="Company(CompID)" foreignKeyName="FK_MouseFlowCampaign_Company"/>
+			</column>
+			<column name="Url" type="varchar(2000)" >
+				<constraints nullable="false"/>
+			</column>
+			<column name="Score" type="${smallint}">
+				<constraints nullable="true"/>
+			</column>
+			<column name="Comment" type="varchar(3000)" >
+				<constraints nullable="true"/>
+			</column>
+			<column name="AllowContact" type="varchar(10)" >
+				<constraints nullable="true"/>
+			</column>
+			<column name="Contact" type="varchar(500)" >
+				<constraints nullable="true"/>
+			</column>
+			<column name="Country" type="varchar(10)" >
+				<constraints nullable="false"/>
+			</column>
+			<column name="Language" type="varchar(10)" >
+				<constraints nullable="false"/>
+			</column>
+			<column name="DateAdded" type="${datetime}" defaultValueComputed="getdate()">
+				<constraints nullable="false" /> 
+			</column>			
+		</createTable>
+	</changeSet>
+	<changeSet id="insert-BatchJob-jobcode-NPS_Data_Collector" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='NPS_DATA_COLLECTOR'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8815</comment>
+		<insert tableName="BatchJob">
+			<column name="JobCode" value="NPS_DATA_COLLECTOR"/>
+			<column name="Description" value="NPS data collector"/>
+		</insert>
+		<rollback>
+			<delete tableName="BatchJob">
+				<where>JobCode='NPS_DATA_COLLECTOR'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+</databaseChangeLog>

@@ -1,0 +1,71 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet id="BEST-3134" author="Jamie van Bezooijen" failOnError="true" context="backend">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="LawConversions"/>
+            </not>
+        </preConditions>
+        <comment>Create LawConversion table for data from the law conversions.</comment>
+        <createTable tableName="LawConversions">
+            <column name="ID" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_LawConversions"/>
+            </column>
+            <column name="FromSearchNumber" type="nvarchar(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FromLawName" type="nvarchar(150)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="FromLabel" type="nvarchar(384)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FromType" type="nvarchar(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ToSearchNumber" type="nvarchar(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ToLawName" type="nvarchar(150)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="ToLabel" type="nvarchar(384)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ToType" type="nvarchar(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Subject" type="nvarchar(150)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="Comment" type="nvarchar(512)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="CreationDate" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LastModificationDate" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DeletionDate" type="${datetime}">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint
+                constraintName="UIX_LawConversions_FromTo"
+                tableName="LawConversions"
+                columnNames="FromSearchNumber, FromLabel, ToSearchNumber, ToLabel"/>
+
+        <createIndex tableName="LawConversions" indexName="IX_LawConversions_FromSearchNumber">
+            <column name="FromSearchNumber"/>
+        </createIndex>
+
+        <createIndex tableName="LawConversions" indexName="IX_LawConversions_ToSearchNumber">
+            <column name="ToSearchNumber"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

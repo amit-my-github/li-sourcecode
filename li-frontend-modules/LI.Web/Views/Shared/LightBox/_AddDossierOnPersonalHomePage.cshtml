@@ -1,0 +1,76 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.AddDossierOnPersonalHomepageViewModel
+@using (Html.BeginForm("AddDossierOnHomepage", "PersonalHome", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.AddDossierOnPersonalHomepageHeader, "ic-folder popup-icon-add")
+  <div class="popup-data popup-scroll" id="divAddDossierOnPhp">
+    <div>
+        @{
+          if (Model != null)
+          {
+            if (Model.FrontEndActionMessageViewModel != null)
+            {
+                @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+            }
+          }
+        }
+       @Html.ValidationSummary(false, string.Empty)
+       @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id="errorActionMessageBar", @class="message-bar" })
+      </div>
+    <ul class="pop-list">
+      <li >
+        @Html.AntiForgeryToken()
+        <ul>
+          @if (Model != null && Model.DossierInfo != null)
+          {
+            foreach (var dossier in Model.DossierInfo)
+            {
+              <li>
+                @if (dossier.HomepageDossierList.Count > 0)
+                {
+                  <a class="add-dossier-arrow c-primary-imp" id="@dossier.DossierId"></a>
+                  <a href="javascript:void(0)"  did="@dossier.DossierId" onclick="AddDossierOnHomepage(@dossier.DossierId,'@dossier.DossierDocId')" class="click-effect c-primary-imp">@dossier.Name</a>
+                }
+                else
+                {
+                  <a href="javascript:void(0)"  did="@dossier.DossierId" onclick="AddDossierOnHomepage(@dossier.DossierId,'@dossier.DossierDocId')" class="click-effect pop-list-hierarchy c-primary-imp">@dossier.Name</a>
+                }
+                @if (dossier.IsPublic)
+                {
+                <label class="public-dossier">@TextResources.SharingTypePublic</label>
+                }
+                <div class="clear"></div>
+                @if (dossier.HomepageDossierList.Count > 0)
+                {
+                  <ul parentId="@dossier.DossierId">
+                    @Html.Partial(PartialViewPath.HomepageSubDossierChild, dossier)
+                  </ul>
+                }
+              </li>
+            }
+          }
+          
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <div class="clear"></div>
+}
+<script type="text/javascript">
+  var addDossierOnHomepageUrlPost = '@Url.Action("AddDossierOnHomepage", "PersonalHome")';
+  
+  $(document).ready(function () {
+    $('ul[parentId]').hide();
+    
+    $(".add-dossier-arrow").click(function () {
+      $("ul[parentId='" + this.id + "']").slideToggle();
+      $(this).parent().siblings().find("ul").slideUp();
+      $(this).parent().siblings().find("a.add-dossier-active-arrow").removeClass("add-dossier-active-arrow");
+      $(this).toggleClass("add-dossier-active-arrow");
+    });
+
+  });
+</script>

@@ -1,0 +1,51 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-14.13">
+        <tagDatabase tag="pre-frontend-release-14.13.1"/>
+    </changeSet>	
+	<changeSet id="insert-FeedbackCampaign-QUERY_ASSISTANT" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM FeedbackCampaign WHERE code='QUERY_ASSISTANT'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12230</comment>
+		<insert tableName="FeedbackCampaign">
+			<column name="CampaignName" value="Query Assistant"/>
+			<column name="Remark" value="Query assistant campaign"/>
+			<column name="Code" value="QUERY_ASSISTANT"/>
+			<column name="DateAdded" value="${current_date}"/>
+		</insert>
+		<rollback>
+			<delete tableName="FeedbackCampaign">
+				<where>Code='QUERY_ASSISTANT'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="modifyDataType-NpsFeedbackCampaign-TriggeredFrom-Column-Type" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="NpsFeedbackCampaign" columnName="TriggeredFrom"/>
+        </preConditions>
+		<comment>LEGI-12230</comment>
+		<modifyDataType columnName="TriggeredFrom" newDataType="varchar(20) NOT NULL" tableName="NpsFeedbackCampaign"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="modifyDataType-NpsFeedbackCampaignLog-TriggeredFrom-Column-Type" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="NpsFeedbackCampaignLog" columnName="TriggeredFrom"/>
+        </preConditions>
+		<comment>LEGI-12230</comment>
+		<modifyDataType columnName="TriggeredFrom" newDataType="varchar(20) NOT NULL" tableName="NpsFeedbackCampaignLog"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="modifyDataType-NpsFeedbackCampaignStatistic-TriggeredFrom-Column-Type" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="NpsFeedbackCampaignStatistic" columnName="TriggeredFrom"/>
+        </preConditions>
+		<comment>LEGI-12230</comment>
+		<modifyDataType columnName="TriggeredFrom" newDataType="varchar(20) NOT NULL" tableName="NpsFeedbackCampaignStatistic"/>
+		<rollback/>
+	</changeSet>
+</databaseChangeLog>

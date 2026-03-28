@@ -1,0 +1,90 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.Optimization
+@using LI.Model.BusinessModel.Reports.Invoice
+@using LI.Web.Core.Resources
+@model ReportResponse
+@{
+  Layout = LayoutPath.LayoutAdministrator;  
+}
+@section scripts
+{
+  <script type="text/javascript">
+    $(document).ready(function () {
+      $("#top-navigation .reports").parent().addClass("active");
+      $(".page-navigation #submenu-invoicing").parent().addClass("active bg-primary-active");
+      invoiceListVM.getInvoices();
+    });
+    var getInvoicesUrl = '@Url.Action("GetInvoices", "InvoiceOverview")';
+    var invoiceDataNotFound = '@TextResources.AdminReportsRecordsNotFoundMessage';
+  </script>
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.InvoiceOverviewReportViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.PrintBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Reports</span></li>
+        <li class="c-primary"><span>@TextResources.ReportSubmenuInvoicing</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.AdministratorReportSubmenu)
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@using (Html.BeginForm("Export", "InvoiceOverview", null, FormMethod.Get))
+{
+  <section class="main-container content-auto" id="page-content">
+    <div class="admin-wrapper">
+      <div class="admin-container">
+        <div class="legal-Intelligence-block">
+          <div data-valmsg-summary="true" class="validation-summary-valid validation-summary-errors-administrator">
+            <ul></ul>
+          </div>
+          <div id="invoice-list">
+            <div class="page-title c-primary">
+              @TextResources.ReportSubmenuInvoicing
+            </div>
+            <div id="invoice-overview-report">
+              <!-- ko if: totalResult() > 0 -->
+              <div class="margin-top-bottom-20 float-right noprint">
+                <a class="redBtn add-link bg-secondary c-secondary margin-right-small" onclick=" printDocument(); ">@TextResources.Print</a>
+                <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.Export"/>
+              </div>
+              <div class="admin-list-table">
+                <table class="table-normal">
+                  <thead>
+                    <tr id="user-list-headers">
+                      <th>@TextResources.Customer</th>
+                      <th>@TextResources.Publisher</th>
+                      <th>@TextResources.AdminReportsInvoiceOverviewFactoryMethod</th>
+                    </tr>
+                  </thead>
+                  <tbody data-bind="foreach: invoices">
+                    <tr>
+                      <td class="company-name-column" data-bind="text: CompanyName " data-label="@TextResources.Customer"></td>
+                      <td class="company-name-column" data-bind="text: PublisherName == null ? '-' : PublisherName " data-label="@TextResources.Publisher"></td>
+                      <td class="company-name-column" data-bind="text: InvoicingMethod" data-label="@TextResources.AdminReportsInvoiceOverviewFactoryMethod"></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <!-- /ko -->
+            </div>
+            <div id="paging-area" class="noprint"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}

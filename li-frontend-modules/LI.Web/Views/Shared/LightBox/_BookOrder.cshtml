@@ -1,0 +1,66 @@
+﻿@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.Document.BookOrderViewModel
+@using (Html.BeginForm("SendBookOrder", "Documents", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.BookOrderLightBoxHeader, "ic-filled-mail")
+  @Html.AntiForgeryToken()
+  <div class="popup-data">
+    <div id="actionMessages">
+      @{
+        if (Model.FrontEndActionMessageViewModel != null)
+        {
+          if (Model.FrontEndActionMessageViewModel.MessageType == MessageType.Success)
+          {
+            <script type="text/javascript">
+                closeAllLightBox();
+                customToastr.success('@Model.FrontEndActionMessageViewModel.Message', null, { timeOut: 7000 });
+            </script>
+          }
+          else
+          {
+            @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+          }
+        }
+      }
+      @Html.ValidationSummary(false, string.Empty)
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+    @if (Model.ShowForm)
+    {
+      <div class="popup-form">
+        <div class="popup-title-book-order">
+          <span>@TextResources.BookOrderNote</span>
+        </div>
+        <div class="popup-form-row">
+          <p>@Html.LabelFor(model => model.UserName, new { @class = "title" })</p>
+          @Html.CustomTextBoxFor(model => model.UserName, new { @class = "textbox", placeholder = Html.DisplayNameFor(x => x.UserName) })
+          <div class="clear"></div>
+          @Html.HiddenFor(model => model.Title)
+          @Html.HiddenFor(model => model.BibisCode)
+          @Html.HiddenFor(model => model.DocumentId)
+        </div>
+        <div class="popup-form-row">
+          <p>@Html.LabelFor(model => model.UserEmail, new { @class = "title" })</p>
+          @Html.CustomTextBoxFor(model => model.UserEmail, new { @type = "email", @class = "textbox", placeholder = Html.DisplayNameFor(x => x.UserEmail) })
+          <div class="clear"></div>
+        </div>
+        <div class="popup-form-row">
+          <p>@Html.LabelFor(model => model.Department, new { @class = "title" })</p>
+          @Html.CustomTextBoxFor(model => model.Department, new { @class = "textbox", placeholder = TextResources.Department })
+          <div class="clear"></div>
+        </div>
+        <div class="popup-form-row">
+          <p>@Html.LabelFor(model => model.Message, new { @class = "title" })</p>
+          @Html.CustomTextAreaFor(model => model.Message, new { @class = "textareabox", placeholder = Html.DisplayNameFor(x => x.Message) })
+          <div class="clear"></div>
+        </div>
+      </div>
+      <div class="popup-button">
+        <input type="submit" class="button bg-secondary c-secondary btn-send-book-order" value="@TextResources.BookOrderConfirmButtonText" />
+      </div>
+    }
+  </div>
+  <div class="clear"></div>
+}

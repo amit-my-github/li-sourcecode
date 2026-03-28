@@ -1,0 +1,63 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.6">
+        <tagDatabase tag="pre-frontend-release-12.6.1"/>
+    </changeSet>
+	<changeSet id="insert-event-257" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=257</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10224</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="257"/>
+			<column name="Name" value="Info Panel - Click"/>
+			<column name="Description" value="Event logged when info panel is clicked"/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=257</where>
+			</delete>
+		 </rollback>
+    </changeSet>	
+	<changeSet id="insert-website-info-panel" author="deval.dholariya" context="frontend">
+        <comment>LEGI-10223</comment>
+        <insert tableName="WebsiteTour">
+            <column name="Code" value="INFO_PANEL"/>
+			<column name="Category" value="GENERAL"/>
+            <column name="IsNewFeature" value="${bool_false}"/>
+			<column name="AutoTrigger" value="${bool_false}"/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="StartDate" value="${current_date}"/>			
+        </insert>
+        <rollback>
+            <delete tableName="WebsiteTour">
+                <where>Code='INFO_PANEL'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-feature-Mouse-Hover-Button-Behavior" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE code='MOUSE_HOVER_BUTTON_BEHAVIOR'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10197</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="MOUSE_HOVER_BUTTON_BEHAVIOR"/>
+			<column name="Name" value="Mouse hover button behavior"/>
+			<column name="Remarks" value="Feature is used for mouse hover behavior of button"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+                <where>Code='MOUSE_HOVER_BUTTON_BEHAVIOR'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+</databaseChangeLog>

@@ -1,0 +1,103 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using BatchJobCodes = LI.Core.Common.Constants.BatchJobCodes
+
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.BatchJobViewModelBundle)
+  <script type="text/javascript">
+    $(document).ready(function() {
+        $("#top-navigation .settings").parent().addClass("active");
+        $(".page-navigation #submenu-overview").parent().addClass("active bg-primary-active");
+    });
+    noBatchJobFound = "@TextResources.AdminBatchJobNotFound";
+    batchJobListUrl = "@Url.Action("Index", "BatchJob")";
+  </script>
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Settings</span></li>
+        <li class="c-primary"><span>@TextResources.AdministratorMenuBatchJobSetting</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+<div id="actionMessages">
+  @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+  @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+</div>
+<section class="main-container content-auto" id="page-content">
+  <div class="admin-wrapper">
+    <div class="admin-container">
+      <div class="single-block-ui" id="result-list">
+        <div data-valmsg-summary="true" class="validation-summary-valid validation-summary-errors-administrator">
+          <ul></ul>
+        </div>
+        <div class="accordion-block">
+          <div class="accordion-title active c-primary">
+            <a class="c-primary c-primary-link" href="#">@TextResources.AdminBatchJobPageTitle</a>
+          </div>
+          <div class="accordion-container active">
+            <div class="admin-list-table">
+              <table class="table-normal">
+                <thead>
+                  <tr>
+                    <th>@TextResources.JobCode</th>
+                    <th>@TextResources.Description</th>
+                    <th>@TextResources.LastUpdatedOn</th>
+                    <th>@TextResources.BatchJobStatus</th>
+                    <th>@TextResources.Report</th>
+                  </tr>
+                </thead>
+                <tbody data-bind="foreach: batchJobList">
+                  <tr data-bind="attr:{ id: 'batch-job-' + Id}">
+                    <td class="company-name-column" data-label="@TextResources.JobCode"><div data-bind="text: JobCode"></div></td>
+                    <td data-label="@TextResources.Description"><div data-bind="text:Description"></div></td>
+                    <td data-label="@TextResources.LastUpdatedOn"><div class="last-updated-on" data-bind="text: LastUpdatedOn != null ? getMomentFullDateTime(LastUpdatedOn) : ' '"></div></td>
+                    <td data-label="@TextResources.BatchJobStatus">
+                      <div id="div-toggle">
+                        <ul class="float-left">
+                          <li>
+                            <label class="switch">
+                              <input type="checkbox" class="job-status" data-bind="click: $parent.changeStatus.bind($data), checked: Status">
+                              <span class="slider round"></span>
+                            </label>
+                          </li>
+                        </ul>
+                      </div>
+                    </td>
+                    <td data-label="@TextResources.Report">
+                      <!-- ko if: (JobCode == '@BatchJobCodes.AlertSender') || (JobCode == '@BatchJobCodes.AlertSelector') || (JobCode == '@BatchJobCodes.AwarenessBoxCleanup') || (JobCode == '@BatchJobCodes.NewsletterSender') || (JobCode == '@BatchJobCodes.PerformanceMetricDataCollector') || (JobCode == '@BatchJobCodes.StatisticsAggregationTool') -->
+                      <span class="batch-job-configure report-icon-disabled"></span>
+                      <!-- /ko -->
+                      <!-- ko if: (JobCode != '@BatchJobCodes.AlertSender') && (JobCode != '@BatchJobCodes.AlertSelector') && (JobCode != '@BatchJobCodes.AwarenessBoxCleanup') && (JobCode != '@BatchJobCodes.NewsletterSender') && (JobCode != '@BatchJobCodes.PerformanceMetricDataCollector') && (JobCode != '@BatchJobCodes.StatisticsAggregationTool') -->
+                      <a class="batch-job-configure" data-bind="attr: { 'href': '@Url.Action("Index", "BatchJobDetail")' + '/' + Id}"></a>
+                      <!-- /ko -->
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

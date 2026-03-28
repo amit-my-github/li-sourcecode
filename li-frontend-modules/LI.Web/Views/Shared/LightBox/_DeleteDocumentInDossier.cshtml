@@ -1,0 +1,53 @@
+﻿@using LI.Web.Core.Extension
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.ViewModel.DeleteDocumentInDossierViewModel
+@using (Html.BeginForm(null, null, null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+ @Html.AntiForgeryToken()
+ @Html.LightBoxHeader(TextResources.DeleteDocumentInDossierDeleteDocumentInHeader, "popup-icon-delete")
+  <div class="popup-data">
+    <div class="popup-row-border"><p>
+     @TextResources.DeleteDocumentInDossierConfirmation
+     </p> 
+     @Html.HiddenFor(model=>model.DossierId)
+     @Html.HiddenFor(model=>model.Hash)
+    </div>
+    <div class="popup-row-border">
+    <div><p class="float-left width150"> @TextResources.DossierName   </p> <p class="font12">@Html.DisplayFor(model=>model.DossierName)</p></div>
+      
+    @if (Model.DossierDocuments != null)
+    {
+      <div><p class="float-left width150"> @TextResources.SelectedDocumentsCount </p> <p class="font12"> @Html.DisplayFor(model=>model.DossierDocuments.Count)</p></div>
+    } 
+    </div>
+    <div class="popup-form-row">
+      <p class="title-desc">
+        @TextResources.DeleteDocumentInDossierWarningText
+      </p>
+    </div>
+    @if (Model.DossierDocuments!= null && Model.DossierDocuments.Any(x=>x.IsPendingNote))
+    {
+      <div class="clear"></div>
+      <div class="popup-form-row">
+        <p class="title-desc">
+          @TextResources.DeletePendingNoteWarningMessage
+        </p>
+      </div>
+    }
+    <div class="clear"></div>
+    <div class="popup-button">
+      @if (Model.DossierDocuments != null && Model.DossierDocuments.Any(x => !x.IsPendingNote))
+      {
+        <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Delete" id="dlt_document" onclick="deleteDocumentInDossier()" />
+      }
+    </div>
+  </div>
+  <div class="clear"></div>
+}
+
+<script type="text/javascript">
+  var dossierDocumentsObject = '@Html.Raw(JsonConvert.SerializeObject(Model.DossierDocuments).JavaScriptEscapeSingleQuote())';
+  var dossierDocumentsModel = JSON.parse(dossierDocumentsObject);
+</script>

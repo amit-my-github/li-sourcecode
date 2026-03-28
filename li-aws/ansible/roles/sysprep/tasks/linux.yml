@@ -1,0 +1,220 @@
+---
+- name: "SYSPREP LINUX | SET HOSTNAME"
+  hostname:
+    name: "{{ inventory_hostname }}"
+  become: true
+  tags:
+    - set_hostname
+
+- name: "SYSPREP LINUX | CREATE USERS"
+  user:
+    comment: "{{ item.comment }}"
+    groups: "{{ item.groups }}"
+    name: "{{ item.name }}"
+    state: "{{ item.state }}"
+  when: linux_users is defined
+  with_items:
+    - "{{ linux_users }}"
+  become: true
+  no_log: true
+  tags:
+    - create_users
+
+- name: "SYSPREP LINUX | MAKE PASSWORDLESS USERS IN WHEEL"
+  lineinfile:
+    path: /etc/sudoers
+    state: present
+    regexp: "^%wheel"
+    line: "%wheel ALL=(ALL) NOPASSWD: ALL"
+    validate: "visudo -cf %s"
+  become: true
+  tags:
+    - authorized_keys
+
+# - name: "SYSPREP LINUX | AUTHORIZED_KEYS"
+#   authorized_key:
+#     user: "{{ item.name }}"
+#     state: "{{ item.state }}"
+#     key: "{{ item.key }}"
+#   when: linux_users is defined
+#   with_items:
+#     - "{{ linux_users }}"
+#   become: true
+#   no_log: true
+#   tags:
+#     - authorized_keys
+
+- debug: var=sudoers
+
+- name: "SYSPREP LINUX | SUDOERS"
+  template:
+    src: "bastion/sudoers"
+    dest: "/etc/sudoers.d/{{ item.name }}"
+    mode: 0440
+    owner: root
+    group: root
+  when: sudoers is defined
+  with_items:
+    - "{{ sudoers }}"
+  become: true
+  tags:
+    - application_sudoers
+
+- name: "SYSPREP LINUX | INSTALL PACKAGES"
+  yum:
+    name: "{{ sysprep_extra_packages | default ([]) | unique }}"
+    state: present
+  when: sysprep_extra_packages is defined
+  become: true
+  tags:
+    - sysprep_extra_packages
+
+- name: "SYSPREP LINUX | CREATE DIRECTORIES"
+  file:
+    path: "{{ item.path }}"
+    owner: "{{ item.owner }}"
+    group: "{{ item.group }}"
+    mode: "{{ item.mode }}"
+    state: directory
+  with_items:
+    - "{{ sysprep_linux_directories | default ([]) }}"
+  when: sysprep_linux_directories is defined
+  become: true
+  tags:
+    - sysprep_create_directories
+
+- name: "SYSPREP LINUX | GET DEVICE NAME FOR DATA PARTITION"
+  set_fact:
+    data_volume: "/dev/{{ item.key }}"
+  when: item.value.size == data_volume_size and data_volume_size is defined
+  with_dict:
+    - "{{ ansible_devices }}"
+  tags:
+    - sysprep_create_filesystems
+
+- name: "SYSPREP LINUX | GET DEVICE NAME FOR LOG PARTITION"
+  set_fact:
+    log_volume: "/dev/{{ item.key }}"
+  when: item.value.size == log_volume_size and log_volume_size is defined
+  with_dict:
+    - "{{ ansible_devices }}"
+  tags:
+    - sysprep_create_filesystems
+
+- name: "SYSPREP LINUX | FILESYSTEMS"
+  block:
+    - name: "SYSPREP LINUX | CREATE FILESYSTEMS"
+      community.general.filesystem:
+        fstype: "{{ item.fstype }}"
+        dev: "{{ item.dev }}"
+      register: create_filesystems
+      with_items:
+        - "{{ sysprep_linux_filesystems }}"
+      become: true
+      retries: 3
+      delay: 5
+
+    - name: "SYSPREP LINUX | GET UPDATED ANSIBLE VARIABLES"
+      ansible.builtin.setup:
+        filter:
+          - "ansible_devices"
+
+    - name: "SYSPREP LINUX | GET DEVICE UUID FOR LOG PARTITION"
+      set_fact:
+        log_uuid: "UUID={{ ansible_facts['devices'][item.key]['links']['uuids'][0] }}"
+      when: item.value.size == log_volume_size and log_volume_size is defined
+      with_dict:
+        - "{{ ansible_devices }}"
+      tags:
+        - sysprep_create_filesystems
+
+    - name: "SYSPREP LINUX | GET DEVICE UUID FOR DATA PARTITION"
+      set_fact:
+        data_uuid: "UUID={{ ansible_facts['devices'][item.key]['links']['uuids'][0] }}"
+      when: item.value.size == data_volume_size and data_volume_size is defined
+      with_dict:
+        - "{{ ansible_devices }}"
+      tags:
+        - sysprep_create_filesystems
+
+    - name: "SYSPREP LINUX | MOUNT DATA"
+      ansible.posix.mount:
+        fstype: "{{ item.fstype }}"
+        opts: "{{ item.opts }}"
+        src: "{{ item.uuid }}"
+        path: "{{ item.path }}"
+        state: mounted
+      with_items:
+        - "{{ sysprep_linux_filesystems }}"
+      become: true
+
+    - name: "SYSPREP LINUX | CHMOD/CHOWN MOUNT"
+      file:
+        path: "{{ item.path }}"
+        mode: "{{ item.mode }}"
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+      with_items:
+        - "{{ sysprep_linux_filesystems }}"
+      become: true
+
+  when: sysprep_linux_filesystems is defined
+  ignore_errors: false
+  tags:
+    - sysprep_create_filesystems
+    - sysprep_mount_filesystems
+
+- name: "SYSPREP LINUX | EFS"
+  block:
+    - name: "SYSPREP LINUX | CREATE EFS MOUNT DIRECTORIES"
+      file:
+        path: "{{ item.path }}"
+        state: "{{ item.state }}"
+        mode: "{{ item.mode }}"
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+      with_items: "{{ efs_mounts }}"
+      become: true
+      tags:
+        - efs_mounts
+
+    - name: "SYSPREP LINUX | EFS MOUNT "
+      ansible.posix.mount:
+        fstype: nfs
+        opts: "{{ efs_mount_options }}"
+        src: "{{ efs_mount_target }}:{{ item.src }}"
+        path: "{{ item.path }}"
+        state: mounted
+      with_items: "{{ efs_mounts }}"
+      become: true
+      tags:
+        - efs_mounts
+
+  when: efs_mounts is defined
+
+- name: "SYSPREP LINUX | CREATE SYSPREP INSTANCE DIRECTORIES"
+  file:
+    path: "{{ item.path }}"
+    owner: "{{ item.owner }}"
+    group: "{{ item.group }}"
+    mode: "{{ item.mode }}"
+    state: "{{ item.state }}"
+  with_items:
+    - "{{ sysprep_linux_instance_directories | default ([]) }}"
+  when: sysprep_linux_instance_directories is defined
+  become: true
+  tags:
+    - sysprep_create_instance_directories
+
+- name: "SYSPREP LINUX | TEMPLATES"
+  template:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "{{ item.mode }}"
+    owner: "{{ item.owner }}"
+    group: "{{ item.group }}"
+  with_items:
+    - "{{ sysprep_linux_templates + sysprep_linux_instance_templates | default ([]) }}"
+  become: true
+  tags:
+    - sysprep_templates

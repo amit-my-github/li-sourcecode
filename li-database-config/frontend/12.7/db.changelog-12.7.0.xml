@@ -1,0 +1,84 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.7">
+        <tagDatabase tag="pre-frontend-release-12.7.0"/>
+    </changeSet>
+	<changeSet id="insert-event-258" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=258</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10231</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="258"/>
+			<column name="Name" value="Documents requested via content API endpoint"/>
+			<column name="Description" value="Event logged when documents requested via content API endpoint."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="3"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=258</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-259" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=259</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10231</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="259"/>
+			<column name="Name" value="Document metadata requested via content API endpoint"/>
+			<column name="Description" value="Event logged when document metadata requested via content API endpoint."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="3"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=259</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-260" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=260</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10231</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="260"/>
+			<column name="Name" value="Deleted documents requested via content API endpoint"/>
+			<column name="Description" value="Event logged when deleted documents requested via content API endpoint."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="3"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=260</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-feature-NEW_COMPANY_ADMIN_REPORTS" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='NEW_COMPANY_ADMIN_REPORTS'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10260</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="NEW_COMPANY_ADMIN_REPORTS"/>
+			<column name="Name" value="Reporting 2.0 Company admins"/>
+			<column name="Remarks" value="Feature flag to show/hide Reporting 2.0 features for Company admin users"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='NEW_COMPANY_ADMIN_REPORTS'</where>
+			</delete>
+		</rollback>
+	</changeSet>	
+</databaseChangeLog>
+

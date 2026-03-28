@@ -1,0 +1,22 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+   <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.3">
+        <tagDatabase tag="pre-frontend-release-10.3.2"/>
+    </changeSet>
+	<changeSet id="alter-table-BookReadingLock-add-UnlockTime" author="amit.gupta" context="frontend">
+        <comment>LEGI-7814</comment>
+		<addColumn tableName="BookReadingLock">
+			<column name="UnlockTime" type="${datetime}">
+				<constraints nullable="true"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="BookReadingLock" columnName="UnlockTime"/>
+		</rollback>
+    </changeSet>
+</databaseChangeLog>

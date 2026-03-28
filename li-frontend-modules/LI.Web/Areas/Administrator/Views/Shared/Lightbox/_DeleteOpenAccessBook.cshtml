@@ -1,0 +1,48 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.AcademicBookshop.DeleteOpenAccessBookViewModel
+@{
+  Layout = null;
+}
+@using (Html.BeginForm("DeleteOpenAccessBook", "OpenAccessBooks", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.DeleteOpenAccessBookTitle, "popup-icon-delete")
+  <div class="popup-data">
+    <div>
+      @{
+        if (Model != null)
+        {
+          if (Model.FrontEndActionMessageViewModel != null)
+          {
+            @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+          }
+        }
+      }
+      @Html.ValidationSummary(false, string.Empty)
+    </div>
+    <div class="popup-row-border">
+      @TextResources.DeleteOpenAccessBookConfirmationMessage
+    </div>
+    <div class="popup-data-content">
+      @Html.AntiForgeryToken()
+
+      @if (Model.OpenAccessBookId > 0)
+      {
+        <div class="popup-row-border">
+          <p class="font12">
+            <div>@Html.DisplayFor(model => model.Isbn)</div>
+            @Html.HiddenFor(model => model.OpenAccessBookId)
+            @Html.HiddenFor(model => model.Isbn)
+          </p>
+        </div>
+      }
+    </div>
+    <div class="popup-form-row">
+      <div class="popup-button-right">
+        <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.Delete" />
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+  <div class="clear"></div>
+}

@@ -1,0 +1,20 @@
+---
+# WORDPRESS
+fe_cms_wp_debug: false
+# PHP SETTINGS
+php_memory_limit: 1024M
+# AWS LINUX
+amazon_linux_extras:
+  - { package_name: "php7.4", creates: "/usr/bin/php" }
+  - { package_name: "nginx1.12", creates: "/usr/sbin/nginx" }
+# EFS
+efs_mount_target: "wordpress.efs.int.{{ aws_env }}"
+efs_mounts:
+  - {
+      src: "/wordpress",
+      path: "{{ wp_content_file_share }}",
+      owner: "wordpress",
+      group: "wordpress",
+      mode: "0755",
+      state: "directory",
+    }

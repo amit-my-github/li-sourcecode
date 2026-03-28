@@ -1,0 +1,34 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-13.4">
+        <tagDatabase tag="pre-frontend-release-13.4.2"/>
+    </changeSet>
+	<changeSet id="add-NONCLUSTERED-Index_BookPurchase_CompanyId_License_Remarks" dbms="mssql" author="deval.dholariya" context="frontend">
+		<preConditions onFail="WARN">
+			<indexExists indexName="indx_BookPurchase_CompanyId_License_Remarks" tableName="BookPurchase"/>
+		</preConditions>
+		<comment>LEGI-10868</comment>
+		<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX indx_BookPurchase_CompanyId_License_Remarks ON [dbo].[BookPurchase] ([CompanyId],[License],[Remarks]) INCLUDE ([Price],[PurchasedDate],[AddedFrom],[Reference],[SourceId])  
+			]]>
+		</sql>
+		<rollback/>
+    </changeSet>
+	<changeSet id="add-NONCLUSTERED-Index_BookPurchase_CompanyId_SourceId_License" author="deval.dholariya" dbms="mssql" context="frontend">
+		<preConditions onFail="WARN">
+			<indexExists indexName="indx_BookPurchase_CompanyId_SourceId_License" tableName="BookPurchase"/>
+		</preConditions>
+		<comment>LEGI-10868</comment>
+		<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX indx_BookPurchase_CompanyId_SourceId_License ON [dbo].[BookPurchase] ([CompanyId],[SourceId],[License]) INCLUDE ([Price],[PurchasedDate],[AddedFrom],[Remarks],[Reference]) 
+			]]>
+		</sql>
+		<rollback/>
+    </changeSet>	 
+</databaseChangeLog>

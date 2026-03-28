@@ -1,0 +1,40 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-11.13">
+        <tagDatabase tag="pre-frontend-release-11.13.1"/>
+    </changeSet>
+
+	<changeSet id="add-column-FilterType-table-HomepageKnowhowFilter" author="jainik.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="HomepageKnowhowFilter" columnName="FilterType"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-9689</comment>
+        <addColumn tableName="HomepageKnowhowFilter">
+            <column name="FilterType" type="varchar(30)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="HomepageKnowhowFilter" columnName="FilterType"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="update-HomepageKnowhowFilter-FilterType" author="jainik.patel" context="frontend">
+        <comment>LEGI-9689</comment>
+        <update tableName="HomepageKnowhowFilter">
+			<column name="FilterType" value="INERTNAL_CONETNT" /> 
+			<where>FilterType IS NULL</where>			
+        </update>
+		<rollback>
+            <update tableName="HomepageKnowhowFilter">
+				<column name="FilterType" />
+				<where>FilterType IS NULL</where>
+			</update>
+        </rollback>        
+	</changeSet>	
+</databaseChangeLog>

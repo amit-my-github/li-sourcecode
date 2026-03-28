@@ -1,0 +1,207 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Common.RegularExpressions
+@using LI.Web.Areas.Administrator.Models
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using Newtonsoft.Json
+@using LI.Web.Core.General.WebEnums;
+@using LI.Core.Database.Tables
+@using LI.Core.Extensions
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.ContentApiAccess.ContentApiAccessRightsViewModel
+
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+
+@section scripts
+{
+
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.ContentApiRightsBundle)
+  @Scripts.Render(ScriptBundleConfig.CustomizeTabBundle)
+  <script type="text/javascript">
+    getPublishersUrl = "@Url.Action("GetPublishers", "ContentApiAccessRights")";
+    getIpAddressUrl = "@Url.Action("GetIpAddress", "ContentApiAccessRights")";
+    ipRegex = '@IpAddressRegex.IpAddress.Replace(@"\", @"\\")';
+    saveIpAddressAccessUrl = "@Url.Action("SaveIpAddressAccess", "ContentApiAccessRights")";
+    savePublisherAccessUrl = "@Url.Action("SavePublisherAccess", "ContentApiAccessRights")";
+    duplicateContentApiIpAccessCheckUrl = "@Url.Action("DuplicateApiIpAccessCheck", "ContentApiAccessRights")";
+    ipExists = "@TextResources.AdminContentApiAccessRightsDuplicateIpAddress";
+    ipAddressRequired = "@TextResources.AdminContentApiAccessRightsIpAddressRequired";
+    invalidIpAddress = "@TextResources.AdminContentApiAccessRightsInvalidIpAddress";
+        @if (Model.Publishers.HasItem())
+        {
+            @: grantedContentApiPublishers = '@Html.Raw(JsonConvert.SerializeObject(Model.Publishers).JavaScriptEscapeSingleQuote())';
+        }
+        @if (Model.WhitelistIpAddress.HasItem())
+        {
+            @: grantedContentApiIpAccess = '@Html.Raw(JsonConvert.SerializeObject(Model.WhitelistIpAddress).JavaScriptEscapeSingleQuote())';
+        }
+
+    $(function() {
+      $("#top-navigation .customers").parent().addClass("active");
+      $(".page-navigation #submenu-accessrights").parent().addClass("active bg-primary-active");
+      $(".page-navigation #submenu-content-api").parent().addClass("active bg-primary-active");
+      $(".accordion-block .accordion-title a").click(function (e) {
+        e.preventDefault();
+        $(this).parent(".accordion-title").toggleClass("active");
+        $(this).parent(".accordion-title").parent(".accordion-block").find(".accordion-container")
+          .toggleClass("active");
+      });
+      $("#back-button-1,#back-button-2").click(function() {
+        var companyListUrl = "@Url.Action("Index", "Companies")";
+        window.location = companyListUrl;
+      });
+      $("#content-api").addClass('active bg-primary-active');
+      $("#paid-sources").removeClass('active bg-primary-active');
+      $("#custom-filter").removeClass('active bg-primary-active');
+      $("#digibieb").removeClass('active bg-primary-active');
+      contentApiAccessRightsVM.bindData();
+    });
+  </script>
+}
+
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        @{
+          <li><span>@TextResources.Customers</span></li>
+        }
+        <li class="c-primary"><span>@TextResources.AccessRights</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.AdministratorCompanySubmenu, new CompanySubmenuData { CompanyId = Model.CompanyId, IsCompanyDetailPage = false })
+    </div>
+  </article>
+}
+
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+<div>@Html.ValidationSummary(false, string.Empty)</div>
+@Html.AntiForgeryToken()
+@Html.CustomAntiForgeryToken()
+<div id="actionMessage">
+  @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+  {
+    @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+  }
+  @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar pad-left-30" })
+  @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar pad-left-30" })
+</div>
+<section class="main-container">
+  @{
+    <h3 class="page-title c-primary">@Model.CompanyName</h3>
+  }
+  <div id="div-contentapi-access-right" class="preview-right company-list-block">
+    <div class="admin-container">
+      <div class="container">
+        <div class="legal-Intelligence-block">
+          <div class="responsive-tab">
+            @Html.Partial(PartialViewPath.AdministratorAccessRightTab, new CompanySubmenuData { CompanyId = Model.CompanyId, IsCompanyDetailPage = false })
+            <div class="cst-tabs-container">
+              <div class="cst-tab-content active-tab">
+                <div class="accordion-block">
+                  <div class="accordion-title c-primary">
+                    <a id="ip-address" class="c-primary c-primary-link" href="javascript:void(0);" >
+                      <label data-bind="text: '@TextResources.AdminContentApiAccessRightsIpAddress'"></label>
+                    </a>
+                  </div>
+                  <div class="accordion-container">
+                    <div class="form-data-row">
+                      <div class="form-caption">@TextResources.AdminContentApiAccessRightsIpAddress</div>
+                      <input id="txt-ipaddress" maxlength="@ContentApiWhitelistIpAddress.IpAddress" type="text" data-bind="value: customerIp,css: { 'input-validation-error': showInputValidation() }" class="textbox" placeholder="@TextResources.AdminContentApiAccessRightsIpAddress">
+                      <div class="customer-sso">
+                        <a id="add-new" class="add-icon" href="javascript:void(0)" data-bind="click: ipAddressHandler" title="@TextResources.Add"></a>
+                      </div>
+                      <div id="ipaddress" class="form-data-row">
+                        <div id="customer-ip-list" data-bind="foreach: whitelistedIpAddress">
+                          <div class="form-caption">&nbsp;</div>
+                          <div class="line">
+                            <div class="add-ipaddress-block">
+                              <div class="ipaddress-data">
+                                <label data-bind="visible:!IsVisible(),text: IpAddress"></label>
+                                <input type="text" class="textbox" data-bind="css: { 'input-validation-error': ShowInputValidation() },visible:IsVisible(), value: IpAddress" />
+                              </div>
+                              <div class="action-button">
+                                <a id="cancel" class="cancel-ipaddress" href="javascript:void(0)" title="@TextResources.Cancel" data-bind="visible:IsVisible(),click: $parent.ipAddressHandler"></a>
+                                <a id="save" class="save-ipaddress" href="javascript:void(0)" title="@TextResources.SaveText" data-bind="visible:IsVisible(),click: $parent.ipAddressHandler"></a>
+                                <a id="delete" class="ic-trash delete-ipaddress" href="javascript:void(0)" title="@TextResources.Delete" data-bind="click: $parent.ipAddressHandler"></a>
+                                <a id="edit" class="edit-ipaddress" href="javascript:void(0)" title="@TextResources.UpdateButtonTooltip" data-bind="visible:!IsVisible(),click: $parent.ipAddressHandler"></a>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="clear"></div>
+                        </div>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="admin-button-area">
+                      <input type="button" id="back-button-2" class="button bg-secondary c-secondary" value="@TextResources.Back" />
+                      &nbsp;
+                      <input type="button" data-bind="click: saveIpAccess" class="button bg-secondary c-secondary" value="@TextResources.Save" />
+                    </div>
+                  </div>
+                </div>
+                <div class="accordion-block">
+                  <div class="accordion-title c-primary">
+                    <a  class="c-primary c-primary-link" href="javascript:void(0);" >
+                      <label data-bind="text: '@TextResources.AdminContentApiAccessRightsPublishers'"></label>
+                    </a>
+                  </div>
+                  <div class="accordion-container">
+                    <div class="acc-inner-block no-space-border mr-bt-10">
+                      <div class="cst-responsive table-company">
+                        <table class="table-normal">
+                          <thead>
+                            <tr>
+                              <th>@TextResources.Access</th>
+                              <th>@TextResources.AdminContentApiAccessRightsPublishers</th>
+                            </tr>
+                          </thead>
+                          <tbody data-bind="foreach: publishers">
+                            <tr data-bind="style: { 'background-color': $index()%2 == 0 ? '#fafafa' : '#fff' }">
+                              <td data-label="@TextResources.Access">
+                                <p class="smallcheckboxradio">
+                                  <!--ko if: IsAccessExcluded == false -->
+                                  <input type="checkbox" class="checkbox" data-bind="checked:HasAccess" />
+                                  <!-- /ko -->
+                                  <!--ko if: IsAccessExcluded -->
+                                  <input type="checkbox" class="checkbox"  data-bind="enable: false" />
+                                  <!-- /ko -->
+                                  <label></label>
+                                </p>
+                              </td>
+                              <td>
+                                <p data-bind="text: Name" data-label="@TextResources.AdminContentApiAccessRightsPublishers"></p>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <div class="admin-button-area">
+                      <input type="button" id="back-button-1" class="button bg-secondary c-secondary" value="@TextResources.Back" />
+                      &nbsp;
+                      <input type="button" data-bind="click: savePublisherAccess" class="button bg-secondary c-secondary" value="@TextResources.Save" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="dummyLoad" style="display: none;"></div>
+

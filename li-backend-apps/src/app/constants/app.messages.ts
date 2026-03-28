@@ -1,0 +1,37 @@
+export class AppMessages {
+  static readonly USER_NOT_FOUND: string = 'User not found';
+  static readonly ACCESSCODE_CREATE_SUCCESS_MESSAGE: string = 'Access code is successfully created';
+  static readonly ACCESSCODE_UPDATE_SUCCESS_MESSAGE: string = 'Access code is successfully updated';
+  static readonly SESSION_EXPIRED_MESSAGE: string = 'Your session has expired. Please login again.';
+  static readonly PAGE_ACCESS_MESSAGE: string = 'Please login to access this page!';
+  static readonly USERNAME_PASSWORD_INCORRECT: string = 'Username or password is incorrect';
+  static readonly INCORRECT_NUMBER_INPUT: string = 'The number you have entered is invalid';
+  static readonly NO_DATAFOUND: string = 'No data found!';
+  static readonly ACCESSCODE_DELETE_SUCCESS_MESSAGE: string = 'Access code is successfully deleted.';
+  static readonly BAD_REQUEST_MESSAGE: string = 'Bad Request: Your request is invalid.';
+  static readonly UNAUTHORIZED_MESSAGE: string = 'Unauthorized: You are not authenticated. Please log in.';
+  static readonly FORBIDDEN_MESSAGE: string = 'Forbidden: You do not have permission to access this resource.';
+  static readonly NOT_FOUND_MESSAGE: string = 'Not Found: The requested resource could not be found.';
+  static readonly SERVER_ERROR_MESSAGE: string = 'Internal Server Error: Something went wrong on the server.';
+  static readonly DEFAULT_ERROR_MESSAGE: string = 'An unexpected error occurred.';
+  static readonly PASSWORD_PLACEHOLDER: string = 'Enter your password.';
+  static readonly PASSWORD_REQUIRED: string = 'The password is required.';
+  static readonly ACCESS_CODE_REQUIRED: string = 'Access code is required.';
+  static readonly PUBLISHER_DELETE_SUCCESS_MESSAGE: string = 'Publisher has been deleted successfully!.';
+  static readonly PUBLISHER_NAME_REQUIRED: string = 'Publisher name is required.';
+  static readonly DELETE_CONFIRMATION_MESSAGE: string = 'Are you sure you want to delete the publisher? The action cannot be undone';
+  static readonly EMAIL_PLACEHOLDER: string = 'Enter your email address.';
+  static readonly EMAIL_VALIDATION: string = 'The email address is required.';
+  static readonly EMAIL_INVALID: string = 'The email address is incorrect.';
+  static readonly EMAIL_MAX_LENGTH: string = 'The email maximum length is 100 characters only.';
+  static readonly DELETE_ACCESSCODE: string = 'Delete accesscode?';
+  static readonly PUBLICATION_TITLE_REQUIRED: string = 'Publication title is required.';
+  static readonly DISPLAY_CODE_REQUIRED: string = 'Display code is required.';
+  static readonly TYPE_REQUIRED: string = 'Type is required.';
+  static readonly PUBLICATION_TITLE_CREATE_SUCCESS_MESSAGE: string = 'Publication title is successfully created';
+  static readonly PUBLICATION_TITLE_UPDATE_SUCCESS_MESSAGE: string = 'Publication title is successfully updated';
+  static readonly NO_MAPPING_MESSAGE_INSANTIE: string = 'There are no mappings for instantie.';
+  static readonly NO_MAPPING_MESSAGE_LAWAREA: string = 'There are no mappings for lawarea.';
+  static readonly CATEGORY_ADDED_SUCCESS_MESSAGE: string = 'Category is successfully added';
+  static readonly CATEGORY_DELETED_SUCCESS_MESSAGE: string = 'Category is successfully deleted';
+}

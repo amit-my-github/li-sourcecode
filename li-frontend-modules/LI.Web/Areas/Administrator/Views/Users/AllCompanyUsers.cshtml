@@ -1,0 +1,149 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Areas.Administrator.ViewModel
+@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model AllCompanyUserListViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+<script type="text/javascript">
+  $(document).ready(function () {
+    $("#top-navigation .users").parent().addClass("active");
+    $(".page-navigation #submenu-overview").parent().addClass("active bg-primary-active");
+  });
+</script>
+@if (!string.IsNullOrWhiteSpace(Model.FilterName))
+{
+  <script type="text/javascript">
+    $(document).ready(function () {
+      userListVM.viewUser();
+    });
+  </script>
+}
+<script type="text/javascript">
+  var selectedFilter = "@UserListOptions.UserName";
+  var selectedAction = "@SelectedUsersActionOptions.Activate";
+  var noUserFound = '@TextResources.UserListNoUserFound';
+  var filterName = "@Model.FilterName";
+  var defaultSearch = '@UserListOptions.UserName';
+  var allCompanyUserListDataUrl = "@Url.Action("GetAllCompanyUsersData", "Users")";
+  var searchTextRequired = '@TextResources.UserListSearchTextRequired';
+  var getGroupEmailsForAllCompanyUrl = "@Url.Action("GetGroupEmailsForAllCompany", "Users")";
+  var usersFoundMessage = '@Html.Raw(TextResources.UserListUsersFound)';
+  var companyListUrl = "@Url.Action("Index", "Companies")";
+  var moveUsersUrl = "@Url.Action("MoveUsers", "Users")";
+  var callFrom = '@CommonConstants.AllCompanyUser';
+</script>
+
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.AllCompanyUserListViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.HistoryBundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+  @Scripts.Render(ScriptBundleConfig.AllCompanyUserListBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Users</span></li>
+        @{
+          <li class="c-primary"><span>@TextResources.Overview</span></li>
+        }
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.AdministratorUserSubmenu, new UserSubmenuViewModel { CompanyId = Model.CompanyId, UserId = null })
+    </div>
+
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+<section class="main-container" id="page-content">
+  <div class="preview-right company-list-block" id="result-list">
+    <div class="admin-wrapper" id="user-list-block">
+      <div class="admin-container">
+        <div class="user-left-small-block">
+          <div class="user-left-mob-display">
+            <a href="#"><span>Mobile Display</span></a>
+          </div>
+          <div class="black-fly"></div>
+          <div class="data-content">
+            @Html.Partial(PartialViewPath.AdministratorCompanyStatistics, Model.CompanyStatisticsCountsViewModel)
+          </div>
+        </div>
+        <div class="user-right-large-block" id="all-company-user-list-block">
+          @Html.ValidationSummary(null, new {@class = "validation-summary-valid validation-summary-errors-administrator"})
+          <div class="client-details-block">
+            <div class="add-client-block" id="add-client-block">
+             <span>@Html.ActionLink(TextResources.AdminUserListingAllIncludingMailEmails, "", "", null, new { @class = "redBtn add-link bg-secondary c-secondary", href = "javascript:void(0);", onclick = "return groupEmailUsers(false);" })</span>
+              <span>@Html.ActionLink(TextResources.AdminUserListingAllCompanyAdminUserEmails, "", "", null, new { @class = "redBtn add-link bg-secondary c-secondary", @id = "all-company-admin-email", href = "javascript:void(0);", onclick = "return groupEmailUsers(true);" })</span>
+            </div>
+            <div class="search-client-block" id="search-client-block-User">
+              <!--search text box -->
+              <div class="search-block">
+                <div class="search-upper">
+                  <label>
+                    @TextResources.UserListSearchUser
+                  </label>
+                  <input type="text" class="searchinbox" id="user-search" onkeypress="javscript:searchTextUserListKeyPress(event);"/>
+                  <button type="button" class="admin-search-button"><span class ="ic-search admin-search-button-icon"></span></button>
+                  <div class="search-info">
+                    @TextResources.UserListSearchUserNote
+                  </div>
+                  <div class="clear"></div>
+                </div>
+              </div>
+            </div>
+            <div class="clear"></div>
+          </div>
+          <div id="user-list">
+            <div class="user-list-total-users float-left">
+              <label data-bind="text: userListVM.totalResult() + ' ' + usersFoundMessage"></label>
+            </div>
+            <!-- ko if: totalResult() > 0 -->
+            <div class="admin-list-table">
+              <table class="table-normal">
+                <thead>
+                <tr id="user-list-headers">
+                  <th>@TextResources.EmailAddress</th>
+                  <th>@TextResources.CompanyListHeaderCompanyName</th>
+                  <th>@TextResources.UserName</th>
+                  <th></th>
+                </tr>
+                </thead>
+                <tbody data-bind="foreach: userList">
+                <tr class="user-table-row">
+                  <td class="company-name-column" data-label="@TextResources.EmailAddress"><a data-bind="text: FinalEmail, attr: { title: FinalEmail, href: companyListUrl  + '/' + $data.CompanyId + '/Users/' + +$data.UserId + '?isfromallcompanyuserlist=true&filtername=' + filterName }"></a></td>
+                  <td class="company-name-column" data-label="@TextResources.CompanyListHeaderCompanyName">
+                    <span data-bind="text: CompanyName, attr: { title: CompanyName }"></span>
+                  </td>
+                  <td class="company-name-column" data-label="@TextResources.UserName">
+                    <span data-bind="text: Name, attr: { title: Name }"></span>
+                  </td>
+                  <td class="company-name-column" data-label="Option">
+                    <input type="button" data-bind="attr : {'userId': UserId }" class="button float-right bg-secondary c-secondary" value="@TextResources.UserListMoveSelectedUsers" onclick="moveUsers(this);">
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="paging-area" class="noprint"></div>
+            <!-- /ko -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

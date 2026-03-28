@@ -1,0 +1,86 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+
+@model LI.Web.ViewModel.UserInformationViewModel
+@{
+    Layout = LayoutPath.LayoutWithoutLogOn;
+}
+<div class="inner-container password-active box-sizing">
+  <div class="container box-sizing">
+    <div class="main-block">
+      <div class="header-block">
+        <header class="section-header">
+          @Html.Partial(PartialViewPath.Breadcrumb, TextResources.UserInformationBreadcrumb)
+        </header>
+      </div>
+      <div class="text-container">
+        @if (ViewData[GeneralViewDataKeyName.WelcomeTextUserInformation] != null)
+        {
+          <h3>@ViewData[GeneralViewDataKeyName.WelcomeTextUserInformation]</h3>
+        }
+        @if (ViewData[GeneralViewDataKeyName.UserInformationContent] != null)
+        {
+          <div>@Html.Raw(ViewData[GeneralViewDataKeyName.UserInformationContent])</div>
+        }
+      </div>
+      <div class="clear"></div>
+      <div class="form-section box-sizing">
+        <div class="item-left box-sizing">
+          <div class="form-wrapper">
+            @using (Html.BeginForm(new { Action = "Save" }))
+            {
+              @Html.AntiForgeryToken()
+              if (Model.PublicActionMessage != null)
+              {
+                @Html.Partial(PartialViewPath.ActionMessage, Model.PublicActionMessage)
+              }
+              <div class="new-login-box-validation">@Html.ValidationSummary(false, string.Empty)</div>
+              <div class="form-content">
+                <div>
+                  @if (Model.UseAlternativeUserId)
+                  {
+                    <div class="item-form-element">
+                      @Html.LabelFor(m => m.FullName, new { @class = "form-label" }): @Html.CustomTextBoxFor(m => m.FullName, new { @class = "textbox box-sizing" })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="item-form-element">
+                      @Html.LabelFor(m => m.Email, new { @class = "form-label" }): @Html.CustomTextBoxFor(m => m.Email, new { @autocomplete = "off", @class = "textbox box-sizing" })
+                      <div class="clear"></div>
+                    </div>
+                  }
+                  else
+                  {
+                    <div class="item-form-element">
+                      @Html.LabelFor(m => m.FullName, new { @class = "form-label" }): @Html.DisplayFor(m => m.FullName, new { @class = "form-label" })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="item-form-element">
+                      @Html.LabelFor(m => m.Email, new { @class = "form-label" }): @Html.DisplayFor(m => m.Email, new { @class = "form-label" })
+                      <div class="clear"></div>
+                    </div>
+                  }
+                  <div class="clear"></div>
+                  <div id="submitbtn">
+                    <button id="user-information" class="btn btn-red w-100 box-sizing prevent_doubleclick" type="submit" value="@TextResources.UserInformationButtonContinue">@TextResources.UserInformationButtonContinue</button>
+                    <div class="clear"></div>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+                @Html.HiddenFor(m => m.Email)
+                @Html.HiddenFor(m => m.FullName)
+                @Html.HiddenFor(m => m.IsCreateMode)
+                @Html.HiddenFor(m => m.UseAlternativeUserId)
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="clear"></div>
+@if(Model.UseAlternativeUserId)
+{
+    @Html.SetFocusTo(m => m.FullName)
+}

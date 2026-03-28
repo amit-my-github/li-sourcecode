@@ -1,0 +1,327 @@
+﻿@using System.Globalization
+@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.ViewModel.NewsletterRecipientViewModel
+@{
+  Layout = null;
+}
+@Scripts.Render(ScriptBundleConfig.AutoCompleteBundle)
+@Scripts.Render(ScriptBundleConfig.NewsletterBundle)
+<script type="text/javascript">
+  $('#sharing-container').on('focus', "#txtSubscribeFrom", function () {
+    $(this).attr("autocomplete", "off").datepicker({
+      changeMonth: true,
+      changeYear: true,
+      showButtonPanel: true,
+      showOtherMonths: true,
+      selectOtherMonths: true,
+      dateFormat: 'dd-mm-yy',
+      onSelect: function (date) {
+        newsletterRecipientVM.subscribeFromDate(date);
+      },
+      minDate: 0
+    });
+  });
+  subscribeTypeOptions.None = "@NewsletterSubscriptionType.None";
+  subscribeTypeOptions.Weekly = "@NewsletterSubscriptionType.Week";
+  subscribeTypeOptions.TwoWeek = "@NewsletterSubscriptionType.TwoWeeks";
+  subscribeTypeOptions.Montly = "@NewsletterSubscriptionType.Month";
+  autocompleteUserDepartmentServiceUrl = "@Url.Action("AutoCompleteUserDepartmentList", "SearchResults")";
+  saveNewsletterRecipientActionUrl = "@Url.Action("SaveNewsletterRecipientAccess", "Dossiers")";
+  var sendNewsletterUrl = "@Url.Action("SaveSendNewsletter","Dossiers")";
+  var sendNewsletterAtleastOneRecipientRequiredMessage = "@Html.Raw(TextResources.SendNewsletterAtleastOneRecipientRequired)";
+  var newsLetterSentDeactivatedUser = "@Html.Raw(TextResources.DeactivatedUserMessage)";
+  function initSharingData() {
+    newsletterRecipientVM.sharingType('@Model.DistributionType.ToString(CultureInfo.InvariantCulture)');
+    var jsonSharingList = '@Html.Raw(JsonConvert.SerializeObject(Model.UserDistribution).JavaScriptEscapeSingleQuote())';
+    if (jsonSharingList != 'null') {
+      newsletterRecipientVM.sharingList(JSON.parse(jsonSharingList));
+      function contains() {
+        for (var i = 0; i < JSON.parse(jsonSharingList).length; i++) {
+          if (JSON.parse(jsonSharingList)[i].UserStatus === 'D') {
+            return true;
+          }
+        }
+        return false;
+      }
+      newsletterRecipientVM.shouldShowMessage(contains());
+    }
+    var recipients = '@Html.Raw(JsonConvert.SerializeObject(Model.Recipients).JavaScriptEscapeSingleQuote())';
+    if (recipients != 'null') {
+      newsletterRecipientVM.recipients(JSON.parse(recipients));
+      newsletterRecipientVM.isAddExternalRecipient(true);
+    }
+    newsletterRecipientVM.useBccToSendNewsletter("@Model.UseBccToSendNewsletter" === "True" ? true : false);
+    newsletterRecipientVM.isAllowDeletionAfterNewsletterSent("@Model.IsAllowDeletionAfterNewsletterSent" === "True" ? true : false);
+    if ('@Model.IsReadOnlyMode' == 'True') {
+      newsletterRecipientVM.isReadOnlyMode(true);
+    }
+    var subscribeFrom = '@Model.SubscribeFrom';
+    var subscribeType = '@Model.SubscriptionType';
+    if (subscribeFrom != null && subscribeFrom != "" && subscribeFrom != "null") {
+      newsletterRecipientVM.subscribeFromDate('@Model.SubscribeFrom');
+    }
+    if (subscribeType != null && subscribeType != "" && subscribeType != "null") {
+      newsletterRecipientVM.subscriptionType('@Model.SubscriptionType');
+    } else {
+      newsletterRecipientVM.subscriptionType(subscribeTypeOptions.None);
+    }
+    isSendEnable();
+  }
+  var dossierContainPrivateNoteMessage = "@Html.Raw(TextResources.DossierContainPrivateNoteMessage)";
+  var dossierContainPendingNoteMessage = "@Html.Raw(TextResources.DossierContainPendingNoteMessage)";
+  var isPrivateNoteExist = "@Model.IsPrivateNoteExist" === "True" ? true : false;
+  if (isPrivateNoteExist) {
+    showSendNewsletterMessage(true, dossierContainPrivateNoteMessage);
+  }
+  if (@Model.PublicPendingNotesTitle.Count > 0) {
+    showPendingNoteWarningMessage(dossierContainPendingNoteMessage);
+  }
+  $("#sharingTypeGroup").change(function () {
+    if (this.checked) {
+      if (typeof (window.newslettersIntroTour) !== "undefined" && window.newslettersIntroTour.isRunning && window.newslettersIntroTour.currentStep() === 6) {
+        window.newslettersIntroTour.nextStep();
+      }
+    }
+  });
+</script>
+@Html.LightBoxHeader(TextResources.NewsletterDistributionHeader, "ic-filled-mail popup-icon-mail")
+@Html.CustomAntiForgeryToken()
+<div id="actionMessages">
+  <div id="errorActionMessageBar" class="message-bar" style="display: none">
+    <img id="send-nl-message-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="" style="display: none" />
+    <img id="send-nl-message-success-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("message-ok.png"))" alt="" style="display: none" />
+    <span id="errorActionMessage"></span>
+  </div>
+  <div id="errorNewsLetterActionsMessageBar" style="display: none">
+    <div class="message-bar">
+      <img id="send-nl-message-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="" />
+      <span id="errorNewsLetterActionMessage">@TextResources.DeactivatedUserMessage</span>
+    </div>
+  </div>
+  <div id="pendingNoteMessageBar" class="message-bar" style="display: none">
+    <img id="pendingNote-message-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="" style="display: none" />
+    <span id="pendingNoteMessage"></span>
+    <span class="pending-notes-title-Message">
+      @foreach (var item in Model.PublicPendingNotesTitle)
+      {
+        <ul>
+          <li>@item</li>
+        </ul>
+      }
+    </span>
+  </div>
+</div>
+<div id="sharing-container">
+  <!-- ko if: newsletterRecipientVM.shouldShowMessage()  -->
+  <div id="errorNewsLetterActionMessageBar">
+    <div class="message-bar">
+      <img id="send-nl-message-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="" />
+      <span id="errorNewsLetterActionMessage">@TextResources.DeactivatedUserMessage</span>
+    </div>
+  </div>
+  <!-- /ko -->
+  <div class="popup-form">
+    <div class="popup-form-row">
+      <p class="float-left send-newsletter-col">@Html.LabelFor(model => model.NewsletterName, new { @class = "font14bold" })&nbsp;-</p> @Html.DisplayFor(model => model.NewsletterName)
+      <div class="clear"></div>
+    </div>
+    <div class="popup-form-row">
+      <p class="float-left send-newsletter-col">@Html.LabelFor(model => model.LastNewsletterSentOn, new { @class = "font14bold" })&nbsp;-</p>
+      @if (Model.LastNewsletterSentOn.HasValue)
+      {
+        <span>@CultureManager.GetShortDate(Model.LastNewsletterSentOn.Value)</span>
+      }
+      <div class="clear"></div>
+    </div>
+    <div class="popup-form-row">
+      <p class="float-left send-newsletter-col">@Html.LabelFor(model => model.SubscribeFromLabel, new { @class = "font14bold" })&nbsp;-</p>
+      @if (Model.SubscribeFromLabel != "")
+      {
+        <span>@Model.SubscribeFromLabel</span>
+      }
+      <div class="clear"></div>
+    </div>
+    <div class="popup-form-row">
+      <p class="float-left send-newsletter-col">@Html.LabelFor(model => model.SubscriptionType, new { @class = "font14bold" })&nbsp;-</p>
+      @if (Model.SubscriptionType != "")
+      {
+        <span>@CommonFunction.GetSubscriptionType(Model.SubscriptionType)</span>
+      }
+      <div class="clear"></div>
+    </div>
+  </div>
+  <div class="popup-data">
+    <div id="newsletter-sharing-type-accesslist">
+      <div class="popup-row-border sharing-type">
+        <div class="form-data-row">
+          <p class="checkboxradio">
+            <input type="radio" name="sharingType" id="sharingTypeNon" value="2501" data-bind="checked: sharingType, attr: { 'class': isReadOnlyMode() ? 'noaccess' : '', 'disabled': isReadOnlyMode() }" />
+            <label for="sharingTypeNon">@TextResources.SharingTypeNoSharing</label>
+          </p>
+          <div class="clear"></div>
+          <p class="checkboxradio" id="sharing-type-group">
+            <input type="radio" name="sharingType" id="sharingTypeGroup" value="2502" data-bind="checked: sharingType, attr: { 'class': isReadOnlyMode() ? 'noaccess' : '', 'disabled': isReadOnlyMode() }" />
+            <label for="sharingTypeGroup">@TextResources.SharingTypeGroupSharing</label>
+          </p>
+          <div class="clear"></div>
+          <p class="checkboxradio">
+            <input type="radio" name="sharingType" id="sharingTypeCompany" value="2504" data-bind="checked: sharingType, attr: { 'class': isReadOnlyMode() ? 'noaccess' : '', 'disabled': isReadOnlyMode() }" />
+            <label for="sharingTypeCompany">@TextResources.SharingTypeCompanySharing</label>
+          </p>
+          <div class="clear"></div>
+          <p class="checkboxradio">
+            <input type="checkbox" name="addRecipient" id="add-recipient" data-bind="checked: isAddExternalRecipient, attr: { 'class': isReadOnlyMode() ? 'noaccess' : '', 'disabled': isReadOnlyMode() }" />
+            <label for="add-recipient">@TextResources.SharingExternalUserNewsletter</label>
+          </p>
+          <div class="clear"></div>
+          <p class="checkboxradio">
+            <input type="checkbox" name="bccToSendNewsletter" id="bccToSendNewsletter" data-bind="checked: useBccToSendNewsletter, attr: { 'class': isReadOnlyMode() ? 'noaccess' : '', 'disabled': isReadOnlyMode() }" />
+            <label for="bccToSendNewsletter">@TextResources.SendNewsletterAddRecipientInBcc</label>
+          </p>
+          <div class="clear"></div>
+            <p class="checkboxradio">
+                <input type="checkbox" name="isAllowDeletionAfterNewsletterSent" id="isAllowDeletionAfterNewsletterSent" data-bind="checked: isAllowDeletionAfterNewsletterSent" />
+                <label for="isAllowDeletionAfterNewsletterSent">@TextResources.DossierIsAllowDeletionAfterNewsletterSent</label>
+            </p>
+            <div class="clear"></div>
+        </div>
+      </div>
+      <!-- ko if:sharingType() == SharingTypeObj.groupSharing.toString() -->
+      <div class="access-list-area newsletter-access-list">
+        <div id="access-list">
+          <!-- ko if: !$root.isReadOnlyMode() -->
+          <div class="popup-row-border">
+            <p class="normal-desc">@(TextResources.SharingNewsletterSearchHelpText)</p>
+            <p class="popup-autosearchobj">
+              <input type="text" class="textbox" id="txtUserDeptAutocomplete" placeholder="@TextResources.SharePlaceholder">
+              <input type="hidden" id="SelectedData" name="SelectedData" />
+            </p>
+            <p class="gray-normal-desc">@TextResources.SharingAccessAutoCompleteNameHelp</p>
+            <div class="clear"></div>
+          </div>
+          <!-- /ko -->
+          <div id="popup-scroll" class="popup-scroll-container-sharing" data-bind="foreach: sharingList">
+            <div class="share-row-item">
+              <div class="tag-desc-share tag-desc-sharebox">
+
+
+                <!-- ko if: ItemType == 'User' -->
+                <span class="singleuser" data-bind="text:UserName"></span> - <span data-bind="text: trimText(Email,46), attr: { title: Email }"></span>
+                <!-- ko if: UserStatus == 'D' -->
+                <span class="newsletter-share"> (@TextResources.Deactivated)</span>
+                <!-- /ko -->
+                <!-- /ko -->
+                <!-- ko if: ItemType == 'Department' -->
+                <span class="department" data-bind="text: DisplayText"></span>
+                <!-- /ko -->
+              </div>
+              <!-- ko if: !$root.isReadOnlyMode() -->
+              <p class="tag-delete">
+                <a href="javascript:void(0)" class="delete-icon" data-bind="click: $parent.removeSharing"></a>
+              </p>
+              <!-- /ko -->
+              <div class="clear"></div>
+            </div>
+          </div>
+          <div class="clear"></div>
+        </div>
+      </div>
+      <!-- /ko -->
+      <!-- ko if:isAddExternalRecipient() -->
+      <div class="access-list-area newsletter-access-list">
+        <div class="popup-row-border">
+          <p class="normal-desc">@(TextResources.NewsletterAddRecipientHelpText)</p>
+          <p class="popup-autosearchobj">
+            <input type="text" class="textbox" id="recipient-textbox" placeholder="@TextResources.NewsletterAddExternalRecipientPlaceholder">
+            <span><input type="button" id="btnSaveExternalCompanyEmail" class="button bg-secondary c-secondary" value="@TextResources.AddText" data-bind="click: $root.addRecipient" style="height: 24px; margin-left: 10px" /></span>
+          </p>
+          <div class="clear"></div>
+        </div>
+        <div id="popup-scroll-recipient" class="popup-scroll-container-sharing" data-bind="foreach: recipients">
+          <div class="share-row-item">
+            <div class="tag-desc-share tag-desc-share-large">
+              <span class="singleuser" data-bind="text: $data"></span>
+            </div>
+            <p class="tag-delete">
+              <a href="javascript:void(0)" class="delete-icon" data-bind="click: $parent.removeRecipient"></a>
+            </p>
+            <div class="clear"></div>
+          </div>
+        </div>
+        <div class="clear"></div>
+      </div>
+      <!-- /ko -->
+    </div>
+    <div id="newsletter-sharing-type-subscription">
+      <!-- ko if:sharingType() != SharingTypeObj.privateSharing.toString() || isAddExternalRecipient() -->
+      <div class="popup-row-border-share sharing-date">
+        <strong><label>@TextResources.NewsletterPlanShipDate</label></strong>&nbsp;
+      </div>
+      <div class="newsletter-subscription">
+        <div class="form-data-row">
+          <p class="subscription-date">
+            <input type="text" class="textbox" placeholder="@TextResources.DatePlaceholder" id="txtSubscribeFrom" maxlength="10" data-bind="value: subscribeFromDate">
+          </p>
+        </div>
+      </div>
+      <div class="clear"></div>
+      <div class="popup-row-border sharing-type">
+        <div class="form-data-row">
+          <p class="checkboxradio repeat-title">
+            <label>@TextResources.NewsletterRepeat</label>
+          </p>
+          <div class="clear"></div>
+          <p class="checkboxradio">
+            <input type="radio" name="subscriptionType" id="repeatTypeNone" value="@NewsletterSubscriptionType.None" data-bind="checked: subscriptionType" />
+            <label for="repeatTypeNone">@TextResources.NewsletterNeverRepeat</label>
+          </p>
+          <div class="clear"></div> 
+          <p class="checkboxradio">
+            <input type="radio" name="subscriptionType" id="repeatTypeDaily" value="@NewsletterSubscriptionType.Daily" data-bind="checked: subscriptionType" />
+            <label for="repeatTypeDaily">@string.Format(CultureInfo.InvariantCulture, "{0} ({1})", TextResources.Daily, TextResources.DailyNewsletterArchiveMessage)</label>
+          </p>
+          <div class="clear"></div>
+          <p class="checkboxradio">
+            <input type="radio" name="subscriptionType" id="repeatTypeWeek" value="@NewsletterSubscriptionType.Week" data-bind="checked: subscriptionType" />
+            <label for="repeatTypeWeek">@TextResources.NewsletterRepeatWeekly</label>
+          </p>
+          <div class="clear"></div>
+          <p class="checkboxradio">
+            <input type="radio" name="subscriptionType" id="repeatTypeTwoWeek" value="@NewsletterSubscriptionType.TwoWeeks" data-bind="checked: subscriptionType" />
+            <label for="repeatTypeTwoWeek">@TextResources.NewsletterRepeatAfterTwoWeeks</label>
+          </p>
+          <div class="clear"></div>
+          <p class="checkboxradio">
+            <input type="radio" name="subscriptionType" id="repeatTypeMonth" value="@NewsletterSubscriptionType.Month" data-bind="checked: subscriptionType" />
+            <label for="repeatTypeMonth">@TextResources.NewsletterRepeatAfterMonth</label>
+          </p>
+          <div class="clear"></div>
+        </div>
+      </div>
+      <div class="clear"></div>
+      <!-- /ko -->
+    </div>
+    <div class="popup-button">
+      <input type="button" value="@TextResources.Save" class="button bg-secondary c-secondary" id="btnshareDossire" onclick="saveNewsletterRecipientAccess()" />
+      <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Preview" id="btnPreviewNewsletter" onclick="sendNewsletter(true)" />
+      <!--ko if:isSendEnabled-->
+      <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Send" id="btnSendNewsletter" onclick="sendNewsletter(false)" />
+      <!-- /ko -->
+      <!--ko ifnot:isSendEnabled-->
+      <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Send" id="btn-disabled-send-newsletter" disabled="disabled" />
+      <!-- /ko -->
+      @Html.HiddenFor(model => model.NewsletterId)
+      @Html.HiddenFor(model => model.Hash)
+      @Html.HiddenFor(model => model.IsEditMode)
+      @Html.HiddenFor(model => model.PreviousSubscribeDate)
+      @Html.HiddenFor(model => model.ParentNewsletterId)
+    </div>
+  </div>
+</div>

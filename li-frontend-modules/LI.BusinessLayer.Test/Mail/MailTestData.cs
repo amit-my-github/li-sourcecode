@@ -1,0 +1,99 @@
+﻿using System.Collections.Generic;
+using LI.Data.Entity.DTO;
+
+namespace LI.BusinessLayer.Test.Mail
+{
+    /// <summary>
+    /// Mail test data class
+    /// </summary>
+    public static class MailTestData
+    {
+        #region Properties
+        
+        /// <summary>
+        /// Gets the template data.
+        /// </summary>
+        /// <value>
+        /// The template data.
+        /// </value>
+        public static EmailTemplateDTO TemplateData
+        {
+            get
+            {
+                var requestData = new EmailTemplateDTO
+                {
+                    Subject = "{$FeedbackType}: {$SubjectText}",
+                    Value = @"<!DOCTYPE HTML PUBLIC ""-//W3C//DTD HTML 4.01 Transitional//EN"" """"http://www.w3.org/TR/html4/loose.dtd"">  <html>  <head>    <title></title>    <meta charset=""utf-8"" />    <style type=""text/css"">      @media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }    </style>  </head>  <body topmargin=""0"" marginheight=""0"" leftmargin=""0"" marginwidth=""0"">    <table border=""0"" cellpadding=""0"" cellspacing=""0"" width=""100%"">      <tr>        <td bgcolor=""{$SITE_COLOR}"" style=""background: {$SITE_COLOR}"">          <!-- HEADER STARTS -->          <center>            <table width=""560"" border=""0"" cellspacing=""0"" cellpadding=""0"">              <tr>                <td valign=""top"" height=""15"" style=""height: 15px; font-size: 0; line-height: 0;"">                  <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""1"" height=""15"" style=""display: block;"" alt="""" border=""0"" /></td>              </tr>              <tr>                <td valign=""middle"" height=""30"" colspan=""5"" style=""height: 30px; font-size: 0; line-height: 0;""><a href=""{$HOME_URL}"" target=""_blank"">                  <img src=""{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png"" align=""top"" width=""26"" height=""29"" style=""display: block;"" alt="""" border=""0"" /></a></td>              </tr>              <tr>                <td valign=""top"" height=""15"" style=""height: 15px; font-size: 0; line-height: 0;"">                  <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""1"" height=""15"" style=""display: block;"" alt="""" border=""0"" /></td>              </tr>            </table>          </center>          <!-- HEADER ENDS -->        </td>      </tr>      <tr>        <td valign=""top"">          <center>            <table width=""600"" border=""0"" cellspacing=""0"" cellpadding=""0"">              <tr>                <td valign=""top"" bgcolor=""#ffffff"" style=""background: #ffffff;"">                  <table width=""600"" border=""0"" cellspacing=""0"" cellpadding=""0"">                    <tr>                      <td valign=""top"" width=""20"">                        <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""20"" height=""1"" style=""display: block;"" alt="""" border=""0"" /></td>                      <td valign=""top"">                        <!-- CONTENT STARTS -->                        <table width=""100%"" border=""0"" cellspacing=""0"" cellpadding=""0"">                          <tr>                            <td valign=""top"" height=""40"" style=""height: 40px; font-size: 0; line-height: 0;"">                              <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""1"" height=""40"" style=""display: block;"" alt="""" border=""0"" /></td>                          </tr>                          <tr>                            <td valign=""top"" style=""font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;""><strong>{$SITE_USERGREETING} {$Global_LoggedInUserName},</strong></td>                          </tr>                          <tr>                            <td valign=""top"" height=""30"" style=""height: 30px; font-size: 0; line-height: 0;"">                              <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""1"" height=""30"" style=""display: block;"" alt="""" border=""0"" /></td>                          </tr>                          <tr>                            <td valign=""top"">                              <!-- MAIL CONTENT STARTS -->                              <table width=""100%"" border=""0"" cellspacing=""0"" cellpadding=""0"">                                <tr>                                  <td valign=""top"" style=""font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;"">Wij hebben onderstaande vraag ontvangen en nemen hierover zo spoedig mogelijk contact met u op.</td>                                </tr>                                <tr>                                  <td valign=""top"" height=""17"" style=""height: 17px; font-size: 0; line-height: 0;"">                                    <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""1"" height=""17"" style=""display: block;"" alt="""" border=""0"" /></td>                                </tr>                                <tr>                                  <td valign=""top"" bgcolor=""#f0f0f0"" style=""background: #f0f0f0;"">                                    <table width=""100%"" border=""0"" cellspacing=""0"" cellpadding=""0"">                                      <tr>                                        <td valign=""top"" width=""20"">                                          <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""20"" height=""1"" style=""display: block;"" alt="""" border=""0"" /></td>                                        <td valign=""top"" bgcolor=""#f0f0f0"" style=""background: #f0f0f0;"">                                          <table width=""100%"" border=""0"" cellspacing=""0"" cellpadding=""0"">                                            <tr>                                              <td valign=""top"" height=""20"" style=""height: 20px; font-size: 0; line-height: 0;"">                                                <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""1"" height=""20"" style=""display: block;"" alt="""" border=""0"" /></td>                                            </tr>                                            <tr>                                              <td valign=""top"" width=""20%"" style=""font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;"">Onderwerp</td>                                              <td valign=""top"" width=""5%"">                                                <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""20"" height=""1"" style=""display: block;"" alt="""" border=""0"" /></td>                                              <td valign=""top"" width=""75%"" style=""font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;""><strong>{$SubjectText}</strong></td>                                            </tr>                                            <tr>                                              <td valign=""top"" height=""20"" style=""height: 20px; font-size: 0; line-height: 0;"">                                                <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""1"" height=""20"" style=""display: block;"" alt="""" border=""0"" /></td>                                            </tr>                                            <tr>                                              <td valign=""top"" width=""20%"" style=""font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;"">Tekst</td>                                              <td valign=""top"" width=""5%"">                                                <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""20"" height=""1"" style=""display: block;"" alt="""" border=""0"" /></td>                                              <td valign=""top"" width=""75%"" style=""font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;""><strong>{$MessageText}</strong></td>                                            </tr>                                            <tr>                                              <td valign=""top"" height=""20"" style=""height: 20px; font-size: 0; line-height: 0;"">                                                <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""1"" height=""20"" style=""display: block;"" alt="""" border=""0"" /></td>                                            </tr>                                          </table>                                        </td>                                        <td valign=""top"" width=""20"">                                          <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""20"" height=""1"" style=""display: block;"" alt="""" border=""0"" /></td>                                      </tr>                                    </table>                                  </td>                                </tr>                              </table>                              <!-- MAIL CONTENT ENDS -->                            </td>                          </tr>                          <tr>                            <td valign=""top"" height=""30"" style=""height: 30px; font-size: 0; line-height: 0;"">                              <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""1"" height=""30"" style=""display: block;"" alt="""" border=""0"" /></td>                          </tr>                          <tr>               <td valign=""top"" style=""font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;"">{$REGARDS}</td>              </tr>                <tr>               <td valign=""top"" height=""35"" style=""height:35px; font-size:0; line-height:0;""><img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""1"" height=""35"" style=""display:block;"" alt="""" border=""0"" /></td>              </tr>              <tr>               <td valign=""top"" style=""font-family: Arial, Helvetica, sans-serif; font-size:17px; line-height:21px; color:#9f9b8a; text-align:left;"">                {$LOGO}               </td>              </tr>              <tr>               <td valign=""top"" height=""15"" style=""height:15px; font-size:0; line-height:0;""><img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""1"" height=""15"" style=""display:block;"" alt="""" border=""0"" /></td>              </tr>              <tr>               <td valign=""top"" style=""font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:17px; color:#333333; text-align:left;"">                {$COMPANY_ADDRESS}               </td>              </tr>                           <tr>                            <td valign=""top"" height=""30"" style=""height: 30px; font-size: 0; line-height: 0;"">                              <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""1"" height=""30"" style=""display: block;"" alt="""" border=""0"" /></td>                          </tr>                        </table>                        <!-- CONTENT ENDS -->                      </td>                      <td valign=""top"" width=""20"">                        <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""20"" height=""1"" style=""display: block;"" alt="""" border=""0"" /></td>                    </tr>                   <tr>                      <td colspan=""3"" height=""1"" style=""height: 1px; border-top: 1px solid #f0f0f0;"">                        <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""20"" height=""1"" style=""display: block;"" alt="""" border=""0"" /></td>                    </tr>                    <tr>                      <td valign=""top"" width=""20"">                        <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""20"" height=""1"" style=""display: block;"" alt="""" border=""0"" /></td>                      <td valign=""top"">                        <!-- ADS STARTS -->                        {$ADVERTISE}             <!-- ADS ENDS -->                      </td>                      <td valign=""top"" width=""20"">                        <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""20"" height=""1"" style=""display: block;"" alt="""" border=""0"" /></td>                    </tr>                  </table>                </td>              </tr>            </table>          </center>        </td>      </tr>      <tr>        <td valign=""top"" height=""20"" style=""height: 20px; font-size: 0; line-height: 0;"">          <img src=""{$IMAGE_PATH}spacer.gif"" align=""top"" width=""1"" height=""20"" style=""display: block;"" alt="""" border=""0"" /></td>      </tr>    </table>  </body>  </html>"
+                };
+                return requestData;
+            }
+        }
+
+        /// <summary>
+        /// Gets the template place holders.
+        /// </summary>
+        /// <value>
+        /// The template place holders.
+        /// </value>
+        public static Dictionary<string, string> TemplatePlaceholders
+        {
+            get
+            {
+                return new Dictionary<string, string>
+                    {
+                        {"Name", "test"}, 
+                        {"EmailAddress", "test@test.comx"}, 
+                        {"SubjectText", "This is test"}, 
+                        {"MessageText", "test message"}, 
+                        {"FeedbackType", "Support"}
+                    };
+            }
+        }
+
+        /// <summary>
+        /// Gets the fixed placeholders.
+        /// </summary>
+        /// <value>
+        /// The fixed placeholders.
+        /// </value>
+        public static List<EmailPlaceholderDTO> FixedPlaceholders
+        {
+            get
+            {
+                return new List<EmailPlaceholderDTO>
+                    {
+                       new EmailPlaceholderDTO { Name = "ADVERTISE", Value = @"<table width=""100%"" border=""0"" cellspacing=""0"" cellpadding=""0"">              <tr>               <td valign=""top"" height=""40"" style=""height:40px; font-size:0; line-height:0;""><img src=""https://www.legalintelligence.com/Content/Images/spacer.gif"" align=""top"" width=""1"" height=""40"" style=""display:block;"" alt="""" border=""0"" /></td>              </tr>              <tr>               <td valign=""top"" style=""font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;"">                <strong>Legal Intelligence voor iPad</strong> <br />                Download nu de gratis <a href=""http://www.lipad.nl"" style=""font-size:12px; color:#e31f27; text-decoration:none;"" target=""_blank"">Legal Intelligence</a> app voor de iPad.               </td>              </tr>             </table>" }, 
+                       new EmailPlaceholderDTO { Name = "HOME_URL", Value ="https://test.legalintelligence.com" }, 
+                       new EmailPlaceholderDTO { Name = "LOGO", Value = @"<span style=""font-weight:bold; color:#cc0000;"">LEGAL</span>INTELLIGENCE" }, 
+                       new EmailPlaceholderDTO { Name = "SIGNATURE", Value = @"<tr>               <td valign=""top"" style=""font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;"">Met vriendelijke groet,</td>              </tr>                <tr>               <td valign=""top"" height=""35"" style=""height:35px; font-size:0; line-height:0;""><img src=""https://localhost/LIWeb/Content/Images/spacer.gif"" align=""top"" width=""1"" height=""35"" style=""display:block;"" alt="""" border=""0"" /></td>              </tr>              <tr>               <td valign=""top"" style=""font-family: Arial, Helvetica, sans-serif; font-size:17px; line-height:21px; color:#9f9b8a; text-align:left;"">                <span style=""font-weight:bold; color:#cc0000;"">LEGAL</span>INTELLIGENCE               </td>              </tr>              <tr>               <td valign=""top"" height=""15"" style=""height:15px; font-size:0; line-height:0;""><img src=""https://localhost/LIWeb/Content/Images/spacer.gif"" align=""top"" width=""1"" height=""15"" style=""display:block;"" alt="""" border=""0"" /></td>              </tr>              <tr>               <td valign=""top"" style=""font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:17px; color:#333333; text-align:left;"">                Gebouw De Witte Keizer<br />                Vissersdijk 219<br />                3011 GW Rotterdam<br />                 <a href=""https://www.legalintelligence.com/"" style=""font-size:12px; color:#e31f27; text-decoration:none;"" target=""_blank"">legalintelligence.com</a>               </td>              </tr>" },
+                       new EmailPlaceholderDTO { Name = "SITE_NAME", Value = "Legal Intelligence"},
+                       new EmailPlaceholderDTO { Name = "SITE_COLOR", Value = "#cc0000"},
+                       new EmailPlaceholderDTO { Name = "SITE_USERGREETING", Value = "Geachte Legal Intelligence gebruiker"},
+                       new EmailPlaceholderDTO { Name = "SITE_ANONYMOUSGREETING", Value = "Geachte heer/mevrouw"},
+                       new EmailPlaceholderDTO { Name = "SITE_HELPLINK", Value = @"<a style=""text-decoration:none; color:#cc0000"" href=""https://www.legalintelligence.com/Files/handleidingLI2.pdf"" target=""_blank"">deze handleiding</a>"},
+                       new EmailPlaceholderDTO { Name = "INFO_MAIL", Value = "info@legalintelligence.com"},
+                       new EmailPlaceholderDTO { Name = "REGARDS", Value = @"Met vriendelijke groet,<br />   Het Legal Intelligence Team"},
+                       new EmailPlaceholderDTO { Name = "COMPANY_ADDRESS", Value = @"Volg ons ook op <a href=""https://nl.linkedin.com/company/legal-intelligence"" style=""font-size:12px; color:#e31f27; text-decoration:none;"" target=""_blank"">LinkedIn</a> om op de hoogte te blijven van de laatste updates! <br /> <br /> Bij vragen, opmerkingen of suggesties horen wij graag van je! Je kunt contact opnemen via: <a href=""mailto:info@legalintelligence.com"" style=""font-size:12px; color:#e31f27; text-decoration:none;"">info@legalintelligence.com</a> <br /> <br /> Liever bellen? Wij zijn op werkdagen bereikbaar via:<br /> +31 (0)172 88 3600 <br /> <br /> <strong>Bezoekadres</strong><br /> Zuidpoolsingel 2<br /> 2408 ZE Alphen aan den Rijn<br /> <strong>Postadres</strong><br /> Postbus 4<br /> 2400 MA Alphen aan den Rijn"},
+                       new EmailPlaceholderDTO { Name = "SITE_LOGO", Value = "LI"},
+                       new EmailPlaceholderDTO { Name = "IMAGE_PATH", Value = "https://localhost/LIWeb/Content/Images/"}
+                    };
+            }
+        }
+
+        /// <summary>
+        /// Gets the global placeholders.
+        /// </summary>
+        /// <value>
+        /// The global placeholders.
+        /// </value>
+        public static Dictionary<string, string> GlobalPlaceholders => new Dictionary<string, string>
+        {
+            { Core.Common.Constants.Placeholder.GlobalBasicImagePath, "https://localhost/liweb/Content/Images/"},
+            { Core.Common.Constants.Placeholder.GlobalLoggedInUserEmail, "test@test.comx"},
+            { Core.Common.Constants.Placeholder.GlobalLoggedInUserName, "Test User"},
+            { Core.Common.Constants.Placeholder.GlobalLoggedInUserCompanyName, "Test Company"}
+        };
+
+        #endregion
+    }
+}

@@ -1,0 +1,36 @@
+---
+- name: "DEPLOY_FE_CMS.YML"
+  hosts:
+    - tag_fe_cms_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+  run_once: true
+
+  tasks:
+
+    - name: "DEPLOY_FE_CMS.YML | CHECK FOR EXISTING .GIT DIR"
+      ansible.builtin.stat:
+        path: "{{ wp_git_path }}/.git"
+      register: git_dir_check
+
+    - name: "DEPLOY_FE_CMS.YML | PREPARE GIT CHECKOUT PATH"
+      ansible.builtin.file:
+        path: "{{ wp_git_path }}"
+        state: absent
+      when: not git_dir_check.stat.exists
+      become: true
+
+    - name: "DEPLOY_FE_CMS.YML | CLONE REPO WK LI-WORDPRESS REPOSITORY"
+      environment:
+        TMPDIR: "/var/tmp"
+      ansible.builtin.git:
+        repo: "{{ fe_cms_git_repo }}"
+        dest: "{{ wp_git_path }}"
+        version: "{{ wp_branch }}"
+        key_file: "{{ fe_cms_git_key_file }}"
+        accept_hostkey: true
+        force: true
+      register: li_wordpress_git
+      become_user: wordpress
+      become: true
+      tags:
+        - git_clone_li_wordpress

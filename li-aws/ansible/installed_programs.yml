@@ -1,0 +1,15 @@
+---
+# ANSIBLE_STDOUT_CALLBACK=yaml ansible-playbook installed_programs.yml
+
+- hosts:
+    - "tag_fe_www_{{ lookup('env', 'BUILD_ENV') }}"
+    - "tag_fe_app_{{ lookup('env', 'BUILD_ENV') }}"
+  gather_facts: false
+  tasks:
+  - name: "GET LIST OF WINDOWS INSTALLED PROGRAMS"
+    win_shell: get-wmiobject -class Win32_Product | select-object name,version,vendor
+    register: installed_progs
+  
+  - name: "LIST INSTALLED"    
+    debug: 
+      msg: "Output: {{tags.Name}}\n {{ installed_progs.stdout }}"

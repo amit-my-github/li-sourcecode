@@ -1,0 +1,28 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-13.6">
+        <tagDatabase tag="pre-frontend-release-13.6.0"/>
+    </changeSet>
+	<changeSet id="insert-event-270" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=270</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11017</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="270"/>
+			<column name="Name" value="Product removed from cart"/>
+			<column name="Description" value="Event logged when product is removed from cart."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=270</where>
+			</delete>
+		 </rollback>
+    </changeSet>	
+</databaseChangeLog>

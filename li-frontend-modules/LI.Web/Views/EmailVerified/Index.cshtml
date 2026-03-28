@@ -1,0 +1,34 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.Resources
+@using LI.Web.ViewModel.PublicPage
+@model LI.Web.ViewModel.EmailVerifiedViewModel
+@{
+    Layout = LayoutPath.LayoutWithoutLogOn;
+}
+<div class="inner-container message-container box-sizing">
+  <div class="container box-sizing">
+    <div class="main-block">
+      <div class="header-block">
+        <header class="section-header">
+          <h1>@TextResources.EmailVerifiedBreadcrumb</h1>
+        </header>
+      </div>
+      <div class="clear"></div>
+      <div class="text-container">
+        @if (!string.IsNullOrWhiteSpace(Model.Content))
+        {
+          <div class="font-size-15 mt-25">@Html.Raw(Model.Content)</div>
+        }
+        @if (Model.PublicActionMessage != null)
+        {
+          @Html.Partial(PartialViewPath.ActionMessage, Model.PublicActionMessage)
+        }
+        <div class="clear"></div>
+        @Html.Partial(PartialViewPath.GroupButton, new GroupButtonViewModel() { ButtonText = TextResources.ToHome, CallToActionUrl = "~"})
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+</div>
+<div class="clear"></div>
+

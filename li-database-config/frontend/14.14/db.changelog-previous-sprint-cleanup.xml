@@ -1,0 +1,70 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-14.14">
+        <tagDatabase tag="pre-frontend-release-14.14-cleanup"/>
+    </changeSet>
+	<changeSet id="delete-COLLECTION_NAVIGATION_FILTER-feature-flag-FeatureRoleAccess" author="manish.solanki" context="frontend" dbms="mssql">
+		<comment>LEGI-12010</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='COLLECTION_NAVIGATION_FILTER')</where>
+		</delete>
+		<rollback/>
+	</changeSet>
+	<changeSet id="delete-COLLECTION_NAVIGATION_FILTER-feature-flag-FeatureUserAccess" author="manish.solanki" context="frontend" dbms="mssql">
+		<comment>LEGI-12010</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='COLLECTION_NAVIGATION_FILTER')</where>
+		</delete>
+		<rollback/>
+	</changeSet>
+	<changeSet id="delete-COLLECTION_NAVIGATION_FILTER-feature-flag" author="manish.solanki" context="frontend" dbms="mssql">
+		<comment>LEGI-12010</comment>
+		<delete tableName="Feature">
+			<where>Code='COLLECTION_NAVIGATION_FILTER'</where>
+		</delete>        
+		<rollback>
+				<insert tableName="Feature">
+					<column name="Code" value="COLLECTION_NAVIGATION_FILTER"/>
+					<column name="Name" value="Collection navigation filter"/>
+					<column name="Remarks" value="Feature used for showing new collection navigation filter"/>
+					<column name="IsEnabled" value="${bool_true}"/>
+					<column name="DateModified" value="${current_date}"/>
+					<column name="ActivateForAllUsers" value="${bool_true}"/>
+				</insert>
+		</rollback>
+	</changeSet>
+	<changeSet id="delete-SPECIAL_FEATURE_LAW_CASES-feature-flag-FeatureRoleAccess" author="manish.solanki" context="frontend" dbms="mssql">
+		<comment>LEGI-10855</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='SPECIAL_FEATURE_LAW_CASES')</where>
+		</delete>
+		<rollback/>
+	</changeSet>
+	<changeSet id="delete-SPECIAL_FEATURE_LAW_CASES-feature-flag-FeatureUserAccess" author="manish.solanki" context="frontend" dbms="mssql">
+		<comment>LEGI-10855</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='SPECIAL_FEATURE_LAW_CASES')</where>
+		</delete>
+		<rollback/>
+	</changeSet>
+	<changeSet id="delete-SPECIAL_FEATURE_LAW_CASES-feature-flag" author="manish.solanki" context="frontend" dbms="mssql">
+		<comment>LEGI-10855</comment>
+		<delete tableName="Feature">
+			<where>Code='SPECIAL_FEATURE_LAW_CASES'</where>
+		</delete>        
+		<rollback>
+				<insert tableName="Feature">
+					<column name="Code" value="SPECIAL_FEATURE_LAW_CASES"/>
+					<column name="Name" value="Special feature - Law Cases"/>
+					<column name="Remarks" value="Feature to display LAW_CASES-Jurisprudentie link on document result."/>
+					<column name="IsEnabled" value="${bool_true}"/>
+					<column name="DateModified" value="${current_date}"/>
+					<column name="ActivateForAllUsers" value="${bool_false}"/>
+				</insert>
+		</rollback>
+	</changeSet>
+</databaseChangeLog>

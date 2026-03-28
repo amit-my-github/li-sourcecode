@@ -1,0 +1,174 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using System.Web.Optimization
+@using System.Web.Mvc.Html
+@using LI.Web.Core.General
+@using LI.Web.Core.Resources
+
+@model LI.Web.Areas.Administrator.ViewModel.HelpCenterStepViewModel
+@{
+    Layout = LayoutPath.LayoutAdministrator;
+}
+<script type="text/javascript">
+  var deleteStepsImageUrl = "@Url.Action("DeleteStepImage", "Steps")";
+  var CKEDITOR_BASEPATH = "@Url.Content("~/Content/ckeditor/")";
+  $(document).ready(function () {
+    $("#top-navigation .settings").parent().addClass("active");
+    $(".page-navigation #submenu-overview").parent().addClass("active");
+  });
+</script>
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.CkEditorBundle)
+  @Scripts.Render(ScriptBundleConfig.CkEditorAdapterBundle)
+  @Scripts.Render(ScriptBundleConfig.StepsBundle)
+  <script type="text/javascript">
+    var stepUrl = "@Url.Action("Index", "Steps")";
+    window.iconWarningMessage = "@TextResources.HelpCenterStepImageFormatMessage";
+    window.descriptionWarningMessage = "@TextResources.HelpCenterDescriptionWarningMessage";
+    window.fileJpeg = "@ContentType.Jpeg";
+    window.filePng = "@ContentType.Png";
+    window.fileGif = "@ContentType.Gif";
+    window.fileJpg = "@ContentType.Jpg";
+  </script>
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Settings</span></li>
+        <li><span>@TextResources.HelpCenterTitle</span></li>
+        <li><a class="breadcrumb-helpcenter" href="@Url.Action("Index", "Topics")"> <span>@TextResources.HelpCenterTopic</span></a></li>
+        <li><a class="breadcrumb-helpcenter" href="@Url.Action("Index", "Subtopics")">@TextResources.HelpCenterSubtopic</a></li>
+        <li class="c-primary"><span>@TextResources.HelpCenterStepsText</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@using (Html.BeginForm("Save", "Steps", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    <div id="actionMessages">
+      @{
+          if (Model.FrontEndActionMessageViewModel != null)
+          {
+              @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+          }
+      }
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+    @Html.ValidationSummary(false, string.Empty)
+          @Html.AntiForgeryToken()
+          <section class="main-container" id="page-content">
+            <div id="stepsdiv" class="admin-wrapper">
+              <div class="admin-container">
+                <div class="single-block-ui">
+                  <div class="form-title c-primary">
+                    @TextResources.HelpCenterSteps
+                  </div>
+                  <div>
+                    <div>
+                      <div class="form-row">
+                        <div class="form-col-left">
+                          <div class="form-data">
+                            <div class="form-data-row">
+                              <label class="form-caption"> @Html.LabelFor(model => model.TopicTitle)</label>
+                              <label class="textbox">
+                                @Html.DisplayFor(model => model.TopicTitle, new { @class = "textbox", @placeholder = TextResources.HelpCenterTopicTitle })
+                              </label>
+                              @Html.HiddenFor(model => model.TopicTitle)
+                              <div class="clear"></div>
+                            </div>
+                            <div class="form-data-row">
+                              <label class="form-caption"> @Html.LabelFor(model => model.SubtopicTitle)</label>
+                              <label class="textbox">
+                                @Html.DisplayFor(model => model.SubtopicTitle, new { @class = "textbox", @placeholder = TextResources.HelpCenterSubtopicTitle })
+                              </label>
+                              @Html.HiddenFor(model => model.SubtopicTitle)
+                              <div class="clear"></div>
+                            </div>
+                            <div class="form-data-row">
+                              <label class="form-caption">@Html.LabelFor(model => model.Description)</label>
+                              @Html.CKEditorFor(model => model.Description, new { @class = "helpcenter-steps-add", @placeholder = TextResources.Description, Name = "Description" }, "{ \"enterMode\": 2, \"format_tags\": \"p;h2\", \"height\": \"251\", \"language\": \"" + CultureManager.GetCurrentTwoLetterIsoLanguageName() + "\" }")
+                              <div class="clear"></div>
+                            </div>
+                            <div class="form-data-row">
+                              <label class="form-caption">@Html.LabelFor(model => model.SortingPriority)</label>
+                              @Html.TextBoxFor(model => model.SortingPriority, new { @class = "small-input", @placeholder = TextResources.HelpCenterSortingPriority })
+                              <div class="clear"></div>
+                            </div>
+                            <div class="form-data-row">
+                              <label class="form-caption">@Html.LabelFor(model => model.IsEnabled)</label>
+                              <p class="checkboxradio float-left width150">
+                                @Html.CheckBoxFor(m => m.IsEnabled)
+                                <label></label>
+                              </p>
+                              <div class="clear"></div>
+                            </div>
+
+                            <div class="common-form-row helpcenter-step-img">
+                              <label class="form-caption">@TextResources.HelpCenterStepImage</label>
+                              @Html.TextBoxFor(m => m.File, new { id = "File", @class = "upload-image", type = "file", @accept = ".png, .jpg, .jpeg,.gif", @onchange = "validateImage()" })
+                              <div>
+                                <label class="form-caption">&nbsp;</label>
+                                <label class="delete-step-logo-note">@TextResources.AdminCompanySettingImageFormatMessage</label>
+                              </div>
+                              <div class="clear"></div>
+                            </div>
+                            @if (Model.StepImage != null && Model.StepImageContentType != null)
+                            {
+                                <div class="form-data-row ">
+                                  <label class="form-caption">&nbsp;</label>
+                                  <div>
+                                    <img id="view-step-img_@Model.Id" width="160" height="80" src="@Url.Action("GetStepsImage", "Steps", new {stepId = Model.Id})" alt="" />
+                                  </div>
+                                  <div class="admin-logo"></div>
+                                  <label class="form-caption">&nbsp;</label>
+                                  <div class="companylogofile">
+                                    <div id="delete-step-img">
+                                      <div>
+                                        <input type="button" id="delete-step-img_@Model.Id" class="button bg-secondary c-secondary" onclick="return deleteStepsImage(this);" value="@TextResources.Delete" />
+                                      </div>
+                                    </div>
+                                    <div class="clear"></div>
+                                    <div id="delete-step-img-message_@Model.Id">
+                                      <label class="form-caption">&nbsp;</label>
+                                      <label class="delete-step-img-note">@TextResources.HelpCenterDeleteImageMessage</label>
+                                    </div>
+                                    <div class="clear"></div>
+                                  </div>
+                                </div>
+                            }
+                            @Html.HiddenFor(model => model.SubtopicId)
+                            @Html.HiddenFor(model => model.TopicId)
+                            @Html.HiddenFor(model => model.Id)
+                            @Html.HiddenFor(model => model.IsSaveNew)
+                          </div>
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+                      <div id="news-button-block">
+                        <div class="admin-button-area">
+                          <input type="button" id="btnStepBack" class="button bg-secondary c-secondary" value="@TextResources.Back" />
+                          @if (Model.Id == 0)
+                          {
+                              <input type="submit" onclick="save()" class="button bg-secondary c-secondary" value="@TextResources.HelpCenterSaveNew" />
+                          }
+                          <input type="submit" id="btnSave" class="button bg-secondary c-secondary" value="@TextResources.Save" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+          }

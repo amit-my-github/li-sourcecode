@@ -1,0 +1,35 @@
+---
+- hosts:
+    - tag_be_cm_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+  tasks:
+    #
+    # FIX FOR TERRAFORM PLAYBOOK TIMEOUT BEFORE MACHINE IS READY.
+    - name: "CONFIGURE_BE_CM.YML | WAITING FOR CONNECTION"
+      wait_for_connection:
+        timeout: 300
+    #
+    # SYSPREP
+    - name: "CONFIGURE_BE_CM.YML | SYSPREP"
+      include_role:
+        name: sysprep
+      tags:
+        - always
+        - sysprep
+    #
+    # OPTION TO UPGRADE KARAF SETTINGS
+    - debug: var=newrelic_java_agent
+      tags:
+        - update_karaf_wrapper
+
+    - name: "KARAF ROLE MAIN.YML | UPDATE KARAF-WRAPPER.CONF"
+      template:
+        src: be/karaf/karaf-wrapper.conf
+        dest: "{{ karaf_home }}/etc/{{ karaf_name }}-wrapper.conf"
+        owner: karaf
+        group: karaf
+        mode: 0644
+      become: true
+      tags:
+        - update_karaf_wrapper
+

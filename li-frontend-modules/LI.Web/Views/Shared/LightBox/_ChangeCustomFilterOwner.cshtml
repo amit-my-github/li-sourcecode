@@ -1,0 +1,159 @@
+﻿@using System.Globalization
+@using LI.Web.Core.General
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.CustomFilterChangeOwnerViewModel
+@using (Html.BeginForm("SaveChangeOwnerCustomFilter", "Awareness", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.ChangeOwnerHeader, "popup-icon-change-owner")
+  <div class="popup-data">
+    <div class="add-homepage-item-popup-data">
+      <div id="error-message-bar" class="message-bar" style="display: none">
+        <img src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="" />
+        <span id="errorMessage"></span>
+      </div>
+      @Html.AntiForgeryToken()
+      @if (Model.CustomFilterOwnerDetails != null && Model.CustomFilterOwnerDetails.Count > 0)
+      {
+        if (Model.CustomFilterOwnerDetails.Count == 1)
+        {
+          if (Model.CustomFilterOwnerDetails.Any(x => x.HasAccess))
+          {
+            <div class="popup-row-border">@TextResources.ChangeOwnerSelectNewOwnerOfCustomFilter</div>
+            var controlCount = 0;
+            foreach (var item in Model.CustomFilterOwnerDetails)
+            {
+              <div class="popup-row-border">
+                @{
+                  var modelitem = item;
+                 }
+                <p class="float-left popup-col-width font14bold">@TextResources.Name</p>  
+                <p class="float-left font14bold">@TextResources.ChangeOwnerOwnerName </p>
+                <div class="clear"></div>
+              </div>
+              <div class="popup-row-border">
+                <span class="form-caption font12">@modelitem.Name</span>
+                <div class="form-select change-owner-select">
+                  <label>
+                    @if (modelitem.Owners != null && modelitem.Owners.Count > 0)
+                    {
+                      @Html.HiddenFor(model => modelitem.CustomFilterId, new { @id = "l_" + controlCount })
+                      @Html.DropDownListFor(m => modelitem.Owners.Keys, modelitem.Owners.ToList().Select(x => new SelectListItem
+                        {
+                          Text = x.Value,
+                          Value = x.Key.ToString(CultureInfo.InvariantCulture)
+                        }).OrderBy(x => x.Text),TextResources.DropDownSelectText)
+                      controlCount++;
+                    }
+                    else
+                    {
+                      @Html.DropDownListFor(m => modelitem.Owners.Keys, new[]
+                        {
+                          new SelectListItem
+                            {
+                              Text = TextResources.ChangeOwnerDropDownNotShared
+                            }
+                        }, new { disabled = "disabled", @class = "title-desc" })
+                    }
+                  </label>
+                </div>
+                <div class="clear"></div>
+              </div>
+            }
+          }
+          else
+          {
+            <div class="popup-row-border">@TextResources.ChangeOwnerUserNotOwnerOfCustomFilter</div>
+            <div class="popup-row-border">
+              <p class="title"> @TextResources.Name</p>
+              <div class="clear"></div>
+            </div>
+            foreach (var item in Model.CustomFilterOwnerDetails)
+            {
+              if (!item.HasAccess)
+              {
+                <div class="popup-row-border">
+                  @Html.Label("",item.Name, new { @class = "form-caption font12" })
+                  <div class="clear"></div>
+                </div>
+              }
+            }
+          }
+        }
+        else
+        {
+          if (Model.CustomFilterOwnerDetails.Any(x => x.HasAccess.Equals(false)))
+          {
+            <div class="popup-row-border">@TextResources.ChangeOwnerUserNotOwnerOfCustomFilter</div>
+            <div class="popup-row-border">
+              <p class="title"> @TextResources.Name</p>
+              <div class="clear"></div>
+            </div>
+            foreach (var item in Model.CustomFilterOwnerDetails.Where(item => !item.HasAccess))
+            {
+              <div class="popup-row-border">
+                <span class="form-caption font12">@item.Name</span>
+                <div class="clear"></div>
+              </div>
+            }
+          }
+          if (Model.CustomFilterOwnerDetails.Any(x => x.HasAccess.Equals(true)))
+          {
+            <div class="popup-row-border">@TextResources.ChangeOwnerSelectNewOwnerOfCustomFilter</div>
+            <div class="popup-row-border">
+              <p class="float-left popup-col-width font14bold"> @TextResources.Name</p>
+              <p class="float-left font14bold"> @TextResources.ChangeOwnerNewOwner </p>
+              <div class="clear"></div>
+            </div>
+            var controlCount = 0;
+            foreach (var item in Model.CustomFilterOwnerDetails)
+            {
+              if (!item.HasAccess)
+              {
+                continue;
+              }
+              <div class="popup-row-border">
+                @{
+                  var modelitem = item;
+                } 
+                <span class="form-caption font12">@modelitem.Name</span>
+                <div class="form-select change-owner-select">
+                  <label>
+                    @if (modelitem.Owners != null && modelitem.Owners.Count > 0)
+                    {
+                      @Html.HiddenFor(model => modelitem.CustomFilterId, new { @id = "l_" + controlCount })
+                      @Html.DropDownListFor(m => modelitem.Owners.Keys, modelitem.Owners.ToList().Select(x => new SelectListItem
+                        {
+                          Text = x.Value,
+                          Value = x.Key.ToString(CultureInfo.InvariantCulture)
+                        }).OrderBy(x => x.Text), TextResources.DropDownSelectText)
+                      controlCount++;
+                    }
+                    else
+                    {
+                      @Html.DropDownListFor(m => modelitem.Owners.Keys, new[]
+                        {
+                          new SelectListItem
+                            {
+                              Text = TextResources.ChangeOwnerDropDownNotShared
+                            }
+                        }, new { disabled = "disabled", @class = "title-desc" })
+                    }
+                  </label>
+                </div>
+                <div class="clear"></div>
+              </div>
+            }
+          }
+        }
+      }
+    </div>
+    <div class="popup-button">
+      @if (Model.CustomFilterOwnerDetails != null && Model.CustomFilterOwnerDetails.Any(x => x.HasAccess.Equals(true)) && Model.CustomFilterOwnerDetails.Any(x => x.Owners != null && x.Owners.Count > 0))
+      {
+        <input type="button" class="button prevent-doubleclick bg-secondary c-secondary" value="@TextResources.ChangeOwnerHeader" onclick="customFilterChangeOwner()"/>
+      }  
+    </div>
+  </div>
+  <div class="clear"></div>
+}

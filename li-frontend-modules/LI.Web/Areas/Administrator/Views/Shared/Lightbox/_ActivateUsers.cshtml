@@ -1,0 +1,73 @@
+﻿@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Areas.Administrator.ViewModel
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+
+@model UserActionViewModel
+@{
+  Layout = null;
+}
+@Html.CustomAntiForgeryToken()
+@Html.LightBoxHeader(TextResources.Activate, "popup-icon-activate-users")
+<div id="divSelection">
+  <div class="popup-data">
+    <div id="actionMessages">
+      @Html.ValidationSummary(false, string.Empty)
+      @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+    <div class="popup-form">
+      <div class="popup-form-row">
+        <label>@TextResources.ActivateUserShareConfirmationMessage @Model.DisplayText ?</label>
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row float-right">
+        <a class="redBtn add-link bg-secondary c-secondary margin-right-small" href="javascript:void(0);" id="activate-users-cancel-button" onclick="javascript:closeAllLightBox();">@TextResources.Cancel</a>
+        <a class="redBtn add-link bg-secondary c-secondary" href="javascript:void(0);" id="activate-users-activate-button" onclick="activateSelectedUsers();">@TextResources.Activate</a>
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+  <div class="clear"></div>
+</div>
+<div id="divSaveDocument"></div>
+
+<script type="text/javascript">
+  var activateUsersPath = '@Url.Action("ActivateSelectedUsers", "Users")';
+
+  function activateSelectedUsers() {
+    var userIdList = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.UserIds).JavaScriptEscapeSingleQuote())');
+    $.ajax({
+      type: 'POST',
+      url: activateUsersPath,
+      data: addRequestVerificationToken({ userIds: userIdList }),
+      dataType: 'json',
+      success: function(result) {
+        if (result.success) {
+          showSuccessMessage('@TextResources.ActivateUserSuccessMessage');
+          $('#activate-users-activate-button').remove();
+          $('#activate-users-cancel-button').html('@TextResources.Close');
+          $('.popup-form-row label').html('');
+        } else {
+          showErrorMessage('@TextResources.ActivateUserFailureMessage');
+        }
+      },
+      error: function(xhr) {
+        if (!sessionTimeOutErrorHandler(xhr)) {
+          showErrorMessage(applicationErrorMessage);
+        }
+      }
+    });
+  }
+  
+  function closeAllLightBox() {
+    if ($('#successActionMessageBar').is(":visible")) {
+      window.location.reload();
+    } else {
+      $(".popup").remove();
+      $("#fade").hide();
+    }
+  }
+</script>

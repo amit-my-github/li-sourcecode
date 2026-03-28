@@ -1,0 +1,60 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+   <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.0">
+        <tagDatabase tag="pre-frontend-release-10.0.1"/>
+    </changeSet>
+   	<changeSet id="insert-website-tour-AdvancedSearch" author="deval.dholariya" context="frontend">
+		<comment>LEGI-7482</comment>
+		<insert tableName="WebsiteTour">
+			<column name="Code" value="ADVANCED_SEARCH"/>
+			<column name="Category" value="SEARCH"/>
+			<column name="Title" value="Uitgebreid zoeken"/>
+			<column name="Description" value="Een uitleg over de Uitgebreid Zoeken pagina."/>
+			<column name="IsNewFeature" value="${bool_false}"/>
+			<column name="AutoTrigger" value="${bool_true}"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="StartDate" value="${current_date}"/>			
+		</insert>
+		<rollback>
+			<delete tableName="WebsiteTour">
+				<where>Code='ADVANCED_SEARCH'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+   	<changeSet id="delete-genapikey-code-entries-from-featureuseraccess" author="amit.gupta" context="frontend">
+	<comment>LEGI-7305</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (Select ID from feature where code ='GEN_API_KEY')</where>
+		</delete>	
+	<rollback/>
+	</changeSet>	
+    <changeSet id="delete-genapikey-code-entries-from-featureroleaccess" author="amit.gupta" context="frontend">
+	<comment>LEGI-7305</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (Select ID from feature where code ='GEN_API_KEY')</where>
+		</delete>	
+	<rollback/>
+	</changeSet>
+    <changeSet id="remove-genapikey-code" author="amit.gupta" context="frontend">
+        <comment>LEGI-7305</comment>
+        <delete tableName="Feature">
+            <where>Code='GEN_API_KEY'</where>
+        </delete>
+        <rollback>
+         <insert tableName="Feature">
+            <column name="Code" value="GEN_API_KEY"/>
+            <column name="Name" value="Generate api key"/>
+            <column name="Remarks" value="Feature for generate api key"/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_true}"/>
+        </insert>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>
+

@@ -1,0 +1,37 @@
+﻿@using LI.Web.Core.General.WebEnums
+@model LI.Web.ViewModel.FrontEndActionMessageViewModel
+@if (Model != null && ((!string.IsNullOrWhiteSpace(Model.Message) && !string.IsNullOrWhiteSpace(Model.MessageType.ToString())) || (Model.Messages != null && Model.Messages.Count > 0)))
+{
+<article class="message-bar">
+  @if (string.Equals(Model.MessageType, MessageType.Success))
+  {
+    <img src="~/Content/Images/message-ok.png" alt="" />
+  }
+  else if (string.Equals(Model.MessageType, MessageType.Warning))
+  {
+    <img src="~/Content/Images/error.png" alt="" />
+  }
+  else if (string.Equals(Model.MessageType, MessageType.Error))
+  {
+    <img src="~/Content/Images/error.png" alt="" />
+  }
+  @if (Model.Messages != null && Model.Messages.Count > 0)
+  {
+    <text>
+    <div class="front-end-messages">
+      <ul>
+        @foreach (var message in Model.Messages)
+        {
+          <li>@message</li>
+        }
+      </ul>
+    </div>
+    </text>
+  }
+  else
+  {
+    <span>@Model.Message</span>
+  }
+</article>
+}
+

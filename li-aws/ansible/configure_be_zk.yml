@@ -1,0 +1,101 @@
+---
+- hosts:
+    - tag_be_zk_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+
+  tasks:
+    - name: "CONFIGURE ZOOKEEPER | WAITING FOR CONNECTION"
+      wait_for_connection:
+        timeout: 300
+
+    - name: "CONFIGURE ZOOKEEPER | SYSPREP"
+      include_role:
+        name: sysprep
+      tags:
+        - always
+        - sysprep
+
+    - name: "CONFIGURE ZOOKEEPER | CHECK IF ZOOKEEPER {{ zookeeper_version }} IS ALREADY INSTALLED"
+      stat:
+        path: "{{ zookeeper_unpack_dir }}/zookeeper-{{ zookeeper_version }}"
+      register: zookeeper_installed
+      tags:
+        - install_zookeeper
+
+    - name: "CONFIGURE ZOOKEEPER | DOWNLOAD AND INSTALL ZOOKEEPER {{ zookeeper_version }}"
+      block:
+        - name: "CONFIGURE ZOOKEEPER | DOWNLOAD ZOOKEEPER TO INSTANCE"
+          get_url:
+            url: "{{ zookeeper_download_url }}"
+            dest: /tmp/zookeeper.tgz
+            checksum: "{{ zookeeper_download_checksum }}"
+
+        - name: "CONFIGURE ZOOKEEPER | EXTRACT ZOOKEEPER"
+          unarchive:
+            src: /tmp/zookeeper.tgz
+            dest: "{{ zookeeper_unpack_dir }}/"
+            owner: zookeeper
+            group: zookeeper
+            remote_src: yes
+          become: true
+
+        - name: "CONFIGURE ZOOKEEPER | ADD ZOOKEEPER SYMLINK"
+          file:
+            src: "{{ zookeeper_unpack_dir }}/apache-zookeeper-{{ zookeeper_version }}-bin"
+            dest: "{{ zookeeper_unpack_dir }}/zookeeper"
+            owner: zookeeper
+            group: zookeeper
+            state: link
+          become: true
+
+        - name: "CONFIGURE ZOOKEEPER | CREATE ZOOKEEPER INSTALLED FILE"
+          file:
+            path: "{{ zookeeper_unpack_dir }}/zookeeper-{{ zookeeper_version }}"
+            state: touch
+            mode: 0644
+          become: true
+
+        - name: "CONFIGURE ZOOKEEPER | CLEAN-UP"
+          file:
+            path: /usr/local/apache-zookeeper-{{ zookeeper_previous_version }}-bin
+            state: absent
+          when: zookeeper_previous_version is defined
+          become: true
+          tags:
+            - always
+
+      when: not zookeeper_installed.stat.exists
+      tags:
+        - install_zookeeper
+
+    - name: "CONFIGURE ZOOKEEPER | TEMPLATE ZOOKEEPER FILES"
+      template:
+        src: "{{ item.src }}"
+        dest: "{{ item.dest }}"
+        mode: "{{ item.mode }}"
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+      register: zookeeper_templates
+      become: true
+      with_items:
+        - "{{ zookeeper_templates }}"
+      tags:
+        - zookeeper_templates
+
+    - name: "CONFIGURE ZOOKEEPER | RESTART ZOOKEEPER"
+      service:
+        name: zookeeper
+        state: restarted
+        enabled: true
+      when:
+        - zookeeper_templates.changed
+      become: true
+
+    - name: "CONFIGURE ZOOKEEPER | CLEAN-UP"
+      file:
+        path: "{{ item }}"
+        state: absent
+      with_items:
+        - "/var/tmp/zookeeper.tgz"
+        - "/usr/local/zookeeper/conf/zoo_sample.cfg"
+      become: true

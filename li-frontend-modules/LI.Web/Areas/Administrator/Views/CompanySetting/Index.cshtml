@@ -1,0 +1,303 @@
+﻿@using System.Web.Mvc.Html
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using System.Web.Optimization
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.CompanySettingViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+@Styles.Render(CssBundleConfig.ColorPickerBundle)
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.CompanySettingBundle)
+  @Scripts.Render(ScriptBundleConfig.ColorPickerBundle)
+    <script type="text/javascript">
+     $(document).ready(function() {
+        $("#top-navigation .settings").parent().addClass("active");
+      });
+     var defaultCompanySetting = "@Url.Action("Index", "CompanySetting")";
+     var deleteCompanyLogoUrl = "@Url.Action("DeleteCompanyLogo", "CompanySetting")";
+     var colorCodeMaximumLength = "@Html.Raw(LI.Core.Database.Tables.Company.ThemeColor)";
+     var colorCodeValidationPattern = "@Html.Raw(LI.Core.Common.RegularExpressions.ColorCodeRegex.ColorCode)";
+     setColorText = '@TextResources.ColorPickerSetColor';
+     previewColorSelectionUrl = "@Url.Action("PreviewColorSelection", "CompanySetting")";
+    </script>
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Settings</span></li>
+        <li class="c-primary"><span>@TextResources.General</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.AdministratorCompanySettingSubmenu)
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@using (Html.BeginForm("Index", "CompanySetting", FormMethod.Post, new { enctype = "multipart/form-data"}))
+{
+  if (Model.FrontEndActionMessageViewModel != null)
+  {
+  <div id="actionMessages">
+    @{
+    if (Model.FrontEndActionMessageViewModel != null)
+    {
+      @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+    }
+    }
+    @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+  </div>
+  }
+  @Html.ValidationSummary(false, string.Empty)
+  @Html.AntiForgeryToken()
+  @Html.CustomAntiForgeryToken()
+  <section class="main-container" id="page-content">
+    <div id="companysettingdiv" class="admin-wrapper">
+      <div class="admin-container">
+        <div class="single-block-ui">
+          <div class="page-title c-primary">
+            @Model.Name
+          </div>
+          <div>
+            <div class="accordion-block">
+              <div class="accordion-title active c-primary">
+                <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.CompanySettingHeaderCompany </a>
+              </div>
+              <div id="divcompany" class="accordion-container active">
+                <!-- Common-row ends -->
+                <div class="common-row">
+                  <div class="half-width">
+                    <div class="common-form-row">
+                      <span>@Html.LabelFor(model => model.Name)</span>
+                      @Html.CustomTextBoxFor(model => model.Name, new { @class = "textbox input", @placeholder = TextResources.Name })
+                    </div>
+                    <div class="common-form-row">
+                      <span>@Html.LabelFor(model => model.Address)</span>
+                      @Html.CustomTextBoxFor(model => model.Address, new { @class = "textbox input", @placeholder = TextResources.CompanySettingAddress })
+                    </div>
+                    <div class="common-form-row">
+                      <span>@Html.LabelFor(model => model.Postcode)</span>
+                      @Html.CustomTextBoxFor(model => model.Postcode, new { @class = "textbox input", @placeholder = TextResources.CompanySettingPostcode})
+                    </div>
+                    <div class="common-form-row">
+                      <span>@Html.LabelFor(model => model.Place)</span>
+                      @Html.CustomTextBoxFor(model => model.Place, new { @class = "textbox input", @placeholder = TextResources.CompanySettingPlace})
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="accordion-block">
+              <div class="accordion-title active c-primary">
+                <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.CompanySettingContactPerson </a>
+              </div>
+              <div class="accordion-block">
+                <div id="divcontactperson" class="accordion-container active">
+                  <!-- Common-row ends -->
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.ContactPersonName)</span>
+                        @Html.CustomTextBoxFor(model => model.ContactPersonName, new { @class = "textbox input", @placeholder = TextResources.Name })
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.PhoneNumber)</span>
+                        @Html.CustomTextBoxFor(model => model.PhoneNumber, new { @class = "textbox input", @placeholder = TextResources.TelephoneNumber })
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.EmailAddress)</span>
+                        @Html.CustomTextBoxFor(model => model.EmailAddress, new { @type = "email", @class = "textbox input", @placeholder = TextResources.EmailAddress })
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="accordion-block">
+              <div class="accordion-title active c-primary">
+                <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.Options </a>
+              </div>
+
+              <div id="companysetting-opties" class="accordion-container active">
+                <!-- Common-row ends -->
+                <div class="common-row">
+                  <div>
+                    <div class="clear"></div>
+                    <div class="common-form-row">
+                      <p class="checkboxradio">
+                        @Html.CheckBoxFor(model => model.LogVisitedDocumentAndSource)
+                        @* ReSharper disable Html.IdNotResolved *@
+                        <label for="LogVisitedDocumentAndSource"></label>
+                        @* ReSharper restore Html.IdNotResolved *@
+                      </p>
+                      <span>@Html.LabelFor(model => model.LogVisitedDocumentAndSource)</span>
+                    </div>
+                    <div class="common-form-row">
+                      <p class="checkboxradio">
+                        @Html.CheckBoxFor(model => model.IsShowSeparateWidgetForCompanyInternalNews)
+                        @* ReSharper disable Html.IdNotResolved *@
+                        <label for="IsShowSeparateWidgetForCompanyInternalNews"></label>
+                        @* ReSharper restore Html.IdNotResolved *@
+                      </p>
+                      <span class="company-internal-news-widget"> @Html.LabelFor(model => model.IsShowSeparateWidgetForCompanyInternalNews)</span>
+                    </div>
+                    @if (Model.EnableNpsFeedbackCampaign) {
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.IsAllowNpsFeedbackCampaign)
+                          @* ReSharper disable Html.IdNotResolved *@
+                          <label for="IsAllowNpsFeedbackCampaign"></label>
+                          @* ReSharper restore Html.IdNotResolved *@
+                        </p>
+                        <span class="company-internal-news-widget">@Html.Raw(TextResources.CompanyDetailOptionAllowNpsFeedbackCampaign.Replace(ResourcePlaceholderKey.HereLink, string.Concat("<a href='"+@AppSettingManager.NPSSurveyLink+"' class='external-link external-link-ml-0' target='_blank'>", TextResources.CompanyDetailAllowNpsFeedbackCampaignHereLinkText, "</a>")))</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+
+
+            </div>
+            <div class="accordion-block">
+                <div class="accordion-title active c-primary">
+                    <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.CompanySettingSiteConfiguration </a>
+                </div>
+              <div id="divsiteconfiguration" class="accordion-container active">
+                <div id="divCompanySettingSiteConfiguration" class="common-row">
+                  @if (Model.CompanySettingSiteConfigurationViewModel.Count > 0)
+                  {
+                    for (var i = 0; i < Model.CompanySettingSiteConfigurationViewModel.Count(); i++)
+                    {
+                      var modelitem = i;
+                      <div>
+                        <div class="common-form-row">
+                          <span class="title cs-title">@Model.CompanySettingSiteConfigurationViewModel[modelitem].SubSiteName</span>
+                        </div>
+                        <div class="common-form-row">
+                          <span class="cs-label">@Html.LabelFor(model => model.CompanySettingSiteConfigurationViewModel[modelitem].ThemeColor)</span>
+                          <div id="ColorBox">@Html.CustomTextBoxFor(model => model.CompanySettingSiteConfigurationViewModel[modelitem].ThemeColor, new {@class = "input_text cs-input", @placeholder = TextResources.AdminCompanyPrimaryThemeColor, @id = "theme-color_" + Model.CompanySettingSiteConfigurationViewModel[modelitem].SubSiteId})</div>
+                          @Html.HiddenFor(model => model.CompanySettingSiteConfigurationViewModel[modelitem].SubSiteId)
+                          <div id="selected-theme-color_@Model.CompanySettingSiteConfigurationViewModel[modelitem].SubSiteId" class="selected-color-display"></div>
+                        </div>
+                        <div class="common-form-row">
+                          <span class="cs-label">@Html.LabelFor(model => model.CompanySettingSiteConfigurationViewModel[modelitem].SecondaryThemeColor)</span>
+                          <div id="ColorBox">@Html.CustomTextBoxFor(model => model.CompanySettingSiteConfigurationViewModel[modelitem].SecondaryThemeColor, new {@class = "input_text cs-input", @placeholder = TextResources.AdminCompanySecondaryThemeColor, @id = "secondary-theme-color_" + Model.CompanySettingSiteConfigurationViewModel[modelitem].SubSiteId})</div>
+                          @Html.HiddenFor(model => model.CompanySettingSiteConfigurationViewModel[modelitem].SubSiteId)
+                          <div id="selected-secondary-theme-color_@Model.CompanySettingSiteConfigurationViewModel[modelitem].SubSiteId" class="selected-color-display"></div>
+                        </div>
+                        <div class="common-form-row">
+                          <span class="cs-label">@Html.LabelFor(model => model.CompanySettingSiteConfigurationViewModel[modelitem].SecondaryThemeForeColor)</span>
+                          <div id="ColorBox">@Html.CustomTextBoxFor(model => model.CompanySettingSiteConfigurationViewModel[modelitem].SecondaryThemeForeColor, new {@class = "input_text cs-input", @placeholder = TextResources.AdminCompanySecondaryThemeForeColor, @id = "secondary-fore-color_" + Model.CompanySettingSiteConfigurationViewModel[modelitem].SubSiteId})</div>
+                          @Html.HiddenFor(model => model.CompanySettingSiteConfigurationViewModel[modelitem].SubSiteId)
+                          <div id="selected-secondary-fore-color_@Model.CompanySettingSiteConfigurationViewModel[modelitem].SubSiteId" class="selected-color-display"></div>
+                        </div>
+                        <div class="common-form-row mar-btm-15">
+                          <span class="preview-link">&nbsp;</span>
+                          <a href="javascript:void(0)" class="c-primary-imp c-primary-link preview-theme-link" onclick="loadPreviewColorSelection('@Model.CompanySettingSiteConfigurationViewModel[modelitem].SubSiteId')">@TextResources.AdminCompanyLinkPreviewColorSelection</a>
+                        </div>
+                        <div class="common-form-row">
+                          <span>@TextResources.CompanyLogoText</span>
+                          @Html.TextBoxFor(m => m.CompanySettingSiteConfigurationViewModel[modelitem].File, new {type = "file"})
+                          @Html.HiddenFor(m => m.CompanySettingSiteConfigurationViewModel[modelitem].IsLogoExists)
+                          <div class="delete-company-logo-note">
+                            <label>@TextResources.AdminCompanyLogoNote</label>
+                          </div>
+                          <div class="clear"></div>
+                        </div>
+                        @if (Model.CompanySettingSiteConfigurationViewModel[modelitem].IsLogoExists)
+                        {
+                          <div id="delete-company-logo_@Model.CompanySettingSiteConfigurationViewModel[modelitem].SubSiteId">
+                            <div class="form-data-row" id="logo-content">
+                              <label class="form-caption">&nbsp;</label>
+                              <div>
+                                <img id="view-company-logo_@Model.CompanySettingSiteConfigurationViewModel[modelitem].SubSiteId" width="160px" height="80px" src="@Url.Action("GetLogoImage", "CompanySetting", new {subSiteId = Model.CompanySettingSiteConfigurationViewModel[modelitem].SubSiteId})" alt=""/>
+                              </div>
+                              <div class="clear"></div>
+                              <label class="form-caption">&nbsp;</label>
+                              <div>
+                                <input type="button" id="delete-logo_@Model.CompanySettingSiteConfigurationViewModel[modelitem].SubSiteId" class="button bg-secondary c-secondary" onclick="return deleteCompanyLogo(this);" value="@TextResources.Delete"/>
+                              </div>
+                              <div class="clear"></div>
+                              <label class="form-caption">&nbsp;</label>
+                              <div class="delete-company-logo-note" id="delete-company-logo-message_@Model.CompanySettingSiteConfigurationViewModel[modelitem].SubSiteId">
+                                <label>@TextResources.AdminCompanyDeleteLogoMessage</label>
+                              </div>
+                              <div>
+                              </div>
+                              <div class="clear"></div>
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    }
+                  }
+               </div>
+              </div>
+            </div>
+            <div class="accordion-block">
+                <div class="accordion-title active c-primary">
+                    <a class="c-primary c-primary-link" href="javascript:void(0);">@TextResources.CompanySettingHelpdesk </a>
+                </div>
+              <div>
+                <div id="divCompanySettingHelpDesk" class="accordion-container active">
+                  <!-- Common-row ends -->
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="clear"></div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.HelpdeskAvailable)</span>
+                        <p class="checkboxradio">
+                        @Html.CheckBoxFor(m => m.HelpdeskAvailable, new { onClick = "checkHelpDeskAvailable(this);" })
+                        @* ReSharper disable Html.IdNotResolved *@
+                        <label for="HelpdeskAvailable"></label>
+                        @* ReSharper restore Html.IdNotResolved *@
+                      </div>
+                      @if (Model.EnableHelpdeskChat)
+                      {
+                        <div class="common-form-row">
+                          <span>@Html.LabelFor(model => model.EnableHelpDeskChatAtCompanyLevel)</span>
+                          <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.EnableHelpDeskChatAtCompanyLevel)
+                          @* ReSharper disable Html.IdNotResolved *@
+                          <label for="EnableHelpDeskChatAtCompanyLevel"></label>
+                          @* ReSharper restore Html.IdNotResolved *@
+                        </div>
+                      }
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.EmailAddress)</span>
+                        @Html.CustomTextBoxFor(model => model.HelpdeskEmail, new { @class = "textbox input", @placeholder = TextResources.EmailAddress })
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.CompanySettingTextOnFeedbackPage)</span>
+                        @Html.TextAreaFor(model => model.CompanySettingTextOnFeedbackPage, new { @class = "textbox input" })
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="company-setting-button-block" class="admin-button-area">
+              <input type="button" onclick="return cancelCompanySetting();" class="button bg-secondary c-secondary" value="@TextResources.Cancel"/>
+              <input id="save-company-setting" type="submit" class="button bg-secondary c-secondary" value="@TextResources.Save" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}
+
+
+

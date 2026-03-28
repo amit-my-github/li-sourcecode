@@ -1,0 +1,148 @@
+<section class="main-wrapper p-3 p-lg-3">
+    <div class="row">
+      <div class="col">
+        <h5 class="text-secondary mb-0">{{appConstants.PUBLISHERS}}</h5>
+        <nav class="wk-breadcrumb wk-breadcrumb-default" aria-label="publisher-breadcrumb">
+          <app-breadcrumb></app-breadcrumb>
+        </nav>
+      </div>
+      <div class="col-auto">
+        <a class="btn btn-outline-secondary" [routerLink]="['new']"><span title="plus" class="wk-icon-plus fs-6"></span>
+          {{ appConstants.CREATE_PUBLISHER }}</a>
+      </div>
+    </div>
+    <div class="bg-light p-3">
+      <div class="row justify-content-end d-flex align-items-end">
+        <div class="col-3">
+          <div class="mb-0">
+            <label for="access-codes-input" class="form-label">{{ appConstants.PUBLISHERS }}</label>
+            <input type="text" class="form-control" id="access-codes-input" placeholder=""
+              [(ngModel)]="filterPublishers" />
+          </div>
+        </div>
+        <div class="col">
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="inlineRadioOptions" id="radio-active" value="option1">
+            <label class="form-check-label" for="radio-active"> {{ appConstants.ACTIVE }}</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="inlineRadioOptions" id="radio-inactive" value="option2">
+            <label class="form-check-label" for="radio-inactive">{{ appConstants.INACTIVE }}</label>
+          </div>
+        </div>
+        <div class="col mb-1 d-flex gap-2">
+          <button class="btn btn-secondary" (click)="applyFilter()">
+            {{ appConstants.FILTER }}
+          </button>
+          <button class="btn btn-outline-secondary" (click)="resetFilter()">
+            {{ appConstants.CLEAR}}
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="mt-3 wk-advanced-table">
+      <div class="wk-table-permit-overflow ag-root-wrapper">
+        <ng-container *ngIf="publishersResponse$ | async as response">
+          <table class="wk-table wk-table-small wk-table-striped" aria-describedby="list of publishers">
+            <thead *ngIf="response.totalItems > 0">
+              <tr>
+                <th scope="col" [appSorting]="sortInfo" (appSortingChange)="onSort($event)"
+                  (mouseenter)="hoveredColumn = 'publisherNameColumn'" (mouseleave)="hoveredColumn = null"
+                  [class.hovered]="hoveredColumn === 'publisherNameColumn'">
+                  {{ appConstants.PUBLISHER_NAME }}
+                  <ng-container *ngIf="sortInfo.column === 'Publisher Name'">
+                    <span class="wk-icon-arrow-up" *ngIf="sortInfo.order === 'asc'"></span>
+                    <span class="wk-icon-arrow-down" *ngIf="sortInfo.order === 'desc'"></span>
+                  </ng-container>
+                </th>
+                <th scope="col">{{ appConstants.NOTES }}</th>
+                <th scope="col">{{ appConstants.STATUS }}</th>
+                <th scope="col" [appSorting]="sortInfo" (appSortingChange)="onSort($event)"
+                  (mouseenter)="hoveredColumn = 'createdColumn'" (mouseleave)="hoveredColumn = null"
+                  [class.hovered]="hoveredColumn === 'createdColumn'">
+                  {{ appConstants.CREATED }}
+                  <ng-container *ngIf="sortInfo.column === 'Created'">
+                    <span class="wk-icon-arrow-up" *ngIf="sortInfo.order === 'asc'"></span>
+                    <span class="wk-icon-arrow-down" *ngIf="sortInfo.order === 'desc'"></span>
+                  </ng-container>
+                </th>
+                <th scope="col" [appSorting]="sortInfo" (appSortingChange)="onSort($event)"
+                  (mouseenter)="hoveredColumn = 'lastModifiedColumn'" (mouseleave)="hoveredColumn = null"
+                  [class.hovered]="hoveredColumn === 'lastModifiedColumn'">
+                  {{ appConstants.LASTMODIFIED }}
+                  <ng-container *ngIf="sortInfo.column === 'Last modified'">
+                    <span class="wk-icon-arrow-up" *ngIf="sortInfo.order === 'asc'"></span>
+                    <span class="wk-icon-arrow-down" *ngIf="sortInfo.order === 'desc'"></span>
+                  </ng-container>
+                </th>
+                <th scope="col" class="wk-is-centered">{{ appConstants.ACTION }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngIf="response.totalItems > 0; else noDataFound">
+                <tr *ngFor="let publisher of response.publishers" [class.wk-inactive-row]="publisher.status !== 'Y'">
+                  <td>{{ publisher.name }}</td>
+                  <td>{{ publisher.notes }}</td>
+                  <td>
+                    {{
+                    publisher.status === "Y"
+                    ? appConstants.ACTIVE
+                    : appConstants.INACTIVE
+                    }}
+                  </td>
+                  <td>
+                    {{ publisher.dateCreated | date : "yyyy-MM-dd HH:mm:ss" }}
+                  </td>
+                  <td>
+                    {{ publisher.lastModified | date : "yyyy-MM-dd HH:mm:ss" }}
+                  </td>
+                  <td class="wk-is-centered">
+                    <a class="btn-link" [routerLink]="['./', publisher.id]">
+                      <span title="Edit" class="wk-icon-pencil fs-5"></span>
+                    </a>
+                  </td>
+                </tr>
+              </ng-container>
+              <ng-template #noDataFound>
+                <tr>
+                  <td colspan="3" class="text-center">
+                    {{ appMessage.NO_DATAFOUND }}
+                  </td>
+                </tr>
+              </ng-template>
+            </tbody>
+          </table>
+          <div class="wk-table border-top-0 p-2 px-3 align-items-center" *ngIf="response.totalItems > 0">
+            <nav class="wk-pagination-bar" aria-label="pagination bar">
+              <div class="wk-pagination-results">
+                {{ getRangeLabel() }}
+              </div>
+              <div class="wk-field wk-field-secondary wk-field-small wk-field-custom-select mb-0">
+                <div class="row align-items-center">
+                  <div class="col-auto">
+                    <label class="mb-0 pt-1">{{ appConstants.PAGE_SIZE_LABLE }}</label>
+                  </div>
+                  <div class="col-auto">
+                    <div class="wk-field mb-0">
+                      <div class="wk-field-body pt-1" id="page-size-input">
+                        <input type="number" [(ngModel)]="pageSize" (change)="onLimitChange(pageSize)" min="1"
+                          class="form-control" id="wk-field-input" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <nav aria-label="pagination">
+                <div [style.margin]="'5px'">
+                  <pagination (onNextArrowClick)="onNextArrowClick()" (onPreviousArrowClick)="onPreviousArrowClick()"
+                    (onPageClick)="onPageClick($event)" [pageIndex]="this.pageIndex" [controlMode]="'controlled'"
+                    [pageCount]="this.pageCount">
+                  </pagination>
+                </div>
+              </nav>
+            </nav>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </section>

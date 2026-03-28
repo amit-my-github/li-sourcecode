@@ -1,0 +1,65 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.6">
+        <tagDatabase tag="pre-frontend-release-12.6.0"/>
+    </changeSet>
+	<changeSet id="insert-feature-autocomplete-sources" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='AUTOCOMPLETE_SOURCES'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10198</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="AUTOCOMPLETE_SOURCES"/>
+			<column name="Name" value="Autocomplete on source page"/>
+			<column name="Remarks" value="Feature used for autocomplete on source page"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='AUTOCOMPLETE_SOURCES'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="Contents-table-update-WijzigWachtwoord_TopText-en" author="yesha.shah" dbms="mssql" context="frontend">	
+		<comment>LEGI-10211</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[Enter a new password below. This password must be at least eight characters long and contain uppercase letters, lowercase letters, numbers and symbols. It cannot be the same as your username. Then confirm the password and press Save.]]></column>        
+            <where>Name='WijzigWachtwoord_TopText' AND CultureCode='en-US'</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-WijzigWachtwoord_TopText-nl" author="yesha.shah" dbms="mssql" context="frontend">	
+		<comment>LEGI-10211</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[Geef hieronder een nieuw wachtwoord op. Dit wachtwoord moet minimaal acht tekens lang zijn en bestaan uit hoofdletters, kleine letters, cijfers en symbolen. Het mag niet gelijk zijn aan je gebruikersnaam. Bevestig vervolgens het wachtwoord, en druk op Opslaan.]]></column>        
+            <where>Name='WijzigWachtwoord_TopText' AND CultureCode='nl-NL'</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="insert-feature-scim" author="jainik.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE code='SCIM'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9700</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="SCIM"/>
+			<column name="Name" value="Use SCIM"/>
+			<column name="Remarks" value="This feature enables LI application to fetch Wolters Kluwer subscription details for LI customer via SCIM API (This feature flag works only on company-level and application level access)"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+                <where>Code='SCIM'</where>
+			</delete>
+		</rollback>
+	</changeSet>	
+</databaseChangeLog>
+

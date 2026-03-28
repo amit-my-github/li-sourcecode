@@ -1,0 +1,371 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Core.Common.RegularExpressions
+@using LI.Core.Database.Tables
+@using LI.Core.IO
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.Resources
+@using LI.Web.Areas.Administrator.ViewModel.Library
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.HtmlHelpers
+@using Newtonsoft.Json
+@model LibraryCatalogViewModel
+@{
+    Layout = LayoutPath.LayoutAdministrator;
+}
+<script type="text/javascript">
+  var CKEDITOR_BASEPATH = "@Url.Content("~/Content/ckeditor/")";
+</script>
+@Styles.Render(CssBundleConfig.Select2Bundle)
+@section scripts
+{
+    @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+    @Scripts.Render(ScriptBundleConfig.CkEditorBundle)
+    @Scripts.Render(ScriptBundleConfig.CkEditorAdapterBundle)
+    @Scripts.Render(ScriptBundleConfig.Select2Bundle)
+    @Scripts.Render(ScriptBundleConfig.LibraryCatalogBundle)
+<script type="text/javascript">
+    cancelSaveUrl = "@Url.Action("Cancel", "LibraryCatalogs")";
+    getBookMetadataUrl = "@Url.Action("GetBookMetadata", "LibraryCatalogs")";
+    diversenPublisher = "@PublisherName.Diversen";
+    urlTitleMaxLength = @LibraryCatalogUrl.Title;
+    urlMaxLength =  @LibraryCatalogUrl.Url;
+    inputValidationPattern = "@Html.Raw(HtmlRegex.HtmlTag)";
+    replaceDisplayName = "@ResourcePlaceholderKey.DisplayName";
+    maximumLengthErrorMessage = "@TextResources.MaximumLengthErrorMessage";
+    replaceCharLimit = "@ResourcePlaceholderKey.MaxChar";
+    mandatoryErrorMessage = "@TextResources.MandatoryErrorMessage";
+    invalidUrlMessage = "@TextResources.CustomLinkUrlInvalidMessage";
+    autoCompleteMinimumLettersBeforeLookup = '@ConfigurationParameter.AutoCompleteMinimumLettersBeforeLookup';
+    authorSearchAutoCompleteUrl = "@Url.Action("GetAuthors", "LibraryCatalogs")";
+    libraryCatalogAuthorAlternativeText = "@Html.Raw(TextResources.LibraryCatalogAuthorAlternativeText)";
+    libraryCatalogMinimumCharacterForAutoCompleteMessage = "@TextResources.LibraryCatalogMinimumCharacterForAutoCompleteMessage";
+    invalidSearchTextMessage = "@TextResources.LibraryCatalogSearchWithInvalidIsbnMessage";
+    searchDataNotFoundMessage = "@TextResources.LibraryCatalogSearchDataNotFoundMessage";
+    $("#Keywords").select2({ tags: true, tokenSeparators: ['|'], placeholder: { text: "@Html.Raw(TextResources.LibraryCatalogKeyword)" } });
+    $("#Topics").select2({ tags: true, tokenSeparators: ['|'], placeholder: { text: "@TextResources.Topic" } });
+    $("#LawAreas").select2({ placeholder: { text: "@TextResources.LibraryCatalogLawArea" }, language: { noResults: function () { return "@TextResources.NoResultFound"; }}});
+    var lawAreaList = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.LawAreaList).JavaScriptEscapeSingleQuote())');
+    var topicList = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.TopicList).JavaScriptEscapeSingleQuote())');
+    getThumbnailUrl = "@Url.Action("Index", "Thumbnail", new {Area = ""})";
+    var vm = window.libraryCatalogUploadVM;
+    var LoadBookCoverImageUrl = '@Url.Action("LoadBookCoverImage", "Thumbnail", new { Area = "" })';
+    var selectedFileDefaultOperation = "@FileOperation.Keep";
+    var isDocumentFileUploaded = "@Model.IsDocumentFileUploaded" === "True";
+    var isCoverImageUploaded = "@Model.IsCoverImageUploaded" === "True";
+    var modelLibraryCatalogUrls = '@Html.Raw(JsonConvert.SerializeObject(Model.LibraryCatalogUrls).JavaScriptEscapeSingleQuote())';
+    if (modelLibraryCatalogUrls !== '[]') {
+      vm.setUrlData(JSON.parse(modelLibraryCatalogUrls));
+    } else {
+      vm.addUrlData();
+    }
+    onPublisherChange();
+</script>
+}
+@{var pageText = Model != null && Model.Id.HasValue && Model.Id.Value > 0 ? TextResources.AdministratorEditCatalog : TextResources.AdministratorAddCatalog;}
+@section header
+{
+    <article class="top-bar2" id="top-content">
+        <div class="breadcrumb c-primary">
+            <ul>
+                <li><span>@TextResources.AdministratorMenuLibraryCatalog</span></li>
+                <li class="c-primary"><span>@pageText</span></li>
+            </ul>
+            <div class="clear"></div>
+        </div>
+        <div class="page-navigation">
+            @Html.Partial(PartialViewPath.AdministratorLibraryCatalogSubmenu, new LibraryCatalogSubmenuViewModel { Id = Model.Id })
+        </div>
+    </article>
+}
+@section headerbottom
+{
+    <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+@Html.AntiForgeryToken()
+@using (Html.BeginForm("Edit", "LibraryCatalogs", FormMethod.Post, new { id = "frmSave", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(false, string.Empty)
+    if (Model != null && Model.FrontEndActionMessageViewModel != null)
+    {
+        <div id="actionMessages">
+            @{
+                if (Model.FrontEndActionMessageViewModel != null)
+                {
+                    @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+                }
+            }
+            @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+        </div>
+    }
+    <section class="main-container" id="page-content">
+        <div id="catalog-form" class="admin-wrapper">
+            <div class="admin-container">
+                <div class="single-block-ui">
+                    <div class="form-title c-primary">@pageText</div>
+                    <div>
+                        @if (Model != null)
+                        {
+                            <div class="form-row">
+                                <div class="form-col-left">
+                                    <div class="form-data">
+                                        @if (!Model.Id.HasValue)
+                                        {
+                                            <div class="form-data-row">
+                                                <label class="form-caption">@Html.LabelFor(model => model.IsbnSearch)</label>
+                                                @Html.CustomTextBoxFor(model => model.IsbnSearch, new { @class = "textbox", placeholder = TextResources.LibraryCatalogSearchPlaceholderText })
+                                                <input type="button" id="perform-search" onclick="performIsbnSearch()" value="@TextResources.LibraryCatalogSearchMetadataButtonText" class="button bg-secondary c-secondary" />
+                                                <div class="clear"></div>
+                                            </div>
+                                        }
+                                        <div class="form-data-row">
+                                            <label class="form-caption required">@Html.LabelFor(model => model.Title)</label>
+                                            @Html.CustomTextBoxFor(model => model.Title, new { @class = "textbox", placeholder = TextResources.Title })
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@Html.LabelFor(model => model.Authors)</label>
+                                            <div class="form-select">
+                                                <label class="select2-hide-arrow">
+                                                    @Html.ListBoxFor(model => model.Authors, new SelectList(Model.Authors.Select(x => new { Value = x, Text = x }), "Value", "Text"), new { multiple = "true" })
+                                                </label>
+                                                <div>
+                                                    @TextResources.AdministratorCatalogAddAuthorMessage
+                                                </div>
+                                            </div>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@Html.LabelFor(model => model.SeriesName)</label>
+                                            @Html.CustomTextBoxFor(model => model.SeriesName, new { @class = "textbox", placeholder = TextResources.LibraryCatalogSeriesName })
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@Html.LabelFor(model => model.SeriesNumber)</label>
+                                            @Html.CustomTextBoxFor(model => model.SeriesNumber, new { @class = "textbox", placeholder = TextResources.LibraryCatalogSeriesNumber })
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@Html.LabelFor(model => model.PublicationNumber)</label>
+                                            @Html.CustomTextBoxFor(model => model.PublicationNumber, new { @class = "textbox", placeholder = TextResources.LibraryCatalogPublicationNumber })
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption required">@Html.LabelFor(model => model.Publisher)</label>
+                                            <div class="form-select">
+                                                <label>
+                                                    @Html.DropDownListFor(model => model.Publisher, new SelectList(Model.Publishers, "Value", "Text", Model.Publisher), new { onchange = " onPublisherChange()" })
+                                                </label>
+                                            </div>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <!-- ko if: showOtherPublisher() -->
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@Html.LabelFor(model => model.OtherPublisher)</label>
+                                            @Html.CustomTextBoxFor(model => model.OtherPublisher, new { @class = "textbox", placeholder = TextResources.LibraryCatalogOtherPublisher })
+                                            <div class="clear"></div>
+                                        </div>
+                                        <!-- /ko -->
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@Html.LabelFor(model => model.PlaceOfPublication)</label>
+                                            @Html.CustomTextBoxFor(model => model.PlaceOfPublication, new { @class = "textbox", placeholder = TextResources.LibraryCatalogPlaceOfPublication })
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@Html.LabelFor(model => model.Edition)</label>
+                                            @Html.CustomTextBoxFor(model => model.Edition, new { @class = "textbox", placeholder = TextResources.Edition })
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@Html.LabelFor(model => model.Isbn)</label>
+                                            @Html.CustomTextBoxFor(model => model.Isbn, new { @class = "textbox", placeholder = TextResources.LibraryCatalogIsbnAlternativeText })
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@Html.LabelFor(model => model.PublicationDate)</label>
+                                            @Html.CustomTextBoxFor(model => model.PublicationDate, new { @class = "textbox date-box", @maxlength = LibraryCatalog.PublicationDate, @placeholder = TextResources.LibraryCatalogPublicationDateAlternativeText })
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@Html.LabelFor(model => model.IssueYear)</label>
+                                            @Html.CustomTextBoxFor(model => model.IssueYear, new { @class = "textbox", placeholder = TextResources.LibraryCatalogIssueYearAlternativeText })
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@Html.LabelFor(model => model.LawAreas)</label>
+                                            <div class="form-select">
+                                              <label class="select2-hide-arrow">
+                                                @Html.ListBoxFor(model => model.LawAreas, new SelectList(Model.LawAreaList.Select(x => new { Value = x, Text = x }), "Value", "Text"), new { multiple = "true" })
+                                              </label>
+                                            </div>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption required">@Html.LabelFor(model => model.DocumentType)</label>
+                                            <div class="form-select">
+                                                <label>
+                                                    @Html.DropDownListFor(model => model.DocumentType, new SelectList(Model.DocumentTypes, "Value", "Text", Model.DocumentType))
+                                                </label>
+                                            </div>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                          <label class="form-caption">@Html.LabelFor(model => model.Topics)</label>
+                                          <div class="form-select">
+                                            <label class="select2-hide-arrow">
+                                              @Html.ListBoxFor(model => model.Topics, new SelectList(Model.TopicList.Select(x => new { Value = x, Text = x }), "Value", "Text"), new { multiple = "true" })
+                                            </label>
+                                          </div>
+                                          <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@Html.LabelFor(model => model.Keywords)</label>
+                                            <div class="form-select">
+                                                <label class="select2-hide-arrow">
+                                                    @Html.ListBoxFor(model => model.Keywords, new SelectList(Model.Keywords.Select(x => new { Value = x, Text = x }), "Value", "Text"), new { multiple = "true" })
+                                                </label>
+                                                <div>
+                                                    @TextResources.LibraryCatalogAddKeywordMessage
+                                                </div>
+                                            </div>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@Html.LabelFor(model => model.NumberOfPages)</label>
+                                            @Html.CustomTextBoxFor(model => model.NumberOfPages, new { @class = "textbox", placeholder = TextResources.LibraryCatalogNumberOfPagesAlternativeText })
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@Html.LabelFor(model => model.Language)</label>
+                                            @Html.CustomTextBoxFor(model => model.Language, new { @class = "textbox", placeholder = TextResources.LibraryCatalogLanguage })
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@Html.LabelFor(model => model.Annotation)</label>
+                                            @Html.CustomTextBoxFor(model => model.Annotation, new { @class = "textbox", placeholder = TextResources.LibraryCatalogAnnotation })
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@Html.LabelFor(model => model.Remark)</label>
+                                            @Html.CustomTextBoxFor(model => model.Remark, new { @class = "textbox", placeholder = TextResources.LibraryCatalogRemarkAlternativeText })
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@Html.LabelFor(model => model.Summary)</label>
+                                            @Html.CKEditorFor(model => model.Summary, new { @placeholder = TextResources.Content }, "{ \"enterMode\": 2, \"format_tags\": \"p;h2\", \"height\": \"200\", \"language\": \"" + CultureManager.GetCurrentTwoLetterIsoLanguageName() + "\", \"toolbar\": [[\"Bold\", \"Italic\",\"Underline\",\"Subscript\",\"Superscript\",\"Strike\", \"-\",\"RemoveFormat\", \"NumberedList\", \"BulletedList\",\"-\",\"Outdent\",\"Indent\",\"-\",\"Blockquote\",\"-\",\"JustifyLeft\",\"JustifyCenter\",\"JustifyRight\",\"JustifyBlock\",\"Table\",\"TextColor\",\"BGColor\",\"-\",\"Link\",\"Unlink\",\"Anchor\",\"Format\"]]}")
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption catalog-url-title">@Html.LabelFor(model => model.LibraryCatalogUrls)</label>
+                                            <table class="library-catalog-url-table">
+                                                <tbody data-bind="foreach: urlData">
+                                                    <tr>
+                                                        <td><input class="textbox library-catalog-url-title" type="text" placeholder="@TextResources.LibraryCatalogUrlTitle" maxlength="@LibraryCatalogUrl.Title" data-bind="value: Title, attr: { id: 'LibraryCatalogUrls_' + $index() + '_UrlTitle', name: 'LibraryCatalogUrls[' + $index() + '].Title' }"></td>
+                                                        <td><input class="textbox library-catalog-url" type="url" placeholder="@TextResources.LibraryCatalogUrl" maxlength="@LibraryCatalogUrl.Url" data-bind="value: Url, attr: { id: 'LibraryCatalogUrls_' + $index() + '_Url', name: 'LibraryCatalogUrls[' + $index() + '].Url' }"></td>
+                                                        <td>
+                                                            <!--ko if:$index() !== 0 -->
+                                                            <a data-bind="click: $root.deleteUrlData" title="@TextResources.Delete" href="javascript:void(0);" class="ic-trash"></a>
+                                                            <!-- /ko -->
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr>
+                                                        <td colspan="3">
+                                                            <button type="button" id="check-all" class="button bg-secondary c-secondary btn-icon" data-bind="click: $root.addUrlData" title="@TextResources.LibraryCatalogAddUrlDetail"> <span class="ic-plus"></span> @TextResources.LibraryCatalogAddUrlDetail </button>
+                                                        </td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@TextResources.CoverImage</label>
+                                            <div class="float-left">
+                                                <div id="addImage">
+                                                    @if (Model.Id.HasValue && Model.Id.Value > 0 && !string.IsNullOrWhiteSpace(Model.CoverImageFile))
+                                                    {
+                                                        <p class="checkboxradio">
+                                                          <input name="CoverImageOperation" type="radio" value="@FileOperation.Keep" data-bind="checked: selectedCoverImageOperation">
+                                                          <label>@TextResources.LibraryCatalogKeepExistingFileText @Model.CoverImageFile</label>
+                                                        </p>
+                                                        <p class="checkboxradio float-left">
+                                                          <input name="CoverImageOperation" type="radio" value="@FileOperation.Remove" data-bind="checked: selectedCoverImageOperation">
+                                                          <label>@TextResources.LibraryCatalogRemoveFileText @Model.CoverImageFile</label>
+                                                        </p>
+                                                        <p class="checkboxradio float-left">
+                                                          <input name="CoverImageOperation" type="radio" value="@FileOperation.Upload" data-bind="checked: selectedCoverImageOperation">
+                                                          <label>@TextResources.LibraryCatalogReplaceExistingFileText</label>
+                                                        </p>
+                                                        <div class="clear"></div>
+                                                    }
+                                                    <div data-bind="visible: (isCoverImageUploaded() && selectedCoverImageOperation() == '@FileOperation.Upload') || !isCoverImageUploaded() ">
+                                                        @Html.CustomTextBoxFor(model => model.CoverImage, new { type = "file", accept = ".gif, .jpg, .png" })
+                                                        <br /><span>@TextResources.AllowedImageFiles&nbsp;@TextResources.LibraryCatalogCoverImageSize</span>
+                                                    </div>  
+                                                </div>
+                                                <div class="clear"></div>
+                                                @if (!Model.Id.HasValue)
+                                                {
+                                                    <img alt="" class="book-cover" id="catalogCoverImage" onclick ="loadBookCoverImage()" />
+                                                    <a class="c-primary" id="removeImage" href="javascript:void(0);" onclick="return removeImage();">@TextResources.Delete</a>
+                                                    @Html.HiddenFor(model => model.IsLibraryBookCoverImage)
+                                                }
+                                            </div>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="form-data-row">
+                                            <label class="form-caption">@TextResources.Document</label>
+                                            <div class="float-left">
+                                                @if (Model.Id.HasValue && Model.Id.Value > 0 && Model.IsDocumentFileUploaded)
+                                                {
+                                                    <p class="checkboxradio">
+                                                      <input name="FileOperation" type="radio" value="@FileOperation.Keep" data-bind="checked: selectedFileOperation">
+                                                      <label>@TextResources.LibraryCatalogKeepExistingFileText @Model.FileName</label>
+                                                    </p>
+                                                    <p class="checkboxradio float-left">
+                                                      <input name="FileOperation" type="radio" value="@FileOperation.Remove" data-bind="checked: selectedFileOperation">
+                                                      <label>@TextResources.LibraryCatalogRemoveFileText @Model.FileName</label>
+                                                    </p>
+                                                    <p class="checkboxradio float-left">
+                                                      <input name="FileOperation" type="radio" value="@FileOperation.Upload" data-bind="checked: selectedFileOperation">
+                                                      <label>@TextResources.LibraryCatalogReplaceExistingFileText</label>
+                                                    </p>
+                                                    <div class="clear"></div>
+                                                }
+                                                <div data-bind="visible: (isFileUploaded() && selectedFileOperation() == '@FileOperation.Upload') || !isFileUploaded() ">
+                                                  @Html.CustomTextBoxFor(model => model.Document, new { type = "file", accept = ".pdf" })<br /><span>@TextResources.AllowedInternalContentFiles</span>
+                                                </div>
+                                            </div>
+                                            <div class="clear"></div>
+                                            @if (!string.IsNullOrWhiteSpace(Model.PdfDocumentUrl))
+                                            {
+                                                <div class="library-catalog-pdf message-bar">
+                                                    <span class="library-catalog-pdf-link">@Html.Raw(string.Format(TextResources.LibraryCatalogUploadFileText, Model.PdfDocumentUrl))</span>
+                                                </div>
+                                                <div class="clear"></div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="clear"></div>
+                            </div>
+                        }
+                    </div>
+                    <div class="catalog-form-button">
+                        <div class="admin-button-area">
+                            <input type="button" onclick="return cancelSaveCatalog();" class="button bg-secondary c-secondary" value="@TextResources.Cancel" />
+                            <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.Save" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}

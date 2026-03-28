@@ -1,0 +1,64 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-11.10">
+        <tagDatabase tag="pre-frontend-release-11.10-cleanup"/>
+    </changeSet>
+	<changeSet id="drop-storedProcedure-usp_GetUsersCustomFilterList" author="deval.dholariya" context="frontend" dbms="mssql">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(*) FROM sys.objects WHERE object_id=OBJECT_ID(N'usp_GetUsersCustomFilterList') AND type IN (N'P')</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8527</comment>
+			<dropProcedure schemaName="dbo" procedureName="usp_GetUsersCustomFilterList"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="delete-SEARCH_SESSION-feature-flag-FeatureRoleAccess" author="kiranjeet.damana" context="frontend" dbms="mssql">
+        <comment>LEGI-9448</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='SEARCH_SESSION')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-SEARCH_SESSION-feature-flag-FeatureUserAccess" author="kiranjeet.damana" context="frontend" dbms="mssql">
+        <comment>LEGI-9448</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='SEARCH_SESSION')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-SEARCH_SESSION-feature-flag" author="kiranjeet.damana" context="frontend" dbms="mssql">
+        <comment>LEGI-9448</comment>
+		<delete tableName="Feature">
+			<where>Code='SEARCH_SESSION'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="SEARCH_SESSION"/>
+				<column name="Name" value="Search session"/>
+				<column name="Remarks" value="Feature for search session"/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_true}"/>
+			</insert>
+        </rollback>
+	</changeSet>
+	<changeSet id="drop-column-WebsiteTour-Title" author="pankti.dave" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="WebsiteTour" columnName="Title"/>
+        </preConditions>
+        <comment>LEGI-8740</comment>
+        <dropColumn tableName="WebsiteTour" columnName="Title"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-WebsiteTour-Description" author="pankti.dave" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="WebsiteTour" columnName="Description"/>
+        </preConditions>
+        <comment>LEGI-8740</comment>
+        <dropColumn tableName="WebsiteTour" columnName="Description"/>
+        <rollback/>
+    </changeSet>
+</databaseChangeLog>

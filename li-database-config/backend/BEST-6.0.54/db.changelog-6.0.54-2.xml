@@ -1,0 +1,20 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet id="BEST-3111" author="Varduhi Karapetyan" failOnError="true" context="backend">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PublicationTitles"/>
+            <not>
+                <columnExists tableName="PublicationTitles" columnName="SortPrio"/>
+            </not>
+        </preConditions>
+        <comment>Add an optional SortPrio column to the publicationtitle table</comment>
+        <addColumn tableName="PublicationTitles">
+            <column name="SortPrio" type="${int}">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

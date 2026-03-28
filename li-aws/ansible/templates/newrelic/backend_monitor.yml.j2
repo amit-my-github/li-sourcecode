@@ -1,0 +1,13 @@
+integrations:
+  - name: nri-flex
+    interval: 300s
+    config:
+      name: {{ inventory_hostname }}
+      apis:
+        - name: {{ inventory_hostname }}
+          commands:
+            - run: curl -I http://localhost:8181/monitor 2>/dev/null | grep HTTP
+              split: horizontal
+              set_header: [http_code]
+              regex_match: true
+              split_by: \bHTTP\/\d\.\d\s(\d+)

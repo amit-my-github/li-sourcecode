@@ -1,0 +1,243 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Core.Database.Tables
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Areas.Administrator.ViewModel
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@using SearchType = LI.Core.Common.Constants.SearchType
+
+@model AlertOverviewReportViewModel
+
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+  Model.CompaniesData = Model.CompaniesData.OrderBy(x => x.CompanyName).ToList();
+  var isCompanyAdmin = SessionManager.UserRoles.Contains(UserRole.CompanyAdministrator);
+  var companyAdminCompanyName = string.Empty;
+  if (Model.CompaniesData != null && Model.CompaniesData.Any())
+  {
+    var companyData = Model.CompaniesData.FirstOrDefault();
+    if (companyData != null)
+    {
+      companyAdminCompanyName = companyData.CompanyName;
+    }
+  }
+}
+
+@section scripts
+{
+  <script type="text/javascript">
+    $(document).ready(function () {
+      $("#top-navigation .reports").parent().addClass("active");
+      $(".page-navigation #submenu-alerts").parent().addClass("active bg-primary-active");
+    });
+    var isCompanyAdmin = "@isCompanyAdmin" == "True";
+    var sortOptions = @Html.Raw(JsonConvert.SerializeObject(Model.SortOptions).JavaScriptEscapeSingleQuote());
+    var searchOptions = @Html.Raw(JsonConvert.SerializeObject(Model.SearchOptions).JavaScriptEscapeSingleQuote());
+    var selectedFilter = '@AlertReportSortOptions.Name';
+    var searchedFilter = '@(Model.UserId > 0 ? AlertReportSearchByOptions.UserName : AlertReportSearchByOptions.AlertName)';
+    var companies = @Html.Raw(JsonConvert.SerializeObject(Model.CompaniesData).JavaScriptEscapeSingleQuote());
+    var companyId = '@(Model.CompanyId > 0 ? Model.CompanyId : SessionManager.CompanyId)';
+    var departmentsPath = '@Url.Action("GetDepartmentsByCompanyId", "AlertOverview")';
+    var urlPath = '@Url.Action("GetAlerts", "AlertOverview")';
+    var noAlertFound = '@TextResources.AdminReportsRecordsNotFoundMessage';
+    var exportUrlPath = '@Url.Action("Export", "AlertOverview")';
+    var previewAlertsUrl = '@Url.Action("GetAlertPreview","AlertOverview")';
+    var privateSharingType = "@SharingTypes.Private";
+    var companySharingType = "@SharingTypes.Company";
+    var groupSharingType = "@SharingTypes.Group";
+    var privateSharingTypeText = "@Html.Raw(TextResources.SharingTypePrivateText)";
+    var companySharingTypeText = "@TextResources.Company";
+    var groupSharingTypeText = "@TextResources.Group";
+    var userId = @Model.UserId;
+    var companyListUrl = "@Url.Action("Index", "Companies")";
+    var changeAlertOwnerUrl = "@Url.Action("LoadChangeAlertOwner", "AlertOverview")";
+    var changeAlertOwnerUrlPost = "@Url.Action("SaveChangeAlertOwner", "AlertOverview")";
+    var userDetailMessage = ' @TextResources.AlertOverviewReportFromUserDetailPage';
+  </script>
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.AlertOverviewReportViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.PrintBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+  <script type="text/javascript">
+    searchByOwnerName = "@AlertReportSearchByOptions.OwnerName";
+    searchByUserName = "@AlertReportSearchByOptions.UserName";
+    sortByAlertName = "@AlertReportSortOptions.Name";
+    sortByOwnerName = "@AlertReportSortOptions.Owner";
+    invalidInputErrorMessage = "@TextResources.InvalidData";
+  </script>
+}
+
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Reports</span></li>
+        <li class="c-primary"><span>@TextResources.Alert</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.AdministratorReportSubmenu)
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+<div id="showErrorMessage" class="content-auto">
+  <div data-valmsg-summary="true" class="validation-summary-valid validation-summary-errors-administrator">
+    <ul id="validation-summary"></ul>
+  </div>
+</div>
+@using (Html.BeginForm("Export", "AlertOverview", null, FormMethod.Post, new { @id = "formLightBox" }))
+{
+  @Html.AntiForgeryToken()
+  @Html.CustomAntiForgeryToken()
+  <section class="main-container content-auto" id="page-content">
+    <div class="admin-wrapper" id="alert-overview-report" onkeypress="javascript:return fireDefaultButton(event, 'alert-search', false);">
+      <div class="admin-container">
+        <div class="legal-Intelligence-block">
+          <div class="page-title c-primary">
+            @TextResources.Alert
+            @Html.HiddenFor(x => x.UserId, new { id = "alert-report-userId" })
+          </div>
+          <table id="report-options">
+            <tr>
+              <td>
+                @{
+                  if (isCompanyAdmin)
+                  {
+                    <span>@TextResources.Customer</span>
+                    <span class="company-name">@companyAdminCompanyName</span>
+                  }
+                  else
+                  {
+                    <div class="form-select">
+                      <span>@TextResources.Customer</span>
+                      <label>
+                        @Html.DropDownListFor(x => x.CompaniesData, new SelectList(Model.CompaniesData, "CompanyId", "CompanyName"), new { id = "company-list", data_bind = "options: companies, optionsText: 'CompanyName', optionsValue: 'CompanyId', value: selectedCompany" })
+                      </label>
+                      @Html.HiddenFor(x => x.CompanyId, new { data_bind = "value: selectedCompany" })
+                    </div>
+                    <div class="clear"></div>
+                  }
+                }
+              </td>
+              <td>
+                <div class="form-select">
+                  <span>@TextResources.Department</span>
+                  <label>
+                    <select id="alert-report-department" data-bind="options: departments, optionsText: 'Value', optionsValue: 'Key', value: selectedDepartment"></select>
+                  </label>
+                  @Html.HiddenFor(x => x.Department, new { data_bind = "value: selectedDepartment" })
+                </div>
+                <div class="clear"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div id="search-by" class="form-select">
+                  <span>@TextResources.SearchBy</span>
+                  <label>
+                    <select id="alert-report-searching" data-bind="options: searchOptions, optionsText: 'Value', optionsValue: 'Key', value: searchedOption"></select>
+                  </label>
+                  @Html.HiddenFor(x => x.SearchBy, new { data_bind = "value: searchedOption" })
+                  @Html.TextBoxFor(x => x.SearchText, new { id = "alert-search-text", @class = "searchinbox", @maxlength = Alert.Name, @Placeholder = TextResources.SearchText })
+                </div>
+                <div class="clear"></div>
+              </td>
+            </tr>
+          </table>
+          <div id="bottom-border">
+          </div>
+          <!--ko if: userDetailId() > 0 -->
+          <div id="actionMessages">
+            @Html.MessageBar(MessageType.Warning, "", new { @style = "display:block;", @id = "errorActionMessageBar", @class = "message-bar" })
+          </div>
+          <!-- /ko -->
+          <div class="margin-top-bottom-20 float-right">
+            <a id="alert-search" class="redBtn add-link bg-secondary c-secondary" href="javascript:void(0);" onclick="clickSearchAlert();">@TextResources.Show</a>
+          </div>
+
+
+          <!-- ko if: totalResult() > 0 -->
+          <div class="margin-top-bottom-20 mar-top-15 float-right">
+            <a class="redBtn add-link bg-secondary c-secondary margin-right-small" onclick=" printDocument(); ">@TextResources.Print</a>
+            <input type="submit" class="button margin-right-small bg-secondary c-secondary" value="@TextResources.Export" />
+          </div>
+          <!-- /ko -->
+          <!--ko if: userDetailId() > 0 -->
+          <div class="margin-top-bottom-20  float-right">
+            <a id="userdetail-Back" class="redBtn add-link bg-secondary c-secondary margin-right-small" data-bind="text: '@TextResources.Back', attr: { href: companyListUrl  + '/' + companyId + '/Users/' + userId  }"></a>
+          </div>
+          <!-- /ko -->
+          <!-- ko if: totalResult() > 0 -->
+          <div id="alert-list">
+            <div class="admin-list-table">
+              <div class="header-text c-primary">@TextResources.AlertOverviewHeader &nbsp;&nbsp;<span class="count-display">(<span data-bind="text:formatNumber(totalResult())"></span>&nbsp;@TextResources.Alerts)</span></div>
+              <div class="admin-list-tabledropdown float-right">
+                <span>@TextResources.SortOn</span>
+                <label>
+                  <select id="alert-report-sorting" data-bind="options: sortOptions, optionsText: 'Value', optionsValue: 'Key', value: selectedOption, event:{ change: alertSorting}"></select>
+                </label>
+                @Html.HiddenFor(x => x.Sort, new { data_bind = "value: selectedOption" })
+              </div>
+              <table class="table-normal">
+                <thead>
+                  <tr id="user-list-headers">
+                    <th>@TextResources.AlertName</th>
+                    @if (Model.IsLIAdmin)
+                    {
+                      <th>@TextResources.UserName</th>
+                    }
+                    <th>@TextResources.AlertOverviewReportOwner</th>
+                    <th>@TextResources.AlertOverviewReportAlertStatus</th>
+                    <th>@TextResources.AlertOverviewReportSharingType</th>
+                    @if (isCompanyAdmin)
+                    {
+                      <th class="change-owner">@TextResources.AlertPreviewLinkChangeOwner</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody data-bind="foreach: alerts">
+                  <tr>
+                    <td class="company-name-column preview-alert" data-bind="text: Name ,attr: {text: Name, id: Id, 'userid': UserId}, event: {click: openAlertPreview}" data-label="@TextResources.AlertName"></td>
+                    @if (Model.IsLIAdmin)
+                    {
+                      <td class="company-name-column preview-alert" data-bind="text: UserName , attr: {text: Name, id: Id, 'userid': UserId}, event: {click: openAlertPreview}" data-label="@TextResources.UserName"></td>
+
+                    }
+                    <td class="company-name-column preview-alert" data-bind="text: FullName  , attr: {text: Name, id: 'Owner_' + Id, 'userid': UserId}, event: {click: openAlertPreview}" data-label="@TextResources.AlertOverviewReportOwner"></td>
+                    <td class="company-name-column preview-alert" data-bind="text: Status, css: Status  == '' ? 'empty-status' : '',  , attr: {text: Name, id: Id, 'userid': UserId}, event: {click: openAlertPreview}" data-label="@TextResources.AlertOverviewReportAlertStatus"></td>
+                    <td class="preview-alert" data-bind="text:$parent.parseSharingType($data), attr: {text: Name, id: Id, 'userid': UserId}, event: {click: openAlertPreview}" data-label="@TextResources.AlertOverviewReportSharingType"></td>
+                    @if (isCompanyAdmin)
+                    {
+                      <!-- ko if: SearchType != '@SearchType.Library'  -->
+                      <td class="company-name-column change-owner"><a class="ic-man c-primary change-owner-icon" data-bind="attr: {id: Id }, event: {click: openChangeAlertOwner}"></a></td>
+                      <!-- /ko -->
+                      <!-- ko if: SearchType == '@SearchType.Library'  -->
+                      <td class="company-name-column change-owner"></td>
+                      <!-- /ko -->
+                    }
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+          <div id="paging-area"></div>
+          <!-- /ko -->
+        </div>
+      </div>
+    </div>
+  </section>
+}

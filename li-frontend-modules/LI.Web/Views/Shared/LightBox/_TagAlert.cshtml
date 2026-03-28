@@ -1,0 +1,65 @@
+﻿@using LI.Web.Core.General.WebEnums
+@using LI.Web.ViewModel
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model TagAlertViewModel
+@using (Html.BeginForm("SaveTagAlert", "Awareness", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+ @Html.LightBoxHeader(TextResources.ManageTags, "popup-icon-tag")
+<div class="popup-data">
+  <div>
+    @{
+      if (Model.FrontEndActionMessageViewModel != null)
+      {
+        @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+      }
+    }
+  </div>
+  <div class="popup-form border-bottom-none">
+    <div class="popup-form-row">
+      <p>@Html.Label("", TextResources.AlertName, new { @class = "title" })</p>
+      @Html.DisplayFor(model => model.AlertName)
+    </div>
+    <div class="popup-form-row">
+      @Html.TextBoxFor(model => model.AddTags, new { @class = "textbox width315", placeholder = TextResources.TagLabelNewTag })
+      <div class="clear"></div>
+      <label class="float-left gray-normal-desc">@TextResources.TagLightBoxInfo</label>
+      @Html.HiddenFor(model => model.AlertId)
+    </div>
+    <div class="clear"></div>
+  </div>
+  <div class="popup-scroll-container">
+    @Html.AntiForgeryToken()
+    @if (Model.TagItemsViewModels != null)
+    {
+      for (var i = 0; i < Model.TagItemsViewModels.Count(); i++)
+      {
+        var modelitem = i;
+        <div class="tag-row">
+          <p class="tag-desc"><span class="tag">@Html.DisplayFor(model => Model.TagItemsViewModels[modelitem].Name)</span></p>
+          <div class="tag-action">
+            <p class="checkboxradio checkboxradio-inline">@Html.CheckBoxFor(m => Model.TagItemsViewModels[modelitem].IsSelected, new { @class = "checkbox", @id = Model.TagItemsViewModels[modelitem].Id, @name = "chckbox" })<label></label></p>
+            @Html.HiddenFor(model => Model.TagItemsViewModels[modelitem].Id)@Html.HiddenFor(model => Model.TagItemsViewModels[modelitem].Name)
+          </div>
+          <div class="clear"></div>
+        </div>
+      }
+    }
+  </div>
+  <div class="popup-button">
+    <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.Save" />
+  </div>
+</div>
+  <div class="clear"></div>
+  @Html.SetFocusTo(m => m.AddTags)
+}
+
+<script type="text/javascript">
+  $(document).ready(function () {
+    var objAddTags = $('#AddTags');
+    if (objAddTags.length > 0) {
+      setTimeout(function () { objAddTags.focus(); }, 500);
+    }
+  });
+</script>
+

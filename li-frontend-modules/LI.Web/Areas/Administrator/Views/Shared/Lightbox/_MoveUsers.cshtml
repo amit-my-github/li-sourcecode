@@ -1,0 +1,161 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Areas.Administrator.ViewModel
+@using LI.Web.Core.Resources
+@model MoveUserViewModel
+@{
+  Layout = null;
+}
+
+@Html.CustomAntiForgeryToken()
+
+@Html.LightBoxHeader(TextResources.Move, "popup-icon-move-users")
+<div id="move-selected-users">
+  <div class="popup-data">
+    <div id="actionMessages">
+      @Html.ValidationSummary(false, string.Empty)
+      @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+
+    <div class="popup-form">
+      <div class="popup-form-row">
+        <div class="admin-list-table">
+          <table class="table-normal">
+            <thead>
+              <tr id="user-list-headers">
+                @if (string.IsNullOrWhiteSpace(Model.CallFrom))
+                {
+                    <th class="checkbox-column"></th>
+                }
+                <th>@TextResources.UserName</th>
+                <th>@TextResources.Name</th>
+                @if (!string.IsNullOrWhiteSpace(Model.CallFrom))
+                {
+                    <th>@TextResources.Company</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @{
+                foreach (var user in Model.UserDetailsViewModelList)
+                {
+                <tr>
+                  @if (string.IsNullOrWhiteSpace(Model.CallFrom))
+                  {
+                      <td class="checkbox-column">
+                        <p class="checkboxradio">
+                          <input class="checkbox" data-val="true" id="@user.UserId" data-email="@user.Email" data-is-free="@user.IsFree" type="checkbox" value="true" checked="checked" /><label></label>
+                        </p>
+                      </td>
+                  }
+                  <td class="company-name-column" data-label="@TextResources.UserName">
+                    <div class="user-name" title="@user.Email">@user.Email</div>
+                  </td>
+                  <td class="company-name-column" data-label="@TextResources.Name">
+                    <div class="user-name" title="@user.Name">@user.Name</div>
+                  </td>
+                 @if (!string.IsNullOrWhiteSpace(Model.CallFrom))
+                 {
+                    <td class="company-name-column" data-label="@TextResources.Company">
+                      <div class="user-name" title="@user.CompanyName">@user.CompanyName</div>
+                    </td>
+                 }
+                </tr>
+                }
+              }
+            </tbody>
+          </table>
+          <div class="admin-list-tabledropdown">
+            <span>@TextResources.MoveUserShareSelectOption:</span>
+          </div>
+          <div class="admin-list-tabledropdown float-left">
+            <span></span>
+            <label>
+              <select id="select-company-list">
+                @{
+                  foreach (var companyData in Model.CompanyDataList)
+                  {
+                  <option value="@companyData.CompanyId">@companyData.CompanyName</option>
+                  }
+                }
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row float-right">
+        <a class="redBtn add-link bg-secondary c-secondary margin-right-small" href="javascript:void(0);" id="move-users-cancel-button" onclick="javascript:closeAllLightBox();">@TextResources.Cancel</a>
+        <a class="redBtn add-link bg-secondary c-secondary" href="javascript:void(0);" id="move-users-move-button" onclick="moveSelectedUsers();">@TextResources.Move</a>
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+  <div class="clear"></div>
+  @Html.HiddenFor(model => model.CompanyId, new { id = "companyId", name= "companyId" })
+</div>
+<div id="divSaveDocument"></div>
+
+<script type="text/javascript">
+  var moveSelectedUsersPath = '@Url.Action("MoveSelectedUsers", "Users")';
+  var callfrom = '@Model.CallFrom';
+  function moveSelectedUsers() {
+    var userIds = [];
+    var selectedCompanyId = $('#select-company-list').find(":selected").val();
+    if (callfrom != "") {
+      userIds = '@Model.UserDetailsViewModelList.ElementAt(0).UserId';
+      moveSelectedCompanyUser(selectedCompanyId, userIds);
+    } else {
+      if ($("#move-selected-users [type='checkbox']:checked").length > 0) {
+        $("#move-selected-users [type='checkbox']:checked").each(function () {
+          userIds.push(this.id);
+        });
+        moveSelectedCompanyUser(selectedCompanyId, userIds);
+      } else {
+        showErrorMessage('@TextResources.AdministratorMoveUser');
+      }
+    }
+   }
+
+  function closeAllLightBox() {
+    if ($('#successActionMessageBar').is(":visible")) {
+      window.location.reload();
+    } else {
+      $(".popup").remove();
+      $("#fade").hide();
+    }
+  }
+
+  function moveSelectedCompanyUser(selectedCompanyId, userIds) {
+    $.ajax({
+      type: 'POST',
+      url: moveSelectedUsersPath,
+      data: addRequestVerificationToken({ companyId: $("#companyId").val(), userIds: userIds, newCompanyId: selectedCompanyId }),
+      dataType: 'json',
+      success: function (data) {
+        if (data.success && data.response == '@ResponseStatus.Success') {
+          showSuccessMessage('@TextResources.MoveUserSuccessMessage');
+          $('#move-users-move-button').remove();
+          $('#move-users-cancel-button').html('@TextResources.Close');
+          $('.popup-form-row .admin-list-table').html('');
+          $('.popup-form-row .admin-list-tabledropdown').html('');
+        }
+        else {
+          if (data.response == '@ResponseStatus.MaxLimitReached') {
+            showErrorMessage('@TextResources.MoveUserMaximumUserLimitMessage');
+          }
+          else {
+            showErrorMessage(applicationErrorMessage);
+          }
+        }
+      },
+      error: function (xhr) {
+        if (!sessionTimeOutErrorHandler(xhr)) {
+          showErrorMessage(applicationErrorMessage);
+        }
+      }
+    });
+  }
+</script>

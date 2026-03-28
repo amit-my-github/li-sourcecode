@@ -1,0 +1,481 @@
+﻿@using System.Globalization
+@using System.Web.Optimization
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.Extension
+@using LI.Web.Core.Resources
+
+@{
+  Layout = LayoutPath.Layout;
+  var isEnableDisplayInAppMessageFeature = CommonFunction.IsEnableDisplayInAppMessage();
+  var isEnableJustiBotFeature = CommonFunction.IsEnableJustiBotFeature();
+}
+@section css
+{
+  @Styles.Render(CssBundleConfig.FrontEndBundle)
+  @Styles.Render(CssBundleConfig.FrontEndResponsiveBundle)
+  @Styles.Render(CssBundleConfig.IconBundle)
+  @Styles.Render(CssBundleConfig.ToastrBundle)
+  @HtmlControlHelper.AddTheme()
+}
+@section head
+{
+  @Styles.Render(CssBundleConfig.IntroJsBundle)
+  @Html.Raw(Html.GetSiteStatScripts(StatisticsScriptKey.GTMTagScript))
+  @RenderSection("head", required: false)
+  @if (AppSettingManager.EnableWoltersKluwerGtm)
+  {
+    @Html.Raw(Html.GetSiteStatScripts(StatisticsScriptKey.WoltersKluwerGtmScript))
+  }
+}
+@Scripts.Render(ScriptBundleConfig.FrontEndBundle)
+@Scripts.Render(ScriptBundleConfig.AutoCompleteBundle)
+@Scripts.Render(ScriptBundleConfig.TextSearchAutoCompleteBundle)
+@Scripts.Render(ScriptBundleConfig.ToastrBundle)
+@Scripts.Render(ScriptBundleConfig.ToastrBundleCustom)
+@section bodycss {@RenderSection("bodycss", required: false)}
+@if (isEnableDisplayInAppMessageFeature)
+{
+  var webContents = CommonFunction.GetInAppMessages();
+  <script type="text/javascript">
+   var isEnableDisplayInAppMessageFeature = "@isEnableDisplayInAppMessageFeature" === "True";
+   var inAppMessage = isEnableDisplayInAppMessageFeature ? '@Html.Raw(string.Format(CultureInfo.InvariantCulture, "{0} {1}", webContents[ContentKey.InAppMessage].JavaScriptEscapeSingleQuote(), webContents[ContentKey.InAppMessageUrlText].JavaScriptEscapeSingleQuote()))' : "";
+  </script>
+}
+<script type="text/javascript">
+  @{
+      var hideCompanyLogobar = ViewBag.ShowCompanyLogo != true;
+  }
+  newSearchResultUrl = '@Url.Action("Index", "Search")';
+  var textSearchAutoCompleteUrl = '@Url.Content("~/searchresults/TextSearchAutoCompleteSuggestions")';
+  var logAutoCompleteUrl = '@Url.Action("LogUsageForAutoComplete", "Logging")';
+  var AutoCompletePauseTiming = '@ConfigurationParameter.AutoCompletePauseTime';
+  var AutoCompleteMinimumLettersBeforeLookup = '@ConfigurationParameter.AutoCompleteMinimumLettersBeforeLookup';
+  var permaLinkUrl = '@Url.Action("Index", "PermaLink")';
+  var autocompleteCategorySource = "@AutoCompleteCategory.SourceTitle";
+  textSearchAutocomplete();
+  chatEmailLabel = "@TextResources.EmailText";
+  chatFirstNameLabel = "@TextResources.FirstName";
+  chatLastNameLabel = "@TextResources.LastName";
+  chatDefaultText = "@TextResources.ChatDefaultText";
+  chatLoadingText = "@TextResources.ChatLoadingText";
+  var websiteBaseUrl = "@WebsiteUrlManager.WebsiteBaseAddress";
+  var sourceTypeInternal = "@SourceType.Internal";
+  var autocompleteCategoryInView = "@AutoCompleteCategory.InView";
+</script>
+<section class="page-wrap">
+  <header>
+    <article class="top-bar bg-primary-mobile" id="top-bar">
+      @if (!hideCompanyLogobar)
+      {
+        <div class="desktop-logo-bar" data-logo="main-logo">
+          @if (Html.Action("IsCompanyLogoExist", "Logo", new { companyId = SessionManager.CompanyId, modifiedOn = SessionManager.ModifiedOn.HasValue ? SessionManager.ModifiedOn.Value.ToString(CultureInfo.InvariantCulture) : string.Empty, subSiteCode = SubSiteManager.GetSubSiteCode(), v = AppSettingManager.ContentVersion }).ToHtmlString() == "True")
+          {
+            @Html.ActionLink("Home", "Index", "PersonalHome", null, new { @class = "desktop-logo", style = "background: url('" + @Url.Action("GetCompanyLogo", "Logo", new { companyId = SessionManager.CompanyId, modifiedOn = SessionManager.ModifiedOn.HasValue ? SessionManager.ModifiedOn.Value.ToString(CultureInfo.InvariantCulture) : string.Empty, subSiteCode = SubSiteManager.GetSubSiteCode(), v = AppSettingManager.ContentVersion }) + "') no-repeat center left; " })
+          }
+          else
+          {
+            @Html.ActionLink("Home", "Index", "PersonalHome", null, new { @class = "desktop-logo company-logo", style = "background: url('" + @Url.Content(Html.GetThemeBasedImageUrl("logo.svg")) + "?v=" + AppSettingManager.ContentVersion + "') no-repeat center left; background-size: 203px 16px;" })
+          }
+        </div>
+      }
+      @if (isEnableDisplayInAppMessageFeature)
+      {
+        <div class="display-app-message" id="displayMessage">
+          <span></span>
+        </div>
+      }
+      <div class="clear"></div>
+      <div class="menu-top-bar bg-primary">
+        <div class="left-top-bar bg-primary">
+          @Html.MenuActionLink("", "Index", "PersonalHome", null, new { @class = string.Format(hideCompanyLogobar ? "ic-{0}-icon-logo new-logo visible-logo" : "ic-{0}-icon-logo new-logo", Html.GetSiteCode()).ToLower(), @data_logo_icon = "icon" })
+          <div class="@(hideCompanyLogobar ? "search-box animation-searchbar" : "search-box")">
+            @using (Html.BeginForm("Index", "Search", null, FormMethod.Post, new { @id = "frmSearchBox" }))
+            {
+              //@Html.AntiForgeryToken()
+              @Html.TextBox(TextResources.Search, null, new { @id = "txtSearch", @class = "text-box", placeholder = TextResources.Search })
+              <button type="submit" class="search-button"><span class="ic-search search-image"></span> <span class="hide-in-device-primary-search-box search-button-text"> @TextResources.Search</span></button>
+              <div class="clear"></div>
+            }
+          </div>
+          <a href="javascript:void(0);" title="Toggle Button" class="topmenu-mobile">
+            <img src="@Url.Content(CommonFunction.GetCommonImageRelativePath("top-menu-icon.png"))" style="width:22px; height:14px" alt="" />
+          </a>
+          <nav id="top-navigation">
+            <ul>
+              <li class="menu-item">@Html.MenuActionLink(TextResources.Dossiers, "Index", "Dossiers", null, new { @class = "ic-folder", @id = "menu-dossier" })</li>
+              <li class="menu-item">@Html.MenuActionLink(TextResources.Alerts, "Index", "Awareness", null, new { @class = "ic-bell", @id = "menu-awareness" })</li>
+              <li class="menu-item">@Html.MenuActionLink(TextResources.Sources, "Index", "Sources", null, new { @class = "ic-book-open", @id = "menu-sources", @data_bdd_menu = "sources" })</li>
+              @if (isEnableJustiBotFeature)
+              {
+                <li class="menu-item">
+                  <a id="menu-query-assistant" href="javascript:void(0);" onclick="queryAssistant.show()" aria-label="@TextResources.QueryAssistant"><span class="ic-ai-search-beta"></span>@TextResources.QueryAssistant</a>
+                </li>
+              }
+              <li class="menu-item">@Html.MenuActionLink(TextResources.FrontEndMenuExtendedSearch, "Index", "Comprehensive", null, new { @class = "ic-advance-search", @id = "menu-extend-search" })</li>
+              @if (SessionManager.UserRoles.Contains(UserRole.DigibiebShopAdministrator, StringComparer.OrdinalIgnoreCase) || (SessionManager.AllowAllUsersAccessToLibraryShop && !SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator)))
+              {
+                <li class="menu-item" title="@TextResources.AdministratorMenuDigibiebShop">
+                  <a href="@Url.Action("Order", "Library", new { Area = "Administrator" })" id="menu-digibieb-shop-order" target="_blank"><span class="ic-cart-empty"></span>@TextResources.AdministratorMenuDigibiebShop</a>
+                </li>
+              }
+              @if (CommonFunction.IsUniversityUser() || CommonFunction.IsAlumniCompanyUser())
+              {
+                <li class="menu-item" title="@TextResources.BookshopMainMenu">@Html.MenuActionLink(TextResources.BookshopMainMenu, "Index", "Order", null, new { @class = "ic-cart-empty", @id = "menu-bookshop-order" })</li>
+              }
+              <li class="info-dropdown menu-item">
+                @{ var tourCount = CommonFunction.GetTourCount(); }
+                @if (tourCount > 0)
+                {
+                  <span class="bg-secondary-imp main-menu-introjs-helperNumberLayer">@tourCount</span>
+                }
+                <a id="menu-info" href="javascript:void(0);" class="round-info"><span class="ic-round-info"></span>@TextResources.FrontEndMenuInfo</a>
+                <div class="topnav-dropdown">
+                  <ul>
+                    <li>
+                      <span class="topnav-arrow bg-primary"></span>
+                      <p class="topnav-close bg-primary-mobile">
+                        <span class="popup-title-info">Info</span>
+                        <span class="topnav-close-icon"></span>
+                      </p>
+                      <div class="clear"></div>
+                    </li>
+                    <li>@Html.ActionLink(TextResources.HelpCenter, "Index", "Topics", null, new { @class = "bg-primary-link" })</li>
+                    <li id="menu-item-website-tour">
+                      <a href='@Url.Action("Index", "WebsiteTourOverview"  ,null)' class="bg-primary-link">
+                        @TextResources.WebsiteTour
+                        @if (tourCount != 0)
+                        {
+                          <span class="bg-secondary-imp menu-introjs-helperNumberLayer">@tourCount.ToString()</span>
+                        }
+                      </a>
+                    </li>
+                    <li><a class="bg-primary-link" href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/blog/" target="_blank">@TextResources.FrontEndMenuBlog</a></li>
+                    <li>@Html.ActionLink(TextResources.Contact, "Index", "Feedback", null, new { @class = "bg-primary-link feedback-option-link" })</li>
+                  </ul>
+                </div>
+              </li>
+            </ul>
+          </nav>
+          <div class="take-to-top" style="display: none;">
+            <a class="top" href="javascript:backToTop();"><span class="ic-arrow-up"></span></a>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div>
+          <div class="info-panel-float" id="info-panel-main">
+            <a class="info-panel-main-menu" onclick="showSupportPanel()" title="@TextResources.InfoPanelTooltip" href="javascript:void(0);" tabindex="-1"><span class="ic-question"></span></a>
+          </div>
+          <div class="user-login-info" id="login-info">
+            <a href="javascript:void(0);" class="user-details brdc-left-primary brdc-right-primary" id="user-details" onclick="hideSupportPanel()" tabindex="-1">
+              <span class="ic-user login-user-icon">&nbsp;</span>
+              @if (!string.IsNullOrWhiteSpace(SessionManager.UserFullName))
+              {
+                <div class="user-name" title="@SessionManager.UserFullName.Trim()">@SessionManager.UserFullName.Trim()</div>
+              }
+              else
+              {
+                <div class="user-name">&nbsp;</div>
+              }
+              <span class="close-user-info"></span>
+            </a>
+            <div class="user-details-dropdown" id="user-details-options">
+              @{ Html.RenderAction("Index", "UserMenu", null); }
+            </div>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+      </div>
+    </article>
+
+    @RenderSection("header", required: false)
+    <div class="@(hideCompanyLogobar ? "dummy-div" : "dummy-div-php")"></div>
+
+    @RenderSection("headerbottom", required: false)
+  </header>
+  <!-- content section start -->
+  <section id="main-content" class="content">
+    @RenderBody()
+    @if (AppSettingManager.EnableWoltersKluwerGtm)
+    {
+      @Html.Raw(Html.GetSiteStatScripts(StatisticsScriptKey.WoltersKluwerGtmNoScript))
+    }
+    @RenderSection("scripts", required: false)
+    <div id="loading-middle"><img alt="" src="@Url.Content("~/Content/Images/loader30.gif")" style="width:40px; height:40px" /></div>
+    <!-- new design result preview loader -->
+    <div id="dummyLoad" style="display: none;"></div>
+    <div id="dataLoading" class="document-metadata-loading"></div>
+    <div onclick="javascript:backToTop();" class="backtotopbutton bg-secondary c-secondary"><span class="ic-arrow-up backtotopbutton-image"></span></div>
+    @Html.Partial(PartialViewPath.InfoPanel)
+    @if (isEnableJustiBotFeature)
+    {
+      @Html.Partial(PartialViewPath.QueryAssistant)
+    }
+  </section>
+  <!-- content section ends -->
+</section>
+<footer class="site-footer">
+  <span class="loader" id="paging-loader" style="display: none">
+    <img src="@Url.Content("~/Content/Images/loader.gif")" style="width:26px; height:26px" alt="" />
+  </span>
+  <span class="footer-logo">
+    <img src="@Url.Content(Html.GetThemeBasedImageUrl("logo.svg"))" width="247" height="26" alt="" />
+  </span>
+</footer>
+@{
+  @Scripts.Render(ScriptBundleConfig.IntroJsBundle)
+  @Scripts.Render(ScriptBundleConfig.WebsiteTourBundle)
+  @Scripts.Render(ScriptBundleConfig.AppNotification)
+<script type="text/javascript">
+  $(document).ready(function() {
+    if (window.isEnableDisplayInAppMessageFeature && isDesktopView()) {
+      $("#displayMessage span").html(window.inAppMessage);
+      $("#displayMessage").show();
+      setMainContent();
+      if ($('.display-app-message').is(':visible') && $('.bookshop-submenu').is(':visible')) {
+        var bookshop = $(".bookshop-submenu");
+        if ($('.bookshop-discount-message').is(':visible')) {
+          var discountMessage = $(".bookshop-discount-message");
+          discountMessage.css('top', discountMessage.position().top + $('.display-app-message')[0].offsetHeight + 'px');
+          bookshop.css('top', discountMessage.position().top + 'px');
+        }
+        else {
+          bookshop.css('top', bookshop.position().top + $('.display-app-message')[0].offsetHeight + 'px');
+        }
+      }
+    }
+  });
+  logStartTourUrl = "@Url.Action("LogStartTour", "Logging")";
+  logCompleteTourUrl = "@Url.Action("LogCompleteTour", "Logging")";
+  setTourReminderUrl = "@Url.Action("SetTourReminder", "Logging")";
+  isAlertExistUrl = "@Url.Action("IsAlertExist", "Awareness")";
+  homepageMaxLimitReachedUrl = "@Url.Action("HomepageMaxLimitReached", "Awareness")";
+  alertUrl = "@Url.Action("Index", "Awareness")";
+  sourceUrl = "@Url.Action("Index", "Sources")";
+  comprehensiveSearchUrl = '@Url.Action("Index", "Comprehensive")';
+  personalHomeUrl = "@Url.Action("Index", "PersonalHome")";
+  isActiveTourUrl = '@Url.Action("IsActiveTour", "WebsiteTourOverview")';
+  getLastDossierIdUrl = '@Url.Action("GetLastDossierId", "Dossiers")';
+  tourCode.AcademicBookshopBasic = "@WebsiteTourCode.AcademicBookshopBasic";
+  tourCode.MainPage = "@WebsiteTourCode.MainPage";
+  tourCode.AlertPage = "@WebsiteTourCode.AlertPage";
+  tourCode.TourOverview = "@WebsiteTourCode.TourOverview";
+  tourCode.PersonalHomepage = "@WebsiteTourCode.PersonalHomepage";
+  tourCode.AdvancedSearch = "@WebsiteTourCode.AdvancedSearch";
+  tourCode.Newsletters = "@WebsiteTourCode.Newsletters";
+  tourCode.InfoPanel = "@WebsiteTourCode.InfoPanel";
+  tourCode.AcademicBookshop = "@WebsiteTourCode.AcademicBookshop";
+  tourCode.JustiBot = "@WebsiteTourCode.JustiBot";
+  tourLabel.cancel = "@TextResources.TourLabelCancel.JavaScriptEscapeDoubleQuote()";
+  tourLabel.next = "@TextResources.TourLabelNext.JavaScriptEscapeDoubleQuote()";
+  tourLabel.closeTour = "@Html.Raw(TextResources.TourLabelCloseTour.JavaScriptEscapeDoubleQuote())";
+  tourLabel.stop = "@Html.Raw(TextResources.TourLabelStop.JavaScriptEscapeDoubleQuote())";
+  tourLabel.start = "@TextResources.TourLabelStart.JavaScriptEscapeDoubleQuote()";
+  tourLabel.no = "@TextResources.TourLabelNo.JavaScriptEscapeDoubleQuote()";
+  tourLabel.continueText = "@TextResources.TourLabelContinue.JavaScriptEscapeDoubleQuote()";
+  tourLabel.remindMe = "@TextResources.TourLabelRemindMe.JavaScriptEscapeDoubleQuote()";
+  academicBookshopBasicIntroTour.isUniversityUser = "@CommonFunction.IsUniversityUser()" === "True";
+  academicBookshopBasicIntroTour.isAlumniCompanyUser = "@CommonFunction.IsAlumniCompanyUser()" === "True";
+  justiBotIntroTour.isEnabled = "@CommonFunction.IsEnableJustiBotFeature()" === "True";
+  mainPageIntroTour.stepTexts = [
+    { key: "step1", text: "@TextResources.WebsiteTourMainPageStep1.JavaScriptEscapeDoubleQuote()" },
+    { key: "step2", text: "@TextResources.WebsiteTourMainPageStep2.JavaScriptEscapeDoubleQuote()" },
+    { key: "step3", text: "@TextResources.WebsiteTourMainPageStep3.JavaScriptEscapeDoubleQuote()" },
+    { key: "step4", text: "@TextResources.WebsiteTourMainPageStep4.JavaScriptEscapeDoubleQuote()" },
+    { key: "step5", text: "@TextResources.WebsiteTourMainPageStep5.JavaScriptEscapeDoubleQuote()" },
+    { key: "step6", text: "@TextResources.WebsiteTourMainPageStep6.JavaScriptEscapeDoubleQuote()" },
+    { key: "step7", text: "@Html.Raw(TextResources.WebsiteTourMainPageStep7.JavaScriptEscapeDoubleQuote())" },
+    { key: "step7_mobile", text: "@Html.Raw(TextResources.WebsiteTourMainPageStep7Mobile.JavaScriptEscapeDoubleQuote())" },
+    { key: "step8", text: "@TextResources.WebsiteTourMainPageStep8.JavaScriptEscapeDoubleQuote()" },
+    { key: "step9", text: "@TextResources.WebsiteTourMainPageStep9.JavaScriptEscapeDoubleQuote()" },
+    { key: "step10", text: "@TextResources.WebsiteTourMainPageStep10.JavaScriptEscapeDoubleQuote()" }
+  ];
+  alertPageIntroTour.stepTexts = [
+    { key: "step1", text: "@TextResources.WebsiteTourAlertsStep1.JavaScriptEscapeDoubleQuote()" },
+    { key: "step2", text: "@TextResources.WebsiteTourAlertsStep2.JavaScriptEscapeDoubleQuote()" },
+    { key: "step3", text: "@TextResources.WebsiteTourAlertsStep3.JavaScriptEscapeDoubleQuote()" },
+    { key: "step4", text: "@Html.Raw(TextResources.WebsiteTourAlertsStep4.JavaScriptEscapeDoubleQuote())" },
+    { key: "step5", text: "@TextResources.WebsiteTourAlertsStep5.JavaScriptEscapeDoubleQuote()" },
+    { key: "step6", text: "@TextResources.WebsiteTourAlertsStep6.JavaScriptEscapeDoubleQuote()" },
+    { key: "step7", text: "@TextResources.WebsiteTourAlertsStep7.JavaScriptEscapeDoubleQuote()" },
+    { key: "step8", text: "@TextResources.WebsiteTourAlertsStep8.JavaScriptEscapeDoubleQuote()" },
+    { key: "step9", text: "@Html.Raw(TextResources.WebsiteTourAlertsStep9.JavaScriptEscapeDoubleQuote())" },
+    { key: "step10", text: "@Html.Raw(TextResources.WebsiteTourAlertsStep10.JavaScriptEscapeDoubleQuote())" },
+    { key: "step11", text: "@TextResources.WebsiteTourAlertsStep11.JavaScriptEscapeDoubleQuote()" },
+    { key: "step12", text: "@Html.Raw(TextResources.WebsiteTourAlertsStep12.JavaScriptEscapeDoubleQuote())" },
+    { key: "step13", text: "@Html.Raw(TextResources.WebsiteTourAlertsStep13.JavaScriptEscapeDoubleQuote())" },
+    { key: "step14", text: "@Html.Raw(TextResources.WebsiteTourAlertsStep14.JavaScriptEscapeDoubleQuote())" },
+    { key: "step15", text: "@TextResources.WebsiteTourAlertsStep15.JavaScriptEscapeDoubleQuote()" },
+    { key: "step16", text: "@TextResources.WebsiteTourAlertsStep16.JavaScriptEscapeDoubleQuote()" },
+    { key: "step17", text: "@TextResources.WebsiteTourAlertsStep17.JavaScriptEscapeDoubleQuote()" },
+    { key: "step18", text: "@Html.Raw(TextResources.WebsiteTourAlertsStep18.JavaScriptEscapeDoubleQuote())" }
+  ];
+  personalHomepageIntroTour.stepTexts = [
+    { key: "step1", text: "@TextResources.WebsiteTourPersonalHomepageStep1.JavaScriptEscapeDoubleQuote()" },
+    { key: "step2", text: "@Html.Raw(TextResources.WebsiteTourPersonalHomepageStep2.JavaScriptEscapeDoubleQuote())" },
+    { key: "step3", text: "@Html.Raw(TextResources.WebsiteTourPersonalHomepageStep3.JavaScriptEscapeDoubleQuote())" },
+    { key: "step4", text: "@Html.Raw(TextResources.WebsiteTourPersonalHomepageStep4.JavaScriptEscapeDoubleQuote())" },
+    { key: "step5", text: "@TextResources.WebsiteTourPersonalHomepageStep5.JavaScriptEscapeDoubleQuote()" },
+    { key: "step6", text: "@TextResources.WebsiteTourPersonalHomepageStep6.JavaScriptEscapeDoubleQuote()" },
+    { key: "step7", text: "@TextResources.WebsiteTourPersonalHomepageStep7.JavaScriptEscapeDoubleQuote()" },
+    { key: "step8", text: "@TextResources.WebsiteTourPersonalHomepageStep8.JavaScriptEscapeDoubleQuote()" },
+    { key: "step9", text: "@TextResources.WebsiteTourPersonalHomepageStep9.JavaScriptEscapeDoubleQuote()" },
+    { key: "step10", text: "@TextResources.WebsiteTourPersonalHomepageStep10.JavaScriptEscapeDoubleQuote()" },
+    { key: "step11", text: "@TextResources.WebsiteTourPersonalHomepageStep11.JavaScriptEscapeDoubleQuote()" },
+    { key: "step12", text: "@TextResources.WebsiteTourPersonalHomepageStep12.JavaScriptEscapeDoubleQuote()" },
+    { key: "step13", text: "@TextResources.WebsiteTourPersonalHomepageStep13.JavaScriptEscapeDoubleQuote()" },
+    { key: "step14", text: "@TextResources.WebsiteTourPersonalHomepageStep14.JavaScriptEscapeDoubleQuote()" },
+    { key: "step15", text: "@TextResources.WebsiteTourPersonalHomepageStep15.JavaScriptEscapeDoubleQuote()" },
+    { key: "step16", text: "@Html.Raw(TextResources.WebsiteTourPersonalHomepageStep16.JavaScriptEscapeDoubleQuote())" }
+  ];
+  searchIntroTour.stepTexts = [
+    { key: "step1", text: "@TextResources.WebsiteTourSearchStep1.JavaScriptEscapeDoubleQuote()" },
+    { key: "step2", text: "@Html.Raw(TextResources.WebsiteTourSearchStep2.JavaScriptEscapeDoubleQuote())" },
+    { key: "step3", text: "@Html.Raw(TextResources.WebsiteTourSearchStep3.JavaScriptEscapeDoubleQuote())" },
+    { key: "step4", text: "@TextResources.WebsiteTourSearchStep4.JavaScriptEscapeDoubleQuote()" },
+    { key: "step5", text: "@TextResources.WebsiteTourSearchStep5.JavaScriptEscapeDoubleQuote()" },
+    { key: "step6", text: "@TextResources.WebsiteTourSearchStep6.JavaScriptEscapeDoubleQuote()" },
+    { key: "step7", text: "@Html.Raw(TextResources.WebsiteTourSearchStep7.JavaScriptEscapeDoubleQuote())" },
+    { key: "step8", text: "@Html.Raw(TextResources.WebsiteTourSearchStep8.JavaScriptEscapeDoubleQuote())" },
+    { key: "step9", text: "@TextResources.WebsiteTourSearchStep9.JavaScriptEscapeDoubleQuote()" },
+    { key: "step10", text: "@TextResources.WebsiteTourSearchStep10.JavaScriptEscapeDoubleQuote()" },
+    { key: "step11", text: "@Html.Raw(TextResources.WebsiteTourSearchStep11.JavaScriptEscapeDoubleQuote())" },
+    { key: "step12", text: "@Html.Raw(TextResources.WebsiteTourSearchStep12.JavaScriptEscapeDoubleQuote())" },
+    { key: "step13", text: "@Html.Raw(TextResources.WebsiteTourSearchStep13.JavaScriptEscapeDoubleQuote())" },
+    { key: "step14", text: "@Html.Raw(TextResources.WebsiteTourSearchStep14.JavaScriptEscapeDoubleQuote())" },
+    { key: "step15", text: "@TextResources.WebsiteTourSearchStep15.JavaScriptEscapeDoubleQuote()" },
+    { key: "step16", text: "@TextResources.WebsiteTourSearchStep16.JavaScriptEscapeDoubleQuote()" },
+    { key: "step17", text: "@Html.Raw(TextResources.WebsiteTourSearchStep17.JavaScriptEscapeDoubleQuote())" }
+  ];
+  tourOverviewIntroTour.stepTexts = [
+    { key: "step1", text: "@TextResources.WebsiteTourToursOverviewStep1.JavaScriptEscapeDoubleQuote()" },
+    { key: "step2", text: "@Html.Raw(TextResources.WebsiteTourToursOverviewStep2.JavaScriptEscapeDoubleQuote())" },
+    { key: "step2_mobile", text: "@Html.Raw(TextResources.WebsiteTourToursOverviewStep2Mobile.JavaScriptEscapeDoubleQuote())" },
+    { key: "step3", text: "@Html.Raw(TextResources.WebsiteTourToursOverviewStep3.JavaScriptEscapeDoubleQuote())" },
+    { key: "step4", text: "@TextResources.WebsiteTourToursOverviewStep4.JavaScriptEscapeDoubleQuote()" }
+  ];
+  dossiersIntroTour.stepTexts = [
+    { key: "step1", text: "@TextResources.WebsiteTourDossiersStep1.JavaScriptEscapeDoubleQuote()" },
+    { key: "step2", text: "@Html.Raw(TextResources.WebsiteTourDossiersStep2.JavaScriptEscapeDoubleQuote())" },
+    { key: "step3", text: "@Html.Raw(TextResources.WebsiteTourDossiersStep3.JavaScriptEscapeDoubleQuote())" },
+    { key: "step4", text: "@TextResources.WebsiteTourDossiersStep4.JavaScriptEscapeDoubleQuote()" },
+    { key: "step5", text: "@Html.Raw(TextResources.WebsiteTourDossiersStep5.JavaScriptEscapeDoubleQuote())" },
+    { key: "step6", text: "@TextResources.WebsiteTourDossiersStep6.JavaScriptEscapeDoubleQuote()" },
+    { key: "step7", text: "@TextResources.WebsiteTourDossiersStep7.JavaScriptEscapeDoubleQuote()" },
+    { key: "step8", text: "@Html.Raw(TextResources.WebsiteTourDossiersStep8.JavaScriptEscapeDoubleQuote())" }
+  ];
+  sourceIntroTour.stepTexts = [
+    { key: "step1", text: "@TextResources.WebsiteTourSourceStep1.JavaScriptEscapeDoubleQuote()" },
+    { key: "step2", text: "@TextResources.WebsiteTourSourceStep2.JavaScriptEscapeDoubleQuote()" },
+    { key: "step3", text: "@TextResources.WebsiteTourSourceStep3.JavaScriptEscapeDoubleQuote()" },
+    { key: "step4", text: "@Html.Raw(TextResources.WebsiteTourSourceStep4.JavaScriptEscapeDoubleQuote())" },
+    { key: "step5", text: "@Html.Raw(TextResources.WebsiteTourSourceStep5.JavaScriptEscapeDoubleQuote())" },
+    { key: "step6", text: "@TextResources.WebsiteTourSourceStep6.JavaScriptEscapeDoubleQuote()" },
+    { key: "step7", text: "@Html.Raw(TextResources.WebsiteTourSourceStep7.JavaScriptEscapeDoubleQuote())" },
+    { key: "step8", text: "@Html.Raw(TextResources.WebsiteTourSourceStep8.JavaScriptEscapeDoubleQuote())" },
+    { key: "step9", text: "@Html.Raw(TextResources.WebsiteTourSourceStep9.JavaScriptEscapeDoubleQuote())" },
+    { key: "step10", text: "@Html.Raw(TextResources.WebsiteTourSourceStep10.JavaScriptEscapeDoubleQuote())" },
+    { key: "step11", text: "@TextResources.WebsiteTourSourceStep11.JavaScriptEscapeDoubleQuote()" },
+    { key: "step12", text: "@TextResources.WebsiteTourSourceStep12.JavaScriptEscapeDoubleQuote()" },
+    { key: "step13", text: "@Html.Raw(TextResources.WebsiteTourSourceStep13.JavaScriptEscapeDoubleQuote())" }
+  ];
+  advanceSearchIntroTour.stepTexts = [
+    { key: "step1", text: "@TextResources.WebsiteTourAdvancedSearchStep1.JavaScriptEscapeDoubleQuote()" },
+    { key: "step2", text: "@TextResources.WebsiteTourAdvancedSearchStep2.JavaScriptEscapeDoubleQuote()" },
+    { key: "step3", text: "@TextResources.WebsiteTourAdvancedSearchStep3.JavaScriptEscapeDoubleQuote()" },
+    { key: "step4", text: "@TextResources.WebsiteTourAdvancedSearchStep4.JavaScriptEscapeDoubleQuote()" },
+    { key: "step5", text: "@TextResources.WebsiteTourAdvancedSearchStep5.JavaScriptEscapeDoubleQuote()" },
+    { key: "step6", text: "@TextResources.WebsiteTourAdvancedSearchStep6.JavaScriptEscapeDoubleQuote()" },
+    { key: "step7", text: "@TextResources.WebsiteTourAdvancedSearchStep7.JavaScriptEscapeDoubleQuote()" },
+    { key: "step8", text: "@TextResources.WebsiteTourAdvancedSearchStep8.JavaScriptEscapeDoubleQuote()" },
+    { key: "step9", text: "@TextResources.WebsiteTourAdvancedSearchStep9.JavaScriptEscapeDoubleQuote()" },
+    { key: "step10", text: "@TextResources.WebsiteTourAdvancedSearchStep10.JavaScriptEscapeDoubleQuote()" },
+    { key: "step11", text: "@Html.Raw(TextResources.WebsiteTourAdvancedSearchStep11.JavaScriptEscapeDoubleQuote())" },
+    { key: "step12", text: "@TextResources.WebsiteTourAdvancedSearchStep12.JavaScriptEscapeDoubleQuote()" },
+    { key: "step13", text: "@TextResources.WebsiteTourAdvancedSearchStep13.JavaScriptEscapeDoubleQuote()" },
+    { key: "step14", text: "@TextResources.WebsiteTourAdvancedSearchStep14.JavaScriptEscapeDoubleQuote()" },
+    { key: "step15", text: "@TextResources.WebsiteTourAdvancedSearchStep15.JavaScriptEscapeDoubleQuote()" },
+    { key: "step16", text: "@TextResources.WebsiteTourAdvancedSearchStep16.JavaScriptEscapeDoubleQuote()" },
+    { key: "step17", text: "@TextResources.WebsiteTourAdvancedSearchStep17.JavaScriptEscapeDoubleQuote()" }
+  ];
+  newslettersIntroTour.stepTexts = [
+    { key: "step1", text: "@TextResources.WebsiteTourNewslettersStep1.JavaScriptEscapeDoubleQuote()" },
+    { key: "step2", text: "@Html.Raw(TextResources.WebsiteTourNewslettersStep2.JavaScriptEscapeDoubleQuote())" },
+    { key: "step3", text: "@Html.Raw(TextResources.WebsiteTourNewslettersStep3.JavaScriptEscapeDoubleQuote())" },
+    { key: "step4", text: "@TextResources.WebsiteTourNewslettersStep4.JavaScriptEscapeDoubleQuote()" },
+    { key: "step5", text: "@Html.Raw(TextResources.WebsiteTourNewslettersStep5.JavaScriptEscapeDoubleQuote())" },
+    { key: "step6", text: "@TextResources.WebsiteTourNewslettersStep6.JavaScriptEscapeDoubleQuote()" },
+    { key: "step7", text: "@Html.Raw(TextResources.WebsiteTourNewslettersStep7.JavaScriptEscapeDoubleQuote())" },
+    { key: "step8", text: "@TextResources.WebsiteTourNewslettersStep8.JavaScriptEscapeDoubleQuote()" },
+    { key: "step9", text: "@TextResources.WebsiteTourNewslettersStep9.JavaScriptEscapeDoubleQuote()" },
+    { key: "step10", text: "@TextResources.WebsiteTourNewslettersStep10.JavaScriptEscapeDoubleQuote()" },
+    { key: "step11", text: "@TextResources.WebsiteTourNewslettersStep11.JavaScriptEscapeDoubleQuote()" },
+    { key: "step12", text: "@TextResources.WebsiteTourNewslettersStep12.JavaScriptEscapeDoubleQuote()" },
+    { key: "step13", text: "@TextResources.WebsiteTourNewslettersStep13.JavaScriptEscapeDoubleQuote()" },
+    { key: "step14", text: "@TextResources.WebsiteTourNewslettersStep14.JavaScriptEscapeDoubleQuote()" },
+    { key: "step15", text: "@TextResources.WebsiteTourNewslettersStep15.JavaScriptEscapeDoubleQuote()" },
+    { key: "step16", text: "@Html.Raw(TextResources.WebsiteTourNewslettersStep16.JavaScriptEscapeDoubleQuote())" },
+    { key: "step17", text: "@Html.Raw(TextResources.WebsiteTourNewslettersStep17.JavaScriptEscapeDoubleQuote())" },
+    { key: "step18", text: "@Html.Raw(TextResources.WebsiteTourNewslettersStep18.JavaScriptEscapeDoubleQuote())" },
+    { key: "step19", text: "@Html.Raw(TextResources.WebsiteTourNewslettersStep19.JavaScriptEscapeDoubleQuote())" },
+    { key: "step20", text: "@Html.Raw(TextResources.WebsiteTourNewslettersStep20.JavaScriptEscapeDoubleQuote())" },
+    { key: "step21", text: "@Html.Raw(TextResources.WebsiteTourNewslettersStep21.JavaScriptEscapeDoubleQuote())" },
+    { key: "step22", text: "@Html.Raw(TextResources.WebsiteTourNewslettersStep22.JavaScriptEscapeDoubleQuote())" },
+    { key: "step23", text: "@Html.Raw(TextResources.WebsiteTourNewslettersStep23.JavaScriptEscapeDoubleQuote())" },
+    { key: "step24", text: "@Html.Raw(TextResources.WebsiteTourNewslettersStep24.JavaScriptEscapeDoubleQuote())" },
+    { key: "step25", text: "@TextResources.WebsiteTourNewslettersStep25.JavaScriptEscapeDoubleQuote()" },
+    { key: "step26", text: "@Html.Raw(TextResources.WebsiteTourNewslettersStep26.JavaScriptEscapeDoubleQuote())" },
+    { key: "step27", text: "@TextResources.WebsiteTourNewslettersStep27.JavaScriptEscapeDoubleQuote()" },
+    { key: "step28", text: "@Html.Raw(TextResources.WebsiteTourNewslettersStep28.JavaScriptEscapeDoubleQuote())" }
+  ];
+  infoPanelIntroTour.stepTexts = [
+    { key: "step1", text: "@TextResources.WebsiteTourInfoPanelStep1.JavaScriptEscapeDoubleQuote()" },
+    { key: "step2", text: "@TextResources.WebsiteTourInfoPanelStep2.JavaScriptEscapeDoubleQuote()" },
+    { key: "step3", text: "@TextResources.WebsiteTourInfoPanelStep3.JavaScriptEscapeDoubleQuote()" },
+    { key: "step4", text: "@TextResources.WebsiteTourInfoPanelStep4.JavaScriptEscapeDoubleQuote()" }
+  ];
+  academicBookshopBasicIntroTour.stepTexts = [
+    { key: "step1", text: "@Html.Raw(TextResources.WebsiteTourAcademicBookshopBasicStep1.JavaScriptEscapeDoubleQuote())" }
+  ];
+  academicBookshopIntroTour.stepTexts = [
+    { key: "step1", text: "@Html.Raw(TextResources.WebsiteTourAcademicBookshopStep1.JavaScriptEscapeDoubleQuote())" },
+    { key: "step2", text: "@TextResources.WebsiteTourAcademicBookshopStep2.JavaScriptEscapeDoubleQuote()" },
+    { key: "step3", text: "@Html.Raw(TextResources.WebsiteTourAcademicBookshopStep3.JavaScriptEscapeDoubleQuote())" },
+    { key: "step4", text: "@Html.Raw(TextResources.WebsiteTourAcademicBookshopStep4.JavaScriptEscapeDoubleQuote())" }
+  ];
+  justiBotIntroTour.stepTexts = [
+    { key: "step1", text: "@TextResources.WebsiteTourJustiBotStep1.JavaScriptEscapeDoubleQuote()" },
+    { key: "step2", text: "@TextResources.WebsiteTourJustiBotStep2.JavaScriptEscapeDoubleQuote()" },
+    { key: "step3", text: "@TextResources.WebsiteTourJustiBotStep3.JavaScriptEscapeDoubleQuote()" },
+    { key: "step4", text: "@TextResources.WebsiteTourJustiBotStep4.JavaScriptEscapeDoubleQuote()" },
+    { key: "step5", text: "@TextResources.WebsiteTourJustiBotStep5.JavaScriptEscapeDoubleQuote()" },
+    { key: "step6", text: "@TextResources.WebsiteTourJustiBotStep6.JavaScriptEscapeDoubleQuote()" },
+    { key: "step7", text: "@TextResources.WebsiteTourJustiBotStep7.JavaScriptEscapeDoubleQuote()" },
+    { key: "step8", text: "@TextResources.WebsiteTourJustiBotStep8.JavaScriptEscapeDoubleQuote()" },
+    { key: "step9", text: "@TextResources.WebsiteTourJustiBotStep9.JavaScriptEscapeDoubleQuote()" },
+    { key: "step10", text: "@TextResources.WebsiteTourJustiBotStep10.JavaScriptEscapeDoubleQuote()" },
+    { key: "step11", text: "@TextResources.WebsiteTourJustiBotStep11.JavaScriptEscapeDoubleQuote()" },
+    { key: "step12", text: "@TextResources.WebsiteTourJustiBotStep12.JavaScriptEscapeDoubleQuote()" }
+  ];
+  appNotification.serviceUrl = "@Url.Action("GetNotificationsByUser", "Notification")";
+  appNotification.init();
+</script>
+}
+@if (SessionManager.EnableHelpdeskChat.HasValue && SessionManager.EnableHelpdeskChat.Value)
+{
+  <script type='text/javascript' src='https://service.force.com/embeddedservice/5.0/esw.min.js'></script>
+  var chatScript = Html.GetSiteStatScripts(StatisticsScriptKey.SalesforceChatScript);
+  if (!string.IsNullOrWhiteSpace(chatScript))
+  {
+    <script src=@string.Format(CultureInfo.InvariantCulture, "{0}Scripts/{1}", WebsiteUrlManager.WebsiteBaseAddress, chatScript)></script>
+  }
+}
+
+
+@Html.Partial(PartialViewPath.UserSessionScript)
+@RenderSection("beforebodyclose", required: false)

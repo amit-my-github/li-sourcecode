@@ -1,0 +1,20 @@
+[{{ nginx_user }}]
+listen = /var/run/php-fpm/{{ nginx_user }}.sock
+listen.owner = {{ nginx_user }}
+listen.group = {{ nginx_user }}
+listen.mode = 0660
+user = {{ nginx_user }}
+group = {{ nginx_user }}
+pm = static
+pm.max_children = 17
+pm.start_servers = 2
+pm.min_spare_servers = 1
+pm.max_spare_servers = 3
+pm.max_requests = 10000
+chdir = {{ nginx_server_root }}
+
+env[HOSTNAME] = $HOSTNAME
+env[PATH] = /usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/home/owncloud/.local/bin:/home/owncloud/bin
+env[TMP] = /tmp
+env[TMPDIR] = /tmp
+env[TEMP] = /tmp

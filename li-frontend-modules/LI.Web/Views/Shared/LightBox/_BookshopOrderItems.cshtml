@@ -1,0 +1,104 @@
+@using LI.Core.Common.Constants
+@using LI.Web.Core.General
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using System.Web.Optimization
+@using LI.Web.Core.General.WebEnums
+@model LI.Web.ViewModel.AcademicBookshop.BookshopOrderItemsViewModel
+@Scripts.Render(ScriptBundleConfig.BookshopOrderItemsViewModelBundle)
+@Scripts.Render(ScriptBundleConfig.NumeralBundle)
+<div id="order-info-div">
+    <div class="popup-title bg-primary">
+        <p class="popup-heading">
+            <span class="popup-icon ic-cart-empty extend-license"></span>
+            <span class="popup-icon-text">@TextResources.BookshopOrderSummary</span>
+        </p>
+        <a href="javascript:void(0); " data-bind="event: { click: $root.closeAllLightBox.bind()}" class="popup-close">close</a>
+        <div class="clear"></div>
+    </div>
+    <div class="popup-data">
+        <div id="actionMessages">
+            @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+            @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+        </div>
+        <div class="popup-form-row" data-bind="with: selectedOrder">
+            <div class="admin-list-table">
+                <table class="table-normal">
+                    <thead>
+                        <tr id="book-list-headers">
+                            <th>@TextResources.OrderNumber</th>
+                            <th>@TextResources.OrderItemCount</th><th>@TextResources.BookshopOrderHistoryOrderDate</th>
+                            <th>@TextResources.BookshopOrderHistoryPrice (@(TextResources.IncludingTaxValue))</th>
+                            <!--ko if: Discount -->
+                            <th>@TextResources.Discount</th>
+                            <!-- /ko -->
+                            <th>@TextResources.BookshopOrderHistoryPaymentProvider</th>
+                            <th>@TextResources.BookshopOrderHistoryOrderStatus</th>
+                        </tr>
+                    </thead>
+                    <tbody >
+                        <tr class="user-table-row">
+                            <td data-label="@TextResources.OrderNumber" class="dga-col-w15"><span data-bind="text: CustomerOrderReference"></span></td>
+                            <td data-label="@TextResources.OrderItemCount" class="dga-col-w15"><span data-bind="text: ItemsCounts"></span></td>
+                            <td data-label="@TextResources.BookshopOrderHistoryOrderDate" class="dga-col-w15" ><span data-bind="text: getMomentDateTime(OrderDate)"></span></td>
+                            <td data-label="@TextResources.BookshopOrderHistoryPrice (@(TextResources.IncludingTaxValue))" class="dga-col-w15"><span data-bind="text:OrderCurrency + ' ' + FormattedOrderTotal"></span></td>
+                            <!--ko if: Discount -->
+                            <td data-label="@TextResources.Discount" class="dga-col-w15"><span data-bind="text:OrderCurrency + ' ' + FormattedDiscount"></span></td>
+                            <!-- /ko -->
+                            <td data-label="@TextResources.BookshopOrderHistoryPaymentProvider" class="dga-col-w15"><span data-bind="text:PaymentProviderName"></span></td>
+                            <td data-label="@TextResources.BookshopOrderHistoryOrderStatus" class="dga-col-w15"><span data-bind="text: Status"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="clear"></div>
+            <div data-bind="foreach: OrderItems">
+                <div class="book-container">
+                    <div class="bookshop-thumb-img">
+                        <!--ko if: ProductId !=null && ProductId !=="" -->
+                        <div class="image-wrapper">
+                            <img alt="" class="loading book-shop-order-thumbnail" data-bind="attr: { 'src': '@Url.Action("Index", "Thumbnail", new {Area = ""})' + '?isbn=' + ProductId }" />
+
+                        </div>
+                        <!-- /ko -->
+                        <!--ko ifnot: ProductId !=null && ProductId !=="" -->
+                        <img alt="" src="@Url.Content("~/Content/Images/No_image_available.gif")" />
+                        <!-- /ko -->
+                    </div>
+                    <div class="book-content">
+                        <h3 class="bookshop-product-title">
+                            <a class="c-primary-imp" data-bind="text: ProductName, attr: { href: $root.setUrl($data.DocumentId) }" href="javascript:void(0);" target="_blank"></a>
+                        </h3>
+                        <p>
+                            <!--ko if: Authors -->
+                            @TextResources.AdminDigibiebAuthor: <span data-bind="text: Authors"></span><br />
+                            <!-- /ko -->
+                            @TextResources.AdminDigibiebIsbn: <span data-bind="text: ProductId"></span> <br />
+                            @TextResources.AdminDigibiebPublisher: <span data-bind="text: Publisher"></span> <br />
+                            @TextResources.BookshopOrderHistoryPrice (@(TextResources.ExcludingTaxValue)): 
+                            <!--ko if: HasDiscount -->
+                            <span class="strike-through-price">@CultureManager.GetCurrencySymbol(CultureCode.DutchNetherlands) <span data-bind="text: FormattedRegularPrice"></span></span>&nbsp;&nbsp;
+                            <!-- /ko -->
+                            @CultureManager.GetCurrencySymbol(CultureCode.DutchNetherlands) <span data-bind="text: FormattedActualPrice"></span> <br />
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="popup-form-row float-right">
+                <a class="redBtn add-link bg-secondary c-secondary margin-right-small" href="javascript:void(0);" id="remove-company-cancel-button" data-bind="event: { click: $root.closeAllLightBox.bind()}">@TextResources.Close</a>
+            </div>
+            <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+
+    </div>
+</div>
+<script>
+  request = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model));
+  getOrderItemsUrl = "@Url.Action("GetOrderItems", "OrderHistory")";
+  $(document).ready(function () {
+      ko.applyBindings(orderItemsVM, document.getElementById('order-info-div'));
+      orderItemsVM.orderItems();
+    });
+</script>

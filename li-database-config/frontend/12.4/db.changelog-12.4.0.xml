@@ -1,0 +1,47 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.4">
+        <tagDatabase tag="pre-frontend-release-12.4.0"/>
+    </changeSet>
+	<changeSet id="add-column-SAPIdSoldTo-table-Company" author="yesha.shah" context="frontend">
+	<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="Company" columnName="SAPIdSoldTo" />
+			</not>
+        </preConditions>
+		<comment>LEGI-10112</comment>
+        <addColumn tableName="Company">
+            <column name="SAPIdSoldTo" type="varchar(10)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="SAPIdSoldTo"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="insert-feature-DECAF" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='DECAF'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10102</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="DECAF"/>
+			<column name="Name" value="Show DECAF information"/>
+			<column name="Remarks" value="Show decisions, claims, arguments and facts related information."/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='DECAF'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+</databaseChangeLog>
+	
+

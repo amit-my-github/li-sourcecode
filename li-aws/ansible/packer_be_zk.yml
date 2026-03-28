@@ -1,0 +1,22 @@
+---
+- hosts:
+    - tag_be_zk_{{ lookup('env', 'BUILD_ENV') }}
+
+  tasks:
+    - name: "PACKER_BE_ZK.YML | WAITING FOR CONNECTION"
+      wait_for_connection:
+        timeout: 300
+
+    # - name: "PACKER_BE_ZK.YML | HARDENING"
+    #   include_role:
+    #     name: hardening
+    #   tags:
+    #     - always
+    #     - hardening
+
+    - name: "PACKER_BE_ZK.YML | BASELINE"
+      include_role:
+        name: baseline
+      tags:
+        - always
+        - baseline

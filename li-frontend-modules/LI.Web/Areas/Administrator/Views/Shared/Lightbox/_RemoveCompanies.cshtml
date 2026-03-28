@@ -1,0 +1,78 @@
+﻿@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Areas.Administrator.ViewModel
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model CompanyActionViewModel
+@{
+  Layout = null;
+  var confirmationMessage = string.Format(TextResources.RemoveCompanyConfirmationMessage, Model.DisplayText);
+}
+@Html.CustomAntiForgeryToken()
+@Html.LightBoxHeader(TextResources.RemoveCompanyHeaderName, "popup-icon-remove-users")
+<div id="divSelection">
+  <div class="popup-data">
+    <div id="actionMessages">
+      @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+    <div class="popup-form">
+      <div class="popup-form-row">
+        <label>@confirmationMessage </label>
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row float-right">
+        <a class="redBtn add-link bg-secondary c-secondary margin-right-small" href="javascript:void(0);" id="remove-company-cancel-button" onclick="javascript:closeAllLightBox();">@TextResources.Cancel</a>
+        <a class="redBtn add-link bg-secondary c-secondary" href="javascript:void(0);" id="create-password-create-button" onclick="unblockSelectedUsers();">@TextResources.RemoveCompanyButtonRemove</a>
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+  <div class="clear"></div>
+</div>
+<div id="divSaveDocument"></div>
+
+<script type="text/javascript">
+  var removeCompaniesPath = '@Url.Action("RemoveSelectedCompanies", "Companies")';
+  function unblockSelectedUsers() {
+    displayLoader();
+    var companyIds = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.CompanyIds).JavaScriptEscapeSingleQuote())');
+    $.ajax({
+      type: 'POST',
+      url: removeCompaniesPath,
+      data: addRequestVerificationToken({ companyIds: companyIds }),
+      dataType: 'json',
+      success: function (result) {
+        if (result.success) {
+          showSuccessMessage(result.response);
+          $('#create-password-create-button').remove();
+          $('#remove-company-cancel-button').html('@TextResources.Close');
+          $('.popup-form-row label').html('');
+          hideLoader();
+        }
+        else {
+          $('#create-password-create-button').remove();
+          $('.popup-form-row label').html('');
+          showErrorMessage('@TextResources.RemoveCompanyFailureMessage');
+          hideLoader();
+        }
+      },
+      error: function (xhr) {
+        if (!sessionTimeOutErrorHandler(xhr)) {
+          showErrorMessage(applicationErrorMessage);
+          hideLoader();
+        }
+      }
+    });
+  }
+
+  function closeAllLightBox() {
+    if ($('#successActionMessageBar').is(":visible")) {
+      window.location.reload();
+    } else {
+      $(".popup").remove();
+      $("#fade").hide();
+    }
+  }
+</script>

@@ -1,0 +1,55 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">	  
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-10.0">
+        <tagDatabase tag="pre-frontend-release-10.0.3"/>
+    </changeSet>	
+	<changeSet id="insert-event-215" author="manish.solanki" context="frontend" dbms="mssql">
+        <comment>LEGI-7588</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="215"/>
+            <column name="Name" value="API search data"/>
+            <column name="Description" value="Event log different search actions"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="3"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=215</where>
+            </delete>
+        </rollback>
+	</changeSet>
+	<changeSet id="insert-event-216" author="manish.solanki" context="frontend" dbms="mssql">
+        <comment>LEGI-7588</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="216"/>
+            <column name="Name" value="API search Text"/>
+            <column name="Description" value="Logged when search performed with search text. Search text with result count stored."/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="3"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=216</where>
+            </delete>
+        </rollback>
+	</changeSet>
+	<changeSet id="insert-event-217" author="manish.solanki" context="frontend" dbms="mssql">
+        <comment>LEGI-7588</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="217"/>
+            <column name="Name" value="API Document accessed"/>
+            <column name="Description" value="Logged when document open from LI API"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="3"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=217</where>
+            </delete>
+        </rollback>
+	</changeSet>
+</databaseChangeLog>

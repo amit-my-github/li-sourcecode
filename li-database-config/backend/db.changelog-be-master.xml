@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+
+    <!--
+            Changes for the back-end should be inserted here.
+            See front-end changelogs for generic guidelines on how to organize.
+
+            See top-level master changelog file for properties to use for data-types and
+            for various common expressions (such as current-date).
+
+     -->
+
+    <changeSet id="BACK-771" author="Kimesh Patel" context="backend, frontend" dbms="derby">
+        <sql>
+            <![CDATA[
+CREATE TRIGGER APP.OnCategoryInsert
+AFTER INSERT ON APP.Category
+REFERENCING NEW ROW AS NewCategory
+FOR EACH ROW
+    UPDATE APP.Category
+    SET AccentInsensitiveValue = LOWER(NewCategory.Value)
+    WHERE ID = NewCategory.ID;
+
+CREATE TRIGGER APP.OnCategoryValueUpdate
+AFTER UPDATE OF Value ON APP.Category
+REFERENCING NEW ROW AS NewCategory
+FOR EACH ROW
+    UPDATE APP.Category
+    SET AccentInsensitiveValue = LOWER(NewCategory.Value)
+    WHERE ID = NewCategory.ID;
+            ]]>
+        </sql>
+    </changeSet>
+
+    <changeSet id="BACK-1870" author="Pieter van Boxtel" context="backend, frontend">
+        <comment>BACK-1870 Store searchNumber in DocRef</comment>
+        <addColumn tableName="DocRef">
+            <column name="SearchNumber" type="varchar(50)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="BACK-1582" author="Pieter van Boxtel">
+        <comment>BACK-1582 add CID to Category</comment>
+        <addColumn tableName="Category">
+            <column name="CID" type="${bigint}"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="BACK-2235" author="Pieter van Boxtel" context="backend, frontend">
+        <comment>BACK-2235 DocRef METAFILTER source management</comment>
+
+        <addColumn tableName="PublicationTitles">
+            <column name="PowerFilter" type="${bool}" defaultValueComputed="${bool_false}"/>
+        </addColumn>
+
+        <createTable tableName="PublicationTitleSynonyms">
+            <column name="PublicationTitleId" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Synonym" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DateCreated" type="${datetime}" defaultValueComputed="${current_date}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addPrimaryKey tableName="PublicationTitleSynonyms" constraintName="PK_PublicationTitleSynonyms"
+            columnNames="PublicationTitleId, Synonym"/>
+        <!--
+        <addForeignKeyConstraint baseTableName="PublicationTitleSynonyms" baseColumnNames="PublicationTitleId"
+            referencedTableName="PublicationTitles" referencedColumnNames="ID"
+            constraintName="FK_PublicationTitleSynonyms_PublicationTitles" onDelete="CASCADE" onUpdate="NO ACTION"/>
+        -->
+    </changeSet>
+
+    <changeSet id="BACK-2231" author="Pieter van Boxtel" context="backend, frontend">
+        <comment>BACK-2231 DocRef LLT management / add SearchNumber to Category </comment>
+        <addColumn tableName="Category">
+            <column name="SearchNumber" type="varchar(100)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="BACK-2231-migrate" author="Pieter van Boxtel" context="backend, frontend">
+        <comment>BACK-2231 DocRef LLT management / temporary to migrate DocRef data to Category </comment>
+        <addColumn tableName="Category">
+            <column name="DocumentID" type="${id}"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="BACK-2109-change-password-column" author="Jamie van Bezooijen" context="backend, frontend">
+        <comment>BACK-2109 Integration with NetDocuments / change password column to accommodate refresh
+            tokens</comment>
+        <modifyDataType tableName="KnowHowCustomerIntegration" columnName="AccountPassword" newDataType="varchar(128)"/>
+    </changeSet>
+
+    <changeSet id="BACK-1324" author="Pieter van Boxtel" context="backend">
+        <comment>BACK-1324 Obsolete no longer updates repositoryId</comment>
+        <dropForeignKeyConstraint baseTableName="RepositoryTrail" baseTableSchemaName="CONTENTREPOS"
+            constraintName="FK_RepositoryTrail"/>
+    </changeSet>
+
+    <changeSet id="BACK-2232" author="Pieter van Boxtel" context="backend, frontend">
+        <comment>BACK-2232 Add status to CategoryMapping</comment>
+        <addColumn tableName="CategoryMapping">
+            <column name="status" type="char(6)"/>
+        </addColumn>
+        <createIndex indexName="IX_CategoryMapping_Status" tableName="CategoryMapping">
+            <column name="facetId"/>
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="BACK-2232-mappinghash" author="Pieter van Boxtel" context="backend, frontend">
+        <comment>BACK-2232 Add mappinghash to Category</comment>
+        <addColumn tableName="Category">
+            <column name="mappinghash" type="char(40)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="NLPS-90-searchnumbernt" author="Pieter van Boxtel" context="backend, frontend">
+        <comment>NLPS-90 Add SearchNumberNT to Category</comment>
+        <addColumn tableName="Category">
+            <column name="searchNumberNT" type="${bool}" defaultValueComputed="${bool_false}"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="BACK-2926-Log" author="Pieter van Boxtel" context="backend">
+        <comment>BACK-2926 Do some cleanup</comment>
+        <dropColumn columnName="deliveryID" tableName="Log" schemaName="CONTENTREPOS"/>
+        <dropColumn columnName="documentId_Old" tableName="Repository" schemaName="CONTENTREPOS"/>
+        <dropColumn columnName="location_file" tableName="Repository" schemaName="CONTENTREPOS"/>
+    </changeSet>
+
+    <changeSet id="BACK-3024-Create-DocumentReferences" author="Pieter van Boxtel" context="backend">
+        <comment>BACK-3024 Create DocumentReferences table</comment>
+        <createTable tableName="DocumentReferences">
+            <column autoIncrement="true" name="ID" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_DocumentReferences"/>
+            </column>
+            <column name="ForFeature" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Type" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DocumentId" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ExecutionId" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FromField" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FromValue" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ToField" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ToValue" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DateCreated" type="${datetime}" defaultValueComputed="${current_date}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DateDeleted" type="${datetime}"/>
+        </createTable>
+        <createIndex indexName="IX_DocumentReferences_From" tableName="DocumentReferences">
+            <column name="FromValue"/>
+            <column name="FromField"/>
+            <column name="DocumentId"/>
+            <column name="DateDeleted"/>
+        </createIndex>
+        <createIndex indexName="IX_DocumentReferences_DocumentId" tableName="DocumentReferences">
+            <column name="DocumentId"/>
+            <column name="DateDeleted"/>
+        </createIndex>
+        <createIndex indexName="IX_DocumentReferences_ExecutionId" tableName="DocumentReferences">
+            <column name="ExecutionId"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="BACK-3169" author="Jamie van Bezooijen" context="backend, frontend">
+        <comment>BACK-3169 Add ISBN to PublicationTitles table</comment>
+
+        <addColumn tableName="PublicationTitles">
+            <column name="IsbnIssn" type="varchar(100)"/>
+        </addColumn>
+    </changeSet>
+
+
+    <changeSet id="BACK-3658" author="werner.meyer" context="backend, frontend">
+      <comment>BACK-3658-alter-Accesscodes-AccessCode-col-size</comment>
+      <modifyDataType
+        columnName="AccessCode"
+        newDataType="varchar(350)"
+        tableName="Accesscodes"/>
+    </changeSet>
+
+    <changeSet id="drop-column-AccessCodes-DocumentLinkCheck-remove-dependency" author="gagik.sargsyan" dbms="mssql" context="backend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="AccessCodes" columnName="DocumentLinkCheck"/>
+        </preConditions>
+        <comment>BACK-3751</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'AccessCodes','DocumentLinkCheck';
+            Exec usp_RemoveIndex 'AccessCodes','DocumentLinkCheck';
+            Exec usp_RemoveColumnConstraint 'AccessCodes','DocumentLinkCheck';
+            Exec usp_RemoveForeignKeyConstraint 'AccessCodes','DocumentLinkCheck';
+        </sql>
+        <rollback/>
+    </changeSet>
+    <changeSet id="drop-column-AccessCodes-DocumentLinkCheck" author="gagik.sargsyan" context="backend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="AccessCodes" columnName="DocumentLinkCheck"/>
+        </preConditions>
+        <comment>BACK-3751</comment>
+        <dropColumn tableName="AccessCodes" columnName="DocumentLinkCheck"/>
+        <rollback/>
+    </changeSet>
+
+    <changeSet id="BACK-3729-Usage-score" author="Jamie van Bezooijen" context="backend">
+        <comment>BACK-3729 Write usage score to the legal index</comment>
+        <createTable tableName="RankingUsageAggregations">
+            <column name="PublicationDate" type="varchar(6)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NormalizedType" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LawArea" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NewestDocumentDate" type="${datetime}"/>
+            <column name="LastProcessedDate" type="${datetime}"/>
+            <column name="DocumentCount" type="${int}"/>
+            <column name="UsageCount" type="${int}"/>
+        </createTable>
+        <addPrimaryKey tableName="RankingUsageAggregations" constraintName="PK_RankingUsageAggregations"
+                       columnNames="PublicationDate, NormalizedType, LawArea"/>
+        <createTable tableName="RankingUsageDocumentProcessing">
+            <column name="DocumentID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UsageCount" type="${int}"/>
+        </createTable>
+        <addPrimaryKey tableName="RankingUsageDocumentProcessing" constraintName="PK_RankingUsageDocumentProcessing"
+                       columnNames="DocumentID"/>
+    </changeSet>
+
+    <changeSet id="BACK-3727-Citation-score" author="Qi Ye" context="backend">
+        <comment>BACK-3727 Write citation score to the legal index</comment>
+        <createTable tableName="RankingCitationAggregations">
+            <column name="PublicationDate" type="varchar(6)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NormalizedType" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LawArea" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+  	    <column name="documentVisibility" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+  	    <column name="LastProcessedDate" type="${datetime}"/>
+            <column name="documentCount" type="${int}"/>
+            <column name="totalCitationCount" type="${int}"/>
+            <column name="averageCitationCount" type="${numeric}"/>
+            <column name="yearBased" type="${bool}" defaultValueComputed="${bool_false}"/>
+        </createTable>
+        <addPrimaryKey tableName="RankingCitationAggregations" constraintName="PK_RankingCitationAggregations"
+                       columnNames="PublicationDate, NormalizedType, LawArea, documentVisibility"/>
+    </changeSet>
+
+    <changeSet id="BACK-3727-Citation-score-add-newestDocumentDate" author="Qi Ye" context="backend">
+        <comment>BACK-3727 Add newestDocumentDate to RankingCitationAggregations</comment>
+        <addColumn tableName="RankingCitationAggregations">
+            <column name="NewestDocumentDate" type="${datetime}"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="NLPS-474-Recalculate-score-after-re-index" author="Jamie van Bezooijen" context="backend">
+        <comment>NLPS-474 Recalculate all usage scores for all documents after reindex</comment>
+        <comment>I'm dropping and recreating this table as I'm not sure what the behaviour of Liquibase/SQL Server is
+            when a column with an autoincrementing PK is added.</comment>
+
+        <dropTable tableName="RankingUsageAggregations"/>
+
+        <createTable tableName="RankingUsageAggregation">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_RankingUsageAggregation"/>
+            </column>
+            <column name="PublicationDate" type="varchar(6)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NormalizedType" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LawArea" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NewestDocumentDate" type="${datetime}"/>
+            <column name="LastProcessedDate" type="${datetime}"/>
+            <column name="DocumentCount" type="${int}"/>
+            <column name="UsageCount" type="${bigint}"/>
+            <column name="Status" type="${int}"/>
+        </createTable>
+
+        <addUniqueConstraint
+                constraintName="IX_Aggregation"
+                tableName="RankingUsageAggregation"
+                columnNames="PublicationDate, NormalizedType, LawArea"/>
+
+        <dropTable tableName="RankingUsageDocumentProcessing"/>
+
+        <createTable tableName="RankingUsageDocument">
+            <column name="DocumentID" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_RankingUsageDocument"/>
+            </column>
+            <column name="AggregationID" type="${smallid}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UsageCount" type="${bigint}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UsageBoostFactor" type="${decimal}(5,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LastProcessedDate" type="${datetime}"/>
+            <column name="Status" type="${int}"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="NLPS-473-508-update-tables-for-ranking-citation-related-jobs" author="Qi Ye" context="backend">
+        <comment>NLPS-473/508 update tables for ranking citation related jobs</comment>
+
+        <dropTable tableName="RankingCitationAggregations"/>
+
+        <createTable tableName="RankingCitationAggregation">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_RankingCitationAggregation"/>
+            </column>
+            <column name="PublicationDate" type="varchar(6)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NormalizedType" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LawArea" type="varchar(150)">
+                <constraints nullable="false"/>
+            </column>
+  	        <column name="DocumentVisibility" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NewestDocumentDate" type="${datetime}"/>
+  	        <column name="LastProcessedDate" type="${datetime}"/>
+            <column name="DocumentCount" type="${int}"/>
+            <column name="TotalCitationCount" type="${bigint}"/>
+            <column name="AverageCitationCount" type="decimal(10,2)"/>
+            <column name="YearBased" type="${bool}" defaultValueComputed="${bool_false}"/>
+	    <column name="Status" type="${int}"/>
+        </createTable>
+
+        <addUniqueConstraint
+                constraintName="IX_Citation_Aggregation"
+                tableName="RankingCitationAggregation"
+                columnNames="PublicationDate, NormalizedType, LawArea, DocumentVisibility"/>
+
+        <createTable tableName="RankingCitationDocument">
+            <column name="DocumentID" type="varchar(50)">
+                <constraints primaryKey="true" primaryKeyName="PK_RankingCitationDocument"/>
+            </column>
+            <column name="CitationCount" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CitationBoostFactor" type="decimal(5,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AggregationID" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LastProcessedDate" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+ 	    <column name="Status" type="${int}"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="BACK-3890-sourcepage-embargo-date-introduced-on-publication-title" author="Levon Aloyan" context="backend">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PublicationTitles"/>
+        </preConditions>
+        <comment>BACK-3727 Add embargo date to PublicationTitles table</comment>
+        <addColumn tableName="PublicationTitles">
+            <column name="Embargo" type="varchar(10)"/>
+        </addColumn>
+    </changeSet>
+
+    <include file="BACK-6.0.8/db.changelog-6.0.8.xml" relativeToChangelogFile="true" />
+    <include file="BACK-6.0.11/db.changelog-6.0.11.xml" relativeToChangelogFile="true" />
+    <include file="BACK-6.0.17/db.changelog-6.0.17.xml" relativeToChangelogFile="true" />
+    <include file="BACK-6.0.20/db.changelog-6.0.20.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.21/db.changelog-6.0.21.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.23/db.changelog-6.0.23.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.26/db.changelog-6.0.26.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.31/db.changelog-6.0.31.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.33/db.changelog-6.0.33.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.44/db.changelog-6.0.44.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.49/db.changelog-6.0.49.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.51/db.changelog-6.0.51.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.54/db.changelog-6.0.54.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.54/db.changelog-6.0.54-2.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.58/db.changelog-6.0.58.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.60/db.changelog-6.0.60-1.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.60/db.changelog-6.0.60-2.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.60/db.changelog-6.0.60-3.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.60/db.changelog-6.0.60-4.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.60/db.changelog-6.0.60-5.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.60/db.changelog-6.0.60-6.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.60/db.changelog-6.0.60-7.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.60/db.changelog-6.0.60-8.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.66/db.changelog-6.0.66.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.67/db.changelog-6.0.67.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.69/db.changelog-6.0.69.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.70/db.changelog-6.0.70.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.73/db.changelog-6.0.73.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.73/db.changelog-6.0.73-1.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.73/db.changelog-6.0.73-2.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.73/db.changelog-6.0.73-3.xml" relativeToChangelogFile="true" />
+    <include file="BEST-6.0.73/db.changelog-6.0.73-4.xml" relativeToChangelogFile="true" />
+
+</databaseChangeLog>

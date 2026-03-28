@@ -1,0 +1,126 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+				  
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-8.41">
+        <tagDatabase tag="pre-frontend-release-8.41.0"/>
+    </changeSet>
+    <changeSet id="drop-sp-usp_Update_DSD" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_Update_DSD'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_Update_DSD"/>
+	</changeSet>
+	<changeSet id="drop-sp-usp_UMGetCompanyCounts" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_UMGetCompanyCounts'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_UMGetCompanyCounts"/>
+	</changeSet>	
+	<changeSet id="drop-sp-usp_GetPublisherAccessReport" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_GetPublisherAccessReport'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_GetPublisherAccessReport"/>
+	</changeSet>	
+	<changeSet id="drop-sp-usp_GetPubTitleAccessReport" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_GetPubTitleAccessReport'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_GetPubTitleAccessReport"/>
+	</changeSet>	
+	<changeSet id="drop-sp-usp_UMGetCompanyUserCounts" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_UMGetCompanyUserCounts'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_UMGetCompanyUserCounts"/>
+	</changeSet>	
+	<changeSet id="drop-sp-usp_UMGetCompanyListWithPaging" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_UMGetCompanyListWithPaging'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_UMGetCompanyListWithPaging"/>
+	</changeSet>	
+	<changeSet id="drop-sp-usp_UMGetRecentlyViewedCompanyListWithPaging" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_UMGetRecentlyViewedCompanyListWithPaging'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_UMGetRecentlyViewedCompanyListWithPaging"/>
+	</changeSet>
+	<changeSet id="drop-sp-usp_UMGetCompanyUserListWithPaging" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_UMGetCompanyUserListWithPaging'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_UMGetCompanyUserListWithPaging"/>
+	</changeSet>
+	<changeSet id="drop-sp-usp_GetCompanyData" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_GetCompanyData'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_GetCompanyData"/>
+	</changeSet>
+	<changeSet id="drop-view-VW_getAllTopLevelGroup" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<viewExists viewName="VW_getAllTopLevelGroup" />
+		</preConditions>
+		<dropView viewName="VW_getAllTopLevelGroup"/>
+	</changeSet>
+	<changeSet id="drop-view-VW_getAllFacets" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<viewExists viewName="VW_getAllFacets" />
+		</preConditions>
+		<dropView viewName="VW_getAllFacets"/>
+	</changeSet>	
+	<changeSet id="drop-view-VW_GetAllIssueNo" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<viewExists viewName="VW_GetAllIssueNo" />
+		</preConditions>
+		<dropView viewName="VW_GetAllIssueNo"/>
+	</changeSet>
+	<changeSet id="drop-view-VW_AccessCodes" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<viewExists viewName="VW_AccessCodes" />
+		</preConditions>
+		<dropView viewName="VW_AccessCodes"/>
+	</changeSet>
+	<changeSet id="drop-view-VW_getDeptFuncInfoForStatReport" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<viewExists viewName="VW_getDeptFuncInfoForStatReport" />
+		</preConditions>
+		<dropView viewName="VW_getDeptFuncInfoForStatReport"/>
+	</changeSet>
+	<changeSet id="drop-view-VW_GetPublicationGrpNew" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<viewExists viewName="VW_GetPublicationGrpNew" />
+		</preConditions>
+		<dropView viewName="VW_GetPublicationGrpNew"/>
+	</changeSet>
+	<changeSet id="drop-view-vw_PublicationTitles" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<viewExists viewName="vw_PublicationTitles" />
+		</preConditions>
+		<dropView viewName="vw_PublicationTitles"/>
+	</changeSet>
+	<changeSet id="drop-view-vw_Publishers" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<viewExists viewName="vw_Publishers" />
+		</preConditions>
+		<dropView viewName="vw_Publishers"/>
+	</changeSet>
+	<changeSet id="drop-view-VW_topLevelDefination" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<viewExists viewName="VW_topLevelDefination" />
+		</preConditions>
+		<dropView viewName="VW_topLevelDefination"/>
+	</changeSet>
+		<changeSet id="drop-sp_GetPublicUsersDossierList" author="moon.verma" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_GetPublicUsersDossierList'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_GetPublicUsersDossierList"/>
+	</changeSet>
+</databaseChangeLog>
+

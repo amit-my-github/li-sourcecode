@@ -1,0 +1,5 @@
+set TESTRESULT_PATH=TestResults
+
+REM Create folder structure
+IF NOT EXIST %TESTRESULT_PATH% md %TESTRESULT_PATH%
+del /F /Q %TESTRESULT_PATH%\*.* /s

@@ -1,0 +1,159 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+   <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-8.35">
+        <tagDatabase tag="pre-frontend-release-8.35.2"/>
+    </changeSet>
+	<changeSet id="insert-event-205" author="poonam.vishwakarma" context="frontend">
+		<comment>LI-6422</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="205"/>
+            <column name="Name" value="Customer sso settings updated"/>
+            <column name="Description" value="Log when customer sso setting is changed"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=205</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="create-table-CustomerSSOConfiguration" author="monika.patel" context="frontend">
+        <comment>LI-5234</comment>
+        <createTable tableName="CustomerSSOConfiguration">
+            <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_CustomerSSOConfiguration"/>
+            </column>
+           	<column name="CompanyId" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+           	<column name="FunctionalPersonName" type="varchar(100)">
+                <constraints nullable="true"/>
+            </column>
+			<column name="FunctionalPersonEmail" type="varchar(100)">
+                <constraints nullable="true"/>
+            </column>
+			<column name="FunctionalPersonTelephone" type="varchar(50)">
+                <constraints nullable="true"/>
+            </column>	
+			<column name="TechnicalPersonName" type="varchar(100)">
+                <constraints nullable="true"/>
+            </column>
+			<column name="TechnicalPersonEmail" type="varchar(100)">
+                <constraints nullable="true"/>
+            </column>
+			<column name="TechnicalPersonTelephone" type="varchar(50)">
+                <constraints nullable="true"/>
+            </column> 	
+			<column name="Remarks" type="nvarchar(2000)">
+                <constraints nullable="true"/>
+            </column>	
+			<column name="SetupId" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+			<column name="MarkDeleted" type="${bool}">
+                <constraints nullable="false"/>
+            </column>	
+			<column name="DateCreated" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>	
+			<column name="DateModified" type="${datetime}">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>   		
+    </changeSet>
+	<changeSet id="create-table-CustomerSSOSetup" author="monika.patel" context="frontend">
+        <comment>LI-5234</comment>
+        <createTable tableName="CustomerSSOSetup">
+            <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_CustomerSSOSetup"/>
+            </column>
+           	<column name="Name" type="varchar(100)">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>   		
+    </changeSet>
+	<changeSet id="CustomerSSOConfiguration-Company-fk" author="monika.patel" context="frontend">
+		<comment>LI-5234</comment>
+        <addForeignKeyConstraint baseColumnNames="CompanyId" baseTableName="CustomerSSOConfiguration"
+          constraintName="FK_CustomerSSOConfiguration_Customer" deferrable="false" initiallyDeferred="false"
+          onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="CompID" referencedTableName="Company"/>
+	</changeSet>	
+	<changeSet id="CustomerSSOConfiguration-CustomerSSOSetup-fk" author="monika.patel" context="frontend">
+		<comment>LI-5234</comment>
+		<addForeignKeyConstraint baseColumnNames="SetupId" baseTableName="CustomerSSOConfiguration"
+          constraintName="FK_CustomerSSOConfiguration_CustomerSSOSetup" deferrable="false" initiallyDeferred="false"
+          onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="Id" referencedTableName="CustomerSSOSetup"/>
+    </changeSet>
+	<changeSet id="Add-CustomerSSOSetup-Data" author="monika.patel" context="frontend">
+        <comment>LI-5234</comment>
+        <insert tableName="CustomerSSOSetup">
+          <column name="Name" value="PingFederate (not supplied by LI)"/>
+        </insert>
+		<insert tableName="CustomerSSOSetup">
+          <column name="Name" value="PingFederate"/>
+        </insert>
+		<insert tableName="CustomerSSOSetup">
+          <column name="Name" value="OneLogin"/>
+        </insert>
+		<insert tableName="CustomerSSOSetup">
+          <column name="Name" value="PingOne"/>
+        </insert>
+		<insert tableName="CustomerSSOSetup">
+          <column name="Name" value="ADFS"/>
+        </insert>
+		<insert tableName="CustomerSSOSetup">
+          <column name="Name" value="ADFS 2.0"/>
+        </insert>
+		<insert tableName="CustomerSSOSetup">
+          <column name="Name" value="ADFS 3.0"/>
+        </insert>
+		<insert tableName="CustomerSSOSetup">
+          <column name="Name" value="Simple SAML PHP"/>
+        </insert>
+		<insert tableName="CustomerSSOSetup">
+          <column name="Name" value="Shibboleth Identity Provider"/>
+        </insert>
+		<insert tableName="CustomerSSOSetup">
+          <column name="Name" value="ADFS 3.0 (VM machine)"/>
+        </insert>
+        <rollback>
+          <delete tableName="CustomerSSOSetup">
+            <where>Name='PingFederate (not supplied by LI)'</where>
+          </delete>
+		  <delete tableName="CustomerSSOSetup">
+            <where>Name='PingFederate'</where>
+          </delete>
+		  <delete tableName="CustomerSSOSetup">
+            <where>Name='OneLogin'</where>
+          </delete>
+		  <delete tableName="CustomerSSOSetup">
+            <where>Name='PingOne'</where>
+          </delete>
+		  <delete tableName="CustomerSSOSetup">
+            <where>Name='ADFS'</where>
+          </delete>
+		  <delete tableName="CustomerSSOSetup">
+            <where>Name='ADFS 2.0'</where>
+          </delete>
+		  <delete tableName="CustomerSSOSetup">
+            <where>Name='ADFS 3.0'</where>
+          </delete>
+		  <delete tableName="CustomerSSOSetup">
+            <where>Name='Simple SAML PHP'</where>
+          </delete>
+		  <delete tableName="CustomerSSOSetup">
+            <where>Name='Shibboleth Identity Provider'</where>
+          </delete>
+		  <delete tableName="CustomerSSOSetup">
+            <where>Name='ADFS 3.0 (VM machine)'</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+ </databaseChangeLog>
+

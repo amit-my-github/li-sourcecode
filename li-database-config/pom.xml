@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.legalintelligence.db</groupId>
+    <artifactId>db-changesets</artifactId>
+    <version>6.0.76</version>
+    <name>LI Database Configuration</name>
+    <description>
+        <![CDATA[
+        Bundles all liquibase changesets so they can be automatically incorperated by
+        db-init bundle that runs in the BackEnd container. When liquibase (backend)
+        changesets is updated and released make sure to update reference in
+        li-backend-modules/Base/db-init.
+
+        Using the liquibase plugin liquibase can also be called from the command line.
+        For example, after rewriting already executed changelogs;
+        mvn liquibase:changelogSync                                             \
+        -Dliquibase.changeLogFile=db.changelog-li-full.xml                      \
+        -Dliquibase.url=jdbc:derby://localhost:8187/LegalIntelligence           \
+        -Dliquibase.driver=org.apache.derby.jdbc.ClientDriver                   \
+        -Dliquibase.defaultSchemaName=APP                                       \
+        -Dliquibase.username=sa -Dliquibase.password=sa
+        or an almost copy-paste ready example for test:
+        mvn liquibase:changelogSync
+        -Dliquibase.changeLogFile=db.changelog-master.xml                       \
+        -Dliquibase.url="jdbc:sqlserver://database.test.office.legalintelligence.com;database=LI_TST"   \
+        -Dliquibase.driver=csoft.sqlserver.jdbc.SQLServerDriver                 \
+        -Dliquibase.defaultSchemaName=DBO                                       \
+        -Dliquibase.username=LI-TST-SQL-BE -Dliquibase.password=***
+
+        ChangelogSync can also help you out if a (FrontEnd) changeset is committed which
+        won't execute on Derby, for example because a column type is not compatible.
+        In that case, set changeLogFile to the path of the troubling changeset to have
+        it ignored.
+
+        Also useful; clearCheckSums removes current checksums from the database. On next
+        run checksums will be recomputed.
+        ]]>
+    </description>
+
+    <organization>
+        <name>Legal Intelligence</name>
+        <url>https://www.legalintelligence.com</url>
+    </organization>
+
+    <distributionManagement>
+        <repository>
+            <id>nexus-release-repository</id>
+            <url>https://repo.wolterskluwer.io/nexus/content/repositories/releases/</url>
+        </repository>
+        <snapshotRepository>
+            <id>nexus-snapshot-repository</id>
+            <url>https://repo.wolterskluwer.io/nexus/content/repositories/snapshots/</url>
+        </snapshotRepository>
+    </distributionManagement>
+
+    <properties>
+        <liquibase.version>3.5.3</liquibase.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.liquibase</groupId>
+            <artifactId>liquibase-core</artifactId>
+            <version>${liquibase.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.derby</groupId>
+            <artifactId>derbyclient</artifactId>
+            <version>10.12.1.1</version>
+        </dependency>
+        <dependency>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc</artifactId>
+            <version>9.2.1.jre8</version>
+        </dependency>
+        <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
+            <version>1.13</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <resources>
+            <resource>
+                <directory>.</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>target/</exclude>
+                    <exclude>pom.xml</exclude>
+                    <exclude>*.iml</exclude>
+                    <exclude>.idea/</exclude>
+                    <exclude>.project</exclude>
+                    <exclude>*.log</exclude>
+                    <exclude>.gitignore</exclude>
+                    <exclude>backend/version.txt</exclude>
+                </excludes>
+            </resource>
+            <resource>
+                <directory>.</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>backend/version.txt</include>
+                </includes>
+            </resource>
+        </resources>
+        <extensions>
+            <extension>
+                <groupId>org.apache.maven.wagon</groupId>
+                <artifactId>wagon-webdav-jackrabbit</artifactId>
+                <!-- Newer versions (at least 2.6) seem broken, see https://jira.codehaus.org/browse/WAGON-409 -->
+                <version>2.4</version>
+            </extension>
+        </extensions>
+        <plugins>
+            <plugin>
+                <groupId>org.liquibase</groupId>
+                <artifactId>liquibase-maven-plugin</artifactId>
+                <version>${liquibase.version}</version>
+            </plugin>
+            <plugin>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <phase>deploy</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <tasks>
+                                <echo>ATTENTION!!!</echo>
+                                <echo></echo>
+                                <echo>Now ${project.name} is deployed, don't forget to update db-init osgi bundle when changes are backend related.</echo>
+                                <echo></echo>
+                                <echo>ATTENTION!!!</echo>
+                            </tasks>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

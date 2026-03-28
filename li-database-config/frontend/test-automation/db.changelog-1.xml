@@ -1,0 +1,624 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+           
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-test-automation">
+        <tagDatabase tag="pre-frontend-test-automation-1"/>
+    </changeSet> 
+    
+    <!-- Automation Company - 1 -->
+    <changeSet id="insert-automation-company-1" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM COMPANY WHERE Name='${automation_company_1}' AND MarkDeleted='N'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="Company">
+          <column name="CompID" valueComputed="(SELECT MAX(CompID) + 1 FROM COMPANY)"/>
+          <column name="Name" value="${automation_company_1}"/>
+          <column name="ConPerName" value="Automation contact person"/>
+          <column name="Address" value="Automation 1"/>
+          <column name="Postcode" value="000000"/>
+          <column name="City" value="Automation city 1"/>
+          <column name="PhoneNo" value="00000000000"/>
+          <column name="Contract_Start" valueDate="2016-01-01"/>
+          <column name="Contract_End" valueDate="2030-01-01"/>
+          <column name="MaxUsers" valueNumeric="10"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="IsAccesstoFrontEnd" valueNumeric="${bool_true}"/>
+          <column name="PriContPerFunction" value="Test function"/>
+          <column name="DefaultSortingBronnen" value="NAME"/>
+          <column name="CustomerNumber" value="Automation1"/>
+          <column name="ProductID" valueNumeric="${li_productid}"/>
+        </insert>
+        <rollback>
+          <delete tableName="Company">
+            <where>Name = '${automation_company_1}'</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-company-solr-instance-1" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CompanySolrInstanceAccess WHERE CompID=(SELECT CompID FROM COMPANY WHERE Name='${automation_company_1}') AND SolrInstanceID=${legal_solrinstanceid}</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="CompanySolrInstanceAccess">
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name = '${automation_company_1}')"/>
+          <column name="SolrInstanceID" valueNumeric="${legal_solrinstanceid}"/>
+          <column name="IsAccessToAllUsers" valueNumeric="${bool_true}"/>
+        </insert>
+        <rollback>
+        <delete tableName="CompanySolrInstanceAccess">
+            <where>CompID=(SELECT CompID from Company WHERE Name='${automation_company_1}') AND SolrInstanceID=${legal_solrinstanceid}</where>
+        </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-company-site-access-automation-1" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CompanySiteAccess WHERE CompID=(SELECT CompID FROM COMPANY WHERE Name='${automation_company_1}') AND SiteId=${li_subsiteid}</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="CompanySiteAccess">
+          <column name="CompId" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_1}')"/>
+          <column name="SiteId" valueNumeric="${li_subsiteid}"/>          
+        </insert>
+        <rollback>
+        <delete tableName="CompanySiteAccess">
+            <where>CompID=(SELECT CompID from Company WHERE Name='${automation_company_1}') AND SiteId=${li_subsiteid}</where>
+        </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-company-site-access-automation-2" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CompanySiteAccess WHERE CompID=(SELECT CompID FROM COMPANY WHERE Name='${automation_company_1}') AND SiteId=${ti_subsiteid}</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="CompanySiteAccess">
+          <column name="CompId" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_1}')"/>
+          <column name="SiteId" valueNumeric="${ti_subsiteid}"/>           
+        </insert>
+        <rollback>
+        <delete tableName="CompanySiteAccess">
+            <where>CompID = (SELECT CompID from Company WHERE Name='${automation_company_1}') AND SiteId=${ti_subsiteid}</where>
+        </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-company-site-access-automation-3" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CompanySiteAccess WHERE CompID=(SELECT CompID FROM COMPANY WHERE Name='${automation_company_1}') AND SiteId=${pi_subsiteid}</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="companysiteaccess">
+          <column name="CompId" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_1}')"/>
+          <column name="SiteId" valueNumeric="${pi_subsiteid}"/>           
+        </insert>
+        <rollback>
+        <delete tableName="CompanySiteAccess">
+            <where>CompID = (SELECT CompID from Company WHERE Name='${automation_company_1}') AND SiteId=${pi_subsiteid}</where>
+        </delete>
+        </rollback>
+    </changeSet>
+    <!-- Automation Company Admin 1 -->
+    <changeSet id="insert-automation-company-admin-1" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUser WHERE Email='${automation_user_cadmin.automation1}'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUser">
+          <column name="FullName" value="Automation Company Admin 1"/>
+          <column name="Email" value="${automation_user_cadmin.automation1}"/>
+          <column name="Status" value="V"/>
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_1}')"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="Password" value="43-68-C2-1B-9F-67-E9-25-F8-F9-ED-99-B3-26-71-70"/>
+          <column name="LastLogIn" valueDate="2016-01-01"/>
+          <column name="CurrentLogIn" valueDate="2016-01-01"/>
+          <column name="IsSlideShowDisplayed" valueNumeric="${bool_true}"/>          
+        </insert>
+        <rollback>
+          <delete tableName="AppUser">
+            <where>Email = '${automation_user_cadmin.automation1}'</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-user-preferences-1" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM UserPreferences WHERE UserID=(SELECT UserID FROM AppUser WHERE Email='${automation_user_cadmin.automation1}')</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="UserPreferences">
+          <column name="UserID" valueComputed="(SELECT UserID FROM AppUser WHERE Email='${automation_user_cadmin.automation1}')"/>
+          <column name="LastVisitedSiteID" valueNumeric="${li_subsiteid}"/>          
+        </insert>
+        <rollback>
+        <delete tableName="UserPreferences">
+            <where>UserID = (SELECT UserID FROM AppUser WHERE Email='${automation_user_cadmin.automation1}')</where>
+        </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-user-role-company-admin-1" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUserRole WHERE UserID=(SELECT UserID FROM AppUser WHERE Email='${automation_user_cadmin.automation1}') AND Authority='ROLE_COMPANY_ADMIN'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUserRole">
+          <column name="UserID" valueComputed="(SELECT UserID FROM AppUser WHERE Email='${automation_user_cadmin.automation1}')"/>
+          <column name="Authority" value="ROLE_COMPANY_ADMIN"/>          
+        </insert>
+        <rollback>
+        <delete tableName="AppUserRole">
+            <where>UserID=(SELECT UserID FROM AppUser WHERE Email='${automation_user_cadmin.automation1}') AND Authority='ROLE_COMPANY_ADMIN'</where>
+        </delete>
+        </rollback>
+    </changeSet>
+    <!-- Automation Company - 2 -->
+    <changeSet id="insert-automation-company-2" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM COMPANY WHERE Name='${automation_company_2}' AND MarkDeleted='N'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="Company">
+          <column name="CompID" valueComputed="(SELECT MAX(CompID) + 1 FROM COMPANY)"/>
+          <column name="Name" value="${automation_company_2}"/>
+          <column name="ConPerName" value="Automation contact person"/>
+          <column name="Address" value="Automation 2"/>
+          <column name="Postcode" value="000000"/>
+          <column name="City" value="Automation city 2"/>
+          <column name="PhoneNo" value="00000000000"/>
+          <column name="Contract_Start" valueDate="2016-01-01"/>
+          <column name="Contract_End" valueDate="2030-01-01"/>
+          <column name="MaxUsers" valueNumeric="50"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="IsAccesstoFrontEnd" valueNumeric="${bool_true}"/>
+          <column name="PriContPerFunction" value="Test function 2"/>
+          <column name="DefaultSortingBronnen" value="NAME"/>
+          <column name="CustomerNumber" value="Automation2"/>
+          <column name="ProductID" valueNumeric="${li_productid}"/>
+        </insert>
+        <rollback>
+          <delete tableName="Company">
+            <where>Name = '${automation_company_2}'</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-company-solr-instance-2" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CompanySolrInstanceAccess WHERE CompID=(SELECT CompID FROM COMPANY WHERE Name = '${automation_company_2}') AND SolrInstanceID=${legal_solrinstanceid}</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="CompanySolrInstanceAccess">
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="SolrInstanceID" valueNumeric="${legal_solrinstanceid}"/>
+          <column name="IsAccessToAllUsers" valueNumeric="${bool_true}"/>
+        </insert>
+        <rollback>
+        <delete tableName="CompanySolrInstanceAccess">
+            <where>CompID = (SELECT CompID from Company WHERE Name='${automation_company_2}') AND SolrInstanceID=${legal_solrinstanceid}</where>
+        </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-company-site-access-automation-4" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CompanySiteAccess WHERE CompID=(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}') AND SiteId=${li_subsiteid}</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="CompanySiteAccess">
+          <column name="CompId" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="SiteId" valueNumeric="${li_subsiteid}"/>          
+        </insert>
+        <rollback>
+        <delete tableName="CompanySiteAccess">
+            <where>CompID = (SELECT CompID from Company WHERE Name='${automation_company_2}') AND SiteId=${li_subsiteid}</where>
+        </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-company-site-access-automation-5" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CompanySiteAccess WHERE CompID=(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}') AND SiteId=${ti_subsiteid}</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="companysiteaccess">
+          <column name="CompId" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="SiteId" valueNumeric="${ti_subsiteid}"/>           
+        </insert>
+        <rollback>
+        <delete tableName="CompanySiteAccess">
+            <where>CompID = (SELECT CompID from Company WHERE Name='${automation_company_2}') AND SiteId=${ti_subsiteid}</where>
+        </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-company-site-access-automation-6" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CompanySiteAccess WHERE CompID=(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}') AND SiteId=${pi_subsiteid}</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="companysiteaccess">
+          <column name="CompId" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="SiteId" valueNumeric="${pi_subsiteid}"/>           
+        </insert>
+        <rollback>
+        <delete tableName="CompanySiteAccess">
+            <where>CompID = (SELECT CompID from Company WHERE Name='${automation_company_2}') AND SiteId=${pi_subsiteid}</where>
+        </delete>
+        </rollback>
+    </changeSet>
+    <!-- Automation Company Admin 2 -->
+    <changeSet id="insert-automation-company-admin-2" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUser WHERE Email='${automation_user_cadmin.automation2}'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUser">
+          <column name="FullName" value="Automation Company Admin 2"/>
+          <column name="Email" value="${automation_user_cadmin.automation2}"/>
+          <column name="Status" value="V"/>
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="Password" value="43-68-C2-1B-9F-67-E9-25-F8-F9-ED-99-B3-26-71-70"/>
+          <column name="LastLogIn" valueDate="2016-01-01"/>
+          <column name="CurrentLogIn" valueDate="2016-01-01"/>
+          <column name="IsSlideShowDisplayed" valueNumeric="${bool_true}"/>          
+        </insert>
+        <rollback>
+          <delete tableName="AppUser">
+            <where>Email = '${automation_user_cadmin.automation2}'</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-user-preferences-2" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM UserPreferences WHERE UserID=(SELECT UserID FROM AppUser WHERE Email='${automation_user_cadmin.automation2}')</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="UserPreferences">
+          <column name="UserID" valueComputed="(SELECT UserID FROM AppUser WHERE Email='${automation_user_cadmin.automation2}')"/>
+          <column name="LastVisitedSiteID" valueNumeric="${li_subsiteid}"/>          
+        </insert>
+        <rollback>
+        <delete tableName="UserPreferences">
+            <where>UserID = (SELECT UserID FROM AppUser WHERE Email='${automation_user_cadmin.automation2}')</where>
+        </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-user-role-company-admin-2" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUserRole WHERE UserID=(SELECT UserID FROM AppUser WHERE Email='${automation_user_cadmin.automation2}') AND Authority='ROLE_COMPANY_ADMIN'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUserRole">
+          <column name="UserID" valueComputed="(SELECT UserID FROM AppUser WHERE Email='${automation_user_cadmin.automation2}')"/>
+          <column name="Authority" value="ROLE_COMPANY_ADMIN"/>          
+        </insert>
+        <rollback>
+        <delete tableName="AppUserRole">
+            <where>UserID = (SELECT UserID FROM AppUser WHERE Email='${automation_user_cadmin.automation2}') AND Authority='ROLE_COMPANY_ADMIN'</where>
+        </delete>
+        </rollback>
+    </changeSet>
+    <!-- Automation User 1 -->
+    <changeSet id="insert-automation-user-1" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUser WHERE Email='user1.automation2@legalintelligence.com'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUser">
+          <column name="FullName" value="Automation User 1"/>
+          <column name="Email" value="user1.automation2@legalintelligence.com"/>
+          <column name="Status" value="F"/>
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="Password" value="43-68-C2-1B-9F-67-E9-25-F8-F9-ED-99-B3-26-71-70"/>
+          <column name="IsSlideShowDisplayed" valueNumeric="${bool_true}"/>          
+        </insert>
+        <rollback>
+          <delete tableName="AppUser">
+            <where>Email = 'user1.automation2@legalintelligence.com'</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <!-- Automation User 2 -->
+    <changeSet id="insert-automation-user-2" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUser WHERE Email='user2.automation2@legalintelligence.com'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUser">
+          <column name="FullName" value="Automation User 2"/>
+          <column name="Email" value="user2.automation2@legalintelligence.com"/>
+          <column name="Status" value="F"/>
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="Password" value="43-68-C2-1B-9F-67-E9-25-F8-F9-ED-99-B3-26-71-70"/>
+          <column name="IsSlideShowDisplayed" valueNumeric="${bool_true}"/>          
+        </insert>
+        <rollback>
+          <delete tableName="AppUser">
+            <where>Email = 'user2.automation2@legalintelligence.com'</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <!-- Automation User 3 -->
+    <changeSet id="insert-automation-user-3" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUser WHERE Email='user3.automation2@legalintelligence.com'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUser">
+          <column name="FullName" value="Automation User 3"/>
+          <column name="Email" value="user3.automation2@legalintelligence.com"/>
+          <column name="Status" value="F"/>
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="Password" value="43-68-C2-1B-9F-67-E9-25-F8-F9-ED-99-B3-26-71-70"/>
+          <column name="IsSlideShowDisplayed" valueNumeric="${bool_true}"/>          
+        </insert>
+        <rollback>
+          <delete tableName="AppUser">
+            <where>Email = 'user3.automation2@legalintelligence.com'</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <!-- Automation User 4 -->
+    <changeSet id="insert-automation-user-4" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUser WHERE Email='user4.automation2@legalintelligence.com'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUser">
+          <column name="FullName" value="Automation User 4"/>
+          <column name="Email" value="user4.automation2@legalintelligence.com"/>
+          <column name="Status" value="F"/>
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="Password" value="43-68-C2-1B-9F-67-E9-25-F8-F9-ED-99-B3-26-71-70"/>
+          <column name="IsSlideShowDisplayed" valueNumeric="${bool_true}"/>          
+        </insert>
+        <rollback>
+          <delete tableName="AppUser">
+            <where>Email = 'user4.automation2@legalintelligence.com'</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <!-- Automation User 5 -->
+    <changeSet id="insert-automation-user-5" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUser WHERE Email='user5.automation2@legalintelligence.com'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUser">
+          <column name="FullName" value="Automation User 5"/>
+          <column name="Email" value="user5.automation2@legalintelligence.com"/>
+          <column name="Status" value="F"/>
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="Password" value="43-68-C2-1B-9F-67-E9-25-F8-F9-ED-99-B3-26-71-70"/>
+          <column name="IsSlideShowDisplayed" valueNumeric="${bool_true}"/>          
+        </insert>
+        <rollback>
+          <delete tableName="AppUser">
+            <where>Email = 'user5.automation2@legalintelligence.com'</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <!-- Automation User 6 -->
+    <changeSet id="insert-automation-user-6" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUser WHERE Email='user6.automation2@legalintelligence.com'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUser">
+          <column name="FullName" value="Automation User 6"/>
+          <column name="Email" value="user6.automation2@legalintelligence.com"/>
+          <column name="Status" value="F"/>
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="Password" value="43-68-C2-1B-9F-67-E9-25-F8-F9-ED-99-B3-26-71-70"/>
+          <column name="IsSlideShowDisplayed" valueNumeric="${bool_true}"/>          
+        </insert>
+        <rollback>
+          <delete tableName="AppUser">
+            <where>Email = 'user6.automation2@legalintelligence.com'</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <!-- Automation User 7 -->
+    <changeSet id="insert-automation-user-7" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUser WHERE Email='user7.automation2@legalintelligence.com'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUser">
+          <column name="FullName" value="Automation User 7"/>
+          <column name="Email" value="user7.automation2@legalintelligence.com"/>
+          <column name="Status" value="F"/>
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="Password" value="43-68-C2-1B-9F-67-E9-25-F8-F9-ED-99-B3-26-71-70"/>
+          <column name="IsSlideShowDisplayed" valueNumeric="${bool_true}"/>          
+        </insert>
+        <rollback>
+          <delete tableName="AppUser">
+            <where>Email = 'user7.automation2@legalintelligence.com'</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <!-- Automation User 8 -->
+    <changeSet id="insert-automation-user-8" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUser WHERE Email='user8.automation2@legalintelligence.com'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUser">
+          <column name="FullName" value="Automation User 8"/>
+          <column name="Email" value="user8.automation2@legalintelligence.com"/>
+          <column name="Status" value="F"/>
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="Password" value="43-68-C2-1B-9F-67-E9-25-F8-F9-ED-99-B3-26-71-70"/>
+          <column name="IsSlideShowDisplayed" valueNumeric="${bool_true}"/>          
+        </insert>
+        <rollback>
+          <delete tableName="AppUser">
+            <where>Email = 'user8.automation2@legalintelligence.com'</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <!-- Automation User 9 -->
+    <changeSet id="insert-automation-user-9" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUser WHERE Email='user9.automation2@legalintelligence.com'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUser">
+          <column name="FullName" value="Automation User 9"/>
+          <column name="Email" value="user9.automation2@legalintelligence.com"/>
+          <column name="Status" value="F"/>
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="Password" value="43-68-C2-1B-9F-67-E9-25-F8-F9-ED-99-B3-26-71-70"/>
+          <column name="IsSlideShowDisplayed" valueNumeric="${bool_true}"/>          
+        </insert>
+        <rollback>
+          <delete tableName="AppUser">
+            <where>Email = 'user9.automation2@legalintelligence.com'</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <!-- Automation User 10 -->
+    <changeSet id="insert-automation-user-10" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUser WHERE Email='user10.automation2@legalintelligence.com'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUser">
+          <column name="FullName" value="Automation User 10"/>
+          <column name="Email" value="user10.automation2@legalintelligence.com"/>
+          <column name="Status" value="F"/>
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="Password" value="43-68-C2-1B-9F-67-E9-25-F8-F9-ED-99-B3-26-71-70"/>
+          <column name="IsSlideShowDisplayed" valueNumeric="${bool_true}"/>          
+        </insert>
+        <rollback>
+          <delete tableName="AppUser">
+            <where>Email = 'user10.automation2@legalintelligence.com'</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <!-- Automation User 11 -->
+    <changeSet id="insert-automation-user-11" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUser WHERE Email='user11.automation2@legalintelligence.com'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUser">
+          <column name="FullName" value="Automation User 11"/>
+          <column name="Email" value="user11.automation2@legalintelligence.com"/>
+          <column name="Status" value="B"/>
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="Password" value="43-68-C2-1B-9F-67-E9-25-F8-F9-ED-99-B3-26-71-70"/>
+          <column name="LastLogIn" valueDate="2016-01-01"/>
+          <column name="CurrentLogIn" valueDate="2016-01-01"/>
+          <column name="IsSlideShowDisplayed" valueNumeric="${bool_true}"/>          
+        </insert>
+        <rollback>
+          <delete tableName="AppUser">
+            <where>Email = 'user11.automation2@legalintelligence.com'</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <!-- Automation User 12 -->
+    <changeSet id="insert-automation-user-12" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUser WHERE Email='user12.automation2@legalintelligence.com'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUser">
+          <column name="FullName" value="Automation User 12"/>
+          <column name="Email" value="user12.automation2@legalintelligence.com"/>
+          <column name="Status" value="B"/>
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="Password" value="43-68-C2-1B-9F-67-E9-25-F8-F9-ED-99-B3-26-71-70"/>
+          <column name="LastLogIn" valueDate="2016-01-01"/>
+          <column name="CurrentLogIn" valueDate="2016-01-01"/>
+          <column name="IsSlideShowDisplayed" valueNumeric="${bool_true}"/>          
+        </insert>
+        <rollback>
+          <delete tableName="AppUser">
+            <where>Email = 'user12.automation2@legalintelligence.com'</where>
+          </delete>
+        </rollback>
+    </changeSet> 
+    <!-- Automation User 13 -->
+    <changeSet id="insert-automation-user-13" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUser WHERE Email='user13.automation2@legalintelligence.com'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUser">
+          <column name="FullName" value="Automation User 13"/>
+          <column name="Email" value="user13.automation2@legalintelligence.com"/>
+          <column name="Status" value="D"/>
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="Password" value="43-68-C2-1B-9F-67-E9-25-F8-F9-ED-99-B3-26-71-70"/>
+          <column name="LastLogIn" valueDate="2016-01-01"/>
+          <column name="CurrentLogIn" valueDate="2016-01-01"/>
+          <column name="IsSlideShowDisplayed" valueNumeric="${bool_true}"/>          
+        </insert>
+        <rollback>
+          <delete tableName="AppUser">
+            <where>Email = 'user13.automation2@legalintelligence.com'</where>
+          </delete>
+        </rollback>
+    </changeSet> 
+    <!-- Automation User 14 -->
+    <changeSet id="insert-automation-user-14" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUser WHERE Email='user14.automation2@legalintelligence.com'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUser">
+          <column name="FullName" value="Automation User 14"/>
+          <column name="Email" value="user14.automation2@legalintelligence.com"/>
+          <column name="Status" value="D"/>
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="Password" value="43-68-C2-1B-9F-67-E9-25-F8-F9-ED-99-B3-26-71-70"/>
+          <column name="LastLogIn" valueDate="2016-01-01"/>
+          <column name="CurrentLogIn" valueDate="2016-01-01"/>
+          <column name="IsSlideShowDisplayed" valueNumeric="${bool_true}"/>          
+        </insert>
+        <rollback>
+          <delete tableName="AppUser">
+            <where>Email = 'user14.automation2@legalintelligence.com'</where>
+          </delete>
+        </rollback>
+    </changeSet> 
+    <!-- Automation User 15 -->
+    <changeSet id="insert-automation-user-15" author="bhavesh.gohel" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM AppUser WHERE Email='user15.automation2@legalintelligence.com'</sqlCheck>
+        </preConditions>
+        <comment>LI-5796</comment>        
+        <insert tableName="AppUser">
+          <column name="FullName" value="Automation User 15"/>
+          <column name="Email" value="user15.automation2@legalintelligence.com"/>
+          <column name="Status" value="D"/>
+          <column name="CompID" valueComputed="(SELECT CompID FROM COMPANY WHERE Name='${automation_company_2}')"/>
+          <column name="MarkDeleted" value="N"/>
+          <column name="Password" value="43-68-C2-1B-9F-67-E9-25-F8-F9-ED-99-B3-26-71-70"/>
+          <column name="LastLogIn" valueDate="2016-01-01"/>
+          <column name="CurrentLogIn" valueDate="2016-01-01"/>
+          <column name="IsSlideShowDisplayed" valueNumeric="${bool_true}"/>          
+        </insert>
+        <rollback>
+          <delete tableName="AppUser">
+            <where>Email = 'user15.automation2@legalintelligence.com'</where>
+          </delete>
+        </rollback>
+    </changeSet> 
+</databaseChangeLog>

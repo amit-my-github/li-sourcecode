@@ -1,0 +1,25 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-13.2">
+        <tagDatabase tag="pre-frontend-release-13.2.2"/>
+    </changeSet>
+	<changeSet id="insert-BatchJob-jobcode-ACADEMIC_BOOKSHOP_METADATA_UPLOADER_SERVICE" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='ACADEMIC_BOOKSHOP_METADATA_UPLOADER_SERVICE'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-10835</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="ACADEMIC_BOOKSHOP_METADATA_UPLOADER_SERVICE"/>
+            <column name="Description" value="Service to upload academic bookshop metadata."/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='ACADEMIC_BOOKSHOP_METADATA_UPLOADER_SERVICE'</where>
+            </delete>
+        </rollback>
+	</changeSet>		
+</databaseChangeLog>

@@ -1,0 +1,119 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-11.11">
+        <tagDatabase tag="pre-frontend-release-11.11-cleanup"/>
+    </changeSet>	
+	<changeSet id="drop-column-UserPreferences-SRULastVisitedSiteID" author="jaimin.patel" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="SRULastVisitedSiteID"/>
+        </preConditions>
+        <comment>LEGI-9413</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'UserPreferences','SRULastVisitedSiteID';
+            Exec usp_RemoveIndex 'UserPreferences','SRULastVisitedSiteID';
+            Exec usp_RemoveColumnConstraint 'UserPreferences','SRULastVisitedSiteID';    
+			Exec usp_RemoveForeignKeyConstraint 'UserPreferences','SRULastVisitedSiteID';  			
+        </sql>
+        <rollback/>
+    </changeSet> 
+	<changeSet id="alter-table-UserPreferences-dropColumn-SRULastVisitedSiteID" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="SRULastVisitedSiteID"/>
+        </preConditions>
+		<comment>LEGI-9413</comment>
+        <dropColumn columnName="SRULastVisitedSiteID" tableName="UserPreferences"/>	
+		<rollback/> 
+    </changeSet>
+	<changeSet id="drop-column-Company-AllowSRU" author="jaimin.patel" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="AllowSRU"/>
+        </preConditions>
+        <comment>LEGI-9413</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'Company','AllowSRU';
+            Exec usp_RemoveIndex 'Company','AllowSRU';
+            Exec usp_RemoveColumnConstraint 'Company','AllowSRU';            
+        </sql>
+        <rollback/>
+    </changeSet> 
+	<changeSet id="alter-table-Company-dropColumn-AllowSRU" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="AllowSRU"/>
+        </preConditions>
+		<comment>LEGI-9413</comment>
+        <dropColumn columnName="AllowSRU" tableName="Company"/>	
+		<rollback/> 
+    </changeSet>
+	<changeSet id="drop-column-Company-SRUXMLLogging" author="jaimin.patel" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="SRUXMLLogging"/>
+        </preConditions>
+        <comment>LEGI-9413</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'Company','SRUXMLLogging';
+            Exec usp_RemoveIndex 'Company','SRUXMLLogging';
+            Exec usp_RemoveColumnConstraint 'Company','SRUXMLLogging';            
+        </sql>
+        <rollback/>
+    </changeSet> 
+	<changeSet id="alter-table-Company-dropColumn-SRUXMLLogging" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="SRUXMLLogging"/>
+        </preConditions>
+		<comment>LEGI-9413</comment>
+        <dropColumn columnName="SRUXMLLogging" tableName="Company"/>	
+		<rollback/> 
+    </changeSet>
+	<changeSet id="drop-column-Company-IsAllowSRUPubSubscriptionInfo" author="jaimin.patel" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsAllowSRUPubSubscriptionInfo"/>
+        </preConditions>
+        <comment>LEGI-9413</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'Company','IsAllowSRUPubSubscriptionInfo';
+            Exec usp_RemoveIndex 'Company','IsAllowSRUPubSubscriptionInfo';
+            Exec usp_RemoveColumnConstraint 'Company','IsAllowSRUPubSubscriptionInfo';            
+        </sql>
+        <rollback/>
+    </changeSet> 
+	<changeSet id="alter-table-Company-dropColumn-IsAllowSRUPubSubscriptionInfo" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsAllowSRUPubSubscriptionInfo"/>
+        </preConditions>
+		<comment>LEGI-9413</comment>
+        <dropColumn columnName="IsAllowSRUPubSubscriptionInfo" tableName="Company"/>	
+		<rollback/> 
+    </changeSet>
+	<changeSet id="drop-column-Company-IPAddressForSRUPubSubscriptionInfo" author="jaimin.patel" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IPAddressForSRUPubSubscriptionInfo"/>
+        </preConditions>
+        <comment>LEGI-9413</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'Company','IPAddressForSRUPubSubscriptionInfo';
+            Exec usp_RemoveIndex 'Company','IPAddressForSRUPubSubscriptionInfo';
+            Exec usp_RemoveColumnConstraint 'Company','IPAddressForSRUPubSubscriptionInfo';            
+        </sql>
+        <rollback/>
+    </changeSet> 
+	<changeSet id="alter-table-Company-dropColumn-IPAddressForSRUPubSubscriptionInfo" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IPAddressForSRUPubSubscriptionInfo"/>
+        </preConditions>
+		<comment>LEGI-9413</comment>
+        <dropColumn columnName="IPAddressForSRUPubSubscriptionInfo" tableName="Company"/>	
+		<rollback/> 
+    </changeSet>
+	<changeSet id="drop-storedProcedure-usp_GetUsersAlertListing" author="deval.dholariya" context="frontend" dbms="mssql">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(*) FROM sys.objects WHERE object_id=OBJECT_ID(N'usp_GetUsersAlertListing') AND type IN (N'P')</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8527</comment>
+			<dropProcedure schemaName="dbo" procedureName="usp_GetUsersAlertListing"/>
+		<rollback/>
+	</changeSet>
+</databaseChangeLog>

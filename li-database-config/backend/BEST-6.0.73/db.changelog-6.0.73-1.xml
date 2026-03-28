@@ -1,0 +1,157 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet author="Varduhi Karapetyan" id="BEST-4079 backend.PublicationTitles-indices-mssql" failOnError="true"
+               context="backend" dbms="mssql">
+
+        <comment>Remove indices of unused columns from backend.PublicationTitles for MSSQL.</comment>
+
+        <dropIndex indexName="PublicationTitles_index_6" tableName="PublicationTitles" schemaName="backend"/>
+        <dropIndex indexName="PublicationTitles_index_7" tableName="PublicationTitles" schemaName="backend"/>
+        <dropIndex indexName="PublicationTitles_index_8" tableName="PublicationTitles" schemaName="backend"/>
+        <dropIndex indexName="PublicationTitles_index_9" tableName="PublicationTitles" schemaName="backend"/>
+
+        <sql>
+        				<![CDATA[
+            CREATE NONCLUSTERED INDEX [PublicationTitles_index_6] ON [backend].[PublicationTitles]
+                (
+                 [ID] ASC,
+                 [IsOverAllTitle] ASC,
+                 [Status] ASC,
+                 [partOf] ASC,
+                 [publisherid] ASC,
+                 [AccessCodeID] ASC,
+                 [Name] ASC
+                    )
+                INCLUDE ([Displaycode], [IsNaslagwerk], [HasParts])
+            ]]>
+        </sql>
+
+        <sql>
+        				<![CDATA[
+            CREATE NONCLUSTERED INDEX [PublicationTitles_index_7] ON [backend].[PublicationTitles]
+                (
+                 [publisherid] ASC,
+                 [AccessCodeID] ASC,
+                 [ID] ASC,
+                 [Status] ASC,
+                 [IsOverAllTitle] ASC,
+                 [partOf] ASC,
+                 [Name] ASC
+                    )
+                INCLUDE ([Displaycode], [IsNaslagwerk], [HasParts])
+            ]]>
+        </sql>
+
+        <sql>
+        				<![CDATA[
+            CREATE NONCLUSTERED INDEX [PublicationTitles_index_8] ON [backend].[PublicationTitles]
+                (
+                 [ID] ASC,
+                 [AccessCodeID] ASC,
+                 [Status] ASC,
+                 [IsOverAllTitle] ASC,
+                 [Name] ASC
+                    )
+                INCLUDE ([Displaycode], [IsNaslagwerk], [HasParts])
+            ]]>
+        </sql>
+
+        <sql>
+        				<![CDATA[
+            CREATE NONCLUSTERED INDEX [PublicationTitles_index_9] ON [backend].[PublicationTitles]
+                (
+                 [IsOverAllTitle] ASC,
+                 [ID] ASC,
+                 [AccessCodeID] ASC,
+                 [Status] ASC,
+                 [publisherid] ASC,
+                 [partOf] ASC,
+                 [Name] ASC
+                    )
+                INCLUDE ([Displaycode], [IsNaslagwerk], [HasParts])
+            ]]>
+        </sql>
+    </changeSet>
+
+    <changeSet author="Varduhi Karapetyan" id="BEST-4079 backend.PublicationTitles-indices" failOnError="true"
+               context="backend">
+
+        <comment>Remove indices of unused columns from backend.PublicationTitles.</comment>
+        <dropIndex indexName="PubTitles_index_1" tableName="PublicationTitles" schemaName="backend"/>
+        <dropIndex indexName="PubTitles_index_2" tableName="PublicationTitles" schemaName="backend"/>
+        <dropIndex indexName="PubTitles_index_3" tableName="PublicationTitles" schemaName="backend"/>
+        <dropIndex indexName="PubTitles_index_4" tableName="PublicationTitles" schemaName="backend"/>
+        <dropIndex indexName="PubTitles_index_5" tableName="PublicationTitles" schemaName="backend"/>
+
+        <createIndex indexName="PubTitles_index_1" tableName="PublicationTitles" schemaName="backend">
+            <column name="ID"/>
+            <column name="IsOverAllTitle"/>
+            <column name="Status"/>
+            <column name="PartOf"/>
+            <column name="PublisherID"/>
+            <column name="Name"/>
+            <column name="AccessCodeID"/>
+        </createIndex>
+        <createIndex indexName="PubTitles_index_2" tableName="PublicationTitles" schemaName="backend">
+            <column name="PublisherID"/>
+            <column name="AccessCodeID"/>
+            <column name="ID"/>
+            <column name="Status"/>
+            <column name="IsOverAllTitle"/>
+            <column name="PartOf"/>
+            <column name="Name"/>
+        </createIndex>
+        <createIndex indexName="PubTitles_index_3" tableName="PublicationTitles" schemaName="backend">
+            <column name="IsOverAllTitle"/>
+            <column name="ID"/>
+            <column name="AccessCodeID"/>
+            <column name="Status"/>
+            <column name="PublisherID"/>
+            <column name="PartOf"/>
+            <column name="Name"/>
+        </createIndex>
+        <createIndex indexName="PubTitles_index_4" tableName="PublicationTitles" schemaName="backend">
+            <column name="Name"/>
+            <column name="ID"/>
+            <column name="AccessCodeID"/>
+            <column name="Status"/>
+            <column name="IsOverAllTitle"/>
+        </createIndex>
+        <createIndex indexName="PubTitles_index_5" tableName="PublicationTitles" schemaName="backend">
+            <column name="ID"/>
+            <column name="IsOverAllTitle"/>
+            <column name="Status"/>
+            <column name="PartOf"/>
+            <column name="PublisherID"/>
+            <column name="AccessCodeID"/>
+            <column name="Name"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="Varduhi Karapetyan" id="BEST-4079 backend.PublicationTitles-columns" failOnError="true"
+               context="backend">
+
+        <comment>Remove unused columns from backend.PublicationTitles.</comment>
+
+        <dropDefaultValue columnName="IsSummaryDocuments" tableName="PublicationTitles" schemaName="backend" columnDataType="${bool}"/>
+        <dropDefaultValue columnName="IsInNS" tableName="PublicationTitles" schemaName="backend" columnDataType="${bool}"/>
+        <dropDefaultValue columnName="ShowOnExplicitAccess" tableName="PublicationTitles" schemaName="backend" columnDataType="${bool}"/>
+        <dropDefaultValue columnName="IsinNsUitgave" tableName="PublicationTitles" schemaName="backend" columnDataType="${bool}"/>
+        <dropDefaultValue columnName="IsInPB" tableName="PublicationTitles" schemaName="backend" columnDataType="${bool}"/>
+        <dropDefaultValue columnName="IsInCC" tableName="PublicationTitles" schemaName="backend" columnDataType="${bool}"/>
+
+        <dropColumn columnName="ThumbnailImageURL" tableName="PublicationTitles" schemaName="backend"/>
+        <dropColumn columnName="IsScannedContent" tableName="PublicationTitles" schemaName="backend"/>
+        <dropColumn columnName="IsSummaryDocuments" tableName="PublicationTitles" schemaName="backend"/>
+        <dropColumn columnName="IsInNS" tableName="PublicationTitles" schemaName="backend"/>
+        <dropColumn columnName="InBasicService" tableName="PublicationTitles" schemaName="backend"/>
+        <dropColumn columnName="ShowOnExplicitAccess" tableName="PublicationTitles" schemaName="backend"/>
+        <dropColumn columnName="IsOptionalYearNo" tableName="PublicationTitles" schemaName="backend"/>
+        <dropColumn columnName="IsinNsUitgave" tableName="PublicationTitles" schemaName="backend"/>
+        <dropColumn columnName="IsInPB" tableName="PublicationTitles" schemaName="backend"/>
+        <dropColumn columnName="IsInCC" tableName="PublicationTitles" schemaName="backend"/>
+    </changeSet>
+</databaseChangeLog>

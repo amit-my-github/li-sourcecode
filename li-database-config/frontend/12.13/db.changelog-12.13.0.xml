@@ -1,0 +1,72 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.13">
+        <tagDatabase tag="pre-frontend-release-12.13.0"/>
+    </changeSet>
+	<changeSet id="create-table-UserLevelAccess" author="heta.sheth" context="frontend">
+		<preConditions onFail="MARK_RAN">		
+			<not>
+				<tableExists tableName="UserLevelAccess"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-10488</comment>
+		<createTable tableName="UserLevelAccess">
+			<column name="ID" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_UserLevelAccess"/>
+			</column>
+			<column name="UserId" type="${int}">
+				<constraints nullable="false" references="AppUser(UserID)" foreignKeyName="FK_UserLevelAccess_AppUser"/>
+			</column>
+			<column name="AccessCodeId" type="${int}">
+				<constraints nullable="false" references="AccessCodes(AccessCodeID)" foreignKeyName="FK_UserLevelAccess_AccessCodes"/>
+			</column>
+			<column name="SiteId" type="${int}">
+				<constraints nullable="false" references="SiteInformation(ID)" foreignKeyName="FK_UserLevelAccess_SiteInformation"/>
+			</column>			
+			<column name="DateAdded" type="${datetime}" defaultValue="${current_date}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="LastModified" type="${datetime}">
+				<constraints nullable="true" /> 
+			</column>
+			<column name="AddedFrom" type="varchar(50)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="AddedBy" type="${int}">
+				<constraints nullable="true" />
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="create-table-LibraryCatalogTopicMapping" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<tableExists tableName="LibraryCatalogTopicMapping"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-10597</comment>
+		<createTable tableName="LibraryCatalogTopicMapping">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_LibraryCatalogTopicMapping"/>
+			</column>
+			<column name="LibraryCatalogId" type="${id}">
+				<constraints nullable="false" foreignKeyName="FK_LibraryCatalogTopicMapping_LibraryCatalog" references="LibraryCatalog(Id)"/>
+			</column>
+			<column name="Topic" type="varchar(500)">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="insert-into-LibraryCatalogTopicMapping" author="yesha.shah" context="frontend" dbms="mssql">
+        <comment>LEGI-10597</comment>
+		<sql>
+			<![CDATA[
+				INSERT INTO LibraryCatalogTopicMapping (LibraryCatalogId, Topic) SELECT Id, Topic FROM LibraryCatalog WHERE Topic IS NOT NULL
+			]]>
+		</sql>
+		<rollback/>		
+	</changeSet>	
+</databaseChangeLog>

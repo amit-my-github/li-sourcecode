@@ -1,0 +1,10 @@
+sudo su - solr
+sudo systemctl restart newrelic-infra
+systemctl status newrelic-infra
+sudo systemctl daemon-reload
+sudo journalctl --vacuum-time=10d
+systemctl status solr
+sudo systemctl restart solr
+sudo systemctl start solr
+sudo systemctl stop solr
+tail -F /var/log/solr/solr.log

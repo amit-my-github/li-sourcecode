@@ -1,0 +1,26 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-13.10">
+        <tagDatabase tag="pre-frontend-release-13.10.1"/>
+    </changeSet>
+	<changeSet id="update-column-ToRecipients-table-BatchJob" author="pankti.dave" context="frontend">
+        <comment>LEGI-11341</comment>
+        <update tableName="BatchJob">
+			<column name="ToRecipients" value= "info@legalintelligence.com" />        
+            <where>JobCode= 'PILOT_CUSTOMER_EXPIRY_REPORT_SERVICE'</where>
+        </update>
+        <rollback/>
+	</changeSet>
+	<changeSet id="update-column-ToRecipients-BatchJob" author="pankti.dave" context="frontend">
+        <comment>LEGI-11341</comment>
+        <update tableName="BatchJob">
+			<column name="ToRecipients" value= "info@legalintelligence.com" />        
+            <where>JobCode= 'CUSTOMER_EXPIRY_REPORT_SERVICE'</where>
+        </update>
+        <rollback/>
+	</changeSet>
+</databaseChangeLog>

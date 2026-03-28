@@ -1,0 +1,91 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-8.18" context="frontend">
+        <tagDatabase tag="pre-frontend-release-8.18.0"/>
+    </changeSet>
+    <changeSet id="insert-event-171" author="harshad.rathod" context="frontend">
+        <insert tableName="Event">
+          <column name="EventID" valueNumeric="171"/>
+          <column name="Name" value="Change company option details"/>
+          <column name="Description" value="Change company option details"/>
+          <column name="Type" value="U"/>
+          <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>          
+          <delete tableName="Event">
+            <where>EventID=171</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-application" author="bhavesh.gohel" context="frontend">
+        <insert tableName="Application">
+          <column name="AppID" valueNumeric="3"/>
+          <column name="AppName" value="API"/>
+          <column name="IsEnabled" valueComputed="${bool_true}"/>
+        </insert>
+        <rollback>          
+          <delete tableName="Application">
+            <where>AppID=3</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-172" author="bhavesh.gohel" context="frontend">
+        <insert tableName="Event">
+          <column name="EventID" valueNumeric="172"/>
+          <column name="Name" value="API Token request success"/>
+          <column name="Description" value="Event log when token request is successful"/>
+          <column name="Type" value="S"/>
+          <column name="AppID" valueNumeric="3"/>
+        </insert>
+        <rollback>          
+          <delete tableName="Event">
+            <where>EventID=172</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-173" author="bhavesh.gohel" context="frontend">
+        <insert tableName="Event">
+          <column name="EventID" valueNumeric="173"/>
+          <column name="Name" value="API Token request fail"/>
+          <column name="Description" value="Event log when token request is fail"/>
+          <column name="Type" value="S"/>
+          <column name="AppID" valueNumeric="3"/>
+        </insert>
+        <rollback>
+          <delete tableName="Event">
+            <where>EventID=173</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-174" author="bhavesh.gohel" context="frontend">
+        <insert tableName="Event">
+          <column name="EventID" valueNumeric="174"/>
+          <column name="Name" value="API execute search"/>
+          <column name="Description" value="Event log when search is executed from API"/>
+          <column name="Type" value="U"/>
+          <column name="AppID" valueNumeric="3"/>
+        </insert>
+        <rollback>
+          <delete tableName="Event">
+            <where>EventID=174</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-175" author="bhavesh.gohel" context="frontend">
+        <insert tableName="Event">
+          <column name="EventID" valueNumeric="175"/>
+          <column name="Name" value="API get sources"/>
+          <column name="Description" value="Event log when get sources is called from API"/>
+          <column name="Type" value="U"/>
+          <column name="AppID" valueNumeric="3"/>
+        </insert>
+        <rollback>
+          <delete tableName="Event">
+            <where>EventID=175</where>
+          </delete>
+        </rollback>
+    </changeSet></databaseChangeLog>

@@ -1,0 +1,207 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+   <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.2">
+        <tagDatabase tag="pre-frontend-release-10.2.0"/>
+    </changeSet>
+	<changeSet id="delete-Contents-IsUniversityBookshopContent-true" author="poonam.vishwakarma" context="frontend" dbms="mssql">
+        <comment>LEGI-7303</comment>
+		<delete tableName="Contents">
+			<where>IsUniversityBookshopContent=1</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Contents-IsUniversityBookshopContent-remove-dependency" author="poonam.vishwakarma" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Contents" columnName="IsUniversityBookshopContent"/>
+        </preConditions>
+		<comment>LEGI-7303</comment>
+		 <sql>
+            Exec usp_RemoveColumnStatistic 'Contents','IsUniversityBookshopContent';
+            Exec usp_RemoveIndex 'Contents','IsUniversityBookshopContent';
+            Exec usp_RemoveColumnConstraint 'Contents','IsUniversityBookshopContent';
+            Exec usp_RemoveForeignKeyConstraint 'Contents','IsUniversityBookshopContent';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Contents-IsUniversityBookshopContent" author="poonam.vishwakarma" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Contents" columnName="IsUniversityBookshopContent"/>
+        </preConditions>
+        <comment>LEGI-7303</comment>
+			<dropColumn tableName="Contents" columnName="IsUniversityBookshopContent"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Contents-CompID-remove-dependency" author="poonam.vishwakarma" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Contents" columnName="CompID"/>
+        </preConditions>
+		<comment>LEGI-7303</comment>
+		 <sql>
+            Exec usp_RemoveColumnStatistic 'Contents','CompID';
+            Exec usp_RemoveIndex 'Contents','CompID';
+            Exec usp_RemoveColumnConstraint 'Contents','CompID';
+            Exec usp_RemoveForeignKeyConstraint 'Contents','CompID';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Contents-CompID" author="poonam.vishwakarma" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Contents" columnName="CompID"/>
+        </preConditions>
+        <comment>LEGI-7303</comment>
+			<dropColumn tableName="Contents" columnName="CompID"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-EmailTemplates-Name-entries" author="poonam.vishwakarma" context="frontend">
+		<comment>LEGI-7303</comment>
+		<delete tableName="EmailTemplates">
+			<where>Name IN ('Info_ProposalGenerator','Info_TrialSubscription_LI','Info_TrialSubscription_User','Marketing_StaleAccount_Non-universities','UBS_PaymentConfirmationEmail')</where>
+		</delete>	
+		<rollback/>		
+	</changeSet>
+	<changeSet id="delete-Contents-Name-entries" author="poonam.vishwakarma" context="frontend">	
+		<comment>LEGI-7303</comment>
+		<delete tableName="Contents">
+			<where>Name IN ('LawTitleSearchPageTitle', 'PriceInfo_Proefabonnement', 'ChangeProfileNamePageTitle','DocProfilePageTitle','EmailSearchResultPageTitle',
+			'SearchResultSaveProfilePageTitle','OverLI_Partners4','BronnenContent','SearchResultSaveDossierTitle','DossierListPageTitle','ChangeDossierNamePageTitle',
+			'DeleteDossierPageTitle','SetAlertPageTitle','SetAlertListPageTitle','EmailDossierPageTitle','ShareProfilePageTitle','ZeroResultverWijzingen',
+			'EmailVerwijzingenPageTitle','PHSummaryPageTitle','AllDocumentsPageTitle','BevestigingInschrijvingNieuwsbrief_TitleText','BevestigingInschrijvingNieuwsbrief_TopText',
+			'ByResourceSearchResultPageTitle','ConfirmationLinkContent','ConfirmRegistration_Contents') </where>
+		</delete>	
+		<rollback/>		
+	</changeSet>
+	<changeSet id="drop-column-SendInternalNewsEmail-remove-dependency" author="poonam.vishwakarma" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="SendInternalNewsEmail"/>
+        </preConditions>
+		<comment>LEGI-7302</comment>
+		 <sql>
+            Exec usp_RemoveColumnStatistic 'UserPreferences','SendInternalNewsEmail';
+            Exec usp_RemoveIndex 'UserPreferences','SendInternalNewsEmail';
+            Exec usp_RemoveColumnConstraint 'UserPreferences','SendInternalNewsEmail';
+            Exec usp_RemoveForeignKeyConstraint 'UserPreferences','SendInternalNewsEmail';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-SendInternalNewsEmail" author="poonam.vishwakarma" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="SendInternalNewsEmail"/>
+        </preConditions>
+        <comment>LEGI-7302</comment>
+        <dropColumn tableName="UserPreferences" columnName="SendInternalNewsEmail"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-InternalNewsNotification-remove-dependency" author="poonam.vishwakarma" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="InternalNewsNotification"/>
+        </preConditions>
+		<comment>LEGI-7302</comment>
+		 <sql>
+            Exec usp_RemoveColumnStatistic 'UserPreferences','InternalNewsNotification';
+            Exec usp_RemoveIndex 'UserPreferences','InternalNewsNotification';
+            Exec usp_RemoveColumnConstraint 'UserPreferences','InternalNewsNotification';
+            Exec usp_RemoveForeignKeyConstraint 'UserPreferences','InternalNewsNotification';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-InternalNewsNotification" author="poonam.vishwakarma" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="InternalNewsNotification"/>
+        </preConditions>
+        <comment>LEGI-7302</comment>
+        <dropColumn tableName="UserPreferences" columnName="InternalNewsNotification"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-DatePreference-remove-dependency" author="poonam.vishwakarma" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="DatePreference"/>
+        </preConditions>
+		<comment>LEGI-7302</comment>
+		 <sql>
+            Exec usp_RemoveColumnStatistic 'UserPreferences','DatePreference';
+            Exec usp_RemoveIndex 'UserPreferences','DatePreference';
+            Exec usp_RemoveColumnConstraint 'UserPreferences','DatePreference';
+            Exec usp_RemoveForeignKeyConstraint 'UserPreferences','DatePreference';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-DatePreference" author="poonam.vishwakarma" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="DatePreference"/>
+        </preConditions>
+        <comment>LEGI-7302</comment>
+        <dropColumn tableName="UserPreferences" columnName="DatePreference"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-SourceDisplayType-remove-dependency" author="poonam.vishwakarma" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="SourceDisplayType"/>
+        </preConditions>
+		<comment>LEGI-7302</comment>
+		 <sql>
+            Exec usp_RemoveColumnStatistic 'UserPreferences','SourceDisplayType';
+            Exec usp_RemoveIndex 'UserPreferences','SourceDisplayType';
+            Exec usp_RemoveColumnConstraint 'UserPreferences','SourceDisplayType';
+            Exec usp_RemoveForeignKeyConstraint 'UserPreferences','SourceDisplayType';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-SourceDisplayType" author="poonam.vishwakarma" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="SourceDisplayType"/>
+        </preConditions>
+        <comment>LEGI-7302</comment>
+        <dropColumn tableName="UserPreferences" columnName="SourceDisplayType"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-SiteUserPreferences" author="poonam.vishwakarma" context="frontend">
+    <comment>LEGI-7302</comment>
+        <dropTable tableName="SiteUserPreferences"/>
+        <rollback>
+            <createTable tableName="SiteUserPreferences">
+                <column autoIncrement="true" name="ID" type="${int}">
+                    <constraints primaryKey="true" primaryKeyName="PK_SiteUserPreferences"/>
+                </column>
+				<column name="UserID" type="${int}">
+					<constraints nullable="false" foreignKeyName="FK_SiteUserPreferences_AppUser" references="AppUser(UserID)"/>
+				</column>
+				<column name="SiteID" type="${int}">
+					<constraints nullable="false" foreignKeyName="FK_SiteUserPreferences_SiteInformation" references="SiteInformation(ID)"/>
+				</column>
+				<column name="StartPage" type="varchar(30)">
+				</column>
+				<column name="IsPSPPrefChanged" type="${bool}">
+					<constraints nullable="false"/>
+				</column>
+				<column name="MaxNewsID" type="${int}">
+				</column>
+            </createTable>
+        </rollback>
+    </changeSet>
+	<changeSet id="drop-table-UserPreselectionProfilePreference" author="poonam.vishwakarma" context="frontend">
+    <comment>LEGI-7302</comment>
+        <dropTable tableName="UserPreselectionProfilePreference"/>
+        <rollback>
+            <createTable tableName="UserPreselectionProfilePreference">
+                <column autoIncrement="true" name="ID" type="${int}">
+                    <constraints primaryKey="true" primaryKeyName="PK_UserPreselectionProfilePreference"/>
+                </column>
+				<column name="PreselectionProfileID" type="${int}">
+					<constraints nullable="false" foreignKeyName="FK_UserPreselectionProfilePreference_PreSelectionProfiles" references="PreSelectionProfiles(ID)"/>
+				</column>
+				<column name="SiteID" type="${int}">
+					<constraints nullable="false" foreignKeyName="FK_UserPreselectionProfilePreference_SiteID" references="SiteInformation(ID)"/>
+				</column>
+				<column name="UserID" type="${int}">
+					<constraints nullable="false" foreignKeyName="FK_UserPreselectionProfilePreference_UserID" references="AppUser(UserID)"/>
+				</column>
+            </createTable>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>
+

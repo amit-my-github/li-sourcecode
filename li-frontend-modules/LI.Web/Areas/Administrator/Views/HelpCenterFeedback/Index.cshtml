@@ -1,0 +1,167 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.FeedbackViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+@section scripts
+{
+
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.HelpCenterFeedbackViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+  @Scripts.Render(ScriptBundleConfig.HistoryBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+
+
+<script type="text/javascript">
+    $(document).ready(function() {
+      $("#top-navigation .reports").parent().addClass("active");
+      $(".page-navigation #menu-helpcenter-feedback").parent().addClass("active bg-primary-active");
+    });
+    getFeedbackUrl = "@Url.Action("GetFeedback", "HelpCenterFeedback")";
+    feedbackReportUrl = "@Url.Action("Index", "HelpCenterFeedback")";
+    feedbackNotFound = "@TextResources.FeedbackNotFound";
+    feedbackSearchWithPermalinkWarningMessage = "@TextResources.HelpCenterFeedbackSearchWithPermalinkWarningMessage";
+</script>
+}
+
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Reports</span></li>
+        <li class="c-primary"><span>@TextResources.HelpCenterFeedback</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.AdministratorReportSubmenu)
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+<div id="showErrorMessage" class="content-auto">
+  <div data-valmsg-summary="true" class="validation-summary-valid validation-summary-errors-administrator feedback-page">
+    <ul id="validation-summary"></ul>
+  </div>
+</div>
+@using (Html.BeginForm())
+{
+  @Html.CustomAntiForgeryToken()
+  <section class="main-container feedback-list-page">
+    <div class="admin-wrapper">
+      <div class="admin-container">
+        <div class="legal-Intelligence-block">
+          <div class="page-title c-primary">
+            @TextResources.HelpCenterFeedback
+          </div>
+          <div>
+            <!-- Common-row ends -->
+            <div class="feedback-search-filter-area">
+              <div class="common-row">
+                <div class="half-width">
+                  <div class="common-form-row">
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(m => m.Companies)</label>
+                      <div class="form-select">
+                        <label>
+                          @Html.DropDownListFor(m => m.Companies, new SelectList(Model.Companies, "Value", "Text"), TextResources.FeedbackOfAllCompanies, new { id = "companyId" })
+                        </label>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="half-width">
+                  <div class="common-form-row">
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(m => m.FeedbackType)</label>
+                      <div class="form-select">
+                        <label>
+                          @Html.DropDownListFor(m => m.FeedbackType, new SelectList(Model.FeedbackType, "Value", "Text", Model.FeedbackType), TextResources.FeedbackWithAllTypes, new { id = "feedbackType" })
+                        </label>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="popup-button" style="float: right">
+      <input id="feedback-report-reset" type="button" data-bind="click: $root.reset" class="button bg-secondary c-secondary" value="@TextResources.FeedbackReportFilterReset" />
+      <input id="feedback-report-display" type="button" onclick="getFeedback(true);" class="button bg-secondary c-secondary" value="@TextResources.Show" />
+    </div>
+    <div id="bottom-border">
+    </div>
+    <div class="feedback-list-container">
+      <!-- ko if: totalResult() > 0 -->
+      <div class="admin-list-table feedback-table">
+        <div class="header-text c-primary">@TextResources.HelpCenterReportHeader &nbsp;&nbsp;<span class="count-display">(<span data-bind="text:totalResult"></span>&nbsp;@TextResources.HelpCenterFeedbackReportCount)</span></div>
+        <div class="admin-list-tabledropdown float-right">
+          <span>@TextResources.SortOn</span>
+          <label>
+            @Html.DropDownListFor(m => m.FeedbackSort, new SelectList(Model.FeedbackSort, "Value", "Text", Model.FeedbackSort), new { id = "feedbackSort", onchange= "getFeedback(true);" })
+          </label>
+        </div>
+        <table class="table-normal">
+          <thead>
+            <tr>
+              <th class="feedback-toggle"></th>
+              <th class="feedback-date">@TextResources.Date</th>
+              <th>@TextResources.CompanyName </th>
+              <th>@TextResources.UserName </th>
+              <th>@TextResources.EmailAddress </th>
+              <th class="feedback-type feedback-item-center-align">@TextResources.FeedbackType</th>
+            </tr>
+          </thead>
+          <tbody data-bind="foreach: $root.feedback">
+            <tr>
+              <td class="feedback-toggle">
+                <span onclick="expandFeedback(this)" class="feedback-toggle-element ic-chevron-right-thick"></span>
+              </td>
+              <td data-label="@TextResources.Date">
+                <!--ko if: FeedbackDate != null && FeedbackDate != '' -->
+                <span data-bind="text: getMomentFullDateTime(FeedbackDate)"></span>
+                <!-- /ko -->
+              </td>
+              <td data-label="@TextResources.CompanyName"><span data-bind="text:CompanyName"></span></td>
+              <td data-label="@TextResources.UserName"><span data-bind="text:UserFullName"></span></td>
+              <td data-label="@TextResources.EmailAddress">
+                <span data-bind="text: EmailAddress"></span>
+              </td>
+              <td data-label="@TextResources.FeedbackType" class="feedback-item-center-align">
+                <span data-bind="attr:{class : IsHappy ? 'user-feedback ic-face-happy' : 'user-feedback ic-face-disappointed'}, style: { color: IsHappy ? '#47d247' : '#FF0000' }"></span>
+              </td>
+            </tr>
+            <tr class="feedback-child-row-hide">
+              <td></td>
+              <td colspan="5">
+                <div class="feedback-slider">
+                  <p><strong>@TextResources.HelpCenterTopicTitle: </strong> <span data-bind="text: TopicTitle"></span></p>
+                  <p><strong>@TextResources.HelpCenterSubtopicTitle: </strong> <span data-bind="text: SubtopicTitle"></span></p>
+                  <p data-bind="visible:!IsHappy"><strong>@TextResources.FeedbackText: </strong> <span data-bind="text:FeedbackText"></span></p>
+                </div>
+              </td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="paging-area" class="noprint"></div>
+      <!--/ko-->
+    </div>
+  </section>
+}
+

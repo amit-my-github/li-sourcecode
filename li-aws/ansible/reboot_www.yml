@@ -1,0 +1,36 @@
+---
+- hosts:
+    - "tag_fe_www_{{ lookup('env', 'BUILD_ENV') }}"
+    - "tag_fe_app_{{ lookup('env', 'BUILD_ENV') }}"
+  gather_facts: false
+
+  tasks:
+  - name: WWW STAGE
+    block:  
+     - name: "DEREGISTER WWW FROM TG"
+       community.aws.elb_target:
+         target_group_name: TG-FE-WWW
+         target_id: "{{ instance_id }}"
+         state: absent
+         target_status: unused
+       when: "'WEB' in inventory_hostname"
+       delegate_to: localhost
+       tags:
+         - deregister_www_from_tg
+     
+     - name: "REBOOT WWW"
+       ansible.windows.win_reboot:
+         reboot_timeout: 3600
+       when: "'WEB' in inventory_hostname"
+
+     - name: "CHECK WWW SERVERS"
+       uri:
+         url: "http://{{ ansible_host }}:81/public/login"
+         return_content: yes
+         status_code: 200
+       retries: 3
+       delay: 5
+       delegate_to: AIENEPRDLIASBLE
+       when: "'WEB' in inventory_hostname"
+    tags: 
+      - www_reboot

@@ -1,0 +1,76 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.10">
+        <tagDatabase tag="pre-frontend-release-12.10.1"/>
+    </changeSet>	
+	<changeSet id="create-table-LibraryCatalogTopic" author="kiranjeet.damana" context="frontend">
+		<comment>LEGI-10369</comment>
+		<createTable tableName="LibraryCatalogTopic">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_LibraryCatalogTopic"/>
+			</column>
+			<column name="CompanyId" type="${int}">
+				<constraints nullable="false" references="Company(CompID)" foreignKeyName="FK_LibraryCatalogTopic_Company"/>
+			</column>	
+			<column name="Topic" type="varchar(500)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="AddedOn" type="${datetime}">
+				<constraints nullable="false" /> 
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="add-column-TrackingId-NpsFeedbackCampaignLog" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="NpsFeedbackCampaignLog" columnName="TrackingId" />
+			</not>
+        </preConditions>
+		<comment>LEGI-10387</comment>
+        <addColumn tableName="NpsFeedbackCampaignLog">
+            <column name="TrackingId" type="varchar(36)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="NpsFeedbackCampaignLog" columnName="TrackingId"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-TrackingId-NpsFeedbackCampaign" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="NpsFeedbackCampaign" columnName="TrackingId" />
+			</not>
+        </preConditions>
+		<comment>LEGI-10387</comment>
+        <addColumn tableName="NpsFeedbackCampaign">
+            <column name="TrackingId" type="varchar(36)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="NpsFeedbackCampaign" columnName="TrackingId"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-TrackingId-NpsFeedbackCampaignStatistic" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="NpsFeedbackCampaignStatistic" columnName="TrackingId" />
+			</not>
+        </preConditions>
+		<comment>LEGI-10387</comment>
+        <addColumn tableName="NpsFeedbackCampaignStatistic">
+            <column name="TrackingId" type="varchar(36)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="NpsFeedbackCampaignStatistic" columnName="TrackingId"/>
+		</rollback>
+    </changeSet>	
+</databaseChangeLog>
+

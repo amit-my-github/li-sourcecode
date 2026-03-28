@@ -1,0 +1,100 @@
+<databaseChangeLog 
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-14.2">
+        <tagDatabase tag="pre-frontend-release-14.2.0"/>
+    </changeSet>
+	<changeSet id="add-column-InvoiceAddress-table-Company" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="Company" columnName="InvoiceAddress" />
+			</not>
+        </preConditions>
+		<comment>LEGI-11740</comment>
+        <addColumn tableName="Company">
+            <column name="InvoiceAddress" type="varchar(250)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="InvoiceAddress"/>
+		</rollback>
+    </changeSet>	
+	<changeSet id="add-column-InvoicePostCode-table-Company" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="Company" columnName="InvoicePostCode" />
+			</not>
+        </preConditions>
+		<comment>LEGI-11740</comment>
+        <addColumn tableName="Company">
+            <column name="InvoicePostCode" type="varchar(15)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="InvoicePostCode"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-InvoiceCity-table-Company" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="Company" columnName="InvoiceCity" />
+			</not>
+        </preConditions>
+		<comment>LEGI-11740</comment>
+        <addColumn tableName="Company">
+            <column name="InvoiceCity" type="varchar(100)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="InvoiceCity"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-InvoiceEmailAddress-table-Company" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="Company" columnName="InvoiceEmailAddress" />
+			</not>
+        </preConditions>
+		<comment>LEGI-11740</comment>
+        <addColumn tableName="Company">
+            <column name="InvoiceEmailAddress" type="varchar(100)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="InvoiceEmailAddress"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="insert-event-299" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=299</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11740</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="299"/>
+			<column name="Name" value="Changed billing information"/>
+			<column name="Description" value="Event logged when billing information has been changed."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=299</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="update-Company-BillingInfoFields" author="yesha.shah" dbms="mssql" context="frontend">
+		<comment>LEGI-11740</comment>
+		<sql>
+			<![CDATA[
+				UPDATE Company SET InvoiceAddress = Address, InvoicePostCode = Postcode, InvoiceCity = City WHERE MarkDeleted = 'N'
+			]]>
+		</sql>
+	</changeSet>
+</databaseChangeLog>

@@ -1,0 +1,151 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-14.3">
+        <tagDatabase tag="pre-frontend-release-14.3.0"/>
+    </changeSet>			
+	<changeSet id="delete-Contents-Info_Juridisch_Privacy" author="astharaje.solanki" context="frontend" dbms="mssql">
+        <comment>LEGI-11645</comment>
+		<delete tableName="Contents">
+			<where>Name = 'Info_Juridisch_Privacy'</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-Contents-Info_Juridisch_AlgemeneVoorwaaden" author="astharaje.solanki" context="frontend" dbms="mssql">
+        <comment>LEGI-11645</comment>
+		<delete tableName="Contents">
+			<where>Name = 'Info_Juridisch_AlgemeneVoorwaaden'</where>
+		</delete>
+        <rollback/>
+    </changeSet>	
+	<changeSet id="delete-Contents-Info_Juridisch_Disclaimer" author="astharaje.solanki" context="frontend" dbms="mssql">
+        <comment>LEGI-11645</comment>
+		<delete tableName="Contents">
+			<where>Name = 'Info_Juridisch_Disclaimer'</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+    <changeSet id="update-Contents-content-UniversityTermsPageContents-fr-BE" author="astharaje.solanki" context="frontend">
+	   <comment>LEGI-11645</comment>
+       <update tableName="Contents">
+          <column name="Content">
+			<![CDATA[<p><span style="line-height: 20.7999992370605px;">
+			Vous pouvez utiliser l'Intelligence Juridique dans les conditions suivantes: </span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- vous acceptez les conditions générales, voir&nbsp;</span><a href="https://www.legalintelligence.com/helpcenter/topics/1/subtopics/354/steps" style="line-height: 20.7999992370605px;">Juridisch</a><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- si vous vous connectez ci-dessous sans nom ni adresse e-mail, ces données ne seront pas stockées. Vous pouvez alors rechercher mais pas créer d'alertes et partager des dossiers.&nbsp;</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- si vous choisissez de vous inscrire avec votre nom et votre adresse e-mail, ces données seront stockées pour la fonctionnalité d'alerte et de dossiers</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- il est interdit de laisser des tiers utiliser votre compte (données)</span></p>]]> 
+			</column>
+            <where>Name = 'UniversityTermsPageContents' AND CultureCode='fr-BE'</where>				
+        </update>
+        <rollback/>  
+    </changeSet>	
+	<changeSet id="update-Contents-content-UniversityTermsPageContents-nl-NL" author="astharaje.solanki" context="frontend">
+	   <comment>LEGI-11645</comment>
+       <update tableName="Contents">
+          <column name="Content">
+			<![CDATA[<p><span style="line-height: 20.7999992370605px;">
+			U kunt onder de volgende voorwaarden gebruik maken van Legal Intelligence:</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- u accepteert de Algemene Voorwaarden, zie&nbsp;</span><a href="https://www.legalintelligence.com/helpcenter/topics/1/subtopics/354/steps" style="line-height: 20.7999992370605px;">Juridisch</a><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- als u zich hieronder aanmeldt zonder naam en mailadres, dan worden deze gegevens niet opgeslagen. U kunt dan wel zoeken maar geen attenderingen aanmaken en dossiers delen.&nbsp;</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- kiest u ervoor zich te registreren met uw naam en e-mailadres, dan worden deze gegevens opgeslagen t.b.v. attenderings- en dossierfunctionaliteit</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- het is niet toegestaan derden gebruik te laten maken van uw account(gegevens)</span></p>]]> 
+			</column>
+            <where>Name = 'UniversityTermsPageContents' AND CultureCode='nl-NL'</where>				
+        </update>
+        <rollback/>  
+    </changeSet>
+    <changeSet id="update-Contents-content-UniversityTermsPageContents-nl-BE" author="astharaje.solanki" context="frontend">
+	   <comment>LEGI-11645</comment>
+       <update tableName="Contents">
+          <column name="Content">
+			<![CDATA[<p><span style="line-height: 20.7999992370605px;">
+			U kunt onder de volgende voorwaarden gebruik maken van Legal Intelligence:</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- u accepteert de Algemene Voorwaarden, zie&nbsp;</span><a href="https://www.legalintelligence.com/helpcenter/topics/1/subtopics/354/steps" style="line-height: 20.7999992370605px;">Juridisch</a><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- als u zich hieronder aanmeldt zonder naam en mailadres, dan worden deze gegevens niet opgeslagen. U kunt dan wel zoeken maar geen attenderingen aanmaken en dossiers delen.&nbsp;</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- kiest u ervoor zich te registreren met uw naam en e-mailadres, dan worden deze gegevens opgeslagen t.b.v. attenderings- en dossierfunctionaliteit</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- het is niet toegestaan derden gebruik te laten maken van uw account(gegevens)</span></p>]]> 
+			</column>
+            <where>Name = 'UniversityTermsPageContents' AND CultureCode='nl-BE'</where>				
+        </update>
+        <rollback/>  
+    </changeSet>
+	<changeSet id="update-Contents-content-UniversityTermsPageContents-en-US" author="astharaje.solanki" context="frontend">
+	   <comment>LEGI-11645</comment>
+       <update tableName="Contents">
+          <column name="Content">
+			<![CDATA[<p><span style="line-height: 20.7999992370605px;">
+			You can use Legal Intelligence under the following conditions:</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- you accept the General Terms and Conditions, see&nbsp;</span><a href="https://www.legalintelligence.com/helpcenter/topics/1/subtopics/354/steps" style="line-height: 20.7999992370605px;">Juridisch</a><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- if you log in below without a name and e-mail address, this data will not be stored. You can then search but not create alerts and share dossiers.&nbsp;</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- if you choose to register with your name and e-mail address, this data will be stored for alert and dossiers functionality</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- it is not allowed to let third parties use your account (data)</span></p>]]> 
+			</column>
+            <where>Name = 'UniversityTermsPageContents' AND CultureCode='en-US'</where>				
+        </update>
+        <rollback/>  
+    </changeSet>
+	<changeSet id="update-Contents-content-UniversityTermsPageContents-en-US-2" author="astharaje.solanki" context="frontend">
+	   <comment>LEGI-11645</comment>
+       <update tableName="Contents">
+          <column name="Content">
+			<![CDATA[<p><span style="line-height: 20.7999992370605px;">
+			You can use Legal Intelligence under the following conditions:</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- you accept the General Terms and Conditions, see&nbsp;</span><a href="https://www.legalintelligence.com/helpcenter/topics/1/subtopics/354/steps" style="line-height: 20.7999992370605px;" target="_blank">Juridisch</a><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- if you log in below without a name and e-mail address, this data will not be stored. You can then search but not create alerts and share dossiers.&nbsp;</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- if you choose to register with your name and e-mail address, this data will be stored for alert and dossiers functionality</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- it is not allowed to let third parties use your account (data)</span></p>]]> 
+			</column>
+            <where>Name = 'UniversityTermsPageContents' AND CultureCode='en-US'</where>				
+        </update>
+        <rollback/>  
+    </changeSet>
+	<changeSet id="update-Contents-content-UniversityTermsPageContents-fr-BE-2" author="astharaje.solanki" context="frontend">
+	   <comment>LEGI-11645</comment>
+       <update tableName="Contents">
+          <column name="Content">
+			<![CDATA[<p><span style="line-height: 20.7999992370605px;">
+			Vous pouvez utiliser l'Intelligence Juridique dans les conditions suivantes: </span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- vous acceptez les conditions générales, voir&nbsp;</span><a href="https://www.legalintelligence.com/helpcenter/topics/1/subtopics/354/steps" style="line-height: 20.7999992370605px;" target="_blank">Juridisch</a><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- si vous vous connectez ci-dessous sans nom ni adresse e-mail, ces données ne seront pas stockées. Vous pouvez alors rechercher mais pas créer d'alertes et partager des dossiers.&nbsp;</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- si vous choisissez de vous inscrire avec votre nom et votre adresse e-mail, ces données seront stockées pour la fonctionnalité d'alerte et de dossiers</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- il est interdit de laisser des tiers utiliser votre compte (données)</span></p>]]> 
+			</column>
+            <where>Name = 'UniversityTermsPageContents' AND CultureCode='fr-BE'</where>				
+        </update>
+        <rollback/>  
+    </changeSet>
+    <changeSet id="update-Contents-content-UniversityTermsPageContents-nl-NL-2" author="astharaje.solanki" context="frontend">
+	   <comment>LEGI-11645</comment>
+       <update tableName="Contents">
+          <column name="Content">
+			<![CDATA[<p><span style="line-height: 20.7999992370605px;">
+			U kunt onder de volgende voorwaarden gebruik maken van Legal Intelligence:</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- u accepteert de Algemene Voorwaarden, zie&nbsp;</span><a href="https://www.legalintelligence.com/helpcenter/topics/1/subtopics/354/steps" style="line-height: 20.7999992370605px;" target="_blank">Juridisch</a><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- als u zich hieronder aanmeldt zonder naam en mailadres, dan worden deze gegevens niet opgeslagen. U kunt dan wel zoeken maar geen attenderingen aanmaken en dossiers delen.&nbsp;</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- kiest u ervoor zich te registreren met uw naam en e-mailadres, dan worden deze gegevens opgeslagen t.b.v. attenderings- en dossierfunctionaliteit</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- het is niet toegestaan derden gebruik te laten maken van uw account(gegevens)</span></p>]]> 
+			</column>
+            <where>Name = 'UniversityTermsPageContents' AND CultureCode='nl-NL'</where>				
+        </update>
+        <rollback/>  
+    </changeSet>	
+	<changeSet id="update-Contents-content-UniversityTermsPageContents-nl-BE-2" author="astharaje.solanki" context="frontend">
+	   <comment>LEGI-11645</comment>
+       <update tableName="Contents">
+          <column name="Content">
+			<![CDATA[<p><span style="line-height: 20.7999992370605px;">
+			U kunt onder de volgende voorwaarden gebruik maken van Legal Intelligence:</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- u accepteert de Algemene Voorwaarden, zie&nbsp;</span><a href="https://www.legalintelligence.com/helpcenter/topics/1/subtopics/354/steps" style="line-height: 20.7999992370605px;" target="_blank">Juridisch</a><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- als u zich hieronder aanmeldt zonder naam en mailadres, dan worden deze gegevens niet opgeslagen. U kunt dan wel zoeken maar geen attenderingen aanmaken en dossiers delen.&nbsp;</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- kiest u ervoor zich te registreren met uw naam en e-mailadres, dan worden deze gegevens opgeslagen t.b.v. attenderings- en dossierfunctionaliteit</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- het is niet toegestaan derden gebruik te laten maken van uw account(gegevens)</span></p>]]> 
+			</column>
+            <where>Name = 'UniversityTermsPageContents' AND CultureCode='nl-BE'</where>				
+        </update>
+        <rollback/>  
+    </changeSet>	
+</databaseChangeLog>

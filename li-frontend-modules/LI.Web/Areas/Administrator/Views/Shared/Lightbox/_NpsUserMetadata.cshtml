@@ -1,0 +1,93 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Core.Extensions
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using System.Globalization
+@model LI.Web.Areas.Administrator.ViewModel.Reports.NpsUserMetadataViewModel
+@{
+  Layout = null;
+}
+@Html.LightBoxHeader(TextResources.UserInfo, "popup-icon-text")
+<div class="admin-wrapper">
+  <div class="admin-container">
+    <div class="single-block-ui">
+      <div class="form-row nps-responses-user-meta-data">
+        <div class="form-data">
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.UserName)</label>
+            <label>@Model.UserName</label>
+            <div class="clear"></div>
+          </div>
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.FirstLogOnDate)</label>
+            <label>@(Model.FirstLogOnDate.HasValue ? Model.FirstLogOnDate.Value.ToString(DateFormat.InputDateFormat, CultureInfo.InvariantCulture) : string.Empty)</label>
+            <div class="clear"></div>
+          </div>
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.TotalLogOnCount)</label>
+            <label>@(string.IsNullOrWhiteSpace(Model.TotalLogOnCount) ? "0" : Model.TotalLogOnCount) </label>
+            <div class="clear"></div>
+          </div>
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.TotalSearches)</label>
+            <label>@(string.IsNullOrWhiteSpace(Model.TotalSearches) ? "0" : Model.TotalSearches) </label>
+            <div class="clear"></div>
+          </div>
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.TotalDocumentClicks)</label>
+            <label>@(string.IsNullOrWhiteSpace(Model.TotalDocumentClicks) ? "0" : Model.TotalDocumentClicks) </label>
+            <div class="clear"></div>
+          </div>
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.TotalDossiersCreated)</label>
+            <label>@(string.IsNullOrWhiteSpace(Model.TotalDossiersCreated) ? "0" : Model.TotalDossiersCreated) </label>
+            <div class="clear"></div>
+          </div>
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.TotalAlertsCreated)</label>
+            <label>@(string.IsNullOrWhiteSpace(Model.TotalAlertsCreated) ? "0" : Model.TotalAlertsCreated) </label>
+            <div class="clear"></div>
+          </div>
+          <div class="form-data-row">
+            <label class="form-caption"><span>@TextResources.PreviousNpsScores</span></label>
+          </div>
+          <div>
+            <div id="user-nps-score" class="admin-list-table">
+              @if (Model != null && Model.PreviousNpsScores.HasItem())
+              {
+                <table class="table-normal">
+                  <thead>
+                    <tr id="user-list-headers">
+                      <th class="checkbox-column">
+                        @TextResources.Date
+                      </th>
+                      <th>
+                        @TextResources.NpsScore
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @{
+                      foreach (var item in Model.PreviousNpsScores)
+                      {
+                        <tr>
+                          <td>
+                            <span class="user-name">@item.CampaignDate</span>
+                          </td>
+                          <td>
+                            <span class="user-name">@item.Score</span>
+                          </td>
+                        </tr>
+                      }
+                    }
+                  </tbody>
+                </table>
+              }
+            </div>
+          </div>
+        </div>
+        <div class="clear"></div>
+      </div>
+    </div>
+  </div>
+</div> 

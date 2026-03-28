@@ -1,0 +1,61 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-11.2">
+        <tagDatabase tag="pre-frontend-release-11.2.0"/>
+    </changeSet>
+	<changeSet id="add-column-IsDocumentFileUploaded-table-LibraryCatalog" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="LibraryCatalog" columnName="IsDocumentFileUploaded"/>
+			</not>			
+		</preConditions>
+		<comment>LEGI-9001</comment>
+        <addColumn tableName="LibraryCatalog">
+            <column name="IsDocumentFileUploaded" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="LibraryCatalog" columnName="IsDocumentFileUploaded"/>
+		</rollback>
+    </changeSet>
+	<changeSet id= "insert-feature-multiple-view-serp" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE code='MULTIVIEW_SERP'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9034</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="MULTIVIEW_SERP"/>
+			<column name="Name" value="Multiple view of SERP"/>
+			<column name="Remarks" value="Feature used for Multiple view of search result page"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+                <where>Code='MULTIVIEW_SERP'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="add-column-IsExcludeUserFromDeactivation-table-AppUser" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="AppUser" columnName="IsExcludeUserFromDeactivation"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-9022</comment>
+		<addColumn tableName="AppUser">
+			<column name="IsExcludeUserFromDeactivation" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="AppUser" columnName="IsExcludeUserFromDeactivation"/>
+		</rollback>
+	</changeSet>
+</databaseChangeLog>

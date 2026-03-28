@@ -1,0 +1,1614 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Core.Common.Constants.Document
+@using LI.Core.Common.Constants.FeedbackCampaign
+@using LI.Core.Search.Navigation
+@using LI.Core.Solr.Field
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using LI.Web.ViewModel
+@using LI.Web.ViewModel.Search
+@using Newtonsoft.Json
+@using System.Globalization
+@using System.Web.Optimization
+
+@model SearchViewModel
+@{
+	Layout = Model != null && Model.SearchRequest != null && (string.Equals(Model.SearchRequest.SearchType, LI.Web.Core.General.WebConstants.SearchType.InternalContents, StringComparison.OrdinalIgnoreCase) || string.Equals(Model.SearchRequest.SearchType, LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog, StringComparison.OrdinalIgnoreCase)) ? LayoutPath.LayoutAdministrator : LayoutPath.LayoutAfterLogOn;
+	var resourceManager = new SearchResultResourceManager();
+	var isNpsFeedbackCampaignsEnable = (Model != null && Model.SearchRequest != null && (Model.SearchRequest.IsTriggeredManually || string.Equals(Model.SearchRequest.FeedbackCampaignCode, FeedbackCampaignCode.QueryAssistant, StringComparison.OrdinalIgnoreCase) || string.Equals(Model.SearchRequest.FeedbackCampaignCode, FeedbackCampaignCode.ParallelPrecedents, StringComparison.OrdinalIgnoreCase))) || CommonFunction.IsNpsFeedbackCampaignsEnable();
+	var isEnableMoreLikeThisFeature = CommonFunction.IsEnableMoreLikeThis();
+	var isEnableEnhancedJurisprudenceViewerFeature = CommonFunction.IsEnableEnhancedJurisprudenceViewerFeature();
+}
+
+@section scripts
+{
+	@Scripts.Render(ScriptBundleConfig.InfiniteScrollBundle)
+	@Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+	@Scripts.Render(ScriptBundleConfig.HistoryBundle)
+	@Scripts.Render(ScriptBundleConfig.NumeralBundle)
+	@Scripts.Render(ScriptBundleConfig.SearchViewModelBundle)
+	@Scripts.Render(ScriptBundleConfig.SearchBundle)
+	@Scripts.Render(ScriptBundleConfig.AddDocumentToDossierBundle)
+	@Scripts.Render(ScriptBundleConfig.PrintSearchResultViewModelBundle)
+	@Scripts.Render(ScriptBundleConfig.PrintResultViewModelBundle)
+	@Scripts.Render(ScriptBundleConfig.PrintBundle)
+	@Scripts.Render(ScriptBundleConfig.JqueryWinFocusBundle)
+	@Scripts.Render(ScriptBundleConfig.SourceSearchCommonBundle)
+	@Scripts.Render(ScriptBundleConfig.SearchCommonBundle)
+	@Scripts.Render(ScriptBundleConfig.DwellTimeBundle)
+	@Scripts.Render(ScriptBundleConfig.SearchSessionLoggingBundle)
+	@Scripts.Render(ScriptBundleConfig.ClipboardHelperBundle)
+	<script type="text/javascript">
+			searchQueryLoggingUrl = '@Url.Action("LogUsageForSearchQuery", "Logging")';
+			paginationLoggingUrl = '@Url.Action("LogUsageForPagination", "Logging")';
+			filterLoggingUrl = '@Url.Action("LogUsageForFilter", "Logging")';
+			clickDocumentLoggingUrl = '@Url.Action("LogUsageForClick", "Logging")';
+			clickDwellStartLoggingUrl = '@Url.Action("LogUsageForClickDwellStart", "Logging")';
+			clickDwellEndLoggingUrl = '@Url.Action("LogUsageForClickDwellEnd", "Logging")';
+			queryReformulationLoggingUrl = '@Url.Action("LogUsageForQueryReformulation", "Logging")';
+			satisfactionScoreLoggingUrl = '@Url.Action("LogUsageForUserSatisfactionScore", "Logging")';
+			lexiconButtonClickLoggingUrl = '@Url.Action("LogLexiconButtonClick", "Logging")';
+			relevanceProfileButtonClickLoggingUrl = '@Url.Action("LogRelevanceProfileButtonClick", "Logging")';
+			decafInViewLinkClickLoggingUrl = '@Url.Action("LogDecafInViewLinkClick", "Logging")';
+			goToDossierMessage = '@TextResources.GoToDossierMessage';
+			var alertSortByDate = "@AlertSortOrder.DateDesc";
+			combineFiltersUsageLoggingUrl = '@Url.Action("LogCombineFiltersUsage", "Logging", new { Area = "" })';
+			window.onbeforeunload = function() {
+				if (typeof (searchSession) !== "undefined" && searchSession.searchSessionVM !== undefined && searchSession.searchSessionVM !== null) {
+					searchSession.executeSearchSessionScore();
+				}
+				if (typeof (window.npsFeedbackCampaign) !== "undefined" && window.npsFeedbackCampaign !== undefined && window.npsFeedbackCampaign !== null && window.npsFeedbackCampaign.Container !== null) {
+					window.npsFeedbackCampaign.completed();
+				}
+			}
+			$(".custom-filter-toogle").addClass("ic-arrow-point-to-right");
+			$(".collection-filter-toogle").addClass("ic-arrow-point-to-right");
+			window.openWettenDocumentOpenPreferenceLightBox = '@(!(SessionManager.IsWettenDocumentOpenPreferenceSet.HasValue && SessionManager.IsWettenDocumentOpenPreferenceSet.Value) && CommonFunction.IsEnableLawDocumentOpenPreference())' == 'True';
+			window.isEnableEnhancedJurisprudenceViewerFeature = '@isEnableEnhancedJurisprudenceViewerFeature' == 'True';			
+	</script>
+
+	@if (isEnableMoreLikeThisFeature)
+	{
+		<script type="text/javascript">
+			window.isEnableMoreLikeThisFeature = true;
+			window.interestingTermUrl = '@Url.Action("GetInterestingTerm", "Search")';
+			window.interestingTermLoggingUrl = '@Url.Action("LogUsageForInterestingTerm", "Logging")';
+		</script>
+	}
+
+	@if (Model.IsDocumentVisitedLogEnabled)
+	{
+		@Scripts.Render(ScriptBundleConfig.VisitedLinkBundle)
+	}
+
+	@if (Model.SearchRequest != null)
+	{
+		if (string.Equals(Model.SearchRequest.SearchType, LI.Web.Core.General.WebConstants.SearchType.InternalContents, StringComparison.OrdinalIgnoreCase))
+		{
+			@Scripts.Render(ScriptBundleConfig.InternalContentSearchBundle)
+			<script type="text/javascript">
+				window.baseInternalContentUrl = "@Url.Action("Index", "InternalContent", new {@area = "Administrator"})";
+				window.openDeleteInternalContentUrl = "@Url.Action("LoadDeleteInternalContent", "InternalContent", new {@area = "Administrator"})";
+				window.deleteInternalContentUrl = "@Url.Action("Delete", "InternalContent", new { @area = "Administrator" })";
+				window.addInternalContentDocumentUrl = "@Url.Action("Add", "InternalContent", new {@area = "Administrator"})";
+				window.editInternalContentDocumentUrl = "@Url.Action("Edit", "InternalContent", new {@area = "Administrator"})";
+				window.internalContentSearchOption.Generic = "@SearchByOption.Generic";
+				window.internalContentSearchOptionPlaceholder.Generic = "@TextResources.InternalContentSearchOptionGenericPlaceholder";
+				window.internalContentSearchOption.Title = "@SearchByOption.Title";
+				window.internalContentSearchOptionPlaceholder.Title = "@TextResources.InternalContentSearchOptionTitlePlaceholder";
+				window.searchTitleShouldNotBeEmptyMessage = "@TextResources.InternalContentEmptyTitleMessage";
+			</script>
+		}
+		if (string.Equals(Model.SearchRequest.SearchType, LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog, StringComparison.OrdinalIgnoreCase))
+		{
+			if (Model.SearchRequest.IsPublicLibraryCatalogOverviewRequest)
+			{
+				<script type="text/javascript">
+					baseLibraryCatalogUrl = "@Url.Action("Index", "PublicLibraryCatalogOverview", new {@area = "Administrator"})";
+					$(".page-navigation #submenu-public-library-catalog-overview").parent().addClass("active bg-primary-active");
+					$(".dummy-div").addClass("dummy-div-fix");
+				</script>
+			}
+			else
+			{
+				@Scripts.Render(ScriptBundleConfig.LibraryCatalogSearchBundle)
+				<script type="text/javascript">
+					baseLibraryCatalogUrl = "@Url.Action("Index", "LibraryCatalogs", new {@area = "Administrator"})";
+					loadLibraryCatalogUrl = "@Url.Action("Load", "LibraryCatalogs", new {@area = "Administrator"})";
+					loadRemoveCatalogUrl = "@Url.Action("LoadRemoveCatalog", "LibraryCatalogs", new {@area = "Administrator"})";
+					exportLibraryCatalogUrl = "@Url.Action("Export", "LibraryCatalogs", new {@area = "Administrator"})";
+					catalogFilterOptionAll = "@CatalogFilter.All";
+					catalogSearchOption.BookCode = "@SearchByOption.BookCode";
+					catalogSearchOptionPlaceholder.Generic = "@TextResources.CatalogSearchOptionGenericPlaceholder";
+					catalogSearchOptionPlaceholder.BookCode = "@TextResources.CatalogSearchOptionBookCodePlaceholder";
+					catalogBookCodeShouldNotBeEmptyMessage = "@TextResources.CatalogSearchEmptyBookCodeMessage";
+					catalogSearchOption.Borrower = "@SearchByOption.Borrower";
+					catalogSearchOptionPlaceholder.Borrower = "@TextResources.CatalogSearchOptionBorrowerPlaceholder";
+					catalogBorrowerShouldNotBeEmptyMessage = "@TextResources.CatalogSearchEmptyBorrowerMessage";
+					catalogSearchOption.Title = "@SearchByOption.Title";
+					catalogSearchOptionPlaceholder.Title = "@TextResources.CatalogSearchOptionTitlePlaceholder";
+					searchTitleShouldNotBeEmptyMessage = "@TextResources.CatalogSearchEmptyTitleMessage";
+				</script>
+			}
+		}
+	}
+	<script type="text/javascript">
+		searchDocumentUrl = "@Url.Action("SearchDocuments", "Search", new {@area = string.Empty})";
+		documentPreviewUrl = "@Url.Action("GetDocumentPreview", "Search", new {@area = string.Empty})";
+		dossierSearchResultUrl = "@Url.Action("Index", "Dossiers", new {@area = string.Empty})";
+		copyDocumentInfoUrl = "@Url.Action("CopyDocumentInfo", "Search", new {@area = string.Empty})";
+		openTransactionInformationUrl = "@Url.Action("OpenTransactionInformation", "Search", new {@area = string.Empty})";
+		sourcePreviewUrl = '@Url.Action("GetSourcePreview", "Sources", new {@area = string.Empty})';
+		copySourceInfoUrl = '@Url.Action("SourceCopyDocumentInfo", "Sources", new {@area = string.Empty})';
+		saveDocumentInDossierUrl = "@Url.Action("SaveDocumentInDossier", "Dossiers", new {@area = string.Empty})";
+		printSearchResultUrl = "@Url.Action("PrintSearchResult", "Search", new {@area = string.Empty})";
+		shareSearch = "@Url.Action("ShareSearchResult", "ShareDocument", new {@area = string.Empty})";
+		userProfileUrl = "@Url.Action("Index", "UserProfile", new {@area = string.Empty})";
+		saveAlertUrl = "@Url.Action("LoadAlert", "Awareness", new {@area = string.Empty})";
+		documentVisitedUrl = "@Url.Action("GetVisitedDocuments", "Search", new {@area = string.Empty})";
+		documentOptionUrl = "@Url.Action("GetDocumentOption", "Search", new {@area = string.Empty})";
+		documentSpecialFeaturesUrl  = "@Url.Action("GetSpecialFeatures", "Search", new {@area = string.Empty})";
+		backToComprehensiveSearchUrl = "@Url.Action("BackToComprehensiveSearch", "Search", new {@area = string.Empty})";
+		setAdvanceSearchFiltersUrl = "@Url.Action("SetAdvanceSearchFilters", "Search", new {@area = string.Empty})";
+		navigationMoreThreshold = parseInt('@ConfigurationParameter.NavigationMoreLinkThreshold');
+		navigationAllThreshold = parseInt('@ConfigurationParameter.NavigationAllLinkThreshold');
+		navigationIncreaseByLimit = parseInt('@ConfigurationParameter.NavigationIncreaseByLimit');
+		increaseCharMaxLengthBy = parseInt('@ConfigurationParameter.IncreaseCharMaxLengthBy');
+		documentTitleCharLength = parseInt('@ConfigurationParameter.SearchResultTitleCharLength');
+		documentSubtitleCharLength = parseInt('@ConfigurationParameter.SearchResultSubtitleCharLength');
+		fieldValueSeparator = "@NavigationSeparator.FieldValueSeparator";
+		multipleFilterValueSeparator = "@NavigationSeparator.MultipleFilterValueSeparator";
+		jurisdictionHf = "@LI.Core.Solr.Data.LanguageField.GetJurisdictionHfField(CultureManager.GetCurrentUiCultureCode())";
+		sourceHf = "@LI.Core.Solr.Data.LanguageField.GetSourceHfField(CultureManager.GetCurrentUiCultureCode())";
+		issuingInstitutionHf = "@LI.Core.Solr.Data.LanguageField.GetIssuingInstitutionHfField(CultureManager.GetCurrentUiCultureCode())";
+		documentLinkTypeField = "@CustomNavigations.DocumentLink";
+		categoriesHf = "@LI.Core.Solr.Data.LanguageField.GetCategoriesHfField(CultureManager.GetCurrentUiCultureCode())";
+		searchAction.Search = "@SearchAction.Search";
+		searchAction.PerformSearchFromResultPage = "@SearchAction.PerformSearchFromResultPage";
+		searchAction.SimpleNavigation = "@SearchAction.SimpleNavigation";
+		searchAction.AdvanceNavigation = "@SearchAction.AdvanceNavigation";
+		searchAction.RemoveNavigation = "@SearchAction.RemoveNavigation";
+		searchAction.Paging = "@SearchAction.Paging";
+		searchTypes.BasicSearch = "@LI.Web.Core.General.WebConstants.SearchType.BasicSearch";
+		window.documentGroupType.Book = "@DocumentGroupType.Book";
+		window.documentGroupType.Ecli = "@DocumentGroupType.Ecli";
+		relevanceSorting = "@TextSearchSortOrder.RelevanceDesc";
+		textQueryBoostFunctionResultLabel = "@TextResources.TextQueryBoostFunctionResultLabel";
+		dateBoostFunctionResultLabel = "@TextResources.DateBoostFunctionResultLabel";
+		bibliometricBoostFunctionResultLabel = "@Html.Raw(TextResources.BibliometricBoostFunctionResultLabel)";
+		textSearchSortOptions = [{ name: "@TextResources.SearchSortingRelevance", value: "@TextSearchSortOrder.RelevanceDesc" }, { name: "@TextResources.SearchSortingPublicationDate", value: "@TextSearchSortOrder.PublicationDateDesc" }, { name: "@Html.Raw(TextResources.SearchSortingEnactmentDate)", value: "@TextSearchSortOrder.EnactmentDateDesc" }, { name: "@Html.Raw(TextResources.SearchSortingPublicationDateAsc)", value: "@TextSearchSortOrder.PublicationDateAsc" }];
+		specialFeatureDefaultSortOption = "@SpecialFeatureSearchSortOrder.Default";
+		breadCrumbAllResultText = "@Html.Raw(TextResources.BreadcrumbAllResult)";
+		maxResultsAllowedToMultipleSelection = parseInt("@ConfigurationParameter.MaxResultsAllowedToMultipleSelection");
+		multiSelectMaxResultsAllowedLimitReachedMessage = '@TextResources.MultipleSelectMaxResultsAllowedLimitReachedMessage.Replace(CommonConstants.MaxRecordsSelectedCount, ConfigurationParameter.MaxResultsAllowedToMultipleSelection.ToString(CultureInfo.InvariantCulture))';
+		companyName = "@SessionManager.CompanyName";
+		internalNavigation = "@ConfigurationParameter.InternalContentNavigationName";
+		navigationGroupSortingPriorities = [{ "Field": "@CustomNavigations.CustomFilters", "Value": "@GroupSortingPriority.GetSortingPriority(CustomNavigations.CustomFilters)" }, { "Field": "@SearchIndex.JurisdictionHf", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.JurisdictionHf)" }, { "Field": "@SearchIndex.JurisdictionHfDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.JurisdictionHfDutchBelgium)" }, { "Field": "@SearchIndex.JurisdictionHfFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.JurisdictionHfFrenchBelgium)" }, { "Field": "@SearchIndex.IssuingInstitutionHf", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.IssuingInstitutionHf)" }, { "Field": "@SearchIndex.IssuingInstitutionHfDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.IssuingInstitutionHfDutchBelgium)" }, { "Field": "@SearchIndex.IssuingInstitutionHfFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.IssuingInstitutionHfFrenchBelgium)" }, { "Field": "@SearchIndex.SourceHf", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.SourceHf)" }, { "Field": "@SearchIndex.SourceHfDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.SourceHfDutchBelgium)" }, { "Field": "@SearchIndex.SourceHfFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.SourceHfFrenchBelgium)" }, { "Field": "@CustomNavigations.PublicationYearGroup", "Value": "@GroupSortingPriority.GetSortingPriority(CustomNavigations.PublicationYearGroup)" }, { "Field": "@CustomNavigations.PublicationDateYear", "Value": "@GroupSortingPriority.GetSortingPriority(CustomNavigations.PublicationDateYear)" }, { "Field": "@SearchIndex.Topic", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.Topic)" }, { "Field": "@SearchIndex.TopicDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.TopicDutchBelgium)" }, { "Field": "@SearchIndex.TopicFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.TopicFrenchBelgium)" }, { "Field": "@SearchIndex.Status", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.Status)" }, { "Field": "@SearchIndex.StatusDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.StatusDutchBelgium)" }, { "Field": "@SearchIndex.StatusFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.StatusFrenchBelgium)" }, { "Field": "@SearchIndex.CategoriesHf", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.CategoriesHf)" }, { "Field": "@SearchIndex.CategoriesHfDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.CategoriesHfDutchBelgium)" }, { "Field": "@SearchIndex.CategoriesHfFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.CategoriesHfFrenchBelgium)" }, { "Field": "@SearchIndex.LawArea", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.LawArea)" }, { "Field": "@SearchIndex.LawAreaDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.LawAreaDutchBelgium)" }, { "Field": "@SearchIndex.LawAreaFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.LawAreaFrenchBelgium)" }, { "Field": "@SearchIndex.Annotated", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.Annotated)" }, { "Field": "@SearchIndex.Authors", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.Authors)" }, { "Field": "@SearchIndex.Publisher", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.Publisher)" }];
+		window.multiValuedFields = ["@SearchIndex.Topic", "@SearchIndex.TopicDutchBelgium", "@SearchIndex.TopicFrenchBelgium", "@SearchIndex.LawArea", "@SearchIndex.LawAreaDutchBelgium", "@SearchIndex.LawAreaFrenchBelgium", "@SearchIndex.Authors"];
+		metadataLabels = [{ "Key": "@PreviewMetadataKey.ReferenceCaseNumbers", "Value": "@Html.Raw(TextResources.DocumentPreviewMetadataReferenceCaseNumbers)" }, { "Key": "@PreviewMetadataKey.ReferenceEclis", "Value": "@TextResources.DocumentPreviewMetadataReferenceEclis" }, { "Key": "@PreviewMetadataKey.Authors", "Value": "@TextResources.AuthorOptionalPluralForm" }, { "Key": "@PreviewMetadataKey.JurisdictionHf", "Value": "@TextResources.Jurisdiction" }, { "Key": "@PreviewMetadataKey.SourceHf", "Value": "@TextResources.SourcePath" }, { "Key": "@PreviewMetadataKey.PublicationNumber", "Value": "@Html.Raw(TextResources.ReferenceNumber)" }, { "Key": "@PreviewMetadataKey.CaseNumber", "Value": "@Html.Raw(TextResources.CaseNumber)" }, { "Key": "@PreviewMetadataKey.Annotated", "Value": "@TextResources.Annotation" }, { "Key": "@PreviewMetadataKey.LawArea", "Value": "@TextResources.LawArea" }, { "Key": "@PreviewMetadataKey.Topic", "Value": "@TextResources.Topic" }, { "Key": "@PreviewMetadataKey.IssuingInstitutionHf", "Value": "@Html.Raw(TextResources.IssuingInstitution)" }, { "Key": "@PreviewMetadataKey.EnactmentDate", "Value": "@TextResources.EnactmentDate" }, { "Key": "@PreviewMetadataKey.PublicationDate", "Value": "@Html.Raw(TextResources.DatePublished)" }, { "Key": "@PreviewMetadataKey.CommencementDate", "Value": "@Html.Raw(TextResources.CommencementDate)" }, { "Key": "@PreviewMetadataKey.WithdrawalDate", "Value": "@TextResources.WithdrawalDate" }, { "Key": "@PreviewMetadataKey.DateAdded", "Value": "@Html.Raw(TextResources.DateAdded)" }, { "Key": "@PreviewMetadataKey.Status", "Value": "@TextResources.Status" }, { "Key": "@PreviewMetadataKey.SearchNumbers", "Value": "@Html.Raw(TextResources.SearchNumbers)" }];
+		powerFilterGroupLabels = [{ "Key": "@PowerFilterGroup.Date", "Value": "@TextResources.Date" }, { "Key": "@PowerFilterGroup.IssuingInstitution", "Value": "@TextResources.Institution" }, { "Key": "@PowerFilterGroup.Source", "Value": "@TextResources.Source" }, { "Key": "@PowerFilterGroup.DocumentSubtype", "Value": "@TextResources.Subtype" }, { "Key": "@PowerFilterGroup.DocumentType", "Value": "@TextResources.Type" }, { "Key": "@PowerFilterGroup.ParliamentDossierNumber", "Value": "@TextResources.SearchPowerFilterParliamentDossierNumberText" }, { "Key": "@PowerFilterGroup.Term", "Value": "@TextResources.Term" }];
+		resultDocumentType.Default = "@ResultDocumentType.Default";
+		resultDocumentType.Catalog = "@ResultDocumentType.Catalog";
+		resultDocumentType.Group = "@ResultDocumentType.Group";
+		fullSearchType.Basic = "@LI.Core.Common.Constants.SearchType.Basic";
+		fullSearchType.Comprehensive = "@LI.Core.Common.Constants.SearchType.Comprehensive";
+		dossierTypeCollection = '@DossierType.Collection';
+		dossierTypeDossier = '@DossierType.Dossier';
+		searchPrintResultCallerType = "@CommonConstants.ItemTypeSearch";
+		preferredResultText = "@TextResources.SearchResultPreferredResultText";
+		isMultipleSelection = true;
+		redirectUrl = "@Url.Action("Index", "SpecialFeatureRedirect", new { @area = string.Empty })";
+		customFilterField = "@CustomNavigations.CustomFilters";
+		parliamentDossierNumberField = "@SearchIndex.ParlDossierNumber";
+		dateFields = '@ConfigurationParameter.DateFields';
+		var hasDateFieldUrl = "@Url.Action("HasDateField", "Search", new {@area = string.Empty})";
+		navigationRetainMessage = "@TextResources.SearchResultFilterPreferenceMessage";
+		searchProfileUrl = "@Url.Action("GetSearchProfile", "Search", new {@area = string.Empty})";
+		maxThresholdNarrowTermCount = parseInt("@ConfigurationParameter.MaxThresholdNarrowTerm");
+		searchTypes.ComprehensiveSearch = "@LI.Web.Core.General.WebConstants.SearchType.ComprehensiveSearch";
+		alertExecutionEditMode = "@AwarenessExecutionMode.Edit";
+		var editAlertProfile = "@Url.Action("GetAlertInformation", "Awareness", new {@area = string.Empty})";
+		editSearchProfileMessage = "@TextResources.SearchResultEditSearchProfileMessage";
+		isVisitedDocumentLogEnable = "@Model.IsDocumentVisitedLogEnabled" == "True" ? true : false;
+		sourceSearchSortOptions = [{ name: "@TextResources.SearchSortingPublicationDate", value: "@SourceSearchSortOrder.PublicationDateDesc" }, { name: "@Html.Raw(TextResources.SearchSortingEnactmentDate)", value: "@SourceSearchSortOrder.EnactmentDateDesc" }, { name: "@Html.Raw(TextResources.SearchSortingPublicationDateAsc)", value: "@SourceSearchSortOrder.PublicationDateAsc" }];
+		sourceListDisplayCount = @ConfigurationParameter.SourceListDisplayCountOnSearchPage;
+		rechtspraakSource = "@SourceName.RechtspraakSource";
+		var shareFromSocialMedia = "@LI.Core.Search.DocumentExportType.ShareFromSocialMedia";
+		searchResultPageSize = "@ConfigurationParameter.PageSizeForSearchResults";
+		backToResultText = "@TextResources.SearchResultLinkBackToResult";
+		backToReferralsForText = "@TextResources.SearchResultLinkBackToReferralsFor";
+		backToLawBrowserText = "@TextResources.SearchResultBackToLawBrowser";
+		parliamentSummaryDetailsUrl = '@Url.Action("GetParliamentSummary", "Search")';
+		window.getLawConversionTableUrl = '@Url.Action("GetLawConversionTable", "Search")';
+		window.specialFeatureLinkAction.DirectLink = "@SpecialFeatureLinkAction.DirectLink";
+		window.specialFeatureLinkAction.Search = "@SpecialFeatureLinkAction.Search";
+		window.specialFeatureLinkAction.VersionLink = "@SpecialFeatureLinkAction.VersionLink";
+		window.specialFeatureLinkAction.ParliamentHistory = "@SpecialFeatureLinkAction.ParliamentHistory";
+		window.specialFeatureLinkAction.LawConversionTable = "@SpecialFeatureLinkAction.LawConversionTable";
+		searchMultiViewOptions = [{ value: "@MultiviewType.Regular" }, { value: "@MultiviewType.Large" }];
+		multiViewPreference = "@SessionManager.MultiviewOptionPreference";
+		updateMultiViewSelectionPreferenceUrl = '@Url.Action("SaveMultiviewSelectionPreference", "Search", new { @area = string.Empty })';
+		var isNLIsoLanguage = "@CultureManager.GetCurrentTwoLetterIsoLanguageName()" === "nl";
+		loadJelTextSuggestionsUrl = "@Url.Action("LoadJelTextSuggestions", "Search", new {@area = string.Empty})";
+		getDocumentSnippetsUrl = '@Url.Action("GetDocumentSnippets", "Search")';
+		var loadBookmarksPageUrl = '@Url.Action("LoadBookmarks", "Search")';
+		searchTextSuggestionsUrl = "@Url.Action("GetSearchTextSuggestions", "Search", new {@area = string.Empty})";
+		var searchMultiviewRegular = "@Html.Raw(TextResources.SearchMultiviewRegular)";
+		var searchMultiviewLarge = "@Html.Raw(TextResources.SearchMultiviewLarge)";
+		catalogSearchSortOptions = [{ name: "@TextResources.SearchSortingRelevance", value: "@TextSearchSortOrder.RelevanceDesc" }, { name: "@TextResources.SearchSortingPublicationDate", value: "@TextSearchSortOrder.PublicationDateDesc" }, { name: "@Html.Raw(TextResources.AlphabeticalSorting)", value: "@TextSearchSortOrder.Alphabetical" }];
+		var woltersKluwerPublisherNames = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(PublisherName.GetKluwerPublisherNames()).JavaScriptEscapeSingleQuote())');
+		decafInformationUrl = '@Url.Action("GetDecafInformation", "Search")';
+		getCustomFilterUrl = '@Url.Action("GetCustomFilters", "Search")';
+		getCollectionNavigationFiltersUrl = '@Url.Action("GetCollectionNavigationFilters", "Search")';
+		collectionFilterField = "@CustomNavigations.CollectionFilter";
+		customFilterMoreThreshold = parseInt('@ConfigurationParameter.CustomFilterMoreLinkThreshold');
+		loadWettenDocumentOpenPreferenceUrl = "@Url.Action("OpenWettenDocumentOpenPreference", "Search", new {@area = string.Empty})";
+		setWettenDocumentOpenPreferenceUrl = "@Url.Action("SetWettenDocumentOpenPreference", "Search", new {@area = string.Empty})";
+	</script>
+
+	@if (Model != null && Model.SearchRequest != null)
+	{
+		var request = Model.SearchRequest;
+		if ((string.Equals(request.SearchType, LI.Web.Core.General.WebConstants.SearchType.BasicSearch, StringComparison.OrdinalIgnoreCase) || string.Equals(request.SearchType, LI.Web.Core.General.WebConstants.SearchType.QueryAssistantSearch, StringComparison.OrdinalIgnoreCase)) && !(request.AlertId.HasValue && !string.IsNullOrEmpty(request.ExecutionMode) && request.ExecutionMode.ToUpper() == AwarenessExecutionMode.Edit) && (isNpsFeedbackCampaignsEnable))
+		{
+			@Html.Partial(PartialViewPath.NpsFeedbackCampaign, new NpsFeedbackViewModel { TriggeredFrom = request.TriggeredFrom, IsTriggeredManually = request.IsTriggeredManually, UsageType = request.NpsUsageType, IsNpsStored = request.IsNpsStored, FeedbackCampaignCode = request.FeedbackCampaignCode });
+		}
+<script type="text/javascript">
+			navigationLabels = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.NavigationLabels).JavaScriptEscapeSingleQuote())');
+			$(document).ready(function() {
+				var validationMessage = "@Html.Raw(Model.ValidationMessage.JavaScriptEscapeDoubleQuote())";
+				var request = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.SearchRequest).JavaScriptEscapeSingleQuote())');
+				if (request.SearchType == searchTypes.BasicSearch && !(!isEmpty(request.AlertId) && !isEmpty(request.ExecutionMode) && request.ExecutionMode.toUpperCase() === alertExecutionEditMode)) {
+					setSearchTextBox(request.SearchText);
+					SearchSessionInit();
+					$.winFocus(function() {
+									if (typeof (searchSession) !== "undefined" && searchSession.searchSessionVM != null) {
+									if (searchSession.IsClickDwell === true) {
+										searchSession.logSearchSession(searchSession.searchSessionType.StartClickDwell);
+									}
+								}
+							},
+						function() {
+							if (typeof (searchSession) !== "undefined" && searchSession.searchSessionVM != null) {
+									if (searchSession.IsClickDwell === true) {
+										searchSession.logSearchSession(searchSession.searchSessionType.EndClickDwell);
+										searchSession.IsClickDwell = false;
+									}
+								}
+						});
+				}
+				if (isEmpty(validationMessage)) {
+					initSearchParameter(request);
+					searchViewModel.totalCount(-1);
+					if ((request.SearchType === searchTypes.InternalContents) && !isEmpty(request.ActionMessage)) {
+						searchViewModel.search(displayCallbackMessage, request.ActionMessage);
+					} else {
+						searchViewModel.search();
+					}
+				} else {
+					displayValidationSummary(validationMessage);
+				}
+				if ('@request.AutoOpenQueryAssistant' == 'True' && typeof window.queryAssistant != "undefined")
+				{
+					queryAssistant.show();
+				}
+				resetScrollProperties();
+			});
+			$(window).resize(function() {
+				setNavigationSection();
+			});
+</script>
+	}
+}
+
+@section header
+{
+	@if (isNpsFeedbackCampaignsEnable)
+	{
+		@Styles.Render(CssBundleConfig.NpsSurveyBundle)
+	}
+	@if (Model != null && Model.SearchRequest != null && Model.SearchRequest.IsPublicLibraryCatalogOverviewRequest)
+	{
+		<article class="public-catalog-page top-bar2 remove-top" id="top-content-header">
+			<div class="page-navigation">
+				@Html.Partial(PartialViewPath.PublicLibraryCatalogAdministratorSubmenu)
+			</div>
+		</article>
+	}
+}
+
+@section headerbottom
+{
+	<!--ko if:isRecordLoad()-->
+	<div id="dummy-div2"></div>
+	<!-- /ko -->
+	<article class="container-fluid" id="top-content" style="display: none">
+		<div class="filtered-info">
+			<div class="navigation-top">
+				<!-- ko if: isSearchProfileDisplay() && !isSearchError() -->
+				<div class="pro-link">
+					<a href="javascript:void(0)" class="search-info-icon" onclick="searchProfile() " title="@TextResources.SearchProfileHeader" aria-label="@TextResources.SearchProfileHeader"><span class="ic-round-info-it c-primary"></span></a>
+				</div>
+				<!-- /ko -->
+				<ul class="profile-search" data-bind="foreach: breadcrumbs">
+					<li data-bind="css:{'all-results' : Type == breadcrumbType.All, 'ic-chevron-right-thick':Type != breadcrumbType.All}">
+						<span class="delete-container">
+							<!--ko if:Type == breadcrumbType.All -->
+							<!--ko if:$index() == $parent.breadcrumbs().length-1 -->
+							<span data-bind="text: Text"></span>
+							<!-- /ko -->
+							<!--ko if:$index() != $parent.breadcrumbs().length-1 -->
+							<a data-bind="text: Text, click: $root.searchFromBreadcrumb.bind($data, $data, $data)" class="align-middle c-primary" href="javascript:void(0);"></a>
+							<!-- /ko -->
+							<!-- /ko -->
+							<!--ko if:Type == breadcrumbType.SearchText || Type == breadcrumbType.DocumentLink -->
+							<span data-bind="text: Text"></span>
+							<!-- /ko -->
+							<!--ko if:Type != breadcrumbType.All && Type != breadcrumbType.SearchText && Type != breadcrumbType.DocumentLink -->
+							<!--ko if: IsNegative -->
+							<span class="ic-circle-minus-filled"></span>
+							<!-- /ko -->
+							<span class="filter-text" data-bind="foreach: SubItems, attr: { id: 'bg_' + Index }">
+								<!--ko if:$parent.IsHierarchicalFacet == false -->
+								<span data-last="true" data-bind="text: Text + ($index() != $parent.SubItems.length-1 ? ',&nbsp;' : ''), attr: { id: 'b_' + $parent.Index + '_' + Index }"></span>
+								<!-- /ko -->
+								<!--ko if:$parent.IsHierarchicalFacet == true -->
+								<span class="filter-text-parts" data-bind="foreach: Parts">
+									<!--ko if:$index() == $parent.Parts.length-1 -->
+									<span data-last="true" data-bind="text: Text + ($parent.Index != $parents[1].SubItems.length-1 ? ',&nbsp;' : ''), attr: { id: 'b_' + $parents[1].Index + '_' + $parent.Index + '_' + Index }"></span>
+									<!-- /ko -->
+									<!--ko if:$index() != $parent.Parts.length-1 -->
+									<a class="c-primary" data-bind="text: Text, click: $root.searchFromBreadcrumb.bind($data, $parents[1]), attr: { id: 'b_' + $parents[1].Index + '_' + $parent.Index + '_' + Index }" href="javascript:void(0);"></a>
+									&nbsp;<span class="ic-chevron-right"></span>
+									<!-- /ko -->
+								</span>
+								<!-- /ko -->
+							</span>
+							<!-- /ko -->
+							<!--ko if: $index() > 0 -->
+							<a class="delete-breadcrumb ic-circle-cross" title="@TextResources.SearchResultLinkTitleRemoveBreadcrumb" data-bind="click: $root.removeFromBreadcrumb.bind($parent), event: { mouseover: $root.applyStrike.bind($data, 'bg_' + Index), mouseout: $root.applyStrike.bind($data, 'bg_' + Index) }" href="javascript:void(0)"></a>
+							<!-- /ko -->
+						</span>
+					</li>
+				</ul>
+			</div>
+		</div>
+	</article>
+
+}
+@using (Html.BeginForm())
+{
+	<!-- content section start -->
+	@Html.ValidationSummary(false, string.Empty)
+	<!-- For Ajax Request -->
+	@Html.CustomAntiForgeryToken()
+	<section class="container-fluid" id="page-content" style="display: none">
+		<aside class="aside-filter" id="filter-block">
+			<div class="filter-for-device bg-primary-mobile">
+				<h2><span class="ic-funnel"></span>@TextResources.Filter.ToUpper()</h2>
+				<a href="javascript:filterClose();" class="hide-filter"><span class="ic-cross"></span></a>
+			</div>
+			<div class="filter-container">
+
+				<div>
+
+					<!--ko if:(('@Model.SearchRequest.SearchType'=='@LI.Web.Core.General.WebConstants.SearchType.ComprehensiveSearch') || isEditSearchProfile() || isParliamentHistorySearch() || '@Model.SearchRequest.SearchType'=='@LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog' || '@Model.SearchRequest.SearchType'=='@LI.Web.Core.General.WebConstants.SearchType.InternalContents') -->
+					<!--reference search text box -->
+					@if (Model.SearchRequest.SearchType == LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog && !Model.SearchRequest.IsPublicLibraryCatalogOverviewRequest)
+					{
+						<div class="form-select search-options-block">
+							<span class="dropdown-label">@TextResources.SecondarySearchOptionLabel:</span>
+							<label>
+								<select id="catalog-search-options-dropdown" class="search-options-dropdown" onchange="setCatalogSearchOption()">
+									<option value="@SearchByOption.Generic">@TextResources.CatalogSearchOptionGeneric</option>
+									<option value="@SearchByOption.BookCode">@TextResources.CatalogSearchOptionBookCode</option>
+									<option value="@SearchByOption.Borrower">@TextResources.CatalogSearchOptionBorrower</option>
+									<option value="@SearchByOption.Title">@TextResources.CatalogSearchOptionTitle</option>
+								</select>
+							</label>
+
+							<div class="clear"></div>
+						</div>
+					}
+
+					@if (Model.SearchRequest.SearchType == LI.Web.Core.General.WebConstants.SearchType.InternalContents)
+					{
+						<div class="form-select search-options-block">
+							<span class="dropdown-label">@TextResources.SecondarySearchOptionLabel:</span>
+							<label>
+								<select id="internal-content-search-options-dropdown" class="search-options-dropdown" onchange="setInternalContentSearchOption()">
+									<option value="@SearchByOption.Generic">@TextResources.InternalContentSearchOptionGeneric</option>
+									<option value="@SearchByOption.Title">@TextResources.InternalContentSearchOptionTitle</option>
+								</select>
+							</label>
+							<div class="clear"></div>
+						</div>
+					}
+
+					<div class="search-outer" data-bind="css:{'catalog-admin-search-outer' : $root.isCatalogAdminCatalogOverviewRequest()}">
+						<div class="search-inner">
+							<input type="text" id="txtReferenceSearch" placeholder="@TextResources.SearchInsidePlaceholder" />
+							<button type="submit" data-bind="click: referenceSearch" class="search-icon bg-secondary-imp c-secondary"><span class="ic-search"></span> <span class="hide-in-device">@TextResources.Search</span></button>
+							<div class="clear"></div>
+						</div>
+					</div>
+
+					<!-- ko if: '@Model.SearchRequest.SearchType' == '@LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog' -->
+					@if ((Model.IsAllowToBorrowLibraryCatalog.HasValue && Model.IsAllowToBorrowLibraryCatalog.Value) || Model.SearchRequest.IsPublicLibraryCatalogOverviewRequest)
+					{
+						<div class="form-select catalog-dropdown" data-bind="visible:isBasicCatalogSearch">
+							<label>
+								<select id="catalog-availability-options" onchange="filterCatalogDocuments()">
+									<option value="@CatalogFilter.All">@TextResources.All</option>
+									<option value="@CatalogFilter.CheckIn">@TextResources.LibraryCatalogFilterAvailable</option>
+									<option value="@CatalogFilter.Checkout">@TextResources.LibraryCatalogFilterNotAvailable</option>
+								</select>
+							</label>
+						</div>
+						<!--ko if:totalCount() > 0 -->
+						<!--ko if:(navigationGroup().length == 0 && powerFilters().length == 0 && displayCustomFilters().length==0) -->
+						<span class="no-filter-msg">@TextResources.SearchResultNoFilterFound </span>
+						<!-- /ko -->
+						<!-- /ko -->
+					}
+					<!-- /ko -->
+					<!-- /ko -->
+					<!--ko if:totalCount() > 0 -->
+					<!--ko if:(navigationGroup().length > 0 || powerFilters().length > 0) && !$root.isAdvanceFilterOn() -->
+					<div>
+						<input type="button" onclick="javascript: advancedNavigationFilter();" class="btn-new-design advance-filter-link btn-primary bg-secondary c-secondary" value="@TextResources.SearchResultAdvanceFilter.ToUpper()" />
+					</div>
+					<!-- /ko -->
+					<!--ko if:(navigationGroup().length > 0 || powerFilters().length > 0) && $root.isAdvanceFilterOn() -->
+					<div>
+						<input type="button" data-bind="enable: $root.isFilterSelected(), css: $root.isFilterSelected() ? 'btn-primary btn-new-design bg-secondary c-secondary': 'btn-primary btn-new-design c-secondary btn-disable', click: $root.advanceFilterSearch" value="@TextResources.Filter.ToUpper()">&nbsp;
+						<input type="button" class="btn-primary btn-new-design bg-primary c-secondary" onclick="javascript: advancedNavigationFilter();" value="@TextResources.Close.ToUpper()" />
+					</div>
+					<!-- /ko -->
+					<!-- /ko -->
+				</div>
+				<div>
+					<!--Display power filter-->
+					<!-- ko if:powerFilters()!=null && powerFilters().length > 0 -->
+					<div class="filter-group">
+						<h2>
+							<!-- ko if: $root.isAdvanceFilterOn() -->
+							<input data-bind="attr: { id: 'fsgrp_0' }" class="check-input tristatechk checked0" onclick="clickChk(this); checkPowerFilterGroup(this);" type="checkbox">
+							<label class="check-label" for="fsgrp_0">
+								<span class="checkbox-icon ic-check-square-unchecked"></span>
+								<span class="item-title">@TextResources.SearchResultFilterSuggestionHeaderText</span>
+							</label>
+							<!-- /ko -->
+							<!-- ko if:!$root.isAdvanceFilterOn() -->
+							<span>@TextResources.SearchResultFilterSuggestionHeaderText</span>
+							<!-- /ko -->
+							<span class="clear"></span>
+						</h2>
+						<ul data-bind="foreach: powerFilters" class="filter-list">
+							<li>
+								<!--ko if: !$root.isAdvanceFilterOn() -->
+								<div class="filtersuggestion-field">
+									<label data-bind="text: $root.getPowerFilterGroupText(GroupText) + ': '"></label>
+									<label class="filtersuggestion-term c-primary" data-bind="text: DisplayText, click: $root.powerFilterSearch.bind($data)"></label>
+								</div>
+								<label class="filtersuggestion-count" data-bind="text: $root.formatNavigationCount($data)"></label>
+								<!-- /ko -->
+								<!--ko if: $root.isAdvanceFilterOn() -->
+								<input class="check-input" type="checkbox" data-bind="attr: { 'id': 'fscat_' + $index(), 'data-index': $index() }" onclick="checkPowerFilterItem(this)" data-cbtype="powerfilter" data-group="fsgrp_0" />
+								<label class="check-label" data-bind="attr: { 'for': 'fscat_' + $index() }">
+									<span class="checkbox-icon ic-check-square-unchecked"></span>
+									<span class="item-title">
+										<span data-bind="text: $root.getPowerFilterGroupText(GroupText) + ':'" class="filtersuggestion-advance-field "></span>
+										<span data-bind="text: DisplayText" class="filtersuggestion-advance-term  c-primary"></span>
+									</span>
+									<span class="item-count" data-bind="text: $root.formatNavigationCount($data)"></span>
+								</label>
+								<!-- /ko -->
+								<div class="clear"></div>
+							</li>
+						</ul>
+						<div class="clear"></div>
+					</div>
+					<!-- /ko -->
+					<!-- Display Custom Filter -->
+					<!-- ko if: $root.isShowCustomFilter() -->
+					<div class="filter-group">
+						<h2>
+							<!-- ko if: $root.isAdvanceFilterOn() -->
+							<input data-bind="checked:$root.isPersonalFilterChecked,attr: { id: 'pcf_' },event: { click: $root.selectAllPersonalFilters}" class="check-input" type="checkbox">
+							<label class="navigation-filter" for="pcf_">
+								<span data-bind="css: $root.customFilterClass()"></span>
+								<span class="item-title">@TextResources.PersonalFilters</span>
+							</label>
+							<span class="custom-filter" onclick="getCustomFilter(this);">
+								<span class="personal-filter"><span class="expand custom-filter-toogle"></span></span>
+							</span>
+							<!-- /ko -->
+							<!-- ko if:!$root.isAdvanceFilterOn() -->
+							<span onclick="getCustomFilter(this);" class="filter-label">
+								<span>@TextResources.PersonalFilters</span>
+								<span class="personal-filter"><span class="expand custom-filter-toogle"></span></span>
+							</span>
+							<!-- /ko -->
+						</h2>
+						<!--ko if: displayCustomFilters()!=null && displayCustomFilters().length > 0  -->
+						<ul class="filter-list custom-filters" data-bind="foreach: displayCustomFilters">
+							<!-- ko ifnot: IsGroup -->
+							<li>
+								<!--ko if: !$root.isAdvanceFilterOn() -->
+								<a data-bind="click: $root.customFilterSearch.bind($data)"><span class="item-title" data-bind="text: Name"></span></a>
+								<!-- /ko -->
+								<!--ko if: $root.isAdvanceFilterOn() -->
+								<input class="check-input" type="checkbox" data-bind="checked:IsChecked ,attr:{ 'id':'cfcat_' + $index(), 'name':'pcf_' },event: { click: $root.selectPersonalFilter}" cbtype="customfilter">
+								<label class="check-label" data-bind="attr:{ 'for':'cfcat_' + $index() }">
+									<span data-bind="css: CustomFilterClass()"></span>
+									<span class="item-title" data-bind="text: Name"></span>
+								</label>
+								<!-- /ko -->
+								<div class="clear"></div>
+							</li>
+							<!-- /ko -->
+							<!--ko if: IsGroup  -->
+							<li>
+								<!--ko if: $root.isAdvanceFilterOn() -->
+								<p class="filter-parent-group">
+									<span>
+										<input class="check-input checked0" type="checkbox" data-bind="checked:IsChecked,attr: { 'id': 'cfgrp_' + $index(), 'name': 'pcf_', 'isgroup': true },event: { click: $root.selectPersonalFilter}">
+										<label class="check-label" data-bind="attr:{ 'for':'cfgrp_' + $index() }">
+											<span data-bind="css: CustomFilterClass()"></span>
+											<span onclick="expandCustomFilterGroupInAdvanceMode(this);stopCustomFilterEventPropagation(event);">
+												<span data-bind="text: Name"></span>
+												<span class="personal-filter-group"><span class="expand ic-arrow-point-to-right"></span></span>
+											</span>
+										</label>
+									</span>
+								</p>
+								<!-- /ko -->
+								<!--ko if: !$root.isAdvanceFilterOn() -->
+								<a href="javascript:void(0)" onclick="expandCustomFilterGroup(this)">
+									<span class="item-title">
+										<span data-bind="text: Name"></span>
+										<span class="personal-filter-group"><span class="expand ic-arrow-point-to-right"></span></span>
+									</span>
+								</a>
+								<!-- /ko -->
+								<div class="clear"></div>
+								<div class="filter-sub-group">
+									<ul data-bind="foreach: Filters">
+										<li>
+											<!--ko if: $root.isAdvanceFilterOn() -->
+											<input class="check-input" type="checkbox" data-bind="checked:IsChecked,attr: { 'id': 'cfgrp_' + $parentContext.$index() + '_' + $index(), 'name': 'cfgrp_' + $parentContext.$index(), 'root': 'pcf_' },event: { click: $root.selectPersonalFilterGroup.bind($data,$parent)}" cbtype="customfilter">
+											<label class="check-label" data-bind="attr: { 'for': 'cfgrp_' + $parentContext.$index() + '_' + $index() }" onclick="expandCustomFilterGroupInAdvanceMode(this)">
+												<span data-bind="css: CustomFilterClass()"></span>
+												<span class="item-title" data-bind="text: Name"></span>
+											</label>
+											<!-- /ko -->
+											<!--ko if: !$root.isAdvanceFilterOn() -->
+											<a data-bind="click: $root.customFilterSearch.bind($data)" href="javascript:void(0)"><span class="item-title" data-bind="text: Name"></span></a>
+											<!-- /ko -->
+											<div class="clear"></div>
+										</li>
+									</ul>
+								</div>
+							</li>
+							<!-- /ko -->
+						</ul>
+						<!--ko if: isDisplayCustomFilterMoreLink -->
+						<a class="c-primary-imp" data-bind="click: customFilterMoreCategories" href="javascript:void(0)">@TextResources.MoreOptions</a>
+						<div class="clear"></div>
+						<!-- /ko -->
+						<!--ko if: isDisplayCustomFilterAllLink -->
+						<a class="c-primary-imp" data-bind="click: customFilterAllCategories" href="javascript:void(0)">@TextResources.NavigationLinkAll</a>
+						<div class="clear"></div>
+						<!-- /ko -->
+						<!-- /ko -->
+						<!--ko if: isNoCustomFilterFound -->
+						<span class="custom-filter-data">@Html.Raw(string.Format(@TextResources.PersonalFiltersNoDataFoundText, string.Format(CultureInfo.InvariantCulture, "<a href='{0}' target='_blank' class='c-primary'>{1}</a>", Url.Action("Index", "Comprehensive", new { IsRedirectToPersonalFilter = true }), TextResources.FrontEndMenuExtendedSearch)))</span>
+						<!-- /ko -->
+					</div>
+					<!-- /ko -->
+					<!-- Display collection filter -->
+					<!-- ko if: $root.isShowCollectionFilter() -->
+					<div class="filter-group">
+						<h2>
+							<!-- ko if: $root.isAdvanceFilterOn() -->
+							<input data-bind="checked:$root.isCollectionFilterChecked,attr: { id: 'pbf_' },event: { click: $root.selectAllCollectionFilters}" class="check-input" type="checkbox">
+							<label class="navigation-filter" for="pbf_">
+								<span data-bind="css: $root.collectionFilterClass()"></span>
+								<span class="item-title">@TextResources.CollectionFilterTitle</span>
+							</label>
+							<span class="custom-filter" onclick="getCollectionFilter(this);">
+								<span class="collection-filter"><span class="expand collection-filter-toogle"></span></span>
+							</span>
+							<!-- /ko -->
+							<!-- ko if:!$root.isAdvanceFilterOn() -->
+							<span onclick="getCollectionFilter(this);" class="filter-label">
+								<span>@TextResources.CollectionFilterTitle</span>
+								<span class="collection-filter"><span class="expand collection-filter-toogle"></span></span>
+							</span>
+							<!-- /ko -->
+						</h2>
+						<!--ko if: displayCollectionFilters()!=null && displayCollectionFilters().length > 0  -->
+						<ul class="filter-list collection-filters" data-bind="foreach: displayCollectionFilters">
+							<li>
+								<!--ko if: !$root.isAdvanceFilterOn() -->
+								<a data-bind="click: $root.collectionFilterSearch.bind($data)"><span class="item-title" data-bind="text: Name"></span></a>
+								<!-- /ko -->
+								<!--ko if: $root.isAdvanceFilterOn() -->
+								<input class="check-input" type="checkbox" data-bind="checked:IsChecked ,attr:{ 'id':'bfcat_' + $index(), 'name':'pbf_' },event: { click: $root.selectCollectionFilter}" cbtype="collectionfilter">
+								<label class="check-label" data-bind="attr:{ 'for':'bfcat_' + $index() }">
+									<span data-bind="css: CollectionFilterClass()"></span>
+									<span class="item-title" data-bind="text: Name"></span>
+								</label>
+								<!-- /ko -->
+								<div class="clear"></div>
+							</li>
+						</ul>
+						<!--ko if: isDisplayCollectionFilterMoreLink -->
+						<a class="c-primary-imp" data-bind="click: collectionFilterMoreCategories" href="javascript:void(0)">@TextResources.MoreOptions</a>
+						<div class="clear"></div>
+						<!-- /ko -->
+						<!--ko if: isDisplayCollectionFilterAllLink -->
+						<a class="c-primary-imp" data-bind="click: collectionFilterAllCategories" href="javascript:void(0)">@TextResources.NavigationLinkAll</a>
+						<div class="clear"></div>
+						<!-- /ko -->
+						<!-- /ko -->
+						<!--ko if: isNoCollectionFilterFound -->
+						<span class="collection-filter-data">@Html.Raw(string.Format(@TextResources.BookshelfNoDataFoundText, string.Format(CultureInfo.InvariantCulture, "<a href='{0}' target='_blank' class='c-primary'>{1}</a>", Url.Action("Index", "Sources"), TextResources.SourcePageTitle)))</span>
+						<!-- /ko -->
+					</div>
+					<!-- /ko -->
+					<!-- Display Navigation Filter -->
+					<div data-bind="foreach: displayNavigationGroup">
+						<div class="filter-group" data-bind="attr: { id: 'filter-group-' + Name }">
+							<h2>
+								<!-- ko if: $root.isAdvanceFilterOn() -->
+								<!-- ko if: IsSelectionEnable -->
+								<input class="tristatechk filter-group-tristate checked0 check-input" data-bind="attr: { id: 'grp_' + $index() }" onclick="clickChk(this); checkNavGroup(this);" data-cbtype="group" type="checkbox">
+								<label class="check-label" data-bind="attr:{for:'grp_' + $index()}">
+									<span class="checkbox-icon ic-check-square-unchecked"></span>
+									<span class="item-title" data-bind="text: Name"></span>
+								</label>
+								<!-- /ko -->
+								<!-- ko if: !IsSelectionEnable -->
+								<input class="tristatechk filter-group-tristate checked0 check-input" data-bind="attr: { id: 'grp_' + $index() }" data-cbtype="group" type="checkbox" disabled="disabled">
+								<label class="check-label disable" data-bind="attr:{for:'grp_' + $index()}">
+									<span class="checkbox-icon disable-checkbox ic-check-square-unchecked"></span>
+									<span class="item-title" data-bind="text: Name"></span>
+								</label>
+								<!-- /ko -->
+								<!-- /ko -->
+								<!-- ko if:!$root.isAdvanceFilterOn() -->
+								<span data-bind="text: Name"></span>
+								<!-- /ko -->
+								<span class="clear"></span>
+							</h2>
+							<ul data-bind="foreach: NavigationItems" class="filter-list">
+								<!--ko if: !$root.isAdvanceFilterOn() -->
+								<li class="negative-filter-block">
+									<div data-bind="attr: {'id': 'r-' + $parentContext.$index() + '_' + $index() }">
+										<a href="javascript:void(0)">
+											<!-- ko if: !$parent.PreventExcludeOption -->
+											<span data-bind="attr: {'id': 's-' + $parentContext.$index() + '_' + $index() }" class="item-picker">
+												<span data-bind="attr: { 'href': 'javascript:void(0)', 'title': '@TextResources.ExcludeFilterTooltip', 'id': 'ex-' + $parentContext.$index() + '_' + $index() }, click: $root.excludeFilter.bind($data, $parent)" class="ic-circle-minus-filled"></span>
+											</span>
+											<!-- /ko -->
+											<span class="item-title" data-bind="text: DisplayText, attr: { 'href': 'javascript:void(0)', 'id': 'nav-' + $parentContext.$index() + '_' + $index() }, click: $root.filter.bind($data, $parent)"></span>
+											<span class="item-count" data-bind="text: $root.formatNavigationCount($data)"></span>
+										</a>
+									</div>
+								</li>
+								<!-- /ko -->
+								<!--ko if: $root.isAdvanceFilterOn() -->
+								<li>
+									<!-- ko if: $parent.IsSelectionEnable -->
+									<input class="check-input" data-bind="attr: { 'id': 'cat_' + $parentContext.$index() + '_' + $index(), 'data-groupid': 'grp_' + $parentContext.$index() }" onclick="checkNavigationItem(this)" data-cbtype="catfilter" type="checkbox">
+									<label class="check-label" data-bind="attr: { 'for': 'cat_' + $parentContext.$index() + '_' + $index() }">
+										<span class="checkbox-icon ic-check-square-unchecked"></span>
+										<span class="item-title" data-bind="text:DisplayText"></span>
+										<span class="item-count" data-bind="text: $root.formatNavigationCount($data)"></span>
+									</label>
+									<!-- /ko -->
+									<!-- ko if: !$parent.IsSelectionEnable -->
+									<input class="check-input" data-bind="attr: { 'id': 'cat_' + $parentContext.$index() + '_' + $index(), 'data-groupid': 'grp_' + $parentContext.$index() }" data-cbtype="catfilter" type="checkbox" disabled="disabled">
+									<label class="check-label disable" data-bind="attr: { 'for': 'cat_' + $parentContext.$index() + '_' + $index() }">
+										<span class="checkbox-icon disable-checkbox ic-check-square-unchecked"></span>
+										<span class="item-title" data-bind="text:DisplayText"></span>
+										<span class="item-count" data-bind="text: $root.formatNavigationCount($data)"></span>
+									</label>
+									<!-- /ko -->
+									<div class="clear"></div>
+								</li>
+								<!-- /ko -->
+							</ul>
+							<!--ko if:DisplayMoreLink -->
+							<a class="c-primary-imp view-more-filter" data-bind="click: $parent.navigationMoreItems" href="javascript:void(0)">@TextResources.MoreOptions</a>
+							<div class="clear"></div>
+							<!-- /ko -->
+							<!--ko if:DisplayAllLink -->
+							<a class="c-primary-imp" data-bind="click: $parent.navigationAllItems" href="javascript:void(0)">@TextResources.NavigationLinkAll</a>
+							<div class="clear"></div>
+							<!-- /ko -->
+						</div>
+					</div>
+				</div>
+				<div>
+					<!--ko if:totalCount() > 0 -->
+					<!--ko if:(navigationGroup().length > 0 || powerFilters().length > 0) && !$root.isAdvanceFilterOn() -->
+					<div>
+						<input type="button" onclick="javascript: advancedNavigationFilter();" class="advance-filter-link btn-primary bg-secondary c-secondary btn-new-design" value="@TextResources.SearchResultAdvanceFilter.ToUpper()" />
+					</div>
+					<!-- /ko -->
+					<!--ko if:(navigationGroup().length > 0 || powerFilters().length > 0) && $root.isAdvanceFilterOn() -->
+					<div>
+						<input type="button" data-bind="enable: $root.isFilterSelected(), css: $root.isFilterSelected() ? 'btn-primary bg-secondary c-secondary btn-new-design': 'btn-primary c-secondary btn-disable btn-new-design', click: $root.advanceFilterSearch" value="@TextResources.Filter.ToUpper()">&nbsp;
+						<input type="button" class="btn-primary bg-primary c-secondary btn-new-design" onclick="javascript: advancedNavigationFilter();" value="@TextResources.Close.ToUpper()" />
+					</div>
+					<!-- /ko -->
+					<!-- /ko -->
+				</div>
+			</div>
+		</aside>
+		<div class="filter-output" id="result-list">
+			<div class="result-filter-section">
+				<div class="navigation-bottom">
+					<div class="results-filter">
+						<div class="result-value-area" id="resultInfo">
+							<p class="result-value c-primary">
+								<!--ko if:totalCount() == 0 -->
+								<span>@TextResources.SearchResultNoResultFound </span>
+								<!-- /ko -->
+								<!--ko if:totalCount() > 0 -->
+								<strong><span data-bind="text: formattedTotalCount()">&nbsp;</span></strong>
+								<!--ko if: !isParliamentHistorySearch() -->
+								<!--ko if:totalCount() == 1 -->
+								@TextResources.SearchResultSearchCountSingular
+								<!-- /ko -->
+								<!--ko if:totalCount() > 1 -->
+								@TextResources.SearchResultSearchCountPlural
+								<!-- /ko -->
+								<!--ko if: showSortBy() -->
+								@TextResources.SearchResultSortBy
+								<!-- /ko -->
+								<!-- /ko -->
+								<!--ko if: isParliamentHistorySearch() -->
+								<!--ko if:totalCount() == 1 -->
+								@TextResources.SearchResultReferenceCountSingular
+								<!-- /ko -->
+								<!--ko if:totalCount() > 1 -->
+								@TextResources.SearchResultReferenceCountPlural
+								<!-- /ko -->
+								<!-- /ko -->
+								<!-- /ko -->
+							</p>
+							<div class="relevant-dropdown-container" data-bind="if: totalCount() > 0 && showSortBy()">
+								<span class="relevant-info" onclick="displaySortBy()">
+									<a data-bind="text: sortBy" id="sort-by" class="c-primary c-primary-link"></a>
+									<span class="ic-arrow-point-to-down"></span>
+								</span>
+								<div id="sortby-options" class="relevant-dropdown brdc-primary">
+									<ul data-bind="foreach: sortOptions">
+										<li><a data-bind="text: name, attr: { href: 'javascript:void(0)' }, click: $parent.sort" class="c-primary bg-primary-link"></a></li>
+									</ul>
+								</div>
+							</div>
+
+						</div>
+					</div>
+					<div id="button-container">
+						<ul class="multiple-result-action srpmv">
+							<li class="filter-for-device">
+								<!--ko if:totalCount() > 0 -->
+								<input type="button" class="bg-primary c-secondary btn-primary show-filter" value="@TextResources.Filter" title="@TextResources.Filter" onclick="filterOpen()" aria-label="@TextResources.Filter" />
+								<!-- /ko -->
+							</li>
+							<!--ko if:showMultiViewOptions() && !isSearchError() && searchViewModel.documents().length > 0 -->
+							<li>
+								<a data-bind='click: $root.changeView, attr:{ title:multiViewSelectedOption().Value === window.multiViewType.Regular ? searchMultiviewLarge :searchMultiviewRegular }' id="multiview-selection" class="multiview-button-text c-secondary btn-primary bg-secondary">
+									<!--ko if:multiViewSelectedOption().Value === window.multiViewType.Large && isDesktopView() -->
+									@TextResources.SearchMultiviewHide
+									<!-- /ko -->
+									<!--ko if:multiViewSelectedOption().Value === window.multiViewType.Regular && isDesktopView() -->
+									@TextResources.SearchMultiviewShow
+									<!-- /ko -->
+									<span data-bind="css:isDesktopView() ? 'multiview-button c-secondary-bg-as-forecolor' : 'bg-secondary'">
+										<!--ko if:multiViewSelectedOption().Value === window.multiViewType.Large -->
+										<span class="multiview-image ic-chevron-up-thick"></span>
+										<!-- /ko -->
+										<!--ko if:multiViewSelectedOption().Value === window.multiViewType.Regular -->
+										<span class="multiview-image ic-chevron-down-thick"></span>
+										<!-- /ko -->
+									</span>
+								</a>
+							</li>
+							<!-- /ko -->
+							<!-- ko if: totalCount() > 0 && !isPublicLibraryCatalogOverviewRequest()-->
+							<li>
+								<div>
+									<!--ko if: isCheckAllResult() == true -->
+									<button type="button" id="check-all" onclick="toggleQuickActionTool()" class="c-secondary btn-primary btn-new-design btn-icon" data-bind="css:'bg-primary', attr:{title : '@TextResources.SearchResultCloseMultipleSelect'}" aria-label="@TextResources.SearchResultCloseMultipleSelect">
+										<span class="ic-multi-check"></span>
+									</button>
+									<!-- /ko -->
+									<!--ko if: isCheckAllResult() != true -->
+									<button type="button" id="check-all" onclick="toggleQuickActionTool()" class="c-secondary btn-primary btn-new-design btn-icon" data-bind="css:'bg-secondary', attr:{title : '@TextResources.SearchResultSelectMultiple'}" aria-label="@TextResources.SearchResultSelectMultiple">
+										<span class="ic-multi-check"></span>
+									</button>
+									<!-- /ko -->
+								</div>
+							</li>
+							<!-- /ko -->
+							<!-- ko if: '@Model.SearchRequest.SearchType' == '@LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog' && !isPublicLibraryCatalogOverviewRequest() && totalCount() > 0 -->
+							<li>
+								<div>
+									<input type="button" data-bind="click: $root.exportLibraryCatalog" class="bg-secondary c-secondary btn-primary btn-new-design btn-ico-label" value="@TextResources.LibraryCatalogExport" />
+								</div>
+							</li>
+							<!-- /ko -->
+							<!--ko if: showAlertButton() && !isSearchError() -->
+							<li>
+								@if (CommonFunction.IsNonVerifiedEmailAddress)
+								{
+									<button type="button" id="btn-alert" class="bg-secondary c-secondary btn-primary btn-new-design btn-icon" onclick="redirectToUserProfile()" title="@TextResources.Alert" aria-label="@TextResources.Alert"><span class="ic-bell"></span></button>
+								}
+								else
+								{
+									<button type="button" id="btn-alert" class="bg-secondary c-secondary btn-primary btn-new-design btn-icon" onclick="openSaveAlert('SE')" title="@TextResources.Alert" aria-label="@TextResources.Alert"><span class="ic-bell"></span></button>
+								}
+							</li>
+							<!-- /ko -->
+							<!-- ko if: '@Model.SearchRequest.SearchType' == '@LI.Web.Core.General.WebConstants.SearchType.InternalContents' -->
+							<li>
+								<button type="button" class="bg-secondary c-secondary btn-primary btn-new-design btn-ico-label" onclick="uploadContentDocument()" title="@TextResources.AdminInternalContentButtonAdd" aria-label="@TextResources.AdminInternalContentButtonAdd">@TextResources.AdminInternalContentButtonAdd</button>
+							</li>
+							<!-- /ko -->
+							<!-- ko if: '@Model.SearchRequest.SearchType' == '@LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog' && !isPublicLibraryCatalogOverviewRequest() -->
+							<li>
+								<button type="button" class="bg-secondary c-secondary btn-primary btn-new-design btn-ico-label" onclick="addLibraryCatalogDocument()" title="@TextResources.AdminInternalContentButtonAdd" aria-label="@TextResources.AdminInternalContentButtonAdd">@TextResources.AdminInternalContentButtonAdd</button>
+							</li>
+							<!-- /ko -->
+							<!--ko if: showTransactionInformation() -->
+							<li>
+								<button type="button" id="btn-transaction" class="bg-secondary c-secondary btn-primary btn-new-design btn-icon" onclick="openTransactionInformation();" title="@TextResources.TransactionInformation" aria-label="@TextResources.TransactionInformation"><span class="ic-clock"></span></button>
+							</li>
+							<!-- /ko -->
+							@if (!Model.SearchRequest.IsPublicLibraryCatalogOverviewRequest && !Model.SearchRequest.IsCatalogAdminCatalogOverviewRequest)
+							{
+								<!--ko if: !isSearchError() && showJelTextSuggestions() -->
+								<li>
+									<button type="button" id="btn-jel" class="bg-secondary c-secondary btn-primary btn-new-design btn-icon" onclick="openJel();" title="@TextResources.JuridischEconomischLexicon" aria-label="@TextResources.JuridischEconomischLexicon"><span class="ic-translate"></span></button>
+								</li>
+								<!-- /ko -->
+							}
+						</ul>
+					</div>
+					<div class="clear"></div>
+				</div>
+				<!-- ko if: isCheckAllResult() -->
+				<div class="selected-category-outer" style="display: none">
+					<ul class="selected-category-inner">
+						<li>
+							<!-- ko if: checkedDocumentCount() == 0 -->
+							<span>@TextResources.SearchResultNoDocumentSelected</span>
+							<!-- /ko -->
+							<!-- ko if: checkedDocumentCount() == 1 -->
+							<span><span data-bind="text: checkedDocumentCount()"></span>&nbsp;@TextResources.SearchResultSingleDocumentSelectedSuffix</span>
+							<!-- /ko -->
+							<!-- ko if: checkedDocumentCount() > 1 -->
+							<span><span data-bind="text: checkedDocumentCount()"></span>&nbsp;@TextResources.SearchResultMultipleDocumentSelectedSuffix</span>
+							<!-- /ko -->
+						</li>
+						<li> @TextResources.SearchResultChooseAnAction </li>
+						<li class="multiple-selection">
+							<!--ko if: selectedRecordState()==1 && !isMaximumMultiSelectRecordLimitReached() -->
+							<a href="javascript:selectAllResult()" class="select-ico" title="@TextResources.CheckBoxSelectAll" aria-label="@TextResources.CheckBoxSelectAll"><span class="select-partial"><span class="ic-multi-check"></span></span></a>
+							<!-- /ko -->
+							<!--ko if: selectedRecordState()==1 && isMaximumMultiSelectRecordLimitReached() -->
+							<a href="javascript:deSelectAllResult()" title="@TextResources.CheckBoxSelectAll" class="select-ico" aria-label="@TextResources.CheckBoxSelectAll"><span class="select-partial"><span class="ic-multi-check"></span></span></a>
+							<!-- /ko -->
+							<!--ko if: selectedRecordState()==0 -->
+							<a href="javascript: selectAllResult();" title="@TextResources.CheckBoxSelectAll" class="select-ico" aria-label="@TextResources.CheckBoxSelectAll"><span class="select-none"><span class="ic-multi-uncheck"></span></span></a>
+							<!-- /ko -->
+							<!--ko if:selectedRecordState()==2 -->
+							<a href="javascript:deSelectAllResult()" title="@TextResources.CheckBoxSelectNone" class="select-ico" aria-label="@TextResources.CheckBoxSelectNone"><span class="select-all"><span class="ic-multi-check"></span></span></a>
+							<!-- /ko -->
+						</li>
+						<!-- ko if: isCheckAllChecked() -->
+						<!-- ko if: '@Model.SearchRequest.SearchType' != '@LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog'-->
+						<li><a href="javascript:void(0)" onclick="addMultipleDocumentsInDossier()" title="@TextResources.SaveDocumentInFileHeader" aria-label="@TextResources.SaveDocumentInFileHeader"><span class="ic-folder-with-plus"></span></a></li>
+
+						<!-- /ko -->
+						<!-- ko if: request.SearchType == '@LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog'-->
+						<li><a href="javascript:void(0)" onclick="addMultipleDocumentsInDossier()" title="@TextResources.SourceAddToBookshelfOrDossier" aria-label="@TextResources.SourceAddToBookshelfOrDossier"><span class="ic-book-star"></span></a></li>
+						<!-- /ko -->
+						<li><a href="javascript:printSearchResult()" title="@TextResources.Print" aria-label="@TextResources.Print"><span class="ic-print"></span></a></li>
+						<li>
+							@if (CommonFunction.IsNonVerifiedEmailAddress)
+							{
+								<a href="javascript:void(0)" onclick="redirectToUserProfile()" title="@TextResources.Share" aria-label="@TextResources.Share"><span class="ic-forward"></span></a>
+							}
+							else
+							{
+								<a href="javascript:void(0)" onclick="shareSearchDocumentData()" title="@TextResources.Share" aria-label="@TextResources.Share"><span class="ic-forward"></span></a>
+							}
+						</li>
+
+						<!-- ko if:  request.SearchType =='@LI.Web.Core.General.WebConstants.SearchType.InternalContents' -->
+						<li><a href="javascript:void(0)" onclick="openDeleteMultipleInternalContents()" title="@TextResources.Delete" aria-label="@TextResources.Delete"><span class="ic-trash"></span></a></li>
+
+						<!-- /ko -->
+						<!-- ko if:  request.SearchType =='@LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog' -->
+						<li><a href="javascript:void(0)" onclick="openDeleteMultipleLibraryCatalogDocuments()" title="@TextResources.Delete" aria-label="@TextResources.Delete"><span class="ic-trash"></span></a></li>
+
+						<!-- /ko -->
+						<!-- /ko -->
+						<!-- ko if: !isCheckAllChecked() -->
+						<!-- ko if: request.SearchType != '@LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog'-->
+						<li><a class="disable-action" href="javascript:void(0)" title="@TextResources.SaveDocumentInFileHeader" aria-label="@TextResources.SaveDocumentInFileHeader"><span class="ic-folder-with-plus"></span></a></li>
+
+						<!-- /ko -->
+						<!-- ko if: request.SearchType == '@LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog'-->
+						<li><a class="disable-action" href="javascript:void(0)" title="@TextResources.SaveDocumentInFileHeader" aria-label="@TextResources.SaveDocumentInFileHeader"><span class="ic-book-star"></span></a></li>
+						<!-- /ko -->
+						<li><a class="disable-action" href="javascript:void(0)" title="@TextResources.Print" aria-label="@TextResources.Print"><span class="ic-print"></span></a></li>
+						<li><a class="disable-action" href="javascript:void(0)" title="@TextResources.Share" aria-label="@TextResources.Share"><span class="ic-forward"></span></a></li>
+
+						<!-- ko if:  request.SearchType == '@LI.Web.Core.General.WebConstants.SearchType.InternalContents' || request.SearchType =='@LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog' -->
+						<li><a class="disable-action" href="javascript:void(0)" title="@TextResources.Delete" aria-label="@TextResources.Delete"><span class="ic-trash"></span></a></li>
+						<!-- /ko -->
+						<!-- /ko -->
+					</ul>
+					<a onclick="javascript: toggleQuickActionTool();" class="remove-category"><span class="ic-cross"></span></a>
+					<div class="clear"></div>
+				</div>
+				<!-- /ko -->
+			</div>
+			<!--ko if:isSpellSuggestion() && !isParliamentHistorySearch() -->
+			<div class="filter-details">
+				<ul>
+					<li data-bind="with: spellSuggestion"><span>@TextResources.SearchResultDidYouMean</span> <a class="c-primary" data-bind="html: DisplayText, attr: { href: 'javascript:void(0)' }, click: $root.searchFromSuggestedText"></a></li>
+				</ul>
+				<div class="separator"></div>
+			</div>
+			<!-- /ko -->
+			<!--ko if: !isSearchError() && isRecordLoad() && autoFilters().length > 0 -->
+			<div class="filter-details" id="autofilter-search-area">
+				<div class="applied-filters"><span class="filter-header">@TextResources.SearchResultAutoFilterAppliedFor:&nbsp;</span><strong class="filters" data-bind="foreach: autoFilters()"><!--ko if:$index() > 0-->,&nbsp;<!--/ko--><span data-bind="text: DisplayText"></span></strong></div>
+				<div class="filter-message">@Html.Raw(TextResources.SearchResultAutoFilterMessage.Replace(ResourcePlaceholderKey.HereLink, string.Concat("<strong><a class='c-primary' href='javascript:excludeAutoFilter();'>", TextResources.SearchResultComprehensiveSearchHereLinkText, "</a></strong>"))) </div>
+				<div class="separator"></div>
+				<div class="clear"></div>
+			</div>
+			<!-- /ko -->
+			<!--ko if: (isComprehensiveSearch() || isQueryAssistantSearch()) && !isSearchError() && isRecordLoad() -->
+			<div class="filter-details" id="comprehensive-search-area">
+				<div class="comprehensive-search-criteria"><strong>@TextResources.SearchResultComprehensiveSearchCriteria</strong></div>
+
+				<!--ko if: isComprehensiveSearch()-->
+				<div class="cs-msg-new-design">@Html.Raw(TextResources.SearchResultComprehensiveSearchMessage.Replace(ResourcePlaceholderKey.HereLink, string.Concat("<a class='c-primary' data-bind='click:backToComprehensiveSearch'>", TextResources.SearchResultComprehensiveSearchHereLinkText, "</a>"))) </div>
+				<!-- /ko -->
+				<!--ko if: isQueryAssistantSearch()-->
+				<div class="cs-msg-new-design">@Html.Raw(TextResources.SearchResultComprehensiveSearchMessage.Replace(ResourcePlaceholderKey.HereLink, string.Concat("<a class='c-primary' data-bind='click:backToQueryAssistantSearch'>", TextResources.SearchResultComprehensiveSearchHereLinkText, "</a>"))) </div>
+				<!-- /ko -->
+
+
+				<div class="clear"></div>
+			</div>
+			<!-- /ko -->
+			<!--ko if: sourceMetaData() != ''  && sourceMetaData() != null    -->
+			<div class="filter-details">
+				<p>
+					<strong>@TextResources.Sources&nbsp;:&nbsp;</strong>
+					<span>
+						<span data-bind="text: sourceMetaData"></span>
+						<!--ko if: isShowAllSourceListLink -->
+						<a onclick="setSourceMetadata(true);" class="source-search-down-arrow c-primary c-primary-link" href="javascript:void(0)">@TextResources.SourcesBreadcrumbAll </a>
+						<!-- /ko -->
+					</span>
+				</p>
+				<div class="separator"></div>
+			</div>
+			<!-- /ko -->
+			<!--ko if: alertMetaData() != null -->
+			<div class="filter-details">
+				<!--ko if: alertMetaData().Name != null && alertMetaData().Name != '' -->
+				<p>
+					<strong>@TextResources.Alert&nbsp;:&nbsp;</strong>
+					<span data-bind="text: alertMetaData().Name"></span>
+					<span class="clear"></span>
+				</p>
+				<!-- /ko -->
+				<!--ko if: alertMetaData().Note != null && alertMetaData().Note != '' -->
+				<p>
+					<strong>@TextResources.Note&nbsp;:&nbsp;</strong>
+					<span data-bind="text: alertMetaData().Note"></span>
+					<span class="clear"></span>
+				</p>
+				<!-- /ko -->
+				<!--ko if: alertMetaData().SearchText != null && alertMetaData().SearchText != '' -->
+				<p>
+					<strong>@TextResources.SearchedOn&nbsp;:&nbsp;</strong>
+					<span data-bind="text: alertMetaData().SearchText"></span>
+					<span class="clear"></span>
+				</p>
+				<!-- /ko -->
+				<!--ko if: alertMetaData().TitleText != null && alertMetaData().TitleText != '' -->
+				<p>
+					<strong>@TextResources.TitleText&nbsp;:&nbsp;</strong>
+					<span data-bind="text: alertMetaData().TitleText"></span>
+					<span class="clear"></span>
+				</p>
+				<!-- /ko -->
+				<!--ko if: alertMetaData().NotText != null && alertMetaData().NotText != '' -->
+				<p>
+					<strong>@TextResources.NotText&nbsp;:&nbsp;</strong>
+					<span data-bind="text: alertMetaData().NotText"></span>
+					<span class="clear"></span>
+				</p>
+				<!-- /ko -->
+				<!--ko if: alertMetaData().AuthorText != null && alertMetaData().AuthorText != '' -->
+				<p>
+					<strong>@TextResources.AuthorText&nbsp;:&nbsp;</strong>
+					<span data-bind="text: alertMetaData().AuthorText"></span>
+					<span class="clear"></span>
+				</p>
+				<!-- /ko -->
+				<!--ko if: alertMetaData().SearchType != null && alertMetaData().SearchType != '' -->
+				<p>
+					<strong>@TextResources.Type&nbsp;:&nbsp;</strong>
+					<div class="box-content">
+						<span data-bind="text: alertMetaData().SearchType"></span>
+						<!--ko if: alertMetaData().FromDate != null && alertMetaData().FromDate != '' -->
+						<div class="box-contetnt-detail" data-bind="text: '@TextResources.ReplayDocumentsAdded'+ '&nbsp;'+ alertMetaData().FromDate "></div>
+						<!-- /ko -->
+					</div>
+					<span class="clear"></span>
+				</p>
+				<!-- /ko -->
+				<!--ko if: alertMetaData().AlertSent != '' && alertMetaData().AlertSent != null -->
+				<p>
+					<strong>@TextResources.SearchResultAlertSent&nbsp;:&nbsp;</strong>
+					<span data-bind="text: getMomentDateTime(alertMetaData().AlertSent)"></span>
+					<span class="clear"></span>
+				</p>
+				<!-- /ko -->
+				<!--ko if: alertMetaDataSources() != null && alertMetaDataSources() != ''   -->
+				<p>
+					<strong>@TextResources.ReplaySelectedSource&nbsp;:&nbsp;</strong>
+					<span data-bind="text: alertMetaDataSources"> </span>
+					<!--ko if: isShowAllSourceListLink  -->
+					&nbsp; <a onclick="getSourceListInfoForReplay(true);" class="box-row-value down-arrow" href="javascript:void(0)">@TextResources.SourcesBreadcrumbAll </a>
+					<!-- /ko -->
+					<span class="clear"></span>
+				</p>
+				<!-- /ko -->
+				<div class="clear"></div>
+				<div class="separator"></div>
+			</div>
+			<!-- /ko -->
+			<!-- Similar search information: Start -->
+			<!--ko if: $root.isSimilarCaseSearch() -->
+			<div class="similar-case-information-block">
+				<div class="similar-case-header-block">
+					<div class="similar-case-title-section-block">
+						<div class="similar-case-title-section">
+							<span class="similar-case-title c-primary">@TextResources.AdvanceJurisprudenceFindSimilarCaseButtonLabelStep1<sup>@TextResources.BetaVersion</sup></span>
+						</div>
+						<a href="https://www.legalintelligence.com/helpcenter/topics/2/subtopics/401/steps" target="_blank" class="link-button"><span class="c-primary ic-round-info"></span></a>
+						<div class="clear"></div>
+					</div>
+					<div class="powered-by-inview float-right"><span class="ic-powered-by-inview"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span><span class="path6"></span><span class="path7"></span></span></div>
+					<div class="clear"></div>
+				</div>
+				<div class="similar-case-info">
+					<p>
+						@if (Model.SearchRequest.SimilarCaseSearch != null && Model.SearchRequest.SimilarCaseSearch.ChunkIds != null && Model.SearchRequest.SimilarCaseSearch.ChunkIds.Count > 0)
+						{
+							@TextResources.AdvanceJurisprudenceSimilarCaseRefinedSearchInformation
+						}
+						else
+						{
+							@TextResources.AdvanceJurisprudenceSimilarCaseInitialSearchInformation
+						}
+					</p>
+				</div>
+				<div class="similar-case-footer">
+					<!--ko if:totalCount() > 0 -->
+					<a href="javascript:void(0);" data-bind="click: $root.openDocumentWithAdvanceMode" title="@TextResources.AdvanceJurisprudenceRefineSelection" class="add-details bg-secondary c-secondary" aria-label="@TextResources.AdvanceJurisprudenceRefineSelection">@TextResources.AdvanceJurisprudenceRefineSelection</a>
+					<!-- /ko -->
+					<!--ko ifnot:totalCount() > 0 -->
+					<a href="javascript:void(0);" title="@TextResources.AdvanceJurisprudenceRefineSelection" class="add-details bg-secondary c-secondary button-disabled" aria-label="@TextResources.AdvanceJurisprudenceRefineSelection">@TextResources.AdvanceJurisprudenceRefineSelection</a>
+					<!-- /ko -->
+				</div>
+			</div>
+			<!-- /ko-->
+			<!-- Similar search information: End -->
+			<!--ko if:isParliamentHistorySearch() && !isSearchError() -->
+			<div class="specialfeature-search">
+				<div class="specialfeature-document">
+					<!--ko if:specialFeatureMetadata() != null -->
+					<!--ko if: isDisplayNoResultPHMessage() -->
+					<div class="references-message c-primary">
+						@TextResources.SearchResultParliamentHistoryNoResultMessage
+					</div>
+					<!-- /ko -->
+					<div class="specialfeature-document-title" data-bind="with: specialFeatureMetadata">
+						<!--ko if: SpecialFeatureLabel != null -->
+						<label data-bind="text:SpecialFeatureLabel + ': ' "></label>
+						<!-- /ko -->
+						<!--ko if: DocumentTitle != null -->
+						<a data-bind="text: DocumentTitle, attr: { href: 'javascript:void(0)' }, click: $parent.openDocumentFromTitle"></a>
+						<!-- /ko -->
+						<!--ko if: AlternativePublications != null && AlternativePublications.length > 0 -->
+						<div class="specialfeature-alternative-publications">
+							<div class="specialfeature-alternative-publication-title">@TextResources.SpecialFeatureAlternativePublications</div>
+							<div class="specialfeature-alternative-publication-data" data-bind="foreach: AlternativePublications">
+								<span data-bind="text: $data"></span><br />
+							</div>
+						</div>
+						<!-- /ko -->
+					</div>
+					<!--ko if: specialFeatureMetadata().ShowParliamentSummaryLink -->
+					<div class="specialfeature-document-summary-button">
+						<input type="button" class="button bg-secondary c-secondary btn-new-design" data-bind="attr: { 'value': specialFeatureMetadata().ParliamentSummaryLinkLabel }" onclick="javascript: openDocumentSummaryLightBox();">
+					</div>
+					<!-- /ko -->
+					<!--ko if: specialFeatureMetadata().ShowLawLink -->
+					<div class="clear"></div>
+					<div class="law-link">
+						<a class="c-primary" data-bind="attr: { href: 'javascript:void(0)' }, click: lawSearch">&#8249;&nbsp;@TextResources.SearchResultLinkLawDocument</a>
+					</div>
+					<!-- /ko -->
+					<!-- /ko -->
+					<div class="clear"></div>
+				</div>
+
+				<!--ko if: scenarioSearchData() !=null && scenarioSearchData().ScenarioFeedbackText != null -->
+				<div class="scenario-feedbacktext" data-bind="with: scenarioSearchData">
+					<span>@TextResources.SearchResultScenarioFeedbackText </span><a class="c-primary" data-bind="text: ScenarioFeedbackText, attr: { href: 'javascript:void(0)' }, click: $parent.searchFromScenarioFeedbackText"></a>
+				</div>
+				<!-- /ko -->
+				<!--ko if: specialFeatureMetadata() !=null && specialFeatureMetadata().ShowReferenceMessage && searchViewModel.request.IsNewSearch -->
+				<div class="specialfeature-document">
+					<div class="references-message c-primary">
+						@TextResources.SearchResultReferenceMessage
+					</div>
+				</div>
+				<!-- /ko -->
+				<div class="clear"></div>
+			</div>
+			<!-- /ko -->
+			<!--ko if:(searchViewModel.showExpandEcliGroupWarning() || searchViewModel.showExpandBookGroupWarning()) && !isSearchError() -->
+			<div class="group-message-box">
+				<!--ko if: searchViewModel.showExpandEcliGroupWarning() -->
+				<div class="references-message c-primary">
+					@TextResources.ExpandEcliGroupWarningPart1 <a href="javascript:void(0);" class="c-primary" onclick="viewAllGroupDocuments();">@TextResources.ExpandEcliGroupWarningPart2</a>
+				</div>
+				<!-- /ko -->
+				<!--ko if: searchViewModel.showExpandBookGroupWarning() -->
+				<div class="references-message c-primary">
+					@TextResources.ExpandBookGroupWarningPart1 <a href="javascript:void(0);" class="c-primary" onclick="viewAllGroupDocuments();">@TextResources.ExpandBookGroupWarningPart2</a>
+				</div>
+				<!-- /ko -->
+				<div class="clear"></div>
+			</div>
+			<!-- /ko -->
+			<!--ko if:totalCount() == 0 -->
+			<div class="filter-details">
+				<strong>@TextResources.SearchResultSearchTips</strong>
+			</div>
+			<span>@Html.Raw(resourceManager.ResultNotFoundContent)</span>
+			<!-- /ko -->
+			<!--ko if:isSearchError() -->
+			<div class="no-search-area">
+				<div class="no-search-content" data-bind="html: searchErrorDescription"></div>
+			</div>
+			<!-- /ko -->
+			<!-- Ranking Block : Start -->
+			<!--ko if: $root.showRankingStatistics() && $root.rankingStatistics() != null-->
+			<div id="current-document-ranking-profile">
+				<!-- ko if: $root.rankingStatistics().ShowBasicDocumentRanking-->
+				<div data-bind="foreach: $root.rankingStatistics().DocumentRankingProfiles">
+					<div class="ranking-block">
+						<div class="progress" data-bind="css:ProfileCssClass">
+							<span class="value" data-bind="style:{width:$root.calculateRankWidth(ProfilePercentage)}"></span>
+						</div>
+						<p><strong data-bind="text:ProfilePercentage + '%'"></strong> <span data-bind="text:ProfileLabel"></span></p>
+					</div>
+				</div>
+				<!-- /ko -->
+				<!-- ko if: $root.rankingStatistics().ShowPreferredResultRanking-->
+				<div>
+					<strong>@TextResources.PreferredResultRankingText</strong>
+				</div>
+				<!-- /ko -->
+				<p class="ranking-profile-info"><a class="c-primary" href="https://www.legalintelligence.com/helpcenter/topics/2/subtopics/60/steps" target="_blank">@TextResources.PreferredResultRankingMoreInformation</a></p>
+			</div>
+			<!-- /ko-->
+			<!-- Ranking Block : End -->
+
+			<div class="search-items" data-bind="foreach: documents">
+				<!--ko if: searchViewModel.request.Sort =='@SourceSearchSortOrder.PublicationDateDesc' && searchViewModel.request.Sources!=null && searchViewModel.request.Sources.length == 1 -->
+				<!--ko if: $data.IssueNumber != null && ($index()==0 || searchViewModel.documents()[($index()-1)].IssueNumber!=$data.IssueNumber) -->
+				<p class="year-month"><strong class="source-issue-number-start" data-bind="text:$data.FormattedIssueNumber != null ? $data.FormattedIssueNumber : $data.IssueNumber"></strong></p>
+				<!-- /ko -->
+				<!-- /ko -->
+				<div class="search-item-outer" data-bind="attr: { 'data-document': $data.Id }, css: { 'search-relevant': IsPreferred }">
+					<div class="custom-checkbox" data-bind="if: $parent.isCheckAllResult()">
+						<!--ko if: (ResultDocumentType == resultDocumentType.Default && '@Model.SearchRequest.SearchType'!='@LI.Web.Core.General.WebConstants.SearchType.InternalContents')
+						|| ('@Model.SearchRequest.SearchType'=='@LI.Web.Core.General.WebConstants.SearchType.InternalContents' && InternalContentId() != null && InternalContentId() > 0)
+						|| (ResultDocumentType == resultDocumentType.Catalog && ('@Model.SearchRequest.SearchType' != '@LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog' || (LibraryCatalogId() != null && LibraryCatalogId() > 0))) -->
+						<input class="check-input" value="true" name="resultList" type="checkbox" data-bind="attr: { id: 'c_' + $index() }" onclick="checkResult(this)" data-cbtype="checkbox-result">
+						<label class="check-label" data-bind="attr: { for: 'c_' + $index() }">
+							<span class="checkbox-icon ic-check-square-unchecked"></span>
+						</label>
+						<input type="hidden" value="false" name="resultList">
+						<!-- /ko -->
+						<!--ko if: (ResultDocumentType != resultDocumentType.Default || '@Model.SearchRequest.SearchType'=='@LI.Web.Core.General.WebConstants.SearchType.InternalContents')
+						&& !('@Model.SearchRequest.SearchType'=='@LI.Web.Core.General.WebConstants.SearchType.InternalContents' && InternalContentId() != null && InternalContentId() > 0)
+						&& !(ResultDocumentType == resultDocumentType.Catalog && ('@Model.SearchRequest.SearchType' != '@LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog' || (LibraryCatalogId() != null && LibraryCatalogId() > 0))) -->
+						<span class="disable-checkbox ic-check-square-unchecked" data-bind="attr:{title: (ResultDocumentType == resultDocumentType.Catalog) ? '@TextResources.InvalidDocumentToolTip' : '' }"></span>
+
+						<!-- /ko -->
+					</div>
+					<div class="dummy-detail-loader"></div>
+					<div class="search-item-inner">
+						<div>
+							<!--ko if:ResultDocumentType != resultDocumentType.Group -->
+							<div>
+								<h2>
+									@if (SessionManager.IsShowResultNumber.HasValue && SessionManager.IsShowResultNumber.Value)
+									{
+										<a class="c-primary-link" data-bind="text: ($index() + 1) + ' | ' + $root.getDisplayTitle($data), click: $parent.openDocument.bind($data), attr: { href: $parent.setUrlForDocumentOpen(Url, $index()), id: 'docindex_' + $index() }"></a>
+									}
+									else
+									{
+										<a class="c-primary-link" data-bind="text: $parent.getDisplayTitle($data), click: $parent.openDocument.bind($data), attr: { href: $parent.setUrlForDocumentOpen(Url, $index()), id: 'docindex_' + $index() }"></a>
+									}
+								</h2>
+
+								<p class="document-sub-title" data-bind="attr: { id: 'sb_' + $index() }, html: $parent.getDisplaySubtitle($data,$index()) "></p>
+								<div class="clear"></div>
+							</div>
+							<!-- /ko -->
+							<!--ko if:ResultDocumentType == resultDocumentType.Group -->
+							<!--ko if:GroupInformation != null && GroupInformation.GroupType == '@DocumentGroupType.Book' -->
+							<div class="article-icon"><span class="ic-book-index"></span></div>
+							<!-- /ko -->
+							<!--ko if:GroupInformation != null && GroupInformation.GroupType == '@DocumentGroupType.Ecli' -->
+							<div class="article-icon"><span class="icon-law ic-scale"></span></div>
+							<!-- /ko -->
+							<div class="article-details">
+								<h2>
+
+									@if (SessionManager.IsShowResultNumber.HasValue && SessionManager.IsShowResultNumber.Value)
+									{
+										<!--ko if:GroupInformation != null && GroupInformation.GroupType == '@DocumentGroupType.Book' -->
+										<a data-bind="text: ($index() + 1) + ' | '  + $root.getDisplayTitle($data), click: function() { $parent.showAllGroupItems($data, true, $index())}, attr: { href: 'javascript:void(0)', id: 'docindex_' + $index() } " class="c-primary-link"></a>
+
+										<!-- /ko -->
+										<!--ko if:GroupInformation != null && GroupInformation.GroupType == '@DocumentGroupType.Ecli' -->
+										<a data-bind="text: ($index() + 1) + ' | '  + $root.getDisplayTitle($data), click: function() { $parent.showAllGroupItems($data, false, $index())}, attr: { href: 'javascript:void(0)', id: 'docindex_' + $index() } " class="c-primary-link"></a>
+
+										<!-- /ko -->
+									}
+									else
+									{
+										<!--ko if:GroupInformation != null && GroupInformation.GroupType == '@DocumentGroupType.Book' -->
+										<a data-bind="text: $root.getDisplayTitle($data), click: function() { $parent.showAllGroupItems($data, true, $index())}, attr: { href: 'javascript:void(0)', id: 'docindex_' + $index() } " class="c-primary-link"></a>
+
+										<!-- /ko -->
+										<!--ko if:GroupInformation != null && GroupInformation.GroupType == '@DocumentGroupType.Ecli' -->
+										<a data-bind="text: $root.getDisplayTitle($data), click: function() { $parent.showAllGroupItems($data, false, $index())}, attr: { href: 'javascript:void(0)', id: 'docindex_' + $index() } " class="c-primary-link"></a>
+										<!-- /ko -->
+									}
+								</h2>
+								<p><span data-bind="attr: { id: 'sb_' + $index() }, html: $root.getDisplaySubtitle($data,$index())"></span></p>
+							</div>
+							<!-- /ko -->
+							<div class="clear"></div>
+						</div>
+						<!--ko if:ResultDocumentType == resultDocumentType.Group-->
+						<div class="clear"></div>
+						<!-- /ko -->
+						<!--ko if:ResultDocumentType == resultDocumentType.Group && GroupInformation != null && GroupInformation.GroupItems != null && GroupInformation.GroupItems.length > 0 -->
+						<div class="group-results" data-bind="foreach:{ data: GroupInformation.GroupItems, as: 'GroupItem'}, css:$root.isCheckAllResult() ? 'child-selection-activated': ''">
+							<div class="custom-checkbox" data-bind="if: $root.isCheckAllResult()">
+								<input class="check-input" value="true" name="resultList" type="checkbox" data-bind="attr: { id: 'c_' + $parentContext.$index() + '_' + $index() }" onclick="checkResult(this)" data-cbtype="checkbox-result">
+								<label class="check-label" data-bind="attr: { for: 'c_' + $parentContext.$index() + '_' + $index() }">
+									<span class="checkbox-icon ic-check-square-unchecked"></span>
+								</label>
+								<input type="hidden" value="false" name="resultList">
+							</div>
+							<h2 data-bind="attr: { 'data-document': $data.Id }">
+								<a href="#" class="c-primary-link" data-bind="text: $root.getDisplayTitle($data), click: $root.openDocument.bind($data), attr: { href: $root.setUrlForDocumentOpen(Url, $index()), id: 'docindex_' + $index() }"></a>
+							</h2>
+							<div class="clear"></div>
+						</div>
+						<!--ko if: GroupInformation.GroupItems.length > 0 -->
+						<!--ko if: GroupInformation.GroupType == '@DocumentGroupType.Ecli' -->
+						<a data-bind="click: function() { $parent.showAllGroupItems($data, true, 0)}, attr: { href: 'javascript:void(0)' }" class="show-all-group-items-link red-link c-primary" title="@TextResources.SearchResultViewAllGroupedDocumentsEcliTooltip" aria-label="@TextResources.SearchResultViewAllGroupedDocumentsEcliTooltip">@TextResources.SearchResultViewAllGroupedDocuments</a>
+						<!-- /ko -->
+						<!--ko if: GroupInformation.GroupType == '@DocumentGroupType.Book' -->
+						<a data-bind="click: function() { $parent.showAllGroupItems($data, true, 0)}, attr: { href: 'javascript:void(0)' }" class="show-all-group-items-link red-link c-primary" title="@TextResources.SearchResultViewAllGroupedDocumentsBookTooltip" aria-label="@TextResources.SearchResultViewAllGroupedDocumentsBookTooltip">@TextResources.SearchResultViewAllGroupedDocuments</a>
+						<!-- /ko -->
+						<!-- /ko -->
+						<!-- /ko -->
+
+						<div class="tags-outer">
+							<!--ko if: ShowSpecialFeatures() && SpecialFeatureLinks != null && SpecialFeatureLinks.length > 0-->
+							<ul class="tags-inner-left" data-bind="foreach: SpecialFeatureLinks">
+								<li> <a data-bind="text: DisplayLabel, click: $root.openSpecialFeatureLink.bind($data, $parent), attr: { href: 'javascript:void(0)', title: Tooltip }" class="c-primary"></a> </li>
+							</ul>
+							<!-- /ko -->
+							<div class="document-link-loading" data-bind="attr : {id: 'tags-inner-loader-' + $index()}"></div>
+							<ul class="tags-inner-right" style="display: none" data-bind="attr : {id: 'tags-inner-right-' + $index()}, css:{'public-library-catalog-view': $root.isPublicLibraryCatalogOverviewRequest}">
+								<!--ko if: $root.showRankingStatistics()-->
+								<li>
+									<a data-bind="click: $parent.showRankStatistics, attr: { href: 'javascript:void(0)' }" class="ic-round-info c-primary" title="@TextResources.SearchResultRelevanceProfile" aria-label="@TextResources.SearchResultRelevanceProfile"></a>
+								</li>
+								<!-- /ko -->
+								<!--ko if: HasBookmark() -->
+								<li>
+									<a data-bind="click: $parent.openDocumentBookmark, attr: { href: 'javascript:void(0)', id: 's_' + $index(), datatype: $index() }" class="add-to-dossier ic-bookmark c-primary" title="@TextResources.ShowBookmarks" aria-label="@TextResources.ShowBookmarks"></a>
+								</li>
+								<!-- /ko -->
+								<!--ko if:$data.ResultDocumentType == resultDocumentType.Default || $data.ResultDocumentType == resultDocumentType.Catalog || ($data.ResultDocumentType == resultDocumentType.Group && $data.GroupInformation != null && $data.GroupInformation.GroupType == '@DocumentGroupType.Book') -->
+								<li>
+
+									@if (!Model.SearchRequest.IsPublicLibraryCatalogOverviewRequest)
+									{
+										<!--ko if:($data.ResultDocumentType == resultDocumentType.Group && $data.GroupInformation != null && $data.GroupInformation.GroupType == '@DocumentGroupType.Book') || $data.ResultDocumentType == resultDocumentType.Catalog -->
+										<a data-bind="click: $parent.openSaveDocumentInDossier, attr: { href: 'javascript:void(0)', id: 's_' + $index(), datatype: $index() }" class="add-to-dossier ic-book-star c-primary" title="@TextResources.SourceAddToBookshelfOrDossier" aria-label="@TextResources.SourceAddToBookshelfOrDossier"></a>
+										<!-- /ko -->
+									}
+									<!--ko if:$data.ResultDocumentType == resultDocumentType.Default -->
+									<a data-bind="click: $parent.openSaveDocumentInDossier, attr: { href: 'javascript:void(0)', id: 's_' + $index(), datatype: $index() }" class="add-to-dossier ic-folder-with-plus c-primary" title="@TextResources.SaveDocumentInFileHeader" aria-label="@TextResources.SaveDocumentInFileHeader"></a>
+									<!-- /ko -->
+								</li>
+
+								<!-- /ko -->
+								<!-- ko if: '@Model.SearchRequest.SearchType' !='@LI.Web.Core.General.WebConstants.SearchType.InternalContents' && ResultDocumentType != resultDocumentType.Catalog -->
+								<!--ko if: WithoutHighlightingUrl() != null && WithoutHighlightingUrl().length > 0 -->
+								<li>
+									<a data-bind="attr: { href: websiteBaseUrl + $data.WithoutHighlightingUrl() }" target="_blank" title="@TextResources.SearchResultDocPreviewShowWithoutShading" class="ic-note c-primary" aria-label="@TextResources.SearchResultDocPreviewShowWithoutShading"></a>
+								</li>
+								<!-- /ko -->
+								<!--ko if: WithoutFallbackUrl() != null && WithoutFallbackUrl().length > 0-->
+								<li><a data-bind="attr: { href: websiteBaseUrl + WithoutFallbackUrl() }" title="@TextResources.SearchResultDocPreviewShowInSource" target="_blank" class="ic-pop-out c-primary" aria-label="@TextResources.SearchResultDocPreviewShowInSource"></a></li>
+
+								<!-- /ko -->
+								<!-- /ko -->
+								<!-- ko if: '@Model.SearchRequest.SearchType' == '@LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog' && LibraryCatalogId() != null && LibraryCatalogId() > 0 && !$root.isPublicLibraryCatalogOverviewRequest() -->
+								<li>
+
+									@if (Model.IsAllowToBorrowLibraryCatalog.HasValue && Model.IsAllowToBorrowLibraryCatalog.Value)
+									{
+										<!-- ko if: LibraryCatalogBookAvailability() =='@LibraryCatalogBookAvailability.Partial' -->
+										<a data-bind="click: $parent.addEditLibraryCatalogInformation" href="javascript:void(0)" title="@TextResources.LibraryCatalogBookSemiAvailable" class="ic-availability-semi c-primary" aria-label="@TextResources.LibraryCatalogBookSemiAvailable"></a>
+
+										<!-- /ko -->
+										<!-- ko if: LibraryCatalogBookAvailability() =='@LibraryCatalogBookAvailability.Full' -->
+										<a data-bind="click: $parent.addEditLibraryCatalogInformation" href="javascript:void(0)" title="@TextResources.LibraryCatalogBookAllAvailable" class="ic-availability-full c-primary" aria-label="@TextResources.LibraryCatalogBookAllAvailable"></a>
+
+										<!-- /ko -->
+										<!-- ko if: LibraryCatalogBookAvailability() =='@LibraryCatalogBookAvailability.Non' -->
+										<a data-bind="click: $parent.addEditLibraryCatalogInformation" href="javascript:void(0)" title="@TextResources.LibraryCatalogBookNoneAvailable" class="ic-availability-empty c-primary" aria-label="@TextResources.LibraryCatalogBookNoneAvailable"></a>
+										<!-- /ko -->
+									}
+								</li>
+								<!-- /ko -->
+								<!--ko if: ((PermalinkUrl() !=null && PermalinkUrl().length > 0) || ($data.Title !=null && $data.Title.length > 0)) && $data.ResultDocumentType != resultDocumentType.Group && !$root.isPublicLibraryCatalogOverviewRequest()  -->
+								<li><a data-bind="click: $parent.copyDocumentInfo" href="javascript:void(0)" title="@TextResources.CopyLink" class="ic-copy c-primary" aria-label="@TextResources.CopyLink"></a></li>
+								<!-- /ko -->
+								<!--ko if:$data.ResultDocumentType != resultDocumentType.Group && !$root.isPublicLibraryCatalogOverviewRequest()  -->
+								<li>
+									@if (CommonFunction.IsNonVerifiedEmailAddress)
+									{
+										<a href="javascript:redirectToUserProfile()" title="@TextResources.Share" class="ic-forward c-primary" aria-label="@TextResources.Share"></a>
+									}
+									else
+									{
+										<a data-bind="click: $parent.shareSearchDocument" href="javascript:void(0)" title="@TextResources.Share" class="ic-forward c-primary" aria-label="@TextResources.Share"></a>
+									}
+								</li>
+								<!-- /ko -->
+								<!-- ko if: '@Model.SearchRequest.SearchType' == '@LI.Web.Core.General.WebConstants.SearchType.InternalContents' && InternalContentId() != null && InternalContentId() > 0 -->
+								<li><a href="javascript:void(0)" data-bind="click: $parent.editInternalContentDocument" class="ic-pencil c-primary" title="@TextResources.AdminEditText" aria-label="@TextResources.AdminEditText"></a></li>
+								<li><a href="javascript:void(0)" data-bind="click: $parent.openDeleteInternalContentDocument" class="ic-trash c-primary" title="@TextResources.Delete" aria-label="@TextResources.Delete"></a></li>
+								<!-- /ko -->
+								<!-- ko if: '@Model.SearchRequest.SearchType' == '@LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog' && LibraryCatalogId() != null && LibraryCatalogId() > 0 && !$root.isPublicLibraryCatalogOverviewRequest() -->
+								<li><a href="javascript:void(0)" data-bind="click: $parent.editLibraryCatalogDocument" class="ic-pencil c-primary" title="@TextResources.AdminEditText" aria-label="@TextResources.AdminEditText"></a></li>
+								<li><a href="javascript:void(0)" data-bind="click: $parent.removeLibraryCatalogDocument" class="ic-trash c-primary" title="@TextResources.Delete" aria-label="@TextResources.Delete"></a></li>
+								<!-- /ko -->
+								<!--ko if:$data.ResultDocumentType == resultDocumentType.Group && $data.GroupInformation != null && $data.GroupInformation.GroupType == '@DocumentGroupType.Book'-->
+								<li><a data-bind="click: $parent.copySourceDocumentInfo" href="javascript:void(0)" title="@TextResources.CopyLink" class="ic-copy c-primary" aria-label="@TextResources.CopyLink"></a></li>
+								<!--ko if: ShowInOriginalSource() && PermalinkUrl() != null && PermalinkUrl() != '' -->
+								<li><a class="ic-pop-out c-primary" data-bind="attr: { href:  PermalinkUrl() + '&wf=true' }" target="_blank" title="@TextResources.DocumentPreviewLinkShowInOriginalSource" aria-label="@TextResources.DocumentPreviewLinkShowInOriginalSource"></a></li>
+
+
+
+								<!-- /ko -->
+								<!-- /ko -->
+								<!--ko if:$data.ResultDocumentType == resultDocumentType.Group && $data.GroupInformation != null && $data.GroupInformation.GroupType == '@DocumentGroupType.Ecli'-->
+								<!--ko if: PermalinkUrl() != null && PermalinkUrl() != '' -->
+								<li><a data-bind="click: $parent.copyDocumentInfo" href="javascript:void(0)" title="@TextResources.CopyLink" class="ic-copy c-primary" aria-label="@TextResources.CopyLink"></a></li>
+								<!-- /ko -->
+								@if (CommonFunction.IsNonVerifiedEmailAddress)
+								{
+									<li><a onclick="redirectToUserProfile()" href="javascript:void(0)" title="@TextResources.Alert" class="ic-bell c-primary" aria-label="@TextResources.Alert"></a></li>
+								}
+								else
+								{
+									<li><a data-bind="click: $parent.createEcliAlert" href="javascript:void(0)" title="@TextResources.Alert" class="ic-bell c-primary" aria-label="@TextResources.Alert"></a></li>
+								}
+								<!-- /ko -->
+							</ul>
+							<div class="clear"></div>
+						</div>
+						<!--ko if:'@Model.SearchRequest.SearchType'!=='@LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog' && !$root.isPublicLibraryCatalogOverviewRequest() -->
+						<!--ko if:$data.Loader() -->
+						<div class="data-loading decaf-snippets-loader"></div>
+						<!-- /ko -->
+						<!--ko if: $data.DecafMetadata() != null && $data.DecafMetadata().length > 0 -->
+						<div class="detail-part decaf-information">							
+							<h2>@TextResources.SearchResultDecafHeader</h2>							
+							<ul class="decaf-document" data-bind="foreach: $data.DecafMetadata">
+								<li>
+									<!-- ko if: DecafDetail != null && DecafDetail.length > 0   -->
+									<a data-bind="attr: { href: 'javascript:void(0)', 'id' : 'document_' + $parentContext.$index() + '_claim_' + $index()}, click: searchViewModel.showLegalGrounds.bind($root,$index(),$parentContext.$index())" class="ic-chevron-right"></a>
+									<!-- /ko -->
+									<!-- ko ifnot: DecafDetail != null && DecafDetail.length > 0   -->
+									<span>&nbsp;- &nbsp;</span>
+									<!-- /ko -->
+									<span class="decaf-text" data-bind="text:$root.toTitleCase(Label)"></span>
+									<!-- ko if: Outcome != null && Outcome != '' -->
+									<!-- ko if: Outcome == "@DecafOutcome.Positive" -->
+									<span class="outcome positive-outcome">@TextResources.DecafOutcomePositive</span>
+									<!-- /ko -->
+									<!-- ko if: Outcome == "@DecafOutcome.Negative" -->
+									<span class="outcome negative-outcome">@TextResources.DecafOutcomeNegative</span>
+									<!-- /ko -->
+									<!-- ko if: Outcome == "@DecafOutcome.Neutral" -->
+									<span class="outcome neutral-outcome">@TextResources.DecafOutcomeNeutral</span>
+									<!-- /ko -->
+									<!-- /ko -->
+									<!-- ko if: DecafDetail != null && DecafDetail.length > 0   -->
+									<ul class="arrow-listing decaf-legal" data-bind="foreach: DecafDetail">
+										<li data-bind="attr: { 'id' : 'document_' + $parentContext.$parentContext.$index() +'_claim_' + $parentContext.$index() + '_legal_' + $index() }" class="legal-ground">
+											<span data-bind="text:$root.toTitleCase(Label)"></span>
+											<!-- ko if: Outcome != null && Outcome != '' -->
+											<!-- ko if: Outcome == "@DecafOutcome.Positive" -->
+											<span class="outcome positive-outcome">@TextResources.DecafOutcomePositive</span>
+											<!-- /ko -->
+											<!-- ko if: Outcome == "@DecafOutcome.Negative" -->
+											<span class="outcome negative-outcome">@TextResources.DecafOutcomeNegative</span>
+											<!-- /ko -->
+											<!-- ko if: Outcome == "@DecafOutcome.Neutral" -->
+											<span class="outcome neutral-outcome">@TextResources.DecafOutcomeNeutral</span>
+											<!-- /ko -->
+											<!-- /ko -->
+										</li>
+									</ul>
+									<!-- /ko -->
+								</li>
+							</ul>
+						</div>						
+						<div class="decaf-information">
+							<a data-bind="click: $parent.logDecafInViewLinkClick, attr: { href: $data.InViewRequestUrl, target:'_blank'}" class="c-primary highlight in-view-url">@TextResources.SearchResultPreviewRedirectToInView</a>
+						</div>
+						<!-- /ko -->
+						<!-- /ko -->
+						<!--ko if:$root.multiViewSelectedOption().Value === "@MultiviewType.Large" && '@Model.SearchRequest.SearchType'!=='@LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog' && $data.Snippets() != null && $data.Snippets().length > 0 -->
+						<div class="snippet-box">
+							<a data-bind="attr: { href: 'javascript:void(0)', 'data-document': $data.ResultDocumentType == resultDocumentType.Group ?  $data.GroupInformation.GroupItems[0].Id : $data.Id , id : 'pre-' + ($data.ResultDocumentType == resultDocumentType.Group ?  $data.GroupInformation.GroupItems[0].Id : $data.Id), style:$data.Snippets().length >= 1 ? 'visibility:visible' : 'visibility:hidden'}, css:$data.Snippets().length >= 1 ? 'disable-snippet': ''" class="ic-chevron-left-thick" onclick="nextPreSnippets(-1, this)"> </a>
+							<div data-bind="foreach: $data.Snippets">
+								<p data-bind="html: '... ' + $data + ' ...', attr: { style : $index() > 0 ? 'display:none' : 'display:block', class : 'snippet-detail snippet-' + ($parent.ResultDocumentType == resultDocumentType.Group ?  $parent.GroupInformation.GroupItems[0].Id : $parent.Id), 'snippet-index' : $index(), 'data-documentindex': $parentContext.$index()  }"></p>
+							</div>
+							<a data-bind="attr: { href: 'javascript:void(0)', 'data-document': $data.ResultDocumentType == resultDocumentType.Group ?  $data.GroupInformation.GroupItems[0].Id : $data.Id , id : 'next-' + ($data.ResultDocumentType == resultDocumentType.Group ?  $data.GroupInformation.GroupItems[0].Id : $data.Id), style : $data.Snippets().length >= 1 ? 'visibility:visible' : 'visibility:hidden'}, css:$data.Snippets().length == 1 ? 'disable-snippet': ''" class="ic-chevron-right-thick" onclick="nextPreSnippets(1, this)"> </a>
+						</div>
+						<div class="clear"></div>
+						<!-- /ko -->
+							<div class="search-detail" data-bind="attr:{'id' : 'result_' + $index()}">
+								<!--ko if:$data.IsDisplayPreview() && ($data.ResultDocumentType != resultDocumentType.Group || ($data.ResultDocumentType == resultDocumentType.Group  && $data.GroupInformation != null && ($data.GroupInformation.GroupType == '@DocumentGroupType.Ecli'||$data.GroupInformation.GroupType == '@DocumentGroupType.Book'))) -->
+								<div class="display-document-detail">
+									<div class="clear"></div>
+
+									<!--ko if:$root.multiViewSelectedOption().Value === "@MultiviewType.Regular" && $data.Snippets() != null && $data.Snippets().length > 0 && '@Model.SearchRequest.SearchType'!=='@LI.Web.Core.General.WebConstants.SearchType.LibraryCatalog' -->
+									<div class="snippet-box">
+										<a data-bind="attr: { href: 'javascript:void(0)', 'data-document': $data.ResultDocumentType == resultDocumentType.Group ?  $data.GroupInformation.GroupItems[0].Id : $data.Id , id : 'pre-' + ($data.ResultDocumentType == resultDocumentType.Group ?  $data.GroupInformation.GroupItems[0].Id : $data.Id), style:$data.Snippets().length >= 1 ? 'visibility:visible' : 'visibility:hidden'}, css:$data.Snippets().length >= 1 ? 'disable-snippet': ''" class="ic-chevron-left-thick" onclick="nextPreSnippets(-1, this)"> </a>
+										<div data-bind="foreach: $data.Snippets">
+											<p data-bind="html: '... ' + $data + ' ...', attr: { style : $index() > 0 ? 'display:none' : 'display:block', class : 'snippet-detail snippet-' + ($parent.ResultDocumentType == resultDocumentType.Group ?  $parent.GroupInformation.GroupItems[0].Id : $parent.Id), 'snippet-index' : $index(), 'data-documentindex': $parentContext.$index()  }"></p>
+										</div>
+										<a data-bind="attr: { href: 'javascript:void(0)', 'data-document': $data.ResultDocumentType == resultDocumentType.Group ?  $data.GroupInformation.GroupItems[0].Id : $data.Id , id : 'next-' + ($data.ResultDocumentType == resultDocumentType.Group ?  $data.GroupInformation.GroupItems[0].Id : $data.Id), style : $data.Snippets().length >= 1 ? 'visibility:visible' : 'visibility:hidden'}, css:$data.Snippets().length == 1 ? 'disable-snippet': ''" class="ic-chevron-right-thick" onclick="nextPreSnippets(1, this)"> </a>
+									</div>
+									<div class="clear"></div>
+									<!-- /ko -->
+									<!--ko if:$data.DocumentDetails != null && $data.DocumentDetails.Summary != null && $data.DocumentDetails.Summary.length > 0 && $data.Summary != $data.DisplaySubtitle-->
+									<div class="detail-part">
+										<h2>@TextResources.Brief</h2>
+										<p data-bind="text: $data.DocumentDetails.Summary"></p>
+									</div>
+									<!-- /ko -->
+									<!--ko if:$data.DocumentDetails.SpecialFeatureLinks != null && $data.DocumentDetails.SpecialFeatureLinks.length > 0 -->
+									<div class="detail-part">
+										<h2>@TextResources.OtherReferencesToThisDocument</h2>
+										<ul class="arrow-listing" data-bind="foreach: $data.DocumentDetails.SpecialFeatureLinks">
+											<li><a data-bind="text: DisplayLabel, attr: { href: 'javascript:void(0)', title: Tooltip }, click: $root.openSpecialFeatureLink.bind($data, $parent)" class="c-primary"></a></li>
+										</ul>
+										<div class="clear"></div>
+									</div>
+									<!-- /ko -->
+									<!--ko if:$data.DocumentDetails.Metadata != null -->
+									<div class="detail-part">
+										<h2>@TextResources.SearchResultDocPreviewMetadata</h2>
+										<ul class="arrow-listing" data-bind="foreach: $data.DocumentDetails.Metadata">
+											<li data-bind="text: Value + ' (' + $root.getMetadataLabel($data) + ')'"></li>
+										</ul>
+										<div class="clear"></div>
+									</div>
+									<!--/ko-->
+									@if (!Model.SearchRequest.IsPublicLibraryCatalogOverviewRequest)
+									{
+										<!--ko if:$data.DocumentDetails.RelatedDossiers != null && $data.DocumentDetails.RelatedDossiers.length > 0 -->
+										<div class="detail-part">
+											<h2>@TextResources.SearchResultDocPreviewDossier</h2>
+											<ul class="dossier-list arrow-listing" data-bind="foreach: $data.DocumentDetails.RelatedDossiers">
+												<li><a data-bind="text: Name, attr: { href: 'javascript:void(0)' }, click: $root.openDossierResult.bind($data)" class="c-primary"></a>&nbsp;<label data-bind="text: DocumentAddedDate != null ?'(@TextResources.AddedOn: '+ getMomentShortDate(DocumentAddedDate) +')' : '' "></label></li>
+											</ul>
+										</div>
+										<!-- /ko -->
+									}
+									<div class="clear"></div>
+								</div>
+
+								<!-- /ko -->
+								<!--ko if:$data.IsDisplayPreview() && $data.ResultDocumentType == resultDocumentType.Group  && $data.GroupInformation != null && $data.GroupInformation.GroupType == '@DocumentGroupType.Book' -->
+								@Html.Partial(PartialViewPath.SourcePreview)
+								<!-- /ko -->
+							</div>
+						</div>
+						<div class="view-more">
+							<a data-bind="attr:{'href': 'javascript:void(0)','data-related' : 'result_' + $index(),'id': 'pr_' + $index() }, click: $parent.viewDocumentDetail">
+								<span class="mobile-view" data-bind='text:IsDisplayPreview() ? "@TextResources.SearchResultDocPreviewClose"  : "@TextResources.SearchResultMoreFeatures"'></span>
+								<span class="arrow-icon">
+									<span data-bind="visible: IsDisplayPreview()" class="ic-chevron-up"></span>
+									<span data-bind="visible: !IsDisplayPreview()" class="ic-chevron-down"></span>
+								</span>
+							</a>
+						</div>
+					</div>
+
+					@if (isEnableMoreLikeThisFeature)
+					{
+						<!--ko if:ResultDocumentType != resultDocumentType.Group -->
+						<div data-bind="attr: {'id' : 'intersting-terms-' + Id }, css: { 'search-relevant': IsPreferred }" class="interesting-terms" style="display: none">
+							<div class="term-title">@TextResources.SearchKeywords : </div>
+							<div class="term-data">
+								<div class="interesting-terms-loader"></div>
+								<ul class="term-list" data-bind="foreach: { data: InterestingTerm, as: 'Term'}">
+									<li><a class="c-primary" href="javascript:void(0)" data-bind="text:Term, click: function(){searchWithInterestingTerm($parent.Id, ($parentContext.$index() + 1), Term)}"></a></li>
+								</ul>
+							</div>
+							<div class="term-close"><span class="ic-cross" data-bind="click:function(){closeInterestingTerm($data)}"></span></div>
+						</div>
+						<!-- /ko -->
+					}
+				</div>
+				<!-- Column two end -->
+				<div id="dummy-height-on-scroll"></div>
+		</div>
+		<div class="clear"></div>
+	</section>
+	<!-- content section ends -->
+}
+@section beforebodyclose
+{
+	<script type="text/javascript">
+		infoPanelTopic = "@InformationPanelTopic.Search";
+	</script>
+}

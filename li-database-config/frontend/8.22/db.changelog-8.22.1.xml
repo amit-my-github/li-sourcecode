@@ -1,0 +1,190 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-8.22" context="frontend">
+        <tagDatabase tag="pre-frontend-release-8.22.1"/>
+    </changeSet>
+    <changeSet id="alter-table-fallbackdetails" author="amit.dimri" context="frontend">
+        <comment>LI-5686</comment>
+        <addColumn tableName="FallbackDetails">
+            <column defaultValue="ORIGINAL" name="PresentationType" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+    <changeSet id="update-LawBrowserPresentationType-fallbackdetails" author="amit.dimri" context="frontend">
+        <comment>LI-5686</comment>
+        <update tableName="FallbackDetails">
+            <column name="PresentationType" type="varchar(100)" value="LAW_BROWSER"/>
+            <where>
+              PublicationTitleID=(SELECT ID FROM PublicationTitles WHERE Displaycode='wetten.nl')
+            </where>
+		</update>
+        <rollback/>
+    </changeSet>
+    <changeSet id="update-LocalContentPresentationType-fallbackdetails" author="amit.dimri" context="frontend">
+        <comment>LI-5686</comment>
+        <update tableName="FallbackDetails">
+            <column name="PresentationType" type="varchar(100)" value="LOCAL_CONTENT_PRESENTATION"/>
+            <where>
+			 PublicationTitleID IS NULL OR PublicationTitleID NOT IN(SELECT ID FROM PublicationTitles WHERE Displaycode='wetten.nl')
+            </where>
+		</update>
+        <rollback/>
+    </changeSet>
+    <changeSet id="create-table-annotation" author="ankita.shah" context="frontend">
+        <comment>LI-5685</comment>
+        <createTable tableName="Annotation">
+            <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_Annotation"/>
+            </column>
+            <column name="Uuid" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Status" type="varchar(10)" defaultValue="PENDING">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UserId" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="StartPath" type="varchar(250)"/>
+            <column name="EndPath" type="varchar(250)"/>
+            <column name="StartOffset" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="EndOffset" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Quote" type="${longunicode}"/>
+            <column name="Text" type="${longunicode}"/>
+            <column name="DocumentId" type="varchar(100)"/>
+            <column name="ForDocumentId" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Source" type="varchar(150)"/>
+            <column name="DateCreated" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DateModified" type="${datetime}"/>
+            <column name="ModifiedBy" type="${int}"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="insert-event-202" author="harshad.rathod" context="frontend">
+        <comment>LI-5721</comment>
+        <insert tableName="Event">
+          <column name="EventID" valueNumeric="202"/>
+          <column name="Name" value="Document accessed from awareness"/>
+          <column name="Description" value="Event log when document accessed from awareness"/>
+          <column name="Type" value="U"/>
+          <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+          <delete tableName="Event">
+            <where>EventID=202</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="create-awarenesssent-table" author="amit.gupta" context="frontend">
+        <comment>LI-5922</comment>
+        <createTable tableName="AwarenessSent">
+            <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_AwarenessSent"/>
+            </column>
+            <column name="ViewId" type="nvarchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UserId" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AlertId" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+			<column name="TimeSent" type="${datetime}">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet id="insert-event-197" author="bhavesh.gohel" context="frontend">
+        <comment>LI-5878</comment>
+        <insert tableName="Event">
+          <column name="EventID" valueNumeric="197"/>
+          <column name="Name" value="Public document open url created"/>
+          <column name="Description" value="Event log when public document open url created sucessfully"/>
+          <column name="Type" value="U"/>
+          <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+          <delete tableName="Event">
+            <where>EventID=197</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-198" author="bhavesh.gohel" context="frontend">
+        <comment>LI-5878</comment>
+        <insert tableName="Event">
+          <column name="EventID" valueNumeric="198"/>
+          <column name="Name" value="Public document open url invalid token"/>
+          <column name="Description" value="Event log when public document open url token is invalid"/>
+          <column name="Type" value="S"/>
+          <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+          <delete tableName="Event">
+            <where>EventID=198</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-199" author="bhavesh.gohel" context="frontend">
+        <comment>LI-5878</comment>
+        <insert tableName="Event">
+          <column name="EventID" valueNumeric="199"/>
+          <column name="Name" value="Public document open url expired"/>
+          <column name="Description" value="Event log when public document open url is expired"/>
+          <column name="Type" value="S"/>
+          <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+          <delete tableName="Event">
+            <where>EventID=199</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-200" author="bhavesh.gohel" context="frontend">
+        <comment>LI-5878</comment>
+        <insert tableName="Event">
+          <column name="EventID" valueNumeric="200"/>
+          <column name="Name" value="Public document open url limit exceeded"/>
+          <column name="Description" value="Event log when public document open url maximum limit exceeded"/>
+          <column name="Type" value="S"/>
+          <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+          <delete tableName="Event">
+            <where>EventID=200</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-201" author="bhavesh.gohel" context="frontend">
+        <comment>LI-5878</comment>
+        <insert tableName="Event">
+          <column name="EventID" valueNumeric="201"/>
+          <column name="Name" value="Public document open url accessed"/>
+          <column name="Description" value="Event log when public document open url accessed sucessfully"/>
+          <column name="Type" value="U"/>
+          <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+          <delete tableName="Event">
+            <where>EventID=201</where>
+          </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="annotation-fk" author="ankita.shah" context="frontend">
+        <addForeignKeyConstraint baseColumnNames="UserId" baseTableName="Annotation"
+          constraintName="FK_Annotation_AppUser" deferrable="false" initiallyDeferred="false"
+          onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="UserID" referencedTableName="AppUser"/>
+    </changeSet>
+</databaseChangeLog>

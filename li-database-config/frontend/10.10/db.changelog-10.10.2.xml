@@ -1,0 +1,34 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.10">
+        <tagDatabase tag="pre-frontend-release-10.10.2"/>
+    </changeSet>    
+    <changeSet id="alter-table-booklicense-add-column-markdeleted" author="amit.gupta" context="frontend">
+       <comment>LEGI-8513</comment>
+       <addColumn tableName="BookLicense">
+            <column name="MarkDeleted" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+       </addColumn>
+	   <rollback>
+            <dropColumn tableName="BookLicense" columnName="MarkDeleted"/>
+       </rollback>
+	</changeSet>
+    <changeSet id="update-booklicense-markdeleted-value" author="amit.gupta" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="BookLicense" columnName="MarkDeleted"/>
+        </preConditions>
+		<comment>LEGI-8513</comment>
+		<sql>
+			<![CDATA[
+				UPDATE BookLicense SET MarkDeleted=0 
+			]]>
+		</sql>
+		<rollback/>
+	</changeSet>
+</databaseChangeLog>

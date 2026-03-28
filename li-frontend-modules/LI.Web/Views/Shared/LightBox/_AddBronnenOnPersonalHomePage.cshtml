@@ -1,0 +1,93 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.AddSourceOnPersonalHomepageViewModel
+@using (Html.BeginForm("LoadBronnenOnPersonalHomepage", "PersonalHome", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.AddSourceOnPersonalHomepageHeader, "ic-book-open popup-icon-add")
+  <div class="popup-data popup-scroll" onkeypress="javascript:return fireDefaultButton(event, 'btnSearchBronnen', false);" id="divBronnen">
+      <div>
+          @{
+            if (Model != null && Model.FrontEndActionMessageViewModel != null)
+            {
+                 @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+            }
+          }
+          @Html.ValidationSummary(false, string.Empty)
+          @Html.AntiForgeryToken()
+          @Html.CustomAntiForgeryToken()
+          @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+          @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+      </div>
+      @if (ViewBag.SubSiteList != null)
+      {
+            <div class="clear"></div>
+            <div class="form-select site-select" id="sourceSite">
+                <label>
+                  @Html.DropDownList("SiteId", (List<SelectListItem>)ViewBag.SubSiteList)
+                </label>
+            </div>
+      }
+    <div class="popup-data">
+      @if (@Model != null && @Model.IsAllowSearchText)
+      {
+        <div class="popup-form-row bronnen-search">
+          @Html.TextBox(TextResources.Search, null, new { @id = "txtSearchText", @class = "search-text", placeholder = TextResources.Search })
+          <button type="button" id="btnSearchBronnen" onclick="searchBronnenData()" class="search-icon bg-secondary-imp"><span class="ic-search bronnen-search-icon"></span></button>
+          <div class="clear"></div>
+        </div>
+      }
+      @if (Model != null && Model.Sources.Count == 0 && Model.Navigation.Count == 0)
+      {
+        <div class="border-bottom-none">
+          <div class="popup-form-row">
+            <div class="auto-complete">
+              <ul>
+                <li><a class="c-primary" href="javascript:void(0)" onclick="getSelectedBronnenTypeData('@SourceSelectionDisplayMode.OnlyLawArea')">@TextResources.JurisdictionFilter &rsaquo;</a></li>
+                <li><a class="c-primary" href="javascript:void(0)" onclick="getSelectedBronnenTypeData('@SourceSelectionDisplayMode.OnlyPublisher')">@TextResources.PublisherFilter &rsaquo;</a></li>
+                <li><a class="c-primary" href="javascript:void(0)" onclick="getSelectedBronnenTypeData('@SourceSelectionDisplayMode.OnlyPubType')">@TextResources.SourceTypeFilter &rsaquo;</a></li>
+                <li><a class="c-primary" href="javascript:void(0)" onclick="getSelectedBronnenTypeData('@SourceSelectionDisplayMode.Naslagwerken')">@TextResources.ReferenceFilter &rsaquo;</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      }
+      else
+      {
+        <ul class="php-source-overview">
+          <li>
+              <a href="javascript:void(0)" class="form-link c-primary c-primary-link" onclick="backToSourceLightBox()">@TextResources.BackToSource</a>  
+          </li>
+        </ul>
+          if (Model != null && Model.Navigation != null)
+          {
+              var index = 0;
+              <ul class="voeg-listing">
+                  @foreach (var item in Model.Navigation)
+                  {
+                      index = index + 1;
+                      <li>
+                          <a href="javascript:void(0)" pid="@index" onclick="getSelectedBronnenDataByGroupIdAndDisplayMode('@Model.DisplayMode', '@item.Value', @index)" class="click-effect groupname c-primary">@item.DisplayText</a>
+                      </li>    
+                  }
+              </ul>  
+          }
+          if (Model != null && Model.Sources != null)
+          {
+          <div class="popup-form-row search-auto-complete">
+            <ul>
+              @foreach (var item in Model.Sources)
+              {
+                <li>
+                  <a href="javascript:void(0)" pid="@item.Id" onclick="addBronnenOnHomepage(@item.Id)" class="click-effect">@item.Title</a>
+                </li>
+              }
+            </ul>
+          </div>
+          }
+      }
+    </div>
+  </div>
+}
+

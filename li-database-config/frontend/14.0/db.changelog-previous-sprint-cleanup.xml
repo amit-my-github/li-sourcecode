@@ -1,0 +1,77 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-14.0">
+        <tagDatabase tag="pre-frontend-release-14.0-cleanup"/>
+    </changeSet>	
+	<changeSet id="drop-column-LibraryCollectionAccess-LibraryCollectionId" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="LibraryCollectionAccess" columnName="LibraryCollectionId"/>
+        </preConditions>
+        <comment>LEGI-11496</comment>
+        <dropColumn tableName="LibraryCollectionAccess" columnName="LibraryCollectionId"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-LibraryCollection" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="LibraryCollection"/>
+		</preConditions>
+		<comment>LEGI-11496</comment>
+		<dropTable tableName="LibraryCollection"/>
+		<rollback/>
+	</changeSet>
+    <changeSet id="delete-THUMBNAIL_ON_SOURCES_PAGE-FeatureRoleAccess" author="amit.gupta" context="frontend" dbms="mssql">
+		<comment>LEGI-11555</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code = 'THUMBNAIL_ON_SOURCES_PAGE')</where>
+		</delete>	
+		<rollback/>
+	</changeSet>
+	<changeSet id="delete-THUMBNAIL_ON_SOURCES_PAGE-FeatureUserAccess" author="amit.gupta" context="frontend" dbms="mssql">
+		<comment>LEGI-11555</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code = 'THUMBNAIL_ON_SOURCES_PAGE')</where>
+		</delete>	
+		<rollback/>
+	</changeSet>
+	<changeSet id="delete-THUMBNAIL_ON_SOURCES_PAGE-Feature" author="amit.gupta" context="frontend" dbms="mssql">
+		<comment>LEGI-11555</comment>
+		<delete tableName="Feature">
+			<where>Code = 'THUMBNAIL_ON_SOURCES_PAGE'</where>
+		</delete>	
+		<rollback/>
+	</changeSet>
+	<changeSet id="delete-SCIM-feature-flag-FeatureRoleAccess" author="manish.solanki" context="frontend" dbms="mssql">
+        <comment>LEGI-11534</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='SCIM')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-SCIM-feature-flag-FeatureUserAccess" author="manish.solanki" context="frontend" dbms="mssql">
+        <comment>LEGI-11534</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='SCIM')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-SCIM-feature-flag" author="manish.solanki" context="frontend" dbms="mssql">
+        <comment>LEGI-11534</comment>
+		<delete tableName="Feature">
+			<where>Code='SCIM'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="SCIM"/>
+				<column name="Name" value="Use SCIM"/>
+				<column name="Remarks" value="This feature enables LI application to fetch Wolters Kluwer subscription details for LI customer via SCIM API (This feature flag works only on company-level and application level access)"/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_true}"/>
+			</insert>
+        </rollback>
+	</changeSet>
+</databaseChangeLog>

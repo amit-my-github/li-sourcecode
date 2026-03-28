@@ -1,0 +1,157 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Areas.Administrator.Models
+@using LI.Web.Areas.Administrator.ViewModel
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model UserAccessRightViewModel
+
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.UserAccessRightViewModelBundle)
+<script type="text/javascript">
+    getAccessCodesByUserUrl = "@Url.Action("GetAccessCodesByUser", "UserAccessRight")";
+    openAddAccessUrl = "@Url.Action("LoadAddAccessLightBox", "UserAccessRight")";
+    getAccessCodesUrl = "@Url.Action("GetAccessCodes", "UserAccessRight")";
+    backUrl = "@Url.Action("Index", "Users")";
+    saveAccessCodesUrl = "@Url.Action("SaveAccessCodes", "UserAccessRight")";
+    addAccessCodesUrl = "@Url.Action("AddAccessCodes", "UserAccessRight")";
+    accessCodeNotFoundMessage = "@Html.Raw(TextResources.AdminAccessRightNoAccessCodeFoundMessage)";
+    errorMessage = '@TextResources.UserLevelAccessSearchMessage';
+    selectSubSiteMessage = "@Html.Raw(@TextResources.UserLevelAccessSelectSubSiteMessage)";
+    $(function () {
+      $(".page-navigation #submenu-accessrights-individual").parent().addClass("active bg-primary-active");
+      var searchText = '';
+      userAccessRightsVM.viewAccessRights(searchText);
+    });
+    function btnBackClick() {
+      window.location = window.backUrl;
+    }
+</script>
+}
+
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        @{
+          if (Model.UserId.HasValue)
+          {
+            <li><span>@TextResources.Users</span></li>
+          }
+          else
+          {
+            <li><span>@TextResources.Customers</span></li>
+          }
+        }
+        <li class="c-primary"><span>@TextResources.AccessRightsIndividual</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @(Model.UserId.HasValue ? Html.Partial(PartialViewPath.AdministratorUserSubmenu, new UserSubmenuViewModel { CompanyId = Model.CompanyId, UserId = Model.UserId }) : Html.Partial(PartialViewPath.AdministratorCompanySubmenu, new CompanySubmenuData { CompanyId = Model.CompanyId, IsCompanyDetailPage = false }))
+    </div>
+  </article>
+}
+
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+
+<div>@Html.ValidationSummary(false, string.Empty)</div>
+@Html.AntiForgeryToken()
+@Html.CustomAntiForgeryToken()
+<div id="actionMessage">
+  @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+  {
+    @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+  }
+  @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar pad-left-30" })
+  @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar pad-left-30" })
+</div>
+<section class="main-container">
+  <div class="admin-container">
+    <div class="container">
+      <div class="legal-Intelligence-block">
+        @{
+          if (!string.IsNullOrWhiteSpace(Model.UserName))
+          {
+            <h3 class="page-title c-primary">@Model.CompanyName / @Model.UserName</h3>
+          }
+          else
+          {
+            <h3 class="page-title c-primary">@Model.CompanyName</h3>
+          }
+        }
+        <div class="responsive-tab" id="access-right-main-container">
+          <div class="cst-tabs-container">
+            <div class="cst-search">
+              <div class="cst-input-field">
+                <input type="text" class="textbox" placeholder="@TextResources.SearchAccessCodePlaceholder" id="code-search" onkeypress="javascript:searchTextAccessCodeKeyPress(event);" />
+              </div>
+              <button type="button" class="button bg-secondary c-secondary margin-right-small" onclick="searchCode()">@TextResources.Search</button>
+            </div>
+            <div class=" catalog-topic-add-topic">
+              <span><a class="redBtn add-link bg-secondary c-secondary" onclick="openAddNewAccessCode()">@TextResources.Add</a></span>
+            </div>
+            <!--ko if: AccessRights() != null &&  AccessRights().length > 0  -->
+            <div class="acc-inner-block"></div>
+            <div class="cst-responsive table-company" id="result-data">
+              <table class="table-company-accesscodes table-normal">
+                <thead>
+                  <tr>
+                    <th>@TextResources.Access</th>
+                    <th>@TextResources.Code</th>
+                    <th>@TextResources.Publisher</th>
+                    <th>@TextResources.Publication</th>
+                  </tr>
+                </thead>
+                <tbody data-bind="foreach: AccessRights">
+                  <tr>
+                    <td class="cst-col-1" data-label="@TextResources.Access">
+                      <p class="smallcheckboxradio">
+                        <input type="checkbox" class="checkbox" id='access' data-bind="checked: HasAccess, attr: { id: 'ha_' + Id }" />
+                        <label></label>
+                      </p>
+                    </td>
+                    <td class="cst-col-1" data-bind="text: AccessCode " data-label="@TextResources.Code"></td>
+                    <td data-bind="text:Publisher " data-label="@TextResources.Publisher"></td>
+                    <td d data-label="@TextResources.Publication">
+                      <p data-bind="text: trimText(PublicationTitle), attr: { title: PublicationTitle }"></p>
+                      <ul class="chk-listing" data-bind="foreach: SubSites">
+                        <li>
+                          <p class="smallcheckboxradio">
+                            <input type="checkbox" class="checkbox" data-bind="checked: IsChecked, attr: { id: 's_' + SubSiteCode }" />
+                            <label data-bind="text: SubSiteCode"></label>
+                          </p>
+                        </li>
+                      </ul>
+                    </td>
+
+                  </tr>
+                </tbody>
+              </table>
+              <div class="admin-button-area">
+                <a href="javascript:void(0);"></a>
+                <input type="button" class="button bg-secondary c-secondary" onclick="btnBackClick()" value="@TextResources.Back" />
+                <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Save" onclick="saveAccess()" />
+              </div>
+            </div>
+            <!-- /ko -->
+
+          </div>
+        </div>
+        <div id="add-access-code-lightbox"></div>
+      </div>
+    </div>
+  </div>
+</section>

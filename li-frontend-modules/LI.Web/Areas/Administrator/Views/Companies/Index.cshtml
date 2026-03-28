@@ -1,0 +1,292 @@
+@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+
+@model LI.Web.Areas.Administrator.ViewModel.CompanyStatisticsCountsViewModel
+@{
+    Layout = LayoutPath.LayoutAdministrator;
+    var isSsoAdmin = SessionManager.UserRoles != null && SessionManager.UserRoles.Contains(UserRole.SsoAdministrator);
+}
+<script type="text/javascript">
+  $(document).ready(function () {
+    $("#top-navigation .customers").parent().addClass("active");
+    $(".page-navigation #submenu-overview").parent().addClass("active bg-primary-active");
+    companyListVM.recentlyViewCompany();
+  });
+
+  var companyStatusValid = '@TextResources.Valid';
+  var companyStatusNotYetActive = '@TextResources.NotYetActive';
+  var companyStatusExpired = '@Html.Raw(TextResources.Expired)';
+  var validStatus = '@CompanyStatus.Valid';
+  var notYetActiveStatus = '@CompanyStatus.NotYetActive';
+  var expiredStatus = '@CompanyStatus.Expired';
+  var companyTypeRegular = '@TextResources.Customer';
+  var companyTypeGovernment = '@TextResources.Government';
+  var companyTypePilotInternal = '@TextResources.InternalPilot';
+  var companyTypePilotCustomer = '@TextResources.CustomerPilot';
+  var companyTypeUniversity = '@Html.Raw(TextResources.University)';
+  var companyTypePublisher = '@Html.Raw(TextResources.Publisher)';
+  var companyTypeAlumni = '@Html.Raw(TextResources.Alumni)';
+  var regularCompany = '@CompanyType.Regular';
+  var governmentCompany = '@CompanyType.Government';
+  var pilotCustomer = '@PilotType.Customer';
+  var pilotInternal = '@PilotType.Internal';
+  var universityCompany = '@CompanyType.University';
+  var publisherCompany = '@CompanyType.Publisher';
+  var alumniCompany = '@CompanyType.Alumni';
+  var getRecentlyViewCompanyListUrl = "@Url.Action("GetRecentlyViewedCompanies", "Companies")";
+  var sortByCompanyName = '@TextResources.CompanyListSortOrderCompanyName';
+  var sortByContractStartDate = '@Html.Raw(TextResources.CompanyListSortOrderStartDate)';
+  var sortByContractEndDate = '@TextResources.CompanyListSortOrderEndDate';
+  var sortByCompanyNameValue = '@CompanyListSortOrder.CompanyName';
+  var sortByContractStartDateValue = '@CompanyListSortOrder.ContractStartDate';
+  var sortByContractEndDateValue = '@CompanyListSortOrder.ContractEndDate';
+  var noCompanyFound = '@TextResources.CompanyListNoCompanyFound';
+  var companyListUrl = "@Url.Action("Index", "Companies")";
+  var noCompaniesSelected = '@TextResources.CompanyListNoCompanySelected';
+  var singleCompanySelected = '@TextResources.CompanyListSingleCompanySelected';
+  var multipleCompaniesSelected = '@TextResources.CompanyListMultipleCompanySelected';
+  var removeCompaniesUrl = "@Url.Action("RemoveCompanies", "Companies")";
+  var pilotCustomers = "@UserListOptions.PilotCustomers";
+  var regularCustomers = "@UserListOptions.RegularCustomers";
+  var universitiesCustomers = "@UserListOptions.UniversitiesCustomers";
+  var governmentCustomers = "@UserListOptions.GovernmentCustomers";
+  var publishersCustomers =  "@UserListOptions.PublishersCustomers";
+  var expiredCustomers = "@UserListOptions.ExpiredCustomers";
+  var notYetActiveCustomers = "@UserListOptions.NotYetActiveCustomers";
+</script>
+
+@section scripts
+{
+    @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+    @Scripts.Render(ScriptBundleConfig.CompanyListViewModelBundle)
+    @Scripts.Render(ScriptBundleConfig.HistoryBundle)
+    @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+    @Scripts.Render(ScriptBundleConfig.CompanyListBundle)
+    @Scripts.Render(ScriptBundleConfig.PagingBundle)
+}
+@section header
+{
+    <article class="top-bar2" id="top-content">
+        <div class="breadcrumb c-primary">
+            <ul>
+                <li><span>@TextResources.Customers</span></li>
+                <li class="c-primary"><span>@TextResources.Overview</span></li>
+            </ul>
+            <div class="clear"></div>
+        </div>
+        <div class="page-navigation">
+            @Html.Partial(PartialViewPath.AdministratorCompanySubmenu, new LI.Web.Areas.Administrator.Models.CompanySubmenuData())
+        </div>
+    </article>
+}
+@section headerbottom
+{
+    <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+<section class="main-container" id="page-content">
+    <div class="preview-right company-list-block" id="company-result-list">
+        <div class="admin-wrapper">
+            <div class="admin-container">
+                <div class="left-small-block">
+                    <div class="left-mob-display">
+                        <a href="#"><span>Mobile Display</span></a>
+                    </div>
+                    <div class="black-fly"></div>
+                    <div class="data-content">
+                        @Html.Partial(PartialViewPath.AdministratorCompanyStatistics, Model)
+                    </div>
+                </div>
+                <div class="companies-right-large-block">
+                    <div data-valmsg-summary="true" class="validation-summary-valid validation-summary-errors-administrator">
+                        <ul></ul>
+                    </div>
+                    <div class="client-details-block">
+                        <div class="search-client-block">
+                            <!--search text box -->
+                            <div class="search-block">
+                                <div class="search-upper">
+                                    <label>
+                                        @TextResources.CompanyListSearchCompany
+                                    </label>
+                                    <input type="text" class="searchinbox" id="txtCompanySearch" onkeypress="javscript:searchTextCompanyListKeyPress(event);" />
+                                    <button type="button" class="admin-search-button" onclick="searchComapnies();"><span class="ic-search admin-search-button-icon"></span></button>
+                                    <div class="clear"></div>
+                                </div>
+                                <div class="search-info">
+                                    @TextResources.CompanyListSearchCompanyNote
+                                </div>
+                            </div>
+                        </div>
+                      @if (!isSsoAdmin)
+                      {
+                        <div class="add-client-block">
+                          <span>@Html.ActionLink(TextResources.CompanyListButtonAddCompany, "Create", "Companies", null, new { @class = "redBtn add-link bg-secondary c-secondary" })</span>
+                        </div>
+                      }
+                    </div>
+                    <div>
+                        <div class="accordion-block" id="divRecentlyViewedCompanyList">
+                            <div class="accordion-title active c-primary">
+                                <a class="c-primary c-primary-link" href="#">@TextResources.CompanyListSectionRecentlyViewedCompany</a>
+
+                            </div>
+                            <div class="accordion-container active">
+                                <div class="admin-list-table">
+                                    <table class="table-normal">
+                                        <thead>
+                                            <tr>
+                                                <th>@TextResources.CompanyListHeaderCompanyName</th>
+                                                <th>@TextResources.CompanyListHeaderStartDate</th>
+                                                <th>@TextResources.CompanyListHeaderEndDate</th>
+                                                <th>@TextResources.Status</th>
+                                                <th>@TextResources.CompanyListHeaderMaximumUsers</th>
+                                                <th>@TextResources.CompanyListHeaderCurrentUsers</th>
+                                                <th>@TextResources.Type</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody data-bind="foreach: recentlyViewedCompanyList">
+                                            <tr data-bind="css: Status == expiredStatus ? 'c-primary' : ''">
+                                              @if (!isSsoAdmin)
+                                              {
+                                                <td class="company-name-column" data-label="@TextResources.CompanyListHeaderCompanyName"><a data-bind="css: Status == expiredStatus ? 'c-primary-imp' : '', text: CompanyName, attr:{href: companyListUrl + '/' + $data.CompanyId}"></a></td>
+                                              }
+                                              else
+                                              {
+                                                <td class="company-name-column" data-label="@TextResources.CompanyListHeaderCompanyName"><a data-bind="css: Status == expiredStatus ? 'c-primary-imp' : '' , text: CompanyName, attr:{href: companyListUrl + '/' + $data.CompanyId+ '/' + 'sso'}"></a></td>
+                                              }
+                                                <td data-label="@TextResources.CompanyListHeaderStartDate"><span data-bind="text: getMomentShortDate(ContractStartDate)"></span></td>
+                                                <td data-label="@TextResources.CompanyListHeaderEndDate">
+                                                    <!--ko if: ContractEndDate != null && ContractEndDate != '' -->
+                                                    <span data-bind="text: getMomentShortDate(ContractEndDate)"></span>
+                                                    <!-- /ko -->
+                                                </td>
+                                                <td data-label="@TextResources.Status">
+                                                    <span data-bind="text: parseCompanyStatus(Status)"></span>
+                                                    <!--ko if: NumberOfDaysToCompleteContract != null && NumberOfDaysToCompleteContract != '' -->
+                                                    <span data-bind="text: '('+formatNumber(NumberOfDaysToCompleteContract)+')'"></span>
+                                                    <!-- /ko -->
+                                                </td>
+                                                <td data-label="@TextResources.CompanyListHeaderMaximumUsers">
+                                                    <span data-bind="text: formatNumber(MaximumUser)"></span>
+                                                </td>
+                                                <td data-label="@TextResources.CompanyListHeaderCurrentUsers">
+                                                    <span data-bind="text: TotalPaidUser"></span>
+                                                    <!--ko if: TotalFreeUser > 0 -->
+                                                    <span data-bind="text:'('+TotalFreeUser+')'"></span>
+                                                    <!-- /ko -->
+                                                </td>
+                                                <td data-label="@TextResources.Type"><span data-bind="text: parseCompanyType(CompanyType)"></span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="divCompanyList">
+                            <div class="header-text">
+                                @TextResources.Customers
+                            </div>
+                            <div id="divCompanyData">
+                                <div class="admin-list-tabledropdown">
+                                  <span>@TextResources.SelectOn</span>
+                                    <label>
+                                        <select id="companyListSorting" data-bind="options: sortOptions, optionsText: 'name', optionsValue: 'value', value: selectedOption"></select>
+                                    </label>
+                                </div>
+                                <div class="admin-list-table">
+                                    <table class="table-normal">
+                                        <thead>
+                                          <tr>
+                                            @if (!isSsoAdmin)
+                                            {
+                                              <th class="checkbox-column">
+                                                <p class="filter-checkboxradio">
+                                                  <a class="checkbox tristatechk filter-group-tristate-groupall checked0" id='chk-all' onclick="clickChk(this);checkSourceGroup(this);"><span></span></a>
+                                                </p>
+                                              </th>
+                                            }
+                                            <th>@TextResources.CompanyListHeaderCompanyName</th>
+                                            <th>@TextResources.CompanyListHeaderStartDate</th>
+                                            <th>@TextResources.CompanyListHeaderEndDate</th>
+                                            <th>@TextResources.Status</th>
+                                            <th>@TextResources.CompanyListHeaderMaximumUsers</th>
+                                            <th>@TextResources.CompanyListHeaderCurrentUsers</th>
+                                            <th>@TextResources.Type</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody data-bind="foreach: companyList">
+                                            <tr data-bind="css: Status == expiredStatus ? 'c-primary' : ''">
+                                              @if (!isSsoAdmin)
+                                              {
+                                                <td class="checkbox-column">
+                                                  <p class="checkboxradio">
+                                                    <input type="checkbox" class="checkbox children" onchange="checkSourceCategory(this)" data-bind="attr: { 'data-id' : $data.CompanyId,'data-name': CompanyName }"><label></label>
+                                                  </p>
+                                                </td>
+                                                <td class="company-name-column" data-label="@TextResources.CompanyListHeaderCompanyName"><a data-bind="css: Status == expiredStatus ? 'c-primary-imp' : '' , text: CompanyName, attr:{href: companyListUrl + '/' + $data.CompanyId}"></a></td>
+                                              }
+                                              else
+                                              {
+                                                <td class="company-name-column" data-label="@TextResources.CompanyListHeaderCompanyName"><a data-bind="css: Status == expiredStatus ? 'c-primary-imp' : '' , text: CompanyName, attr:{href: companyListUrl + '/' + $data.CompanyId+ '/' + 'sso'}"></a></td>
+                                              }
+                                                <td data-label="@TextResources.CompanyListHeaderStartDate"><span data-bind="text: getMomentShortDate(ContractStartDate)"></span></td>
+                                                <td data-label="@TextResources.CompanyListHeaderEndDate">
+                                                    <!--ko if: ContractEndDate != null && ContractEndDate != '' -->
+                                                    <span data-bind="text: getMomentShortDate(ContractEndDate)"></span>
+                                                    <!-- /ko -->
+                                                </td>
+                                                <td data-label="@TextResources.Status">
+                                                    <span data-bind="text: parseCompanyStatus(Status)"></span>
+                                                    <!--ko if: NumberOfDaysToCompleteContract != null && NumberOfDaysToCompleteContract != '' -->
+                                                    <span data-bind="text: '('+formatNumber(NumberOfDaysToCompleteContract)+')'"></span>
+                                                    <!-- /ko -->
+                                                </td>
+                                                <td data-label="@TextResources.CompanyListHeaderMaximumUsers">
+                                                    <span data-bind="text: formatNumber(MaximumUser)"></span>
+                                                </td>
+                                                <td data-label="@TextResources.CompanyListHeaderCurrentUsers">
+                                                    <span data-bind="text: formatNumber(TotalPaidUser)"></span>
+                                                    <!--ko if: TotalFreeUser > 0 -->
+                                                    <span data-bind="text:'('+formatNumber(TotalFreeUser)+')'"></span>
+                                                    <!-- /ko -->
+                                                </td>
+                                                <td data-label="@TextResources.Type"><span data-bind="text: parseCompanyType(CompanyType)"></span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div id="paging-area" class="noprint"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="result-bar" id="company-list-function-box">
+            <div class="mso-area company-list-actions" id="mso-area" style="display: none;">
+                <div class="mso-header">
+                    <div class="mso-title">
+                        <p id="checked-company-message">@TextResources.CompanyListNoCompanySelected</p>
+                        <br />@TextResources.SearchResultOptionHelpText
+                    </div>
+                    <a class="popup-close" href="javascript:void(0)" onclick="checkAllHandler()">close</a>
+                </div>
+                <div class="mso-multi-selection">
+                    <a href="javascript:void(0)" onclick="javascript: $('#chk-all').click();" id="chk-all-actions" class="select-text"><span class="select-partial"></span>@TextResources.CheckBoxSelectAll</a>
+                </div>
+                <div class="mso-icon">
+                    <a href="javascript:void(0)" id="remove-selected-company" class="remove-company-disable" title="@TextResources.CompanyListRemoveSelectedCompanies">Remove</a>
+
+                </div>
+            </div>
+            <div class="clear"></div>
+        </div>
+    </div>
+</section>
+<div id="dummyLoad" style="display: none;"></div>

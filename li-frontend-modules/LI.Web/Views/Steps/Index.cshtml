@@ -1,0 +1,108 @@
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using System.Web.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.HelpCenter.StepViewModel
+
+@{
+    Layout = LayoutPath.LayoutAfterLogOn;
+}
+<script type="text/javascript">
+  var feedbackMessage = "@TextResources.HelpCenterSaveFeedback";
+  var validationError = "@TextResources.ValidationFailMessage";
+  var FeedbackFailedSubmission = "@TextResources.HelpCenterFeedbackFailedSubmission";
+  var saveFeedbackUrl = "@Url.Action("SaveFeedback", "Steps")";
+  var userProfileUrl = "@Url.Action("Index", "UserProfile")";
+  function redirectToUserProfile() {
+    var url = userProfileUrl + "?showmsg=yes";
+    window.location = url;
+  }
+</script>
+@section scripts
+{
+    @Scripts.Render(ScriptBundleConfig.HelpCenterFeedbackBundle)
+    <script type="text/javascript">
+    var helpCenterExportUrl = "@Url.Action("ExportSteps", "Steps")";
+    $(document).ready(function () {
+      $('body').addClass('topic-gray-bg');
+    });
+    function loadHelpCenterList() {
+      displayLoader();
+      openLightBox("divHelpCenterExport", null, "@Url.Action("LoadStepsExport", "Steps")", "", null);
+    };
+    </script>
+}
+@Html.CustomAntiForgeryToken()
+<section class="content topic-gray-bg">
+    <section class="content-container page-info-center" data-section="content-section">
+        <div class="topic-page-content">
+            <div class="topic-title" id="div-topic">
+                <strong>@Model.TopicTitle</strong>
+            </div>
+            <span id="helpcenter-description">@Html.Raw(Model.SubtopicDescription)</span>
+            <p class="pad-top10">
+                @if (CommonFunction.IsNonVerifiedEmailAddress)
+                {
+                    <a href="javascript:void(0);" class="email-link" onclick="redirectToUserProfile();">
+                        <span class="ic-mail helpcenter-action"></span> <span class="helpcenter-action-text"> @TextResources.HelpCenterEmailText</span>
+                    </a>
+                }
+                else
+                {
+                    <a href="javascript:void(0);" class="email-link @(Model.Steps.Count == 0 ? "disabled" : "")" @(Model.Steps.Count == 0 ? "disabled" : "onclick=loadHelpCenterList();")>
+                        <span class="ic-mail helpcenter-action"></span>
+                        <span class="helpcenter-action-text">@TextResources.HelpCenterEmailText</span>
+                    </a>
+                }
+            </p>
+        </div>
+        <div class="content-row">
+            <p class="help-center-back">
+                <a href="@Url.Action("Index", "Subtopics")" class="page-back-link">
+                    <em class="ic-arrow-left helpcenter-action"></em>
+                    <span class="helpcenter-action-text">@TextResources.HelpCenterStepBackText</span>
+                </a>
+            </p>
+            <div class="topic-content topic-title">
+                <h2>@Model.SubtopicTitle</h2>
+            </div>
+            <div id="step-list" class="topic-last-arrow">
+                @if (Model.Steps != null && Model.Steps.Count > 0)
+                {
+                    var @steps = Model.Steps.ToList();
+                    <ul>
+                        @for (int index = 0; index < steps.Count; index++)
+                        {
+                            var step = steps[index];
+                            var lineCss = "";
+                            if (index < steps.Count - 1)
+                            {
+                                lineCss = "step-list-line";
+                            }
+                            <li class="step-list @lineCss">
+                                <div>
+                                    <span class="step-number c-secondary-bg-as-forecolor">@(index + 1)</span>
+                                    <span class="step-description">
+                                        @Html.Raw(step.Description)
+                                    </span>
+                                </div>
+                                @if (@step.StepImage != null && @step.StepImageContentType != null)
+                                {
+                                    <p>
+                                        <img src="@Url.Action("GetStepsImage", "Steps", new {id = @step.Id})" alt="" />
+                                    </p>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+        @if (Model.Steps != null && Model.Steps.Count > 0)
+        {
+            @Html.Partial(PartialViewPath.HelpCenterFeedback, new LI.Web.ViewModel.HelpCenterFeedbackViewModel())
+        }
+    </section>
+</section>

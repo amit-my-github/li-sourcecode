@@ -1,0 +1,59 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-14.14">
+        <tagDatabase tag="pre-frontend-release-14.14.0"/>
+    </changeSet>
+	<changeSet id="add-column-ContactEmailAddress-table-AccessRightsDetails" author="anand.suchak" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="AccessRightsDetails" columnName="ContactEmailAddress"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-12463</comment>
+		<addColumn tableName="AccessRightsDetails">
+			<column name="ContactEmailAddress" type="varchar(100)">
+				<constraints nullable="true"/>
+			</column>
+		</addColumn>
+		<rollback>
+				<dropColumn tableName="AccessRightsDetails" columnName="ContactEmailAddress"/>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-SearchType-84" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM SearchType WHERE SearchTypeID=84</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12517</comment>
+		 <insert tableName="SearchType">
+			<column name="SearchTypeID" valueNumeric="84"/>
+			<column name="Name" value="Parallel Precedents (Similar documents) search"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="SearchType">
+				<where>SearchTypeID=84</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-308" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=308</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12517</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="308"/>
+			<column name="Name" value="Refine search - Parallel Precedents"/>
+			<column name="Description" value="Event is logged when user clicks on refine search button from search result page."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=308</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,1389 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-8.33" context="frontend">
+        <tagDatabase tag="pre-frontend-release-8.33.2"/>
+    </changeSet>	
+	<changeSet id="alter-storedProcedure-usp_GetUsersAlertList" author="devanshi.upadhyay" dbms="mssql" context="frontend">	
+		<comment>LI-6035</comment>
+		<createProcedure  procedureName="usp_GetUsersAlertList">
+			<![CDATA[			                    
+						   
+					ALTER PROCEDURE [dbo].[usp_GetUsersAlertList]                    
+					 @UserId VARCHAR(100),                      
+					 @PageIndex INT,                      
+					 @PageSize INT,                       
+					 @strSortBy NVARCHAR(250),                
+					 @TypeWhereClause VARCHAR(4000),                
+					 @DelenWhereClause VARCHAR(4000),                      
+					 @EmailWhereClause VARCHAR(4000),    
+					 @AlertNameClause VARCHAR(500),    
+					 @SiteID   VARCHAR(100),  
+					 @TagNameClause VARCHAR(4000),  
+					 @OwnerNameClause VARCHAR(500),  
+					 @ShowAlertCount bit  
+					AS  
+						
+					DECLARE @SQL1 NVARCHAR(MAX)                      
+					DECLARE @SQL2 NVARCHAR(MAX)                      
+					DECLARE @SQL3 NVARCHAR(MAX)                      
+					DECLARE @SQL4 NVARCHAR(MAX)      
+					DECLARE @WhereDeleted NVARCHAR(3250)        
+					DECLARE @WhereSiteID NVARCHAR(200)               
+					Declare @SQL5 NVARCHAR(200)       
+					DECLARE @SQL6 NVARCHAR(4000)  
+					DECLARE @TagWhereClause NVARCHAR(Max)            
+								  
+									   
+					SET @WhereDeleted  = ' and Alert.markdeleted=0 '     
+					SET @WhereSiteID  = ' and Alert.SiteID= ' + @SiteID       
+							   
+					IF isnull( @TagNameClause,'') <> ''   
+					SET @TagWhereClause = '  AND  Alert.ID IN ( SELECT AlertID FROM  AlertTag INNER JOIN AlertTagMapping ON AlertTag.ID = AlertTagMapping.AlertTagID WHERE 1=1  '+ @TagNameClause +' ) '       
+					ELSE  
+					BEGIN  
+					SET @TagNameClause='';  
+					SET @TagWhereClause='';   
+					END    
+					  
+					Create Table #TempAlert1 (ID INT ,UserID INT ,Name VARCHAR(200) null,SaveDate varchar(20) NULL,SaveDateSort datetime NULL,EmailText VARCHAR(3) ,TypeName VARCHAR(1),  
+					ItemID INT null,Delen VARCHAR(20) ,Active BIT null,SearchType VARCHAR(50) NULL,Remarks VARCHAR(500) NULL,SendAlertEmail BIT ,rownumber int not null, LastAlertSendDate varchar(20) null,  
+					LastSearchDate varchar(20) null,LastSearchDateUS datetime null,AlertsSent int null,UAccessRights varchar(10) ,ResultCount int,OwnerName nvarchar(512)     
+					)  
+						
+					SET @SQL1 = 'SELECT TypeName,count(*)  AS TotalAlert,ItemId                
+					FROM   
+					(                
+					 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''  
+					 Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij''   
+					 ELSE ''Gedeeld door mij'' END   End) AS Delen,'''' AS TypeName,Type AS ItemId                
+					 FROM Alert WHERE userid=' + @UserId + @WhereSiteID + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' '+@TagWhereClause+' '+@OwnerNameClause+'              
+					 union all                
+					 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''   
+					 Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld door mij''   
+					 ELSE ''Gedeeld met mij'' END  End) AS Delen,'''' AS TypeName,Type AS ItemId                
+					 FROM Alert inner Join SharedAlerts on Alert.ID = SharedAlerts.Alertid   
+					 WHERE SharedAlerts.UserID =' + @UserId + @WhereSiteID  +'   
+					 and Alert.userid in (SELECT userid FROM appuser WHERE markdeleted<>''Y'')   
+					 ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + '       
+					)   
+					AS DelenTable ' + @DelenWhereClause + ' group by TypeName,ItemId'                   
+									  
+					SET @SQL2 = 'SELECT Delen,count(*)  AS TotalAlert                
+					FROM  
+					(                
+					 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''   
+					 Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij''   
+					 ELSE ''Gedeeld door mij'' END End) AS Delen    
+					 FROM Alert WHERE userid=' + @UserId + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + '                
+					 union all                
+					 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''   
+					 Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld door mij''   
+					 ELSE ''Gedeeld met mij'' END End) AS Delen    
+					 FROM Alert inner Join SharedAlerts on Alert.ID = SharedAlerts.Alertid                     
+					 WHERE SharedAlerts.UserID =' + @UserId + @WhereSiteID  +'    
+					 and Alert.userid in (SELECT userid FROM appuser WHERE markdeleted<>''Y'')   
+					 ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause+'                
+					)  
+					AS DelenTable ' + @DelenWhereClause + ' group by delen '                      
+										  
+					SET @SQL3 = 'SELECT id,UserID,Name,SaveDate,SaveDateSort,EmailText,TypeName,ItemID,Delen,Active,SearchType,Remarks,SendAlertEmail,(ROW_NUMBER() over(' + @strSortBy + ')) AS rownumber,  
+					 LastAlertSendDate,LastSearchDate,LastSearchDateUS,AlertsSent,UAccessRights,ISNULL(ResultCount,0) as ResultCount,OwnerName    
+					  FROM   
+					  (  
+					   SELECT Alert.ID,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,isnull(DateModified, DateCreated) AS SaveDateSort,  
+					   (Case Isnull(Alert.SendAlertEmail,1) When ''0'' then ''Nee'' Else ''Ja'' End) AS EmailText,'''' AS TypeName,  
+					   Alert.Type AS ItemId,                   
+					   (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and  SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))    
+					   When 0 then ''Niet gedeeld'' Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij''   
+					   ELSE ''Gedeeld door mij'' END  End) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,    
+					   Convert(Varchar(20),isnull(LastAlertSendDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastAlertSendDate,Convert(Varchar(20),isnull(LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,  
+					   isnull(Alert.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,Alert.AlertsSent as AlertsSent,''O'' as UAccessRights,Alert.LastAlertDocumentCount AS ResultCount,  
+					   (Select FullName from AppUser au where au.UserID=Alert.UserID   
+					   and au.UserID in (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) as OwnerName  
+					   FROM Alert WHERE userid=' + @UserId + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' ' +@TagWhereClause+  ' '+@OwnerNameClause+'               
+					   UNION ALL                   
+					   SELECT Alert.id,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,isnull(DateModified, DateCreated) AS SaveDateSort,        
+					   (Case Isnull(Alert.SendAlertEmail,1) When ''0'' then ''Nee'' Else ''Ja'' End) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,    
+					   (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and  SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''   
+					   Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld door mij''   
+					   ELSE ''Gedeeld met mij'' END End) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,    
+					   Convert(Varchar(20),isnull(LastAlertSendDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastAlertSendDate,    
+					   Convert(Varchar(20),isnull(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,Isnull(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,  
+					   SharedAlerts.AlertsSent as AlertsSent,IsNull(SharedAlerts.AccessRights,''L'') as UAccessRights,SharedAlerts.LastAlertDocumentCount AS  ResultCount,  
+					   (Select FullName from AppUser au where au.UserID=alert.UserID and au.UserID in (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) as OwnerName       
+					   FROM Alert inner Join SharedAlerts on Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =' + @UserId + @WhereSiteID  +' and Alert.userid in   
+					   (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause +  @TagWhereClause+ @OwnerNameClause+'                
+					  )  
+					  AS MyAlert1 ' + @DelenWhereClause + ''             
+					   
+					SET @SQL5='SELECT *  FROM   #TempAlert1'   
+					  
+					if @PageIndex > 0    
+					SET @SQL5 = @SQL5 + ' WHERE rownumber between ' + Convert(Varchar(20),((@pageindex - 1) * @pagesize + 1)) + ' and ' +  Convert(Varchar(20),(@pagesize * @pageindex))      
+					SET @SQL5 = @SQL5 + @strSortBy     
+								  
+					SET @SQL4 = 'SELECT EmailText,count(*)  AS TotalAlert,SendAlertEmail                
+					FROM   
+					(                
+					 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld'' Else   
+					 CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij''   
+					 ELSE ''Gedeeld door mij'' END  End) AS Delen,'''' AS TypeName,Type AS ItemId,      
+					 (Case isnull(Alert.SendAlertEmail,1) When ''0'' then ''Nee'' Else ''Ja'' End) AS EmailText,  isnull(Alert.SendAlertEmail,1) AS SendAlertEmail    
+					 FROM Alert WHERE userid=' + @UserId + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause+ '                
+					 union all                
+					 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld'' Else   
+					 CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld door mij''   
+					 ELSE ''Gedeeld met mij'' END End) AS Delen,'''' AS TypeName,Type AS ItemId,      
+					 (Case isnull(Alert.SendAlertEmail,1) When ''0'' then ''Nee'' Else ''Ja'' End) AS EmailText, isnull(SendAlertEmail,1) AS SendAlertEmail      
+					 FROM Alert inner Join SharedAlerts on Alert.ID = SharedAlerts.Alertid                     
+					 WHERE SharedAlerts.UserID =' + @UserId + @WhereSiteID +'   
+					 and Alert.userid in (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause +'                
+					)   
+					AS EmailTable ' + @DelenWhereClause + 'group by EmailText,SendAlertEmail'  
+					  
+					IF isnull( @TagNameClause,'') <> '' SET @TagWhereClause =  @TagNameClause  ELSE  BEGIN SET @TagNameClause=''; SET @TagWhereClause=''; END  
+					  
+					SET @SQL6 = 'SELECT ID,Name,Total,''Tag'' as Type from (SELECT AlertTag.ID as ID ,TagName as Name,COUNT(TagName) AS Total FROM AlertTagMapping INNER JOIN  AlertTag ON AlertTagMapping.AlertTagID = AlertTag.ID    
+					WHERE   AlertTagMapping.AlertID IN (SELECT ID FROM #TempAlert1  )' + @TagWhereClause + ' GROUP BY TagName,AlertTag.ID) AS TAB1  ORDER BY Name '  
+					  
+					--select @SQL1  
+					--select @SQL2  
+					--select @SQL3  
+					--select @SQL4  
+					--select @SQL5  
+					--select @SQL6  
+					   
+					EXEC sp_executesql @SQL1                      
+					EXEC sp_executesql @SQL2   
+					INSERT INTO #TempAlert1 EXEC sp_executesql @SQL3  
+					EXEC sp_executesql @SQL5  
+					EXEC sp_executesql @SQL4    
+					EXEC sp_executesql @SQL6    
+					  
+					SELECT ID,Name,Total,'Owner' as Type FROM (SELECT UserID AS ID,OwnerName as Name ,count(OwnerName) AS Total FROM #TempAlert1 GROUP BY OwnerName,UserID) AS Tmp;  
+					  
+					if @ShowAlertCount = 1  
+					Begin  
+					Select AlertNotification.ViewId,AlertNotification.AlertId  from AlertNotification where AlertNotification.AlertId in(SELECT ID FROM #TempAlert1 ) and AlertNotification.UserId = @UserId  
+					End 
+			]]>
+		</createProcedure>
+		<rollback>
+			<createProcedure  procedureName="usp_GetUsersAlertList">
+				<![CDATA[
+				 ALTER PROCEDURE [dbo].[usp_GetUsersAlertList]                    
+				 @UserId VARCHAR(100),                      
+				 @PageIndex INT,                      
+				 @PageSize INT,                       
+				 @strSortBy NVARCHAR(250),                
+				 @TypeWhereClause VARCHAR(4000),                
+				 @DelenWhereClause VARCHAR(4000),                      
+				 @EmailWhereClause VARCHAR(4000),    
+				 @AlertNameClause VARCHAR(500),    
+				 @SiteID   VARCHAR(100),  
+				 @TagNameClause VARCHAR(4000),  
+				 @OwnerNameClause VARCHAR(500),  
+				 @ShowAlertCount bit  
+				AS  
+					
+				DECLARE @SQL1 NVARCHAR(MAX)                      
+				DECLARE @SQL2 NVARCHAR(MAX)                      
+				DECLARE @SQL3 NVARCHAR(MAX)                      
+				DECLARE @SQL4 NVARCHAR(MAX)      
+				DECLARE @WhereDeleted NVARCHAR(3250)        
+				DECLARE @WhereSiteID NVARCHAR(200)               
+				Declare @SQL5 NVARCHAR(200)       
+				DECLARE @SQL6 NVARCHAR(4000)  
+				DECLARE @TagWhereClause NVARCHAR(Max)            
+							  
+								   
+				SET @WhereDeleted  = ' and Alert.markdeleted=0 '     
+				SET @WhereSiteID  = ' and Alert.SiteID= ' + @SiteID       
+						   
+				IF isnull( @TagNameClause,'') <> ''   
+				SET @TagWhereClause = '  AND  Alert.ID IN ( SELECT AlertID FROM  AlertTag INNER JOIN AlertTagMapping ON AlertTag.ID = AlertTagMapping.AlertTagID WHERE 1=1  '+ @TagNameClause +' ) '       
+				ELSE  
+				BEGIN  
+				SET @TagNameClause='';  
+				SET @TagWhereClause='';   
+				END    
+				  
+				Create Table #TempAlert1 (ID INT ,UserID INT ,Name VARCHAR(200) null,SaveDate varchar(20) NULL,SaveDateSort datetime NULL,EmailText VARCHAR(3) ,TypeName VARCHAR(1),  
+				ItemID INT null,Delen VARCHAR(20) ,Active BIT null,SearchType VARCHAR(50) NULL,Remarks VARCHAR(500) NULL,SendAlertEmail BIT ,rownumber int not null, LastAlertSendDate varchar(20) null,  
+				LastSearchDate varchar(20) null,LastSearchDateUS datetime null,LastSearchDateiPad datetime null,AlertsSent int null,UAccessRights varchar(10) ,ResultCount int,OwnerName nvarchar(512)     
+				)  
+					
+				SET @SQL1 = 'SELECT TypeName,count(*)  AS TotalAlert,ItemId                
+				FROM   
+				(                
+				 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''  
+				 Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij''   
+				 ELSE ''Gedeeld door mij'' END   End) AS Delen,'''' AS TypeName,Type AS ItemId                
+				 FROM Alert WHERE userid=' + @UserId + @WhereSiteID + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' '+@TagWhereClause+' '+@OwnerNameClause+'              
+				 union all                
+				 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''   
+				 Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld door mij''   
+				 ELSE ''Gedeeld met mij'' END  End) AS Delen,'''' AS TypeName,Type AS ItemId                
+				 FROM Alert inner Join SharedAlerts on Alert.ID = SharedAlerts.Alertid   
+				 WHERE SharedAlerts.UserID =' + @UserId + @WhereSiteID  +'   
+				 and Alert.userid in (SELECT userid FROM appuser WHERE markdeleted<>''Y'')   
+				 ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + '       
+				)   
+				AS DelenTable ' + @DelenWhereClause + ' group by TypeName,ItemId'                   
+								  
+				SET @SQL2 = 'SELECT Delen,count(*)  AS TotalAlert                
+				FROM  
+				(                
+				 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''   
+				 Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij''   
+				 ELSE ''Gedeeld door mij'' END End) AS Delen    
+				 FROM Alert WHERE userid=' + @UserId + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + '                
+				 union all                
+				 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''   
+				 Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld door mij''   
+				 ELSE ''Gedeeld met mij'' END End) AS Delen    
+				 FROM Alert inner Join SharedAlerts on Alert.ID = SharedAlerts.Alertid                     
+				 WHERE SharedAlerts.UserID =' + @UserId + @WhereSiteID  +'    
+				 and Alert.userid in (SELECT userid FROM appuser WHERE markdeleted<>''Y'')   
+				 ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause+'                
+				)  
+				AS DelenTable ' + @DelenWhereClause + ' group by delen '                      
+									  
+				SET @SQL3 = 'SELECT id,UserID,Name,SaveDate,SaveDateSort,EmailText,TypeName,ItemID,Delen,Active,SearchType,Remarks,SendAlertEmail,(ROW_NUMBER() over(' + @strSortBy + ')) AS rownumber,  
+				 LastAlertSendDate,LastSearchDate,LastSearchDateUS,LastSearchDateiPad,AlertsSent,UAccessRights,ISNULL(ResultCount,0) as ResultCount,OwnerName    
+				  FROM   
+				  (  
+				   SELECT Alert.ID,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,isnull(DateModified, DateCreated) AS SaveDateSort,  
+				   (Case Isnull(Alert.SendAlertEmail,1) When ''0'' then ''Nee'' Else ''Ja'' End) AS EmailText,'''' AS TypeName,  
+				   Alert.Type AS ItemId,                   
+				   (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and  SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))    
+				   When 0 then ''Niet gedeeld'' Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij''   
+				   ELSE ''Gedeeld door mij'' END  End) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,    
+				   Convert(Varchar(20),isnull(LastAlertSendDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastAlertSendDate,Convert(Varchar(20),isnull(LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,  
+				   isnull(Alert.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,isnull(Alert.LastSearchDateIPad,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateiPad,Alert.AlertsSent as AlertsSent,''O'' as UAccessRights,Alert.LastAlertDocumentCount AS ResultCount,  
+				   (Select FullName from AppUser au where au.UserID=Alert.UserID   
+				   and au.UserID in (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) as OwnerName  
+				   FROM Alert WHERE userid=' + @UserId + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' ' +@TagWhereClause+  ' '+@OwnerNameClause+'               
+				   UNION ALL                   
+				   SELECT Alert.id,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,isnull(DateModified, DateCreated) AS SaveDateSort,        
+				   (Case Isnull(Alert.SendAlertEmail,1) When ''0'' then ''Nee'' Else ''Ja'' End) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,    
+				   (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and  SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''   
+				   Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld door mij''   
+				   ELSE ''Gedeeld met mij'' END End) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,    
+				   Convert(Varchar(20),isnull(LastAlertSendDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastAlertSendDate,    
+				   Convert(Varchar(20),isnull(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,Isnull(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,  
+				   isnull(SharedAlerts.LastSearchDateIPad,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateiPad,SharedAlerts.AlertsSent as AlertsSent,IsNull(SharedAlerts.AccessRights,''L'') as UAccessRights,SharedAlerts.LastAlertDocumentCount AS  ResultCount,  
+				   (Select FullName from AppUser au where au.UserID=alert.UserID and au.UserID in (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) as OwnerName       
+				   FROM Alert inner Join SharedAlerts on Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =' + @UserId + @WhereSiteID  +' and Alert.userid in   
+				   (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause +  @TagWhereClause+ @OwnerNameClause+'                
+				  )  
+				  AS MyAlert1 ' + @DelenWhereClause + ''             
+				   
+				SET @SQL5='SELECT *  FROM   #TempAlert1'   
+				  
+				if @PageIndex > 0    
+				SET @SQL5 = @SQL5 + ' WHERE rownumber between ' + Convert(Varchar(20),((@pageindex - 1) * @pagesize + 1)) + ' and ' +  Convert(Varchar(20),(@pagesize * @pageindex))      
+				SET @SQL5 = @SQL5 + @strSortBy     
+							  
+				SET @SQL4 = 'SELECT EmailText,count(*)  AS TotalAlert,SendAlertEmail                
+				FROM   
+				(                
+				 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld'' Else   
+				 CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij''   
+				 ELSE ''Gedeeld door mij'' END  End) AS Delen,'''' AS TypeName,Type AS ItemId,      
+				 (Case isnull(Alert.SendAlertEmail,1) When ''0'' then ''Nee'' Else ''Ja'' End) AS EmailText,  isnull(Alert.SendAlertEmail,1) AS SendAlertEmail    
+				 FROM Alert WHERE userid=' + @UserId + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause+ '                
+				 union all                
+				 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld'' Else   
+				 CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld door mij''   
+				 ELSE ''Gedeeld met mij'' END End) AS Delen,'''' AS TypeName,Type AS ItemId,      
+				 (Case isnull(Alert.SendAlertEmail,1) When ''0'' then ''Nee'' Else ''Ja'' End) AS EmailText, isnull(SendAlertEmail,1) AS SendAlertEmail      
+				 FROM Alert inner Join SharedAlerts on Alert.ID = SharedAlerts.Alertid                     
+				 WHERE SharedAlerts.UserID =' + @UserId + @WhereSiteID +'   
+				 and Alert.userid in (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause +'                
+				)   
+				AS EmailTable ' + @DelenWhereClause + 'group by EmailText,SendAlertEmail'  
+				  
+				IF isnull( @TagNameClause,'') <> '' SET @TagWhereClause =  @TagNameClause  ELSE  BEGIN SET @TagNameClause=''; SET @TagWhereClause=''; END  
+				  
+				SET @SQL6 = 'SELECT ID,Name,Total,''Tag'' as Type from (SELECT AlertTag.ID as ID ,TagName as Name,COUNT(TagName) AS Total FROM AlertTagMapping INNER JOIN  AlertTag ON AlertTagMapping.AlertTagID = AlertTag.ID    
+				WHERE   AlertTagMapping.AlertID IN (SELECT ID FROM #TempAlert1  )' + @TagWhereClause + ' GROUP BY TagName,AlertTag.ID) AS TAB1  ORDER BY Name '  
+				  
+				--select @SQL1  
+				--select @SQL2  
+				--select @SQL3  
+				--select @SQL4  
+				--select @SQL5  
+				--select @SQL6  
+				   
+				EXEC sp_executesql @SQL1                      
+				EXEC sp_executesql @SQL2   
+				INSERT INTO #TempAlert1 EXEC sp_executesql @SQL3  
+				EXEC sp_executesql @SQL5  
+				EXEC sp_executesql @SQL4    
+				EXEC sp_executesql @SQL6    
+				  
+				SELECT ID,Name,Total,'Owner' as Type FROM (SELECT UserID AS ID,OwnerName as Name ,count(OwnerName) AS Total FROM #TempAlert1 GROUP BY OwnerName,UserID) AS Tmp;  
+				  
+				if @ShowAlertCount = 1  
+				Begin  
+				Select AlertNotification.ViewId,AlertNotification.AlertId  from AlertNotification where AlertNotification.AlertId in(SELECT ID FROM #TempAlert1 ) and AlertNotification.UserId = @UserId  
+				End 
+
+				]]>
+			</createProcedure>
+		</rollback>
+	</changeSet>			 
+	<changeSet id="alter-storedProcedure-usp_GetUsersAlertListing" author="devanshi.upadhyay" dbms="mssql" context="frontend">
+		<comment>LI-6035</comment>
+		<createProcedure  procedureName="usp_GetUsersAlertListing">
+			<![CDATA[				                    
+									 
+					ALTER PROCEDURE [dbo].[usp_GetUsersAlertListing]                      
+					 @UserId int,                      
+					 @PageIndex INT,                      
+					 @PageSize INT,                       
+					 @strSortBy NVARCHAR(250),                
+					 @TypeWhereClause VARCHAR(4000),                
+					 @DelenWhereClause VARCHAR(4000),                      
+					 @EmailWhereClause VARCHAR(4000),    
+					 @AlertNameClause VARCHAR(500),    
+					 @SiteID int,  
+					 @TagNameClause VARCHAR(4000),  
+					 @OwnerNameClause VARCHAR(500),  
+					 @ShowAlertCount bit,  
+					 @ShowPHPAlert bit,  
+					 @ShowNieuwsBrief bit  
+					AS  
+						
+					DECLARE @SQL1 NVARCHAR(MAX)                      
+					DECLARE @SQL2 NVARCHAR(MAX)                      
+					DECLARE @SQL3 NVARCHAR(MAX)                      
+					DECLARE @SQL4 NVARCHAR(MAX)      
+					DECLARE @WhereDeleted NVARCHAR(3250)        
+					DECLARE @WhereSiteID NVARCHAR(200)               
+					Declare @SQL5 NVARCHAR(200)       
+					DECLARE @SQL6 NVARCHAR(4000)  
+					DECLARE @TagWhereClause NVARCHAR(Max)  
+					DECLARE @PHPWhereClause NVARCHAR(Max)  
+					DECLARE @NieuwsBriefWhereClause NVARCHAR(Max)  
+					DECLARE @FromRow int
+					DECLARE @ToRow int              
+									   
+					SET @WhereDeleted  = ' and Alert.markdeleted=0 '     
+					SET @WhereSiteID  = ' and Alert.SiteID=@P_SiteID'   
+					SET @FromRow = (@PageIndex - 1) * @PageSize + 1
+					SET @ToRow = @PageSize * @PageIndex
+					  
+					if @ShowPHPAlert = 1  
+					SET @PHPWhereClause = ' AND Alert.ID in (SELECT AwarenessId FROM HomepageAwareness WHERE UserId=@P_UserId AND AwarenessType=''ALERT'')'           
+					else  
+					BEGIN  
+					SET @PHPWhereClause = ''  
+					END    
+					  
+					if @ShowNieuwsBrief = 1  
+					SET @NieuwsBriefWhereClause = ' AND Alert.ID in (SELECT a.ID FROM DossierHeader dh INNER JOIN DossierDoc dd ON dd.DossierHeaderID = dh.ID LEFT OUTER JOIN DossierHeaderAlertMapping dham ON  dham.DossierHeaderID = dd.DossierHeaderID and dham.DossierID = dd.
+					DossierID LEFT OUTER JOIN Alert a ON a.ID = dham.AlertID AND a.MarkDeleted = 0 AND a.SendAlertEmail = 1 AND a.SearchType <> ''Dossiers'' WHERE dd.DossierID in (select id from Dossier  where UserID=@P_UserId and DossierType =''NEWSLETTER'' and MarkDeleted = 0) 
+					 AND dd.DossierHeaderID IS NOT NULL and a.ID IS NOT NULL) '           
+					else  
+					BEGIN  
+					SET @NieuwsBriefWhereClause = ''  
+					END    
+					  
+					  
+					IF isnull( @TagNameClause,'') <> ''   
+					SET @TagWhereClause = '  AND  Alert.ID IN ( SELECT AlertID FROM  AlertTag INNER JOIN AlertTagMapping ON AlertTag.ID = AlertTagMapping.AlertTagID WHERE 1=1  '+ @TagNameClause +' ) '       
+					ELSE  
+					BEGIN  
+					SET @TagNameClause='';  
+					SET @TagWhereClause='';   
+					END    
+					  
+					Create Table #TempAlert1 (ID INT ,UserID INT ,Name VARCHAR(200) null,SaveDate varchar(20) NULL,SaveDateSort datetime NULL,EmailText VARCHAR(3) ,TypeName VARCHAR(1),  
+					ItemID INT null,Delen VARCHAR(20) ,Active BIT null,SearchType VARCHAR(50) NULL,Remarks VARCHAR(500) NULL,SendAlertEmail BIT ,rownumber int not null, LastAlertSendDate varchar(20) null,  
+					LastSearchDate varchar(20) null,LastSearchDateUS datetime null,AlertsSent int null,UAccessRights varchar(10) ,ResultCount int,OwnerName nvarchar(512)     
+					)  
+						
+					SET @SQL1 = 'SELECT TypeName,count(*)  AS TotalAlert,ItemId                
+					FROM   
+					(                
+					 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''  
+					 Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij''   
+					 ELSE ''Gedeeld door mij'' END   End) AS Delen,'''' AS TypeName,Type AS ItemId                
+					 FROM Alert WHERE userid=@P_UserId' + @WhereSiteID + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' '+@TagWhereClause+' '+@OwnerNameClause+' '+ @PHPWhereClause +'  '+ @NieuwsBriefWhereClause +'            
+					 union all                
+					 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''   
+					 Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld door mij''   
+					 ELSE ''Gedeeld met mij'' END  End) AS Delen,'''' AS TypeName,Type AS ItemId                
+					 FROM Alert inner Join SharedAlerts on Alert.ID = SharedAlerts.Alertid   
+					 WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +'   
+					 and Alert.userid in (SELECT userid FROM appuser WHERE markdeleted<>''Y'')   
+					 ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+'    
+					   
+					)   
+					AS DelenTable ' + @DelenWhereClause + ' group by TypeName,ItemId'                   
+									  
+					SET @SQL2 = 'SELECT Delen,count(*)  AS TotalAlert                
+					FROM  
+					(                
+					 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''   
+					 Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij''   
+					 ELSE ''Gedeeld door mij'' END End) AS Delen    
+					 FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +'                
+					 union all                
+					 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''   
+					 Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld door mij''   
+					 ELSE ''Gedeeld met mij'' END End) AS Delen    
+					 FROM Alert inner Join SharedAlerts on Alert.ID = SharedAlerts.Alertid                     
+					 WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +'    
+					 and Alert.userid in (SELECT userid FROM appuser WHERE markdeleted<>''Y'')   
+					 ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +'                
+					)  
+					AS DelenTable ' + @DelenWhereClause + ' group by delen '                      
+										  
+					SET @SQL3 = 'SELECT id,UserID,Name,SaveDate,SaveDateSort,EmailText,TypeName,ItemID,Delen,Active,SearchType,Remarks,SendAlertEmail,(ROW_NUMBER() over(' + @strSortBy + ')) AS rownumber,  
+					 LastAlertSendDate,LastSearchDate,LastSearchDateUS,AlertsSent,UAccessRights,ISNULL(ResultCount,0) as ResultCount,OwnerName    
+					  FROM   
+					  (  
+					   SELECT Alert.ID,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,isnull(DateModified, DateCreated) AS SaveDateSort,  
+					   (Case Isnull(Alert.SendAlertEmail,1) When ''0'' then ''Nee'' Else ''Ja'' End) AS EmailText,'''' AS TypeName,  
+					   Alert.Type AS ItemId,                   
+					   (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and  SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))    
+					   When 0 then ''Niet gedeeld'' Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij''   
+					   ELSE ''Gedeeld door mij'' END  End) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,    
+					   Convert(Varchar(20),isnull(LastAlertSendDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastAlertSendDate,Convert(Varchar(20),isnull(LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,  
+					   isnull(Alert.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,Alert.AlertsSent as AlertsSent,''O'' as UAccessRights,   
+					   Alert.AlertsSent AS ResultCount,  
+					   (Select FullName from AppUser au where au.UserID=Alert.UserID   
+					   and au.UserID in (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) as OwnerName  
+					   FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' ' +@TagWhereClause+  ' '+@OwnerNameClause+' ' + @PHPWhereClause +' '+ @NieuwsBriefWhereClause +'              
+					   UNION ALL                   
+					   SELECT Alert.id,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,isnull(DateModified, DateCreated) AS SaveDateSort,        
+					   (Case Isnull(Alert.SendAlertEmail,1) When ''0'' then ''Nee'' Else ''Ja'' End) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,    
+					   (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and  SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''   
+					   Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld door mij''   
+					   ELSE ''Gedeeld met mij'' END End) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,    
+					   Convert(Varchar(20),isnull(LastAlertSendDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastAlertSendDate,    
+					   Convert(Varchar(20),isnull(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,Isnull(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,  
+					   SharedAlerts.AlertsSent as AlertsSent,IsNull(SharedAlerts.AccessRights,''L'') as UAccessRights,    
+					   SharedAlerts.LastAlertDocumentCount AS  ResultCount,  
+					   (Select FullName from AppUser au where au.UserID=alert.UserID and au.UserID in (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) as OwnerName       
+					   FROM Alert inner Join SharedAlerts on Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +' and Alert.userid in   
+					   (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause +  @TagWhereClause+ @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause +'                
+					  )  
+					  AS MyAlert1 ' + @DelenWhereClause + ''             
+					   
+					SET @SQL5='SELECT *  FROM   #TempAlert1'   
+					  
+					if @PageIndex > 0    
+					SET @SQL5 = @SQL5 + ' WHERE rownumber between @PG1 AND @PG2 '    
+					SET @SQL5 = @SQL5 + @strSortBy     
+								  
+					SET @SQL4 = 'SELECT EmailText,count(*)  AS TotalAlert,SendAlertEmail                
+					FROM   
+					(                
+					 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld'' Else   
+					 CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij''   
+					 ELSE ''Gedeeld door mij'' END  End) AS Delen,'''' AS TypeName,Type AS ItemId,      
+					 (Case isnull(Alert.SendAlertEmail,1) When ''0'' then ''Nee'' Else ''Ja'' End) AS EmailText,  isnull(Alert.SendAlertEmail,1) AS SendAlertEmail    
+					 FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause+'                
+					 union all                
+					 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld'' Else   
+					 CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld door mij''   
+					 ELSE ''Gedeeld met mij'' END End) AS Delen,'''' AS TypeName,Type AS ItemId,      
+					 (Case isnull(Alert.SendAlertEmail,1) When ''0'' then ''Nee'' Else ''Ja'' End) AS EmailText, isnull(SendAlertEmail,1) AS SendAlertEmail      
+					 FROM Alert inner Join SharedAlerts on Alert.ID = SharedAlerts.Alertid                     
+					 WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID +'   
+					 and Alert.userid in (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+'                
+					)   
+					AS EmailTable ' + @DelenWhereClause + 'group by EmailText,SendAlertEmail'  
+					  
+					IF isnull( @TagNameClause,'') <> '' SET @TagWhereClause =  @TagNameClause  ELSE  BEGIN SET @TagNameClause=''; SET @TagWhereClause=''; END  
+					  
+					SET @SQL6 = 'SELECT ID,Name,Total,''Tag'' as Type from (SELECT AlertTag.ID as ID ,TagName as Name,COUNT(TagName) AS Total FROM AlertTagMapping INNER JOIN  AlertTag ON AlertTagMapping.AlertTagID = AlertTag.ID    
+					WHERE   AlertTagMapping.AlertID IN (SELECT ID FROM #TempAlert1  )' + @TagWhereClause + ' GROUP BY TagName,AlertTag.ID) AS TAB1  ORDER BY Name '  
+
+
+					EXEC sp_executesql @SQL1, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID             
+					EXEC sp_executesql @SQL2, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID   
+					INSERT INTO #TempAlert1 EXEC sp_executesql @SQL3, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID  
+					EXEC sp_executesql @SQL5, N'@PG1 int, @PG2 int',@PG1=@FromRow, @PG2=@ToRow  
+					EXEC sp_executesql @SQL4, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID    
+					EXEC sp_executesql @SQL6    
+					  
+					SELECT ID,Name,Total,'Owner' as Type FROM (SELECT UserID AS ID,OwnerName as Name ,count(OwnerName) AS Total FROM #TempAlert1 GROUP BY OwnerName,UserID) AS Tmp;  
+					  
+					if @ShowAlertCount = 1  
+					BEGIN  
+						Select AlertNotification.ViewId,AlertNotification.AlertId  from AlertNotification where AlertNotification.AlertId in(SELECT ID FROM #TempAlert1 ) and AlertNotification.UserId = @UserId  
+					END  
+			]]>
+		</createProcedure>
+		<rollback>
+			<createProcedure  procedureName="usp_GetUsersAlertListing">
+				<![CDATA[
+					 ALTER PROCEDURE [dbo].[usp_GetUsersAlertListing]                      
+					 @UserId int,                      
+					 @PageIndex INT,                      
+					 @PageSize INT,                       
+					 @strSortBy NVARCHAR(250),                
+					 @TypeWhereClause VARCHAR(4000),                
+					 @DelenWhereClause VARCHAR(4000),                      
+					 @EmailWhereClause VARCHAR(4000),    
+					 @AlertNameClause VARCHAR(500),    
+					 @SiteID int,  
+					 @TagNameClause VARCHAR(4000),  
+					 @OwnerNameClause VARCHAR(500),  
+					 @ShowAlertCount bit,  
+					 @ShowPHPAlert bit,  
+					 @ShowNieuwsBrief bit  
+					AS  
+						
+					DECLARE @SQL1 NVARCHAR(MAX)                      
+					DECLARE @SQL2 NVARCHAR(MAX)                      
+					DECLARE @SQL3 NVARCHAR(MAX)                      
+					DECLARE @SQL4 NVARCHAR(MAX)      
+					DECLARE @WhereDeleted NVARCHAR(3250)        
+					DECLARE @WhereSiteID NVARCHAR(200)               
+					Declare @SQL5 NVARCHAR(200)       
+					DECLARE @SQL6 NVARCHAR(4000)  
+					DECLARE @TagWhereClause NVARCHAR(Max)  
+					DECLARE @PHPWhereClause NVARCHAR(Max)  
+					DECLARE @NieuwsBriefWhereClause NVARCHAR(Max)  
+					DECLARE @FromRow int
+					DECLARE @ToRow int              
+									   
+					SET @WhereDeleted  = ' and Alert.markdeleted=0 '     
+					SET @WhereSiteID  = ' and Alert.SiteID=@P_SiteID'   
+					SET @FromRow = (@PageIndex - 1) * @PageSize + 1
+					SET @ToRow = @PageSize * @PageIndex
+					  
+					if @ShowPHPAlert = 1  
+					SET @PHPWhereClause = ' AND Alert.ID in (SELECT AwarenessId FROM HomepageAwareness WHERE UserId=@P_UserId AND AwarenessType=''ALERT'')'           
+					else  
+					BEGIN  
+					SET @PHPWhereClause = ''  
+					END    
+					  
+					if @ShowNieuwsBrief = 1  
+					SET @NieuwsBriefWhereClause = ' AND Alert.ID in (SELECT a.ID FROM DossierHeader dh INNER JOIN DossierDoc dd ON dd.DossierHeaderID = dh.ID LEFT OUTER JOIN DossierHeaderAlertMapping dham ON  dham.DossierHeaderID = dd.DossierHeaderID and dham.DossierID = dd.
+					DossierID LEFT OUTER JOIN Alert a ON a.ID = dham.AlertID AND a.MarkDeleted = 0 AND a.SendAlertEmail = 1 AND a.SearchType <> ''Dossiers'' WHERE dd.DossierID in (select id from Dossier  where UserID=@P_UserId and DossierType =''NEWSLETTER'' and MarkDeleted = 0) 
+					 AND dd.DossierHeaderID IS NOT NULL and a.ID IS NOT NULL) '           
+					else  
+					BEGIN  
+					SET @NieuwsBriefWhereClause = ''  
+					END    
+					  
+					  
+					IF isnull( @TagNameClause,'') <> ''   
+					SET @TagWhereClause = '  AND  Alert.ID IN ( SELECT AlertID FROM  AlertTag INNER JOIN AlertTagMapping ON AlertTag.ID = AlertTagMapping.AlertTagID WHERE 1=1  '+ @TagNameClause +' ) '       
+					ELSE  
+					BEGIN  
+					SET @TagNameClause='';  
+					SET @TagWhereClause='';   
+					END    
+					  
+					Create Table #TempAlert1 (ID INT ,UserID INT ,Name VARCHAR(200) null,SaveDate varchar(20) NULL,SaveDateSort datetime NULL,EmailText VARCHAR(3) ,TypeName VARCHAR(1),  
+					ItemID INT null,Delen VARCHAR(20) ,Active BIT null,SearchType VARCHAR(50) NULL,Remarks VARCHAR(500) NULL,SendAlertEmail BIT ,rownumber int not null, LastAlertSendDate varchar(20) null,  
+					LastSearchDate varchar(20) null,LastSearchDateUS datetime null,LastSearchDateiPad datetime null,AlertsSent int null,UAccessRights varchar(10) ,ResultCount int,OwnerName nvarchar(512)     
+					)  
+						
+					SET @SQL1 = 'SELECT TypeName,count(*)  AS TotalAlert,ItemId                
+					FROM   
+					(                
+					 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''  
+					 Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij''   
+					 ELSE ''Gedeeld door mij'' END   End) AS Delen,'''' AS TypeName,Type AS ItemId                
+					 FROM Alert WHERE userid=@P_UserId' + @WhereSiteID + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' '+@TagWhereClause+' '+@OwnerNameClause+' '+ @PHPWhereClause +'  '+ @NieuwsBriefWhereClause +'            
+					 union all                
+					 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''   
+					 Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld door mij''   
+					 ELSE ''Gedeeld met mij'' END  End) AS Delen,'''' AS TypeName,Type AS ItemId                
+					 FROM Alert inner Join SharedAlerts on Alert.ID = SharedAlerts.Alertid   
+					 WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +'   
+					 and Alert.userid in (SELECT userid FROM appuser WHERE markdeleted<>''Y'')   
+					 ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+'    
+					   
+					)   
+					AS DelenTable ' + @DelenWhereClause + ' group by TypeName,ItemId'                   
+									  
+					SET @SQL2 = 'SELECT Delen,count(*)  AS TotalAlert                
+					FROM  
+					(                
+					 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''   
+					 Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij''   
+					 ELSE ''Gedeeld door mij'' END End) AS Delen    
+					 FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +'                
+					 union all                
+					 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''   
+					 Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld door mij''   
+					 ELSE ''Gedeeld met mij'' END End) AS Delen    
+					 FROM Alert inner Join SharedAlerts on Alert.ID = SharedAlerts.Alertid                     
+					 WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +'    
+					 and Alert.userid in (SELECT userid FROM appuser WHERE markdeleted<>''Y'')   
+					 ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +'                
+					)  
+					AS DelenTable ' + @DelenWhereClause + ' group by delen '                      
+										  
+					SET @SQL3 = 'SELECT id,UserID,Name,SaveDate,SaveDateSort,EmailText,TypeName,ItemID,Delen,Active,SearchType,Remarks,SendAlertEmail,(ROW_NUMBER() over(' + @strSortBy + ')) AS rownumber,  
+					 LastAlertSendDate,LastSearchDate,LastSearchDateUS,LastSearchDateiPad,AlertsSent,UAccessRights,ISNULL(ResultCount,0) as ResultCount,OwnerName    
+					  FROM   
+					  (  
+					   SELECT Alert.ID,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,isnull(DateModified, DateCreated) AS SaveDateSort,  
+					   (Case Isnull(Alert.SendAlertEmail,1) When ''0'' then ''Nee'' Else ''Ja'' End) AS EmailText,'''' AS TypeName,  
+					   Alert.Type AS ItemId,                   
+					   (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and  SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))    
+					   When 0 then ''Niet gedeeld'' Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij''   
+					   ELSE ''Gedeeld door mij'' END  End) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,    
+					   Convert(Varchar(20),isnull(LastAlertSendDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastAlertSendDate,Convert(Varchar(20),isnull(LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,  
+					   isnull(Alert.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,isnull(Alert.LastSearchDateIPad,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateiPad,Alert.AlertsSent as AlertsSent,''O'' as UAccessRights,   
+					   Alert.AlertsSent AS ResultCount,  
+					   (Select FullName from AppUser au where au.UserID=Alert.UserID   
+					   and au.UserID in (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) as OwnerName  
+					   FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' ' +@TagWhereClause+  ' '+@OwnerNameClause+' ' + @PHPWhereClause +' '+ @NieuwsBriefWhereClause +'              
+					   UNION ALL                   
+					   SELECT Alert.id,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,isnull(DateModified, DateCreated) AS SaveDateSort,        
+					   (Case Isnull(Alert.SendAlertEmail,1) When ''0'' then ''Nee'' Else ''Ja'' End) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,    
+					   (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and  SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld''   
+					   Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld door mij''   
+					   ELSE ''Gedeeld met mij'' END End) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,    
+					   Convert(Varchar(20),isnull(LastAlertSendDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastAlertSendDate,    
+					   Convert(Varchar(20),isnull(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,Isnull(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,  
+					   isnull(SharedAlerts.LastSearchDateIPad,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateiPad,SharedAlerts.AlertsSent as AlertsSent,IsNull(SharedAlerts.AccessRights,''L'') as UAccessRights,    
+					   SharedAlerts.LastAlertDocumentCount AS  ResultCount,  
+					   (Select FullName from AppUser au where au.UserID=alert.UserID and au.UserID in (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) as OwnerName       
+					   FROM Alert inner Join SharedAlerts on Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +' and Alert.userid in   
+					   (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause +  @TagWhereClause+ @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause +'                
+					  )  
+					  AS MyAlert1 ' + @DelenWhereClause + ''             
+					   
+					SET @SQL5='SELECT *  FROM   #TempAlert1'   
+					  
+					if @PageIndex > 0    
+					SET @SQL5 = @SQL5 + ' WHERE rownumber between @PG1 AND @PG2 '    
+					SET @SQL5 = @SQL5 + @strSortBy     
+								  
+					SET @SQL4 = 'SELECT EmailText,count(*)  AS TotalAlert,SendAlertEmail                
+					FROM   
+					(                
+					 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld'' Else   
+					 CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij''   
+					 ELSE ''Gedeeld door mij'' END  End) AS Delen,'''' AS TypeName,Type AS ItemId,      
+					 (Case isnull(Alert.SendAlertEmail,1) When ''0'' then ''Nee'' Else ''Ja'' End) AS EmailText,  isnull(Alert.SendAlertEmail,1) AS SendAlertEmail    
+					 FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause+'                
+					 union all                
+					 SELECT (CASE (SELECT count(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id and SD.UserId In (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  When 0 then ''Niet gedeeld'' Else   
+					 CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld door mij''   
+					 ELSE ''Gedeeld met mij'' END End) AS Delen,'''' AS TypeName,Type AS ItemId,      
+					 (Case isnull(Alert.SendAlertEmail,1) When ''0'' then ''Nee'' Else ''Ja'' End) AS EmailText, isnull(SendAlertEmail,1) AS SendAlertEmail      
+					 FROM Alert inner Join SharedAlerts on Alert.ID = SharedAlerts.Alertid                     
+					 WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID +'   
+					 and Alert.userid in (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+'                
+					)   
+					AS EmailTable ' + @DelenWhereClause + 'group by EmailText,SendAlertEmail'  
+					  
+					IF isnull( @TagNameClause,'') <> '' SET @TagWhereClause =  @TagNameClause  ELSE  BEGIN SET @TagNameClause=''; SET @TagWhereClause=''; END  
+					  
+					SET @SQL6 = 'SELECT ID,Name,Total,''Tag'' as Type from (SELECT AlertTag.ID as ID ,TagName as Name,COUNT(TagName) AS Total FROM AlertTagMapping INNER JOIN  AlertTag ON AlertTagMapping.AlertTagID = AlertTag.ID    
+					WHERE   AlertTagMapping.AlertID IN (SELECT ID FROM #TempAlert1  )' + @TagWhereClause + ' GROUP BY TagName,AlertTag.ID) AS TAB1  ORDER BY Name '  
+
+
+					EXEC sp_executesql @SQL1, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID             
+					EXEC sp_executesql @SQL2, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID   
+					INSERT INTO #TempAlert1 EXEC sp_executesql @SQL3, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID  
+					EXEC sp_executesql @SQL5, N'@PG1 int, @PG2 int',@PG1=@FromRow, @PG2=@ToRow  
+					EXEC sp_executesql @SQL4, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID    
+					EXEC sp_executesql @SQL6    
+					  
+					SELECT ID,Name,Total,'Owner' as Type FROM (SELECT UserID AS ID,OwnerName as Name ,count(OwnerName) AS Total FROM #TempAlert1 GROUP BY OwnerName,UserID) AS Tmp;  
+					  
+					if @ShowAlertCount = 1  
+					BEGIN  
+						Select AlertNotification.ViewId,AlertNotification.AlertId  from AlertNotification where AlertNotification.AlertId in(SELECT ID FROM #TempAlert1 ) and AlertNotification.UserId = @UserId  
+					END  
+				]]>
+			</createProcedure>
+		</rollback>  
+	</changeSet>	
+	<changeSet id="alter-view-GetCompanyWithEmployeeList" author="devanshi.upadhyay" dbms="mssql" context="frontend">
+	<comment>LI-6035</comment>
+		<createView replaceIfExists="true" viewName="VW_getCompanyWithEmployeeList">
+			SELECT  dbo.AppUser.UserID, ISNULL(dbo.AppUser.FullName, '') AS FullName, dbo.AppUser.Email, dbo.AppUser.Telephone, CONVERT(varchar, dbo.AppUser.LastLogIn, 105) AS LastLoginDate, CONVERT(varchar, 
+            dbo.AppUser.CurrentLogIn, 105) AS CurrentLoginDate, ISNULL(dbo.AppUser.IsFree, 0) AS IsFree, CASE WHEN CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) > CAST(CONVERT(varchar, appuser.EndDate, 
+            101) AS datetime) THEN 'VERSTREKEN' WHEN CAST(CONVERT(varchar, appuser.StartDate, 101) AS datetime) > CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) 
+            THEN 'NOG NIET ACTIEF' ELSE CASE AppUser.Status WHEN 'N' THEN 'NIEUW' WHEN 'B' THEN 'GEBLOKKEERD' WHEN 'V' THEN 'GELDIG' WHEN 'U' THEN 'VRIJGEGEVEN' WHEN 'F' THEN 'NOG NIET ACTIEF' WHEN
+            'D' THEN 'GEDEACTIVEERD' WHEN 'S' THEN 'ONBEVESTIGD' END END AS AdminStatus, CASE WHEN CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) > CAST(CONVERT(varchar, appuser.EndDate, 101) 
+            AS datetime) THEN 'VERSTREKEN' WHEN CAST(CONVERT(varchar, appuser.StartDate, 101) AS datetime) > CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) 
+            THEN 'NOG NIET ACTIEF' ELSE CASE AppUser.Status WHEN 'N' THEN 'NIEUW' WHEN 'B' THEN 'GEBLOKKEERD' WHEN 'V' THEN 'GELDIG' WHEN 'U' THEN 'VRIJGEGEVEN' WHEN 'F' THEN 'NOG NIET ACTIEF' WHEN
+            'D' THEN 'GEDEACTIVEERD' WHEN 'S' THEN 'ONBEVESTIGD' END END AS AdminStatusOri, 
+            CASE AppUser.ActiveStatus WHEN 'A' THEN 'INGELOGD' WHEN 'A_R' THEN 'INGELOGD' WHEN 'A_S_O' THEN 'INGELOGD' WHEN 'A_S_X' THEN 'INGELOGD' WHEN 'D' THEN 'NIET INGELOGD' END AS SessionStatus,
+            CASE ISNULL(appuser.IsIgnoreSSO, 0) WHEN 1 THEN 'IGNORE' ELSE '' END AS SSOStatusDisplay, 
+            dbo.AppUser.MarkDeleted, dbo.AppUser.CompID AS CompanyID, dbo.Company.Name AS CompanyName, dbo.Company.ConPerName, dbo.Company.Address AS CompAddress, 
+            dbo.Company.IsDispNonAvailSource, dbo.AppUser.Department, dbo.AppUser.StartDate, dbo.AppUser.EndDate,
+            (SELECT COUNT(*) AS Expr1 FROM dbo.AppUser AS U WHERE (MarkDeleted = 'N') AND (CompID = dbo.Company.CompID) AND (IsFree = 0)) AS ActualUsers, dbo.Company.MaxUsers,
+            (SELECT COUNT(*) AS Expr1 FROM dbo.AppUser WHERE (MarkDeleted = 'N') AND (CompID = dbo.Company.CompID)) AS ActiveUser, dbo.Company.IsHelpdesk, dbo.Company.HelpdeskEmail, dbo.Company.FeedbackText, ISNULL(dbo.AppUser.IsIgnoreSSO,0) AS IsIgnoreSSO, dbo.AppUser.SSOStatus, ISNULL(dbo.AppUser.IncludeInMailings, 0) AS IncludeInMailings, dbo.AppUser.FunctionArea AS func, dbo.AppUser.Status AS AdminStatusFlag, 
+            dbo.AppUser.BlockedOnDate, dbo.AppUser.DeactivationDate, dbo.AppUser.AlternativeUserID, ISNULL(dbo.AppUser.IsEmailVerified, 0) AS IsEmailVerified, ISNULL
+            ((SELECT UseAlternativeUserIdentification FROM dbo.CustomerSSODetail WHERE (CompID = dbo.Company.CompID)), 0) AS UseAlternativeUserIdentification, dbo.Company.MarkDeleted AS CompMarkDeleted, dbo.AppUser.CurrentLogIn AS CurrentLoginDateOri, dbo.Company.ProductID, dbo.AppUser.LastActivityOn, dbo.AppUser.UserGUID, dbo.AppUser.IsSsoPasswordGenerated, dbo.Company.CompanyType, ISNULL(dbo.Company.AllowSelfService, 0) 
+            AS AllowSelfService, ISNULL(dbo.AppUser.IsAllowUserLevelPasswordGeneration, 0) AS IsAllowUserLevelPasswordGeneration FROM dbo.AppUser INNER JOIN dbo.Company ON dbo.AppUser.CompID = dbo.Company.CompID
+		</createView>
+		<rollback>
+			<createView viewName="VW_getCompanyWithEmployeeList">
+				SELECT  dbo.AppUser.UserID, ISNULL(dbo.AppUser.FullName, '') AS FullName, dbo.AppUser.Email, dbo.AppUser.Telephone, CONVERT(varchar, dbo.AppUser.LastLogIn, 105) AS LastLoginDate, CONVERT(varchar, 
+				dbo.AppUser.CurrentLogIn, 105) AS CurrentLoginDate, ISNULL(dbo.AppUser.IsFree, 0) AS IsFree, CASE WHEN CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) > CAST(CONVERT(varchar, appuser.EndDate, 
+				101) AS datetime) THEN 'VERSTREKEN' WHEN CAST(CONVERT(varchar, appuser.StartDate, 101) AS datetime) > CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) 
+				THEN 'NOG NIET ACTIEF' ELSE CASE AppUser.Status WHEN 'N' THEN 'NIEUW' WHEN 'B' THEN 'GEBLOKKEERD' WHEN 'V' THEN 'GELDIG' WHEN 'U' THEN 'VRIJGEGEVEN' WHEN 'F' THEN 'NOG NIET ACTIEF' WHEN
+				'D' THEN 'GEDEACTIVEERD' WHEN 'S' THEN 'ONBEVESTIGD' END END AS AdminStatus, CASE WHEN CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) > CAST(CONVERT(varchar, appuser.EndDate, 101) 
+				AS datetime) THEN 'VERSTREKEN' WHEN CAST(CONVERT(varchar, appuser.StartDate, 101) AS datetime) > CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) 
+				THEN 'NOG NIET ACTIEF' ELSE CASE AppUser.Status WHEN 'N' THEN 'NIEUW' WHEN 'B' THEN 'GEBLOKKEERD' WHEN 'V' THEN 'GELDIG' WHEN 'U' THEN 'VRIJGEGEVEN' WHEN 'F' THEN 'NOG NIET ACTIEF' WHEN
+				'D' THEN 'GEDEACTIVEERD' WHEN 'S' THEN 'ONBEVESTIGD' END END AS AdminStatusOri, 
+				CASE AppUser.ActiveStatus WHEN 'A' THEN 'INGELOGD' WHEN 'A_R' THEN 'INGELOGD' WHEN 'A_S_O' THEN 'INGELOGD' WHEN 'A_S_X' THEN 'INGELOGD' WHEN 'D' THEN 'NIET INGELOGD' END AS SessionStatus,
+				CASE AppUser.iPADActivationStatus WHEN 'N' THEN 'NIET IN GEBRUIK' WHEN 'R' THEN 'ACTIVATIECODE VERSTUURD' WHEN 'A' THEN 'GEACTIVEERD' WHEN 'F' THEN 'FOUT BIJ INVOER ACTIVATIECODE' END
+				AS iPADActiveStatus, dbo.AppUser.iPadActivationStatus, dbo.AppUser.iPadActivationKey, CASE ISNULL(appuser.IsIgnoreSSO, 0) WHEN 1 THEN 'IGNORE' ELSE '' END AS SSOStatusDisplay, 
+				dbo.AppUser.MarkDeleted, dbo.AppUser.CompID AS CompanyID, dbo.Company.Name AS CompanyName, dbo.Company.ConPerName, dbo.Company.Address AS CompAddress, 
+				dbo.Company.IsDispNonAvailSource, dbo.AppUser.Department, dbo.AppUser.StartDate, dbo.AppUser.EndDate,
+				(SELECT  COUNT(*) AS Expr1 FROM dbo.AppUser AS U  WHERE (MarkDeleted = 'N') AND (CompID = dbo.Company.CompID) AND (IsFree = 0)) AS ActualUsers, dbo.Company.MaxUsers,
+				(SELECT  COUNT(*) AS Expr1 FROM dbo.AppUser WHERE (MarkDeleted = 'N') AND (CompID = dbo.Company.CompID)) AS ActiveUser, dbo.Company.IsHelpdesk, dbo.Company.HelpdeskEmail, dbo.Company.FeedbackText, ISNULL(dbo.AppUser.IsIgnoreSSO, 0) AS IsIgnoreSSO, dbo.AppUser.SSOStatus, ISNULL(dbo.AppUser.IncludeInMailings, 0) AS IncludeInMailings, dbo.AppUser.FunctionArea AS func, dbo.AppUser.Status AS AdminStatusFlag, 
+				dbo.AppUser.BlockedOnDate, dbo.AppUser.DeactivationDate, dbo.AppUser.AlternativeUserID, ISNULL(dbo.AppUser.IsEmailVerified, 0) AS IsEmailVerified, ISNULL
+				((SELECT UseAlternativeUserIdentification FROM  dbo.CustomerSSODetail	 WHERE (CompID = dbo.Company.CompID)), 0) AS UseAlternativeUserIdentification, dbo.Company.MarkDeleted AS CompMarkDeleted, dbo.AppUser.CurrentLogIn AS CurrentLoginDateOri, dbo.Company.ProductID, dbo.AppUser.LastActivityOn, dbo.AppUser.UserGUID, dbo.AppUser.IsSsoPasswordGenerated, dbo.Company.CompanyType, ISNULL(dbo.Company.AllowSelfService, 0) AS AllowSelfService, ISNULL(dbo.AppUser.IsAllowUserLevelPasswordGeneration, 0) AS IsAllowUserLevelPasswordGeneration	FROM  dbo.AppUser INNER JOIN
+				dbo.Company ON dbo.AppUser.CompID = dbo.Company.CompID
+			</createView>
+		</rollback>
+	</changeSet>
+	<changeSet id="alter-storedProcedure-UMGetCompanyUserCounts" author="moon.verma" dbms="mssql" context="frontend">
+		<comment>LI-6035</comment>
+		<createProcedure  procedureName="usp_UMGetCompanyUserCounts">
+			<![CDATA[ Alter PROCEDURE [dbo].[usp_UMGetCompanyUserCounts]
+				  @ProductID int,
+				  @LoginStatusToleranceTime datetime
+				  AS
+				  BEGIN
+					--Query 1 for getting pilot company users
+				   Select count(userid) as pilotusers from appuser where compid in(select compid from company where ProductID=@ProductID AND ispilot = 1 and Company.MarkDeleted <> 'Y' and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) and (Contract_End is null or Contract_End >= dbo.ufn_getDateOnly(getdate()))) and MarkDeleted <> 'Y'
+				   --Query 2 for getting customer company users
+				   select count(userid) as custcompusers from appuser where compid in(select compid as custcompcnt from company where ProductID=@ProductID AND (ispilot = 0 OR ispilot is null) and (ispublisher = 0 
+				   OR ispublisher is null) and CompanyType = 'REGULAR' and MarkDeleted <> 'Y' and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) and (Contract_End is null or Contract_End >= dbo.ufn_getDateOnly(getdate()))) and MarkDeleted <> 'Y'
+				   --Query 3 for getting publisher company users
+				   select count(userid) as pubcompusers from appuser where compid in(select compid from company where ProductID=@ProductID AND ispublisher = 1 and isnull(ispilot,0)=0 and MarkDeleted <> 'Y' 
+				   and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) and (Contract_End is null or Contract_End >= dbo.ufn_getDateOnly(getdate()))) and MarkDeleted <> 'Y'
+				   --Query 4 for getting blocked users
+				   select count(userid) as blockedusers from appuser where compid in(select compid from company where ProductID=@ProductID AND MarkDeleted = 'N' and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) and (Contract_End is null or 
+				   Contract_End >= dbo.ufn_getDateOnly(getdate()))) and status in('B') AND (StartDate Is null Or StartDate <= dbo.ufn_getDateOnly(getdate())) and (EndDate is null or EndDate >= dbo.ufn_getDateOnly(getdate())) and MarkDeleted <> 'Y'
+				   --Query 5 for getting logged in users 
+				   select count(userid) as loggedinusers from appuser where compid in(select compid from company where ProductID=@ProductID AND MarkDeleted = 'N' and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) and (Contract_End is null or 
+				   Contract_End >= dbo.ufn_getDateOnly(getdate()))) AND (StartDate Is null Or StartDate <= dbo.ufn_getDateOnly(getdate())) and (EndDate is null or EndDate >= dbo.ufn_getDateOnly(getdate())) and MarkDeleted <> 'Y' 
+				   AND activestatus in('A','A_R','A_S_O','A_S_X') AND LastActivityOn > @LoginStatusToleranceTime
+				   --Query 6 for getting deactivated users
+				   select count(userid) as deactiveusers from appuser where compid in(select compid from company where ProductID=@ProductID AND MarkDeleted = 'N' and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) and (Contract_End is null or 
+				   Contract_End >= dbo.ufn_getDateOnly(getdate()))) and status in('D') AND (StartDate Is null Or StartDate <= dbo.ufn_getDateOnly(getdate())) and (EndDate is null or EndDate >= dbo.ufn_getDateOnly(getdate())) and MarkDeleted <> 'Y'
+				   --Query 7 for getting iPad Activated User
+				   Select 0 as iPadactivatedusers 
+				   --Query 8 for getting iPad Requested User
+				   Select 0 as iPadrequestedusers 
+				   --Query 9 for getting iPad failed activation User
+				   Select 0 as iPadfailedactivationusers 
+				   --Query 10 for getting iPad Anonymous User
+				   select 0 as iPadanonymoususers 
+				   --Query 11 for University Company user 
+				   select count(userid) as universitycompusers from appuser where compid in(select compid as custcompcnt from company where ProductID=@ProductID AND 
+				   (ispilot = 0 OR ispilot is null) and CompanyType = 'UNIVERSITY' and MarkDeleted <> 'Y' and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) and (Contract_End is null or Contract_End >= dbo.ufn_getDateOnly(getdate()))) and MarkDeleted <> 'Y'
+				   --Query 12 for Not Yet login Company user 
+				   select count(UserID)as notyetlogin from appuser where status ='U' and lastlogin is null and Markdeleted<>'Y' and CompID NOT IN (select compID from Company Where MarkDeleted = 'Y') and CompID IN (select CompID from Company where ProductID=@ProductID)
+				   --Query 13 for not login from last 30 days Company user 
+				   select count(UserID)as lastused from appuser where DATEDIFF(d,CurrentLogin,getdate())>=30 and lastLogin is not null and MarkDeleted <>'Y' and CompID NOT IN (select compID from Company Where MarkDeleted = 'Y') and CompID IN (select CompID from Company where ProductID=@ProductID)
+				   --Query 14 for getting unconfirmed users
+				   select count(UserID)as unconfirmed from appuser where status ='S' and lastlogin is null and Markdeleted<>'Y' and CompID NOT IN (select compID from Company Where MarkDeleted = 'Y') and CompID IN (select CompID from Company where ProductID=@ProductID)
+				   --Query 15 for Rijksoverheid Company user 
+				   select count(userid) as rijksoverheidcompusers from appuser where compid in(select compid as custcompcnt from company where ProductID=@ProductID AND CompanyType = 'GOVERNMENT' and MarkDeleted <> 'Y' and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) 
+				   and (Contract_End is null or Contract_End >= dbo.ufn_getDateOnly(getdate()))) and MarkDeleted <> 'Y'				
+				   END	
+			]]>
+		</createProcedure>
+		<rollback>
+			<createProcedure  procedureName="usp_UMGetCompanyUserCounts">
+				<![CDATA[
+						Alter PROCEDURE [dbo].[usp_UMGetCompanyUserCounts]
+						@CompID int,
+						@ProductID int,
+						@LoginStatusToleranceTime datetime
+						AS
+						BEGIN
+						--Query 1 for getting pilot company users
+						Select count(userid) as pilotusers from appuser where compid in(select compid from company where ProductID=@ProductID AND ispilot = 1 and Company.MarkDeleted <> 'Y' and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) and (Contract_End is null or Contract_End >= dbo.ufn_getDateOnly(getdate()))) and MarkDeleted <> 'Y'
+						--Query 2 for getting customer company users
+						select count(userid) as custcompusers from appuser where compid in(select compid as custcompcnt from company where ProductID=@ProductID AND (ispilot = 0 OR ispilot is null) and (ispublisher = 0 OR ispublisher is null) and CompanyType = 'REGULAR' and MarkDeleted <> 'Y' and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) and (Contract_End is null or Contract_End >= dbo.ufn_getDateOnly(getdate()))) and MarkDeleted <> 'Y'
+						--Query 3 for getting publisher company users
+						select count(userid) as pubcompusers from appuser where compid in(select compid from company where ProductID=@ProductID AND ispublisher = 1 and isnull(ispilot,0)=0 and MarkDeleted <> 'Y' and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) and (Contract_End is null or Contract_End >= dbo.ufn_getDateOnly(getdate()))) and MarkDeleted <> 'Y'
+						--Query 4 for getting blocked users
+						select count(userid) as blockedusers from appuser where compid in(select compid from company where ProductID=@ProductID AND MarkDeleted = 'N' 
+						and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) and (Contract_End is null or Contract_End >= dbo.ufn_getDateOnly(getdate()))) and status in('B') 
+						AND (StartDate Is null Or StartDate <= dbo.ufn_getDateOnly(getdate())) and (EndDate is null or EndDate >= dbo.ufn_getDateOnly(getdate())) and MarkDeleted <> 'Y'
+						--Query 5 for getting logged in users
+						select count(userid) as loggedinusers from appuser where compid in(select compid from company where ProductID=@ProductID AND MarkDeleted = 'N' and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) and (Contract_End is null or 
+						Contract_End >= dbo.ufn_getDateOnly(getdate()))) AND (StartDate Is null Or StartDate <= dbo.ufn_getDateOnly(getdate())) and (EndDate is null or EndDate >= dbo.ufn_getDateOnly(getdate())) and MarkDeleted <> 'Y' 
+						AND activestatus in('A','A_R','A_S_O','A_S_X') AND LastActivityOn > @LoginStatusToleranceTime
+						--Query 6 for getting deactivated users
+						select count(userid) as deactiveusers from appuser where compid in(select compid from company where ProductID=@ProductID AND MarkDeleted = 'N' and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) and (Contract_End is null or 
+						Contract_End >= dbo.ufn_getDateOnly(getdate()))) and status in('D') AND (StartDate Is null Or StartDate <= dbo.ufn_getDateOnly(getdate())) 
+						and (EndDate is null or EndDate >= dbo.ufn_getDateOnly(getdate())) and MarkDeleted <> 'Y'
+						--Query 7 for getting iPad Activated User
+						Select Count(UserID) as iPadactivatedusers from appuser where IpadActivationStatus='A' and MarkDeleted<>'Y' and 
+						CompId in(select CompID from Company where ProductID=@ProductID AND MarkDeleted<>'Y' and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) and (Contract_End is null or 
+						Contract_End >= dbo.ufn_getDateOnly(getdate()))) AND (StartDate Is null Or StartDate <= dbo.ufn_getDateOnly(getdate())) 
+						and (EndDate is null or EndDate >= dbo.ufn_getDateOnly(getdate()))
+						--Query 8 for getting iPad Requested User
+						Select Count(UserID) as iPadrequestedusers from appuser where IpadActivationStatus='R' and MarkDeleted<>'Y' and CompId in(select CompID from Company where ProductID=@ProductID AND MarkDeleted<>'Y' and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) and (Contract_End is null or 
+						Contract_End >= dbo.ufn_getDateOnly(getdate()))) AND (StartDate Is null Or StartDate <= dbo.ufn_getDateOnly(getdate())) and (EndDate is null or EndDate >= dbo.ufn_getDateOnly(getdate())) 
+						--Query 9 for getting iPad failed activation User
+						Select Count(UserID) as iPadfailedactivationusers from appuser where IpadActivationStatus='F' and MarkDeleted<>'Y' and 
+						CompId in(select CompID from Company where ProductID=@ProductID AND MarkDeleted<>'Y' and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) and (Contract_End is null or 
+						Contract_End >= dbo.ufn_getDateOnly(getdate()))) AND (StartDate Is null Or StartDate <= dbo.ufn_getDateOnly(getdate())) 
+						and (EndDate is null or EndDate >= dbo.ufn_getDateOnly(getdate()))
+						--Query 10 for getting iPad Anonymous User
+						select Count(UserID) as iPadanonymoususers from appuser where MarkDeleted<>'Y' and CompId =@CompID and CompID IN (select CompID from Company where ProductID=@ProductID)
+						--Query 11 for University Company user 
+						select count(userid) as universitycompusers from appuser where compid in(select compid as custcompcnt from company where ProductID=@ProductID 
+						AND (ispilot = 0 OR ispilot is null) and CompanyType = 'UNIVERSITY' and MarkDeleted <> 'Y' and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) and (Contract_End is null or Contract_End >= dbo.ufn_getDateOnly(getdate()))) and MarkDeleted <> 'Y'
+						--Query 12 for Not Yet login Company user 
+						select count(UserID)as notyetlogin from appuser where status ='U' and lastlogin is null and Markdeleted<>'Y' and CompID NOT IN (select compID from Company Where MarkDeleted = 'Y') and CompID IN (select CompID from Company where ProductID=@ProductID)
+						--Query 13 for not login from last 30 days Company user 
+						select count(UserID)as lastused from appuser where DATEDIFF(d,CurrentLogin,getdate())>=30 and lastLogin is not null and MarkDeleted <>'Y' and CompID NOT IN (select compID from Company Where MarkDeleted = 'Y') and CompID IN 
+						(select CompID from Company where ProductID=@ProductID)
+						--Query 14 for getting unconfirmed users
+						select count(UserID)as unconfirmed from appuser where status ='S' and lastlogin is null and Markdeleted<>'Y' and CompID NOT IN (select compID from Company Where MarkDeleted = 'Y') and CompID IN (select CompID from Company where ProductID=@ProductID)
+						--Query 15 for Rijksoverheid Company user 
+						select count(userid) as rijksoverheidcompusers from appuser where compid in(select compid as custcompcnt from company where ProductID=@ProductID AND CompanyType = 'GOVERNMENT' and MarkDeleted <> 'Y' and (Contract_Start <= dbo.ufn_getDateOnly(getdate())) 
+						and (Contract_End is null or Contract_End >= dbo.ufn_getDateOnly(getdate()))) and MarkDeleted <> 'Y'
+						END
+					]]>
+	</createProcedure>		
+	</rollback>
+	</changeSet>		
+	<changeSet id="alter-storedProcedure-GetSolrInstanceForUser" author="moon.verma" dbms="mssql" context="frontend">
+		<comment>LI-6035</comment>
+		<createProcedure  procedureName="usp_GetSolrInstanceForUser">
+			<![CDATA[
+			-- =============================================
+			-- Description:	Get user's solr instance access
+			-- =============================================
+			Alter PROCEDURE [dbo].[usp_GetSolrInstanceForUser]
+			@CompID int, 
+			@UserID int,
+			@ProductID int
+			AS
+			BEGIN
+			--Get companyID if not provided
+			IF @CompID=0
+			BEGIN
+			SELECT @CompID=CompID FROM AppUser WHERE UserID=@UserID
+			END
+			SELECT CompanySolrInstanceAccess.SolrInstanceID,SolrInstance.Name,SolrInstance.URL,SolrInstance.Type,IsNULL(SolrInstance.UseForAlert,0) AS UseForAlert,IsNULL(SolrInstance.UseForIntradayAlert,0) AS UseForIntradayAlert,SolrInstance.CompID AS SCompID 
+			FROM CompanySolrInstanceAccess INNER JOIN SolrInstance ON SolrInstance.ID=CompanySolrInstanceAccess.SolrInstanceID 
+			WHERE CompanySolrInstanceAccess.CompID=@CompID AND SolrInstance.IsMaster=0 AND SolrInstance.ID IN (Select SolrInstanceID From SolrInstanceProductMapping WHERE ProductID IS NULL OR ProductID=@ProductID) AND 
+			(CompanySolrInstanceAccess.IsAccessToAllUsers=1  OR CompanySolrInstanceAccess.SolrInstanceID IN (SELECT SolrInstanceID FROM UserSolrInstanceAccess WHERE UserID=@UserID AND IsAccess=1))
+			AND CompanySolrInstanceAccess.SolrInstanceID NOT IN (SELECT SolrInstanceID FROM UserSolrInstanceAccess WHERE UserID=@UserID AND IsAccess=0)
+			AND (SolrInstance.CompID IS NULL OR SolrInstance.CompID IN (SELECT CompID FROM Company WHERE ISNULL(IsShowCompanyContentOutsideOfSsoNetwork,0)=1 AND CompID=@CompID)) AND IsEnabled=1
+			END
+			]]>
+		</createProcedure>
+		<rollback>
+			<createProcedure  procedureName="usp_GetSolrInstanceForUser">
+				<![CDATA[
+				-- =============================================
+				-- Description:	Get user's solr instance access
+				-- =============================================
+				CREATE PROCEDURE [dbo].[usp_GetSolrInstanceForUser]
+				@CompID int, 
+				@UserID int,
+				@CheckForiPad bit,
+				@ProductID int
+				AS
+				BEGIN
+				--Get companyID if not provided
+				IF @CompID=0
+				BEGIN
+				SELECT @CompID=CompID FROM AppUser WHERE UserID=@UserID
+				END
+				IF @CheckForiPad=0
+				BEGIN
+				SELECT CompanySolrInstanceAccess.SolrInstanceID,SolrInstance.Name,SolrInstance.URL,SolrInstance.Type,IsNULL(SolrInstance.UseForAlert,0) AS UseForAlert,IsNULL(SolrInstance.UseForIntradayAlert,0) AS UseForIntradayAlert,SolrInstance.CompID AS SCompID 
+				FROM CompanySolrInstanceAccess INNER JOIN SolrInstance ON SolrInstance.ID=CompanySolrInstanceAccess.SolrInstanceID 
+				WHERE CompanySolrInstanceAccess.CompID=@CompID AND SolrInstance.IsMaster=0 AND SolrInstance.ID IN (Select SolrInstanceID From SolrInstanceProductMapping WHERE ProductID IS NULL OR ProductID=@ProductID) AND 
+				(CompanySolrInstanceAccess.IsAccessToAllUsers=1  OR CompanySolrInstanceAccess.SolrInstanceID IN (SELECT SolrInstanceID FROM UserSolrInstanceAccess WHERE UserID=@UserID AND IsAccess=1))
+				AND CompanySolrInstanceAccess.SolrInstanceID NOT IN (SELECT SolrInstanceID FROM UserSolrInstanceAccess WHERE UserID=@UserID AND IsAccess=0) AND IsEnabled=1
+				END
+				ELSE
+				BEGIN
+				SELECT CompanySolrInstanceAccess.SolrInstanceID,SolrInstance.Name,SolrInstance.URL,SolrInstance.Type,IsNULL(SolrInstance.UseForAlert,0) AS UseForAlert,IsNULL(SolrInstance.UseForIntradayAlert,0) AS UseForIntradayAlert,SolrInstance.CompID AS SCompID 
+				FROM CompanySolrInstanceAccess INNER JOIN SolrInstance ON SolrInstance.ID=CompanySolrInstanceAccess.SolrInstanceID 
+				WHERE CompanySolrInstanceAccess.CompID=@CompID AND SolrInstance.IsMaster=0 AND SolrInstance.ID IN (Select SolrInstanceID From SolrInstanceProductMapping WHERE ProductID IS NULL OR ProductID=@ProductID) AND 
+				(CompanySolrInstanceAccess.IsAccessToAllUsers=1  OR CompanySolrInstanceAccess.SolrInstanceID IN (SELECT SolrInstanceID FROM UserSolrInstanceAccess WHERE UserID=@UserID AND IsAccess=1))
+				AND CompanySolrInstanceAccess.SolrInstanceID NOT IN (SELECT SolrInstanceID FROM UserSolrInstanceAccess WHERE UserID=@UserID AND IsAccess=0)
+				AND (SolrInstance.CompID IS NULL OR SolrInstance.CompID IN (SELECT CompID FROM Company WHERE ISNULL(IsShowCompanyContentOutsideOfSsoNetwork,0)=1 AND CompID=@CompID)) AND IsEnabled=1
+				END
+				END
+				]]>	
+			</createProcedure>
+		</rollback>
+</changeSet>		
+	<changeSet id="alter-storedProcedure-UMGetUserCounts" author="moon.verma" dbms="mssql" context="frontend">
+		<comment>LI-6035</comment>
+		<createProcedure  procedureName="usp_UMGetUserCounts">
+			<![CDATA[
+				Alter PROCEDURE [dbo].[usp_UMGetUserCounts]
+				@CompID int,
+				@LoginStatusToleranceTime datetime
+				AS
+				BEGIN
+				--Query 1 for getting maximum users
+				select maxusers from company where compid = @CompID
+				--Query 2 for getting active users
+				select count(userid) as activeusers from appuser where compid=@CompID and markdeleted <> 'Y'
+				--Query 3 for getting logged in users
+				select count(userid) as loggedinusers from appuser where activestatus in('A','A_R','A_S_O','A_S_X') AND LastActivityOn > @LoginStatusToleranceTime AND (StartDate Is null Or StartDate <= getdate()) and (EndDate is null or EndDate >= getdate()) and MarkDeleted <> 'Y' and compid=@CompID
+				--Query 4 for getting Blocked users
+				select count(userid) as blockedusers from appuser where status in('B') and MarkDeleted <> 'Y' and compid=@CompID
+				--Query 5 for getting company admins
+				select count(userid) as compadmin from appuser where MarkDeleted <> 'Y' and UserID IN (Select UserID From AppUserRole WHERE Authority IN ('ROLE_LI_ADMIN','ROLE_COMPANY_ADMIN')) and compid=@CompID
+				--Query 6 for getting expire users
+				select count(userid) as expireusers from appuser where (cast(convert(varchar,getdate(),101) as datetime) > cast(convert(varchar,appuser.EndDate,101) as datetime)) and MarkDeleted <> 'Y' and compid=@CompID
+				--Query 7 for getting not active users
+				select count(userid) as notactiveusers from appuser where (cast(convert(varchar,appuser.StartDate,101) as datetime) > cast(convert(varchar,getdate(),101) as datetime) OR Status='F') and MarkDeleted <> 'Y' and compid=@CompID
+				--Query 8 for getting deactive users
+				select count(userid) as deactiveusers from appuser where status in('D') and MarkDeleted <> 'Y' and compid=@CompID
+				--Query 9 for getting iPad active users
+				select 0 as iPadactiveusers 
+				--Query 10 for getting iPad Requested users
+				select 0 as iPadrequestedusers 
+				--Query 11 for getting iPad failed activation users
+				select 0 as iPadfailedactivationuser 
+				--Query 12 for getting nog niet users
+				select count(userid) as nognietusers from appuser where status in('U') and lastlogin is null and MarkDeleted <> 'Y' and compid=@CompID
+				--Query 13 for getting user which didnt login from last 30 days
+				select count(userid) as lastlogin from appuser where DATEDIFF(d,CurrentLogin,getdate())>=30 and lastLogin is not null and MarkDeleted <>'Y' and compId =@CompID
+				--Query 14 for getting unconfirmed
+				select count(userid) as unconfirmed from appuser where status in('S') and lastlogin is null and MarkDeleted <> 'Y' and compid=@CompID
+				END
+			]]>
+		</createProcedure>
+		<rollback>
+			<createProcedure  procedureName="usp_UMGetUserCounts">
+				<![CDATA[
+				Alter PROCEDURE [dbo].[usp_UMGetUserCounts]
+				@CompID int,
+				@LoginStatusToleranceTime datetime
+				AS
+				BEGIN	
+				--Query 1 for getting maximum users
+				select maxusers from company where compid = @CompID
+				--Query 2 for getting active users
+				select count(userid) as activeusers from appuser where compid=@CompID and markdeleted <> 'Y'
+				--Query 3 for getting logged in users
+				select count(userid) as loggedinusers from appuser where activestatus in('A','A_R','A_S_O','A_S_X') AND LastActivityOn > @LoginStatusToleranceTime AND (StartDate Is null Or StartDate <= getdate()) and (EndDate is null or EndDate >= getdate()) and MarkDeleted <> 'Y' and compid=@CompID
+				--Query 4 for getting Blocked users
+				select count(userid) as blockedusers from appuser where status in('B') and MarkDeleted <> 'Y' and compid=@CompID
+				--Query 5 for getting company admins
+				select count(userid) as compadmin from appuser where MarkDeleted <> 'Y' and UserID IN (Select UserID From AppUserRole WHERE Authority IN ('ROLE_LI_ADMIN','ROLE_COMPANY_ADMIN')) and compid=@CompID
+				--Query 6 for getting expire users
+				select count(userid) as expireusers from appuser where (cast(convert(varchar,getdate(),101) as datetime) > cast(convert(varchar,appuser.EndDate,101) as datetime)) and MarkDeleted <> 'Y' and compid=@CompID
+				--Query 7 for getting not active users
+				select count(userid) as notactiveusers from appuser where (cast(convert(varchar,appuser.StartDate,101) as datetime) > cast(convert(varchar,getdate(),101) as datetime) OR Status='F') and MarkDeleted <> 'Y' and compid=@CompID
+				--Query 8 for getting deactive users
+				select count(userid) as deactiveusers from appuser where status in('D') and MarkDeleted <> 'Y' and compid=@CompID
+				--Query 9 for getting iPad active users
+				select count(userid) as iPadactiveusers from appuser where compid=@CompID and markdeleted <> 'Y' and IpadActivationStatus='A' and status in('U','V','D') and (StartDate Is null Or StartDate <= getdate()) and (EndDate is null or EndDate >= getdate())
+				--Query 10 for getting iPad Requested users
+				select count(userid) as iPadrequestedusers from appuser where compid=@CompID and markdeleted <> 'Y' and IpadActivationStatus='R' and status in('U','V','D') and (StartDate Is null Or StartDate <= getdate()) and (EndDate is null or EndDate >= getdate())
+				--Query 11 for getting iPad failed activation users
+				select count(userid) as iPadfailedactivationuser from appuser where compid=@CompID and markdeleted <> 'Y' and IpadActivationStatus='F' and status in('U','V','D') and (StartDate Is null Or StartDate <= getdate()) and (EndDate is null or EndDate >= getdate())
+				--Query 12 for getting nog niet users
+				select count(userid) as nognietusers from appuser where status in('U') and lastlogin is null and MarkDeleted <> 'Y' and compid=@CompID
+				--Query 13 for getting user which didnt login from last 30 days
+				select count(userid) as lastlogin from appuser where DATEDIFF(d,CurrentLogin,getdate())>=30 and lastLogin is not null and MarkDeleted <>'Y' and compId =@CompID
+				--Query 14 for getting unconfirmed
+				select count(userid) as unconfirmed from appuser where status in('S') and lastlogin is null and MarkDeleted <> 'Y' and compid=@CompID
+				END
+				]]>	
+			</createProcedure>
+		</rollback>
+	</changeSet>		
+	<changeSet id="delete-ApplicationSettings-Keyword-entries" author="devanshi.upadhyay" context="frontend">
+	<comment>LI-6035</comment>
+		<delete tableName="ApplicationSettings">
+			<where>Keyword in ('EnableKluwerEIP_iPad', 'iPadConfigDataLastPublishedOn')</where>
+		</delete>	
+	<rollback/>
+	</changeSet>		
+	<changeSet id="delete-EmailTemplates-Name-entries" author="devanshi.upadhyay" context="frontend">
+	<comment>LI-6035</comment>
+		<delete tableName="EmailTemplates">
+			<where>Name in ('IPad_ActivationCodeRequest', 'IPad_NewAccountRequest')</where>
+		</delete>	
+	<rollback/>		
+	</changeSet>
+	<changeSet id="delete-Contents-Name-entries" author="devanshi.upadhyay" context="frontend">	
+	<comment>LI-6035</comment>
+		<delete tableName="Contents">
+			<where>Name in ('ipad_Info_Page_Contents', 'ipad_Info_Page_Header', 'ipad_OverLegalIntelligence_AccountRequest_Content', 'ipad_OverLegalIntelligence_AccountRequest_Header','ipad_OverLegalIntelligence_ActivateAccount_Content', 'ipad_OverLegalIntelligence_ActivationCodeRequest_Content_AfterRequest','ipad_OverLegalIntelligence_ActivationCodeRequest_Content_BeforeRequest','ipad_OverLegalIntelligence_ActivationCodeRequest_Header', 'ipad_OverLegalIntelligence_AnnoUsers_Content', 'ipad_OverLegalIntelligence_AnnoUsers_Header','ipad_OverLegalIntelligence_Deactive_Bottom_Content','ipad_OverLegalIntelligence_Deactive_Header' , 'ipad_OverLegalIntelligence_Deactive_Top_Content','ipad_OverLegalIntelligence_Push_Notification_Content','ipad_OverLegalIntelligence_Push_Notification_Header','ipad_Resultaten_NoResult_Content')</where>
+		</delete>	
+	<rollback/>		
+	</changeSet>
+	<changeSet id="drop-column-Theme" author="devanshi.upadhyay" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CompanySiteAccess" columnName="Theme"/>
+        </preConditions>
+        <comment>LI-6425</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'CompanySiteAccess','Theme';
+            Exec usp_RemoveIndex 'CompanySiteAccess','Theme';
+            Exec usp_RemoveColumnConstraint 'CompanySiteAccess','Theme';           
+        </sql>
+        <rollback/>
+    </changeSet>
+	<changeSet id="alter-table-companysiteaccess-dropColumn" author="devanshi.upadhyay" context="frontend">
+        <comment>LI-6425</comment>
+        <dropColumn columnName="Theme" tableName="CompanySiteAccess"/>	
+		<rollback>  		  
+			<addColumn tableName="CompanySiteAccess">
+				<column name="Theme" type="varchar(100)"/>
+			</addColumn>
+		</rollback>  
+    </changeSet> 
+	<changeSet id="alter-view-UserListWithUniStuff" author="moon.verma" dbms="mssql" context="frontend">
+	<comment>LI-6035</comment>
+		<createView replaceIfExists="true" viewName="VW_UserListWithUniStuff">		
+		Select tbl.*,dbo.ufn_CheckEmailForUniversity(Email,AlternativeUserID,UseAlternativeUserIdentification,IsEmailVerified) as FinalEmail,
+		dbo.ufn_GetVerifiedEmailAddress(Email,UseAlternativeUserIdentification,IsEmailVerified) as VerifiedEmail 
+		from VW_getCompanyWithEmployeeList as tbl
+		</createView>
+		<rollback></rollback>
+	</changeSet>
+	<changeSet id="add-column-inactiveusercampaignunsubscribe" author="amit.gupta" context="frontend">
+        <comment>LI-6475</comment>
+        <addColumn tableName="UserPreferences">
+            <column name="InactiveUserCampaignUnsubscribe" type="${bool}">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+             <dropColumn columnName="InactiveUserCampaignUnsubscribe" tableName="UserPreferences"/>
+        </rollback>
+    </changeSet>
+	<changeSet id="update-marketing_staleaccount_universities-emailtemplates" author="amit.gupta" context="frontend">
+	<comment>LI-6475</comment>	
+    <update tableName="EmailTemplates">
+        <column name="Value"><![CDATA[ <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$ImageTracking}" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Wij hebben geconstateerd dat u al enige tijd niet heeft ingelogd in {$SITE_NAME}. Graag attenderen wij u erop dat u via het hoger onderwijs <strong>gratis</strong> gebruik kunt maken van {$SITE_NAME} voor het vinden van alle relevante juridische en fiscale informatie tijdens uw studie of werkzaamheden in het hoger onderwijs.</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>Inloggen,</strong></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Via <a href="{$linkTracking}" style="text-decoration:none; color:{$SITE_COLOR}">deze link</a> kunt u direct inloggen in {$SITE_NAME}. Bent u uw wachtwoord vergeten? Vraag dan bij uw eigen onderwijsinstelling een nieuw wachtwoord aan. .</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>Afgestudeerd?</strong></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Bent u inmiddels afgestudeerd en kunt u niet meer inloggen via het hoger onderwijs? Wij voorzien u ook graag na uw studie van alle relevante informatie. Neem contact met ons op voor een aanbod op maat: <a href="mailto:sales@legalintelligence.com" style="text-decoration:none; color:{$SITE_COLOR}">sales@legalintelligence.com</a> of via 010 – 28 00 522 .</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Wij hopen u snel weer terug te zien bij {$SITE_NAME}! .</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- ADS STARTS -->{$IPAD_ADVERTISE}<!-- ADS ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top">If you do not want to receive this mailer,<a href="{$InactiveUserCampaignUnsubscribeUrl}" style="text-decoration:none; color:{$SITE_COLOR}">Unsubscribe</a></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>
+  ]]></column>
+        <where>Name='Marketing_StaleAccount_Universities'</where>
+    </update>
+	<rollback>
+        <update tableName="EmailTemplates">
+        <column name="Value"><![CDATA[ <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$ImageTracking}" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Wij hebben geconstateerd dat u al enige tijd niet heeft ingelogd in {$SITE_NAME}. Graag attenderen wij u erop dat u via het hoger onderwijs <strong>gratis</strong> gebruik kunt maken van {$SITE_NAME} voor het vinden van alle relevante juridische en fiscale informatie tijdens uw studie of werkzaamheden in het hoger onderwijs.</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>Inloggen,</strong></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Via <a href="{$linkTracking}" style="text-decoration:none; color:{$SITE_COLOR}">deze link</a> kunt u direct inloggen in {$SITE_NAME}. Bent u uw wachtwoord vergeten? Vraag dan bij uw eigen onderwijsinstelling een nieuw wachtwoord aan. .</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>Afgestudeerd?</strong></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Bent u inmiddels afgestudeerd en kunt u niet meer inloggen via het hoger onderwijs? Wij voorzien u ook graag na uw studie van alle relevante informatie. Neem contact met ons op voor een aanbod op maat: <a href="mailto:sales@legalintelligence.com" style="text-decoration:none; color:{$SITE_COLOR}">sales@legalintelligence.com</a> of via 010 – 28 00 522 .</td>
+														</tr>
+														<tr>
+															<td height="17" style="height: 17px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="17" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">Wij hopen u snel weer terug te zien bij {$SITE_NAME}! .</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- ADS STARTS -->{$IPAD_ADVERTISE}<!-- ADS ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>
+  ]]></column>
+        <where>Name='Marketing_StaleAccount_Universities'</where>
+    </update>
+    </rollback>
+</changeSet>
+</databaseChangeLog>	

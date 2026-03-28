@@ -1,0 +1,418 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-14.8">
+        <tagDatabase tag="pre-frontend-release-EmailPlaceholders"/>
+    </changeSet>
+	<changeSet id="update-emailPlaceholder-REGARDS-Default-nl-NL" author="pankti.dave" context="frontend">
+		<comment>LEGI-12146</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[
+			Met vriendelijke groet,<br />
+			Het Legal Intelligence Team]]>
+			</column>
+			<column name="Description" value="Kind regards, The Legal Intelligence Team"/>
+			<where>Name='REGARDS' AND CultureCode='nl-NL' AND SiteID IS NULL</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-REGARDS-Default-nl-BE" author="pankti.dave" context="frontend">
+		<comment>LEGI-12146</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[
+			Met vriendelijke groet,<br />
+			Het Legal Intelligence Team]]>
+			</column>
+			<column name="Description" value="Kind regards, The Legal Intelligence Team"/>
+			<where>Name='REGARDS' AND CultureCode='nl-BE' AND SiteID IS NULL</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-REGARDS-Default-en-US" author="pankti.dave" context="frontend">
+		<comment>LEGI-12146</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[
+			Kind regards,<br />
+			The Legal Intelligence Team]]>
+			</column>
+			<column name="Description" value="Kind regards, The Legal Intelligence Team"/>
+			<where>Name='REGARDS' AND CultureCode='en-US' AND SiteID IS NULL</where>
+        </update>
+        <rollback/> 
+	</changeSet>	
+	<changeSet id="update-emailPlaceholder-REGARDS-Default-fr-BE" author="pankti.dave" context="frontend">
+		<comment>LEGI-12146</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[
+			Cordialement,<br />
+			L'équipe l'intelligence juridique]]>
+			</column>
+			<column name="Description" value="Kind regards, The Legal Intelligence Team"/>
+			<where>Name='REGARDS' AND CultureCode='fr-BE' AND SiteID IS NULL</where>
+        </update>
+        <rollback/> 
+	</changeSet>	
+	<changeSet id="insert-emailPlaceholder-REGARDS-Legal-Intelligence-nl-NL" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='REGARDS' AND CultureCode='nl-NL' AND SiteID=1</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12146</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="REGARDS"/>
+			<column name="Value"><![CDATA[
+			Met vriendelijke groet,<br />
+			Het Legal Intelligence Team]]>
+			</column>
+			<column name="Description" value="Kind regards, The Legal Intelligence Team"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="nl-NL"/>
+			<column name="SiteID" valueNumeric="1"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='REGARDS' AND CultureCode='nl-NL' AND SiteID=1</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholder-REGARDS-Tax-Intelligence-nl-NL" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='REGARDS' AND CultureCode='nl-NL' AND SiteID=2</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12146</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="REGARDS"/>
+			<column name="Value"><![CDATA[
+			Met vriendelijke groet,<br />
+			Het Tax Intelligence Team]]>
+			</column>
+			<column name="Description" value="Kind regards, The Tax Intelligence Team"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="nl-NL"/>
+			<column name="SiteID" valueNumeric="2"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='REGARDS' AND CultureCode='nl-NL' AND SiteID=2</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholder-REGARDS-Public-Intelligence-nl-NL" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='REGARDS' AND CultureCode='nl-NL' AND SiteID=3</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12146</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="REGARDS"/>
+			<column name="Value"><![CDATA[
+			Met vriendelijke groet,<br />
+			Het Public Intelligence Team]]>
+			</column>
+			<column name="Description" value="Kind regards, The Public Intelligence Team"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="nl-NL"/>
+			<column name="SiteID" valueNumeric="3"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='REGARDS' AND CultureCode='nl-NL' AND SiteID=3</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholder-REGARDS-Legal-Intelligence-nl-BE" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='REGARDS' AND CultureCode='nl-BE' AND SiteID=1</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12146</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="REGARDS"/>
+			<column name="Value"><![CDATA[
+			Met vriendelijke groet,<br />
+			Het Legal Intelligence Team]]>
+			</column>
+			<column name="Description" value="Kind regards, The Legal Intelligence Team"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="nl-BE"/>
+			<column name="SiteID" valueNumeric="1"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='REGARDS' AND CultureCode='nl-BE' AND SiteID=1</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholder-REGARDS-Tax-Intelligence-nl-BE" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='REGARDS' AND CultureCode='nl-BE' AND SiteID=2</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12146</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="REGARDS"/>
+			<column name="Value"><![CDATA[
+			Met vriendelijke groet,<br />
+			Het Tax Intelligence Team]]>
+			</column>
+			<column name="Description" value="Kind regards, The Tax Intelligence Team"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="nl-BE"/>
+			<column name="SiteID" valueNumeric="2"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='REGARDS' AND CultureCode='nl-BE' AND SiteID=2</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholder-REGARDS-Public-Intelligence-nl-BE" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='REGARDS' AND CultureCode='nl-BE' AND SiteID=3</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12146</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="REGARDS"/>
+			<column name="Value"><![CDATA[
+			Met vriendelijke groet,<br />
+			Het Public Intelligence Team]]>
+			</column>
+			<column name="Description" value="Kind regards, The Public Intelligence Team"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="nl-BE"/>
+			<column name="SiteID" valueNumeric="3"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='REGARDS' AND CultureCode='nl-BE' AND SiteID=3</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholder-REGARDS-Legal-Intelligence-en-US" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='REGARDS' AND CultureCode='en-US' AND SiteID=1</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12146</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="REGARDS"/>
+			<column name="Value"><![CDATA[
+			Kind regards,<br />
+			The Legal Intelligence Team]]>
+			</column>
+			<column name="Description" value="Kind regards, The Legal Intelligence Team"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="SiteID" valueNumeric="1"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='REGARDS' AND CultureCode='en-US' AND SiteID=1</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholder-REGARDS-Tax-Intelligence-en-US" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='REGARDS' AND CultureCode='en-US' AND SiteID=2</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12146</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="REGARDS"/>
+			<column name="Value"><![CDATA[
+			Kind regards,<br />
+			The Tax Intelligence Team]]>
+			</column>
+			<column name="Description" value="Kind regards, The Tax Intelligence Team"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="SiteID" valueNumeric="2"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='REGARDS' AND CultureCode='en-US' AND SiteID=2</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholder-REGARDS-Public-Intelligence-en-US" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='REGARDS' AND CultureCode='en-US' AND SiteID=3</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12146</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="REGARDS"/>
+			<column name="Value"><![CDATA[
+			Kind regards,<br />
+			The Public Intelligence Team]]>
+			</column>
+			<column name="Description" value="Kind regards, The Public Intelligence Team"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="SiteID" valueNumeric="3"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='REGARDS' AND CultureCode='en-US' AND SiteID=3</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholder-REGARDS-Legal-Intelligence-fr-BE" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='REGARDS' AND CultureCode='fr-BE' AND SiteID=1</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12146</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="REGARDS"/>
+			<column name="Value"><![CDATA[
+			Cordialement,<br />
+			L'équipe l'intelligence juridique]]>
+			</column>
+			<column name="Description" value="Kind regards, The Legal Intelligence Team"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="fr-BE"/>
+			<column name="SiteID" valueNumeric="1"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='REGARDS' AND CultureCode='fr-BE' AND SiteID=1</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholder-REGARDS-Tax-Intelligence-fr-BE" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='REGARDS' AND CultureCode='fr-BE' AND SiteID=2</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12146</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="REGARDS"/>
+			<column name="Value"><![CDATA[
+			Cordialement,<br />
+			L'équipe du Tax Intelligence]]>
+			</column>
+			<column name="Description" value="Kind regards, The Tax Intelligence Team"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="fr-BE"/>
+			<column name="SiteID" valueNumeric="2"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='REGARDS' AND CultureCode='fr-BE' AND SiteID=2</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholder-REGARDS-Public-Intelligence-fr-BE" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='REGARDS' AND CultureCode='fr-BE' AND SiteID=3</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12146</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="REGARDS"/>
+			<column name="Value"><![CDATA[
+			Cordialement,<br />
+			L'équipe du Public Intelligence]]>
+			</column>
+			<column name="Description" value="Kind regards, The Public Intelligence Team"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="fr-BE"/>
+			<column name="SiteID" valueNumeric="3"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='REGARDS' AND CultureCode='fr-BE' AND SiteID=3</where>
+			</delete>
+		</rollback>
+	</changeSet>	
+	<changeSet id="update-emailPlaceholder-COMPANY_ADDRESS-nl-NL" author="pankti.dave" context="frontend">
+		<comment>LEGI-12146</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[Volg ons ook op <a href="https://nl.linkedin.com/company/legal-intelligence" style="font-size:12px; color:#e31f27; text-decoration:none;" target="_blank">LinkedIn</a> om op de hoogte te blijven van de laatste updates!
+<br />
+<br />
+Bij vragen, opmerkingen of suggesties horen wij graag van je! Je kunt contact opnemen via: <a href="mailto:info@legalintelligence.com" style="font-size:12px; color:#e31f27; text-decoration:none;">info@legalintelligence.com</a>
+<br />
+<br />
+Liever bellen? Wij zijn op werkdagen bereikbaar via:<br />
++31 (0)172 88 3600
+<br />
+<br />
+<strong>Bezoekadres</strong><br />
+Zuidpoolsingel 2<br />
+2408 ZE Alphen aan den Rijn<br />
+<strong>Postadres</strong><br />
+Postbus 4<br />
+2400 MA Alphen aan den Rijn]]>
+			</column>
+			<where>Name='COMPANY_ADDRESS' AND CultureCode='nl-NL' AND SiteID IS NULL</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-COMPANY_ADDRESS-nl-BE" author="pankti.dave" context="frontend">
+		<comment>LEGI-12146</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[Volg ons ook op <a href="https://nl.linkedin.com/company/legal-intelligence" style="font-size:12px; color:#e31f27; text-decoration:none;" target="_blank">LinkedIn</a> om op de hoogte te blijven van de laatste updates!
+<br />
+<br />
+Bij vragen, opmerkingen of suggesties horen wij graag van je! Je kunt contact opnemen via: <a href="mailto:info@legalintelligence.com" style="font-size:12px; color:#e31f27; text-decoration:none;">info@legalintelligence.com</a>
+<br />
+<br />
+Liever bellen? Wij zijn op werkdagen bereikbaar via:<br />
++31 (0)172 88 3600
+<br />
+<br />
+<strong>Bezoekadres</strong><br />
+Zuidpoolsingel 2<br />
+2408 ZE Alphen aan den Rijn<br />
+<strong>Postadres</strong><br />
+Postbus 4<br />
+2400 MA Alphen aan den Rijn]]>
+			</column>
+			<where>Name='COMPANY_ADDRESS' AND CultureCode='nl-BE' AND SiteID IS NULL</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-COMPANY_ADDRESS-en-US" author="pankti.dave" context="frontend">
+		<comment>LEGI-12146</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[Follow us on <a href="https://nl.linkedin.com/company/legal-intelligence" style="font-size:12px; color:#e31f27; text-decoration:none;" target="_blank">LinkedIn</a> to stay up to date!
+<br />
+<br />
+If you have any questions, comments or suggestions we would love to hear from you! You can contact us via: <a href="mailto:info@legalintelligence.com" style="font-size:12px; color:#e31f27; text-decoration:none;">info@legalintelligence.com</a>
+<br />
+<br />
+You can also reach us by phone on regular working hours via:<br />
++31 (0)172 88 3600
+<br />
+<br />
+<strong>Visiting address</strong><br />
+Zuidpoolsingel 2<br />
+2408 ZE Alphen aan den Rijn<br />
+<strong>Postal address</strong><br />
+Postbus 4<br />
+2400 MA Alphen aan den Rijn]]>
+			</column>
+			<where>Name='COMPANY_ADDRESS' AND CultureCode='en-US' AND SiteID IS NULL</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-COMPANY_ADDRESS-fr-BE" author="pankti.dave" context="frontend">
+		<comment>LEGI-12146</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[Suivez-nous également sur <a href="https://nl.linkedin.com/company/legal-intelligence" style="font-size:12px; color:#e31f27; text-decoration:none;" target="_blank">LinkedIn</a> pour rester informé des dernières mises à jour!
+<br />
+<br />
+Si vous avez des questions, des commentaires ou des suggestions, nous serions ravis de vous entendre! Vous pouvez nous contacter via: <a href="mailto:info@legalintelligence.com" style="font-size:12px; color:#e31f27; text-decoration:none;">info@legalintelligence.com</a>
+<br />
+<br />
+Vous préférez appeler ? Nous sommes joignables les jours ouvrables via:<br />
++31 (0)172 88 3600
+<br />
+<br />
+<strong>Adresse de visite</strong><br />
+Zuidpoolsingel 2<br />
+2408 ZE Alphen aan den Rijn<br />
+<strong>Adresse postale</strong><br />
+Postbus 4<br />
+2400 MA Alphen aan den Rijn]]>
+			</column>
+			<where>Name='COMPANY_ADDRESS' AND CultureCode='fr-BE' AND SiteID IS NULL</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+</databaseChangeLog>

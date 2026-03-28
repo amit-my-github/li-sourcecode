@@ -1,0 +1,42 @@
+﻿@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using System.Web.Optimization
+@using LI.Web.Core.Resources
+@model  ICollection<LI.Web.ViewModel.HelpCenter.HelpCenterExportViewModel>
+
+@Scripts.Render(ScriptBundleConfig.HelpCenterExportBundle)
+
+@using (Html.BeginForm(null, null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+    @Html.CustomAntiForgeryToken()
+    @Html.LightBoxHeader(TextResources.HelpCenterText, "ic-mail help-center-icon-size-margin")
+    <div class="popup-data" id="divSendMail">
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "helpcenter-error-message-bar", @class = "message-bar" })
+      @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "helpcentersuccessActionMessageBar", @class = "message-bar" })
+      <div id="helpcenterpopup">
+        <div class="popup-row-border">
+          @(ViewBag.IsStep ? TextResources.HelpCenterExportStepInformationMessage : TextResources.HelpCenterExportInformationMessage)
+        </div>
+        @if (Model != null && Model.Count > 0)
+        {
+            <div class="popup-form">
+              <div class="popup-form-row">
+                @foreach (var itemModel in Model.ToList())
+                {
+                    <p class="checkboxradio font12">
+                      @Html.CheckBox("IsSelected", false, new { @class = "checkbox", @id = itemModel.Id })
+                      <label for="@itemModel.Id">@itemModel.Title</label>
+                    </p>
+                }
+              </div>
+              <div class="clear"></div>
+            </div>
+        }
+        <div class="clear"></div>
+        <div class="popup-button">
+          <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Send" id="helpcenterbutton" onclick="helpCenterExport()" />
+        </div>
+      </div>
+    </div>
+}

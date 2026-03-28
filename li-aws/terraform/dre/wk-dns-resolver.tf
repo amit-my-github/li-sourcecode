@@ -1,0 +1,1 @@
+../wk-dns-resolver.tf

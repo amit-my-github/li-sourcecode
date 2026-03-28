@@ -1,0 +1,46 @@
+---
+# file: roles/baseline/tasks/main.yml
+#
+- name: "HARDENING | GET ANSIBLE DISTRIBUTION"
+  ansible.builtin.setup:
+    filter:
+      - "ansible_distribution"
+  tags:
+    - always
+#
+# LINUX
+- name: "HARDENING | LINUX"
+  block:
+    - name: "HARDENING | INCLUDE LINUX VARS"
+      include_vars:
+        file: defaults/linux.yml
+      no_log: true
+      tags:
+        - always
+
+    - name: "HARDENING | INCLUDE LINUX TASKS"
+      include_tasks:
+        file: linux.yml
+      tags:
+        - always
+
+  when: ansible_distribution == "Amazon"
+# #
+# # WINDOWS
+# - name: "HARDENING | WINDOWS"
+#   block:
+
+#     - name: "HARDENING | INCLUDE WINDOWS VARS"
+#       include_vars:
+#         file: defaults/windows.yml
+#       no_log: true
+#       tags:
+#         - always
+
+#     - name: "HARDENING | INCLUDE WINDOWS TASKS"
+#       include_tasks:
+#         file: windows.yml
+#       tags:
+#         - always
+
+#   when: ansible_distribution == "Microsoft Windows Server 2016 Datacenter"

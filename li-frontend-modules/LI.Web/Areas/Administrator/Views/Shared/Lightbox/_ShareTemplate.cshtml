@@ -1,0 +1,112 @@
+﻿@using System.Globalization
+@using System.Web.Optimization
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.ViewModel.ShareTemplateViewModel
+@{
+  Layout = null;
+}
+@Scripts.Render(ScriptBundleConfig.AutoCompleteBundle)
+@Scripts.Render(ScriptBundleConfig.ShareHomepageTemplateBundle)
+<script type="text/javascript">
+    autocompleteUserDepartmentServiceUrl = "@Url.Action("AutoCompleteUserDepartmentList", "HomepageTemplate")";
+    saveShareTemplateUrl = "@Url.Action("SaveShareTemplate", "HomepageTemplate")";
+    function initSharingData() {
+        shareTemplateVM.sharingType('@Model.SharingType.ToString(CultureInfo.InvariantCulture)');
+        var jsonSharingList = '@Html.Raw(JsonConvert.SerializeObject(Model.SharingList).JavaScriptEscapeSingleQuote())';
+        if (jsonSharingList != 'null') {
+            shareTemplateVM.sharingList(JSON.parse(jsonSharingList));
+        }
+    }
+</script>
+@using (Html.BeginForm("", "", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.HomepageTemplateShareHeader, "popup-icon-share")
+  @Html.AntiForgeryToken()
+  <div id="sharing-container" onkeypress="javascript:return fireDefaultButton(event, 'btnSaveShareTemplate', false);">
+    <div class="popup-data" onkeypress="javascript:return fireDefaultButton(event, 'btnshareTemplate', false);">
+      @Html.ValidationSummary(false, string.Empty)
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+      <div class="popup-row-border-share">
+        <strong>
+          <label>@Html.LabelFor(model => model.TemplateName)</label>
+        </strong>&nbsp;@Html.CustomTextBoxFor(model => model.TemplateName, new {  @class = "textbox", placeholder = Html.DisplayNameFor(x => x.TemplateName) })
+      </div>
+      <div class="popup-row-border sharing-type">
+        <div class="form-data-row">
+          <p class="checkboxradio">
+            <input type="radio" name="sharingType" id="sharingTypeNon" value="2501" data-bind="checked: sharingType" />
+            <label for="sharingTypeNon">@TextResources.SharingTypeNoSharing</label>
+          </p>
+          <div class="clear"></div>
+          <p class="checkboxradio">
+            <input type="radio" name="sharingType" id="sharingTypeGroup" value="2502" data-bind="checked: sharingType" />
+            <label for="sharingTypeGroup">@TextResources.SharingTypeGroupSharing</label>
+          </p>
+          <div class="clear"></div>
+          <p class="checkboxradio">
+            <input type="radio" name="sharingType" id="sharingTypeCompany" value="2504" data-bind="checked: sharingType" />
+            <label for="sharingTypeCompany">@TextResources.SharingTypeCompanySharing</label>
+          </p>
+          <div class="clear"></div>
+        </div>
+      </div>
+      <div class="popup-row-border sharing-type">
+        <div class="form-data-row">
+          <div class="" id="div-radio-button">
+            <label class="form-caption">@Html.LabelFor(model => model.IsShowThreeColumnsOnPhp)</label>
+            <br/>
+            <br/>
+            <p class="checkboxradio float-left">
+              @Html.RadioButtonFor(model => model.IsShowThreeColumnsOnPhp, "false", new { id = "rb-two-column", name = "phpColumns" })
+              <label for="rb-two-column">@TextResources.UserProfileShowTwoColumns</label>
+            </p>
+            <p class="checkboxradio float-left">
+              @Html.RadioButtonFor(model => model.IsShowThreeColumnsOnPhp, "true", new { id = "rb-three-column", name = "phpColumns" })
+              <label for="rb-three-column">@TextResources.UserProfileShowThreeColumns</label>
+            </p>
+          </div>
+          <div class="clear"></div>
+        </div>
+      </div>
+      <div class="access-list-area">
+        <!-- ko if:sharingType() == SharingTypeObj.groupSharing.toString() -->
+        <div id="access-list">
+          <div class="popup-row-border">
+            <p class="normal-desc">@TextResources.SharingTemplateHelpText</p>
+            <p class="popup-autosearchobj">
+              <input type="text" class="textbox" id="txtUserDeptAutocomplete" placeholder="@TextResources.SharePlaceholder">
+              <input type="hidden" id="SelectedData" name="SelectedData" />
+            </p>
+            <p class="gray-normal-desc">@TextResources.SharingAccessAutoCompleteNameHelp</p>
+            <div class="clear"></div>
+          </div>
+          <div id="popup-scroll" class="popup-scroll-container-sharing" data-bind="foreach: sharingList">
+            <div class="share-row-item">
+              <div class="tag-desc-share">
+                <!-- ko if: ItemType == 'User' -->
+                <span class="singleuser" data-bind="text: UserName"></span>
+                <!-- /ko -->
+                <!-- ko if: ItemType == 'Department' -->
+                <span class="department" data-bind="text: DisplayText"></span>
+                <!-- /ko -->
+              </div>
+              <p class="tag-delete"><a href="javascript:void(0)" class="delete-icon" data-bind="click: $parent.removeSharing"></a></p>
+              <div class="clear"></div>
+            </div>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <!-- /ko -->
+      </div>
+      <div class="admin-button-area">
+        <input id="btnSaveShareTemplate" type="button" value="@TextResources.Save" class="button margin-right-small bg-secondary c-secondary" onclick="saveShareTemplate()" />
+      </div>
+    </div>
+  </div>
+  @Html.HiddenFor(model => model.HomepageTemplateId)
+}

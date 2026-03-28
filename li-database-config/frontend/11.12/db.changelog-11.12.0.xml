@@ -1,0 +1,192 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-11.12">
+        <tagDatabase tag="pre-frontend-release-11.12.0"/>
+    </changeSet>	
+	<changeSet id="add-column-SeriesName-table-LibraryCatalog" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="LibraryCatalog" columnName="SeriesName"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-9538</comment>
+        <addColumn tableName="LibraryCatalog">
+            <column name="SeriesName" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="LibraryCatalog" columnName="SeriesName"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-SeriesNumber-table-LibraryCatalog" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="LibraryCatalog" columnName="SeriesNumber"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-9538</comment>
+        <addColumn tableName="LibraryCatalog">
+            <column name="SeriesNumber" type="varchar(200)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="LibraryCatalog" columnName="SeriesNumber"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-PublicationNumber-table-LibraryCatalog" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="LibraryCatalog" columnName="PublicationNumber"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-9538</comment>
+        <addColumn tableName="LibraryCatalog">
+            <column name="PublicationNumber" type="varchar(200)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="LibraryCatalog" columnName="PublicationNumber"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-IssueYear-table-LibraryCatalog" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="LibraryCatalog" columnName="IssueYear"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-9538</comment>
+        <addColumn tableName="LibraryCatalog">
+            <column name="IssueYear" type="${int}">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="LibraryCatalog" columnName="IssueYear"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-OtherPublisher-table-LibraryCatalog" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="LibraryCatalog" columnName="OtherPublisher"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-9538</comment>
+        <addColumn tableName="LibraryCatalog">
+            <column name="OtherPublisher" type="varchar(200)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="LibraryCatalog" columnName="OtherPublisher"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-PlaceOfPublication-table-LibraryCatalog" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="LibraryCatalog" columnName="PlaceOfPublication"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-9538</comment>
+        <addColumn tableName="LibraryCatalog">
+            <column name="PlaceOfPublication" type="varchar(500)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="LibraryCatalog" columnName="PlaceOfPublication"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-NumberOfPages-table-LibraryCatalog" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="LibraryCatalog" columnName="NumberOfPages"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-9538</comment>
+        <addColumn tableName="LibraryCatalog">
+            <column name="NumberOfPages" type="varchar(50)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="LibraryCatalog" columnName="NumberOfPages"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-Language-table-LibraryCatalog" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="LibraryCatalog" columnName="Language"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-9538</comment>
+        <addColumn tableName="LibraryCatalog">
+            <column name="Language" type="varchar(50)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="LibraryCatalog" columnName="Language"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-Annotation-table-LibraryCatalog" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="LibraryCatalog" columnName="Annotation"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-9538</comment>
+        <addColumn tableName="LibraryCatalog">
+            <column name="Annotation" type="varchar(500)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="LibraryCatalog" columnName="Annotation"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="create-table-LibraryCatalogKeyword" author="manish.solanki" context="frontend">
+		<comment>LEGI-9538</comment>		
+		<createTable tableName="LibraryCatalogKeyword">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_LibraryCatalogKeyword"/>
+			</column>
+			<column name="LibraryCatalogId" type="${id}">
+				<constraints nullable="false" foreignKeyName="FK_LibraryCatalogKeyword_LibraryCatalog" references="LibraryCatalog(Id)"/>
+			</column>
+			<column name="Keyword" type="varchar(200)">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="create-table-LibraryCatalogUrl" author="manish.solanki" context="frontend">
+		<comment>LEGI-9538</comment>		
+		<createTable tableName="LibraryCatalogUrl">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_LibraryCatalogUrl"/>
+			</column>
+			<column name="LibraryCatalogId" type="${id}">
+				<constraints nullable="false" foreignKeyName="FK_LibraryCatalogUrl_LibraryCatalog" references="LibraryCatalog(Id)"/>
+			</column>
+			<column name="Title" type="varchar(200)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="Url" type="varchar(500)">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>	
+	<changeSet id="insert-into-LibraryCatalogUrl" author="manish.solanki" context="frontend" dbms="mssql">
+        <comment>LEGI-9538</comment>
+		<sql>
+			INSERT INTO LibraryCatalogUrl (LibraryCatalogId, Url) SELECT Id, Url FROM LibraryCatalog WHERE Url IS NOT NULL
+		</sql>
+		<rollback/>		
+    </changeSet>	
+</databaseChangeLog>

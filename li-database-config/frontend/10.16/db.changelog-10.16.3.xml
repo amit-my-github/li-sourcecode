@@ -1,0 +1,55 @@
+﻿<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-10.16">
+        <tagDatabase tag="pre-frontend-release-10.16.3"/>
+    </changeSet>		
+	<changeSet id="alter-LibraryBook-SeriesNumber-column-as-nullable" author="manish.solanki" context="frontend">
+		<comment>LEGI-8706</comment>
+		<dropNotNullConstraint tableName="LibraryBook" columnName="SeriesNumber" columnDataType="varchar(50)"/>		
+	</changeSet>
+	<changeSet id="alter-LibraryBook-TitleTextOfSeries-column-as-nullable" author="manish.solanki" context="frontend">
+		<comment>LEGI-8706</comment>
+		<dropNotNullConstraint tableName="LibraryBook" columnName="TitleTextOfSeries" columnDataType="nvarchar(1000)"/>	
+	</changeSet>
+	<changeSet id="alter-LibraryBook-SubtitleTextOfBook-column-as-nullable" author="manish.solanki" context="frontend">
+		<comment>LEGI-8706</comment>
+		<dropNotNullConstraint tableName="LibraryBook" columnName="SubtitleTextOfBook" columnDataType="nvarchar(1000)"/>			
+	</changeSet>
+	<changeSet id="alter-LibraryBook-EditionNumber-column-as-nullable" author="manish.solanki" context="frontend">
+		<comment>LEGI-8706</comment>
+		<dropNotNullConstraint tableName="LibraryBook" columnName="EditionNumber" columnDataType="varchar(5)"/>		
+	</changeSet>	
+	<changeSet id="alter-LibraryBook-Pages-column-as-nullable" author="manish.solanki" context="frontend">
+		<comment>LEGI-8706</comment>
+		<dropNotNullConstraint tableName="LibraryBook" columnName="Pages" columnDataType="${int}"/>		
+	</changeSet>
+	<changeSet id="alter-LibraryBook-Price-column-as-nullable" author="manish.solanki" context="frontend">
+		<comment>LEGI-8706</comment>		
+		<dropNotNullConstraint tableName="LibraryBook" columnName="Price" columnDataType="${decimal}(7,2)"/>		
+	</changeSet>
+	<changeSet id="drop-column-LibraryBookAuthor-AuthorNameInverted-remove-dependency" author="manish.solanki" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="LibraryBookAuthor" columnName="AuthorNameInverted"/>
+        </preConditions>
+		<comment>LEGI-8706</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'LibraryBookAuthor','AuthorNameInverted';
+            Exec usp_RemoveIndex 'LibraryBookAuthor','AuthorNameInverted';
+            Exec usp_RemoveColumnConstraint 'LibraryBookAuthor','AuthorNameInverted';
+            Exec usp_RemoveForeignKeyConstraint 'LibraryBookAuthor','AuthorNameInverted';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-LibraryBookAuthor-AuthorNameInverted" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="LibraryBookAuthor" columnName="AuthorNameInverted"/>
+        </preConditions>
+        <comment>LEGI-8706</comment>
+        <dropColumn tableName="LibraryBookAuthor" columnName="AuthorNameInverted"/>
+        <rollback/>
+    </changeSet>
+</databaseChangeLog>

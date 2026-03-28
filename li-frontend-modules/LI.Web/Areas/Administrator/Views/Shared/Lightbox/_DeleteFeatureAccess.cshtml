@@ -1,0 +1,29 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.FeatureAccessDeleteViewModel
+@using (Html.BeginForm("DeleteFeatureAccess", "FeatureAccessSettings", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+
+    @Html.LightBoxHeader(TextResources.AdminFeatureAccessDeleteHeader, "popup-icon-delete")
+    <div class="popup-data">
+      <div>
+        <div class="popup-row-border">
+          @TextResources.AdminFeatureAccessDeleteText
+        </div>
+      </div>
+      <div class="popup-data-content">
+        @Html.AntiForgeryToken()
+        <div class="popup-row-border">
+          <p class="font12">
+            @Model.Name
+            @Html.HiddenFor(model => model.Id)
+            @Html.HiddenFor(model => model.DeleteType)
+          </p>
+        </div>
+      </div>
+      <div class="popup-button float-right">
+        <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Delete" onclick="deleteFeatureAccess();" />
+      </div>
+    </div>
+    <div class="clear"></div>
+}

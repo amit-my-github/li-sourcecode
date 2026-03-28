@@ -1,0 +1,60 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-12.1">
+        <tagDatabase tag="pre-frontend-release-12.1-cleanup"/>
+    </changeSet>	
+	<changeSet id="delete-revised-alert-mechanism-feature-access-from-featureuseraccess" author="manish.solanki" context="frontend">
+	<comment>LEGI-9836</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (Select ID from feature where code ='REVISED_ALERT_MECHANISM')</where>
+		</delete>	
+	<rollback/>
+	</changeSet>	
+    <changeSet id="delete-revised-alert-mechanism-feature-access-from-featureroleaccess" author="manish.solanki" context="frontend">
+	<comment>LEGI-9836</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (Select ID from feature where code ='REVISED_ALERT_MECHANISM')</where>
+		</delete>	
+	<rollback/>
+	</changeSet>
+	<changeSet id="delete-REVISED_ALERT_MECHANISM-feature-flag" author="manish.solanki" context="frontend" dbms="mssql">
+        <comment>LEGI-9836</comment>
+		<delete tableName="Feature">
+			<where>Code='REVISED_ALERT_MECHANISM'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="REVISED_ALERT_MECHANISM"/>
+				<column name="Name" value="Revised alert mechanism"/>
+				<column name="Remarks" value="Feature to process alert(s) with revised mechanism."/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_true}"/>
+			</insert>
+        </rollback>
+    </changeSet> 
+	<changeSet id="drop-column-HelpCenterFeedback-IsDone-remove-dependency" author="pankti.dave" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="HelpCenterFeedback" columnName="IsDone"/>
+        </preConditions>
+		<comment>LEGI-9791</comment>
+		<sql>
+			Exec usp_RemoveColumnStatistic 'HelpCenterFeedback','IsDone';
+            Exec usp_RemoveIndex 'HelpCenterFeedback','IsDone';
+            Exec usp_RemoveColumnConstraint 'HelpCenterFeedback','IsDone';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-HelpCenterFeedback-IsDone" author="pankti.dave" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="HelpCenterFeedback" columnName="IsDone"/>
+        </preConditions>
+        <comment>LEGI-9791</comment>
+        <dropColumn tableName="HelpCenterFeedback" columnName="IsDone"/>
+        <rollback/>
+    </changeSet>
+</databaseChangeLog>

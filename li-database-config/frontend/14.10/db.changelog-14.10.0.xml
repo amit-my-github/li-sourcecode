@@ -1,0 +1,87 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-14.10">
+        <tagDatabase tag="pre-frontend-release-14.10.0"/>
+    </changeSet>	
+	<changeSet id="insert-feature-SHOW_DOCUMENT_HIGHLIGHTED_ANNOTATION" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='SHOW_DOCUMENT_HIGHLIGHTED_ANNOTATION'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12081</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="SHOW_DOCUMENT_HIGHLIGHTED_ANNOTATION"/>
+			<column name="Name" value="Show document highlighted annotation"/>
+			<column name="Remarks" value="Feature used for showing document highlighted annotation"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='SHOW_DOCUMENT_HIGHLIGHTED_ANNOTATION'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="create-table-DocumentAnnotationHighlightedText" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<tableExists tableName="DocumentAnnotationHighlightedText"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-12081</comment>
+		<createTable tableName="DocumentAnnotationHighlightedText">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_DocumentAnnotationHighlightedText"/>
+			</column>
+			<column name="UserId" type="${int}">
+				<constraints nullable="false" foreignKeyName="FK_DocumentAnnotationHighlightedText_AppUser" references="AppUser(UserID)"/>
+			</column>
+			<column name="SourceId" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="PageNumber" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="HighlightedText" type="nvarchar(max)">
+				<constraints nullable="false"/>
+			</column>	
+			<column name="AnnotationId" type="varchar(36)">
+				<constraints nullable="false"/>
+			</column>				
+			<column name="AddedDate" type="${datetime}" defaultValue="${current_date}">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="modifyDataType-DocumentAnnotation-XFDF-Column-Type" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="DocumentAnnotation" columnName="XFDF"/>
+        </preConditions>
+		<comment>LEGI-12081</comment>
+		<modifyDataType columnName="XFDF" newDataType="nvarchar(max) NOT NULL" tableName="DocumentAnnotation"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="insert-feature-NEW_INVIEW" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE code='NEW_INVIEW'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12209</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="NEW_INVIEW"/>
+			<column name="Name" value="Document open in InView"/>
+			<column name="Remarks" value="Feature used to open document in InView."/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='NEW_INVIEW'</where>
+			</delete>
+		</rollback>
+	</changeSet>	
+</databaseChangeLog>

@@ -1,0 +1,57 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">	  
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-8.45">
+        <tagDatabase tag="pre-frontend-release-8.45.1"/>
+    </changeSet>
+	<changeSet id="insert-feature-generate-api-key" author="bhavesh.gohel" context="frontend">
+        <comment>LI-7163</comment>
+        <insert tableName="Feature">
+            <column name="Code" value="GEN_API_KEY"/>
+            <column name="Name" value="Generate api key"/>
+            <column name="Remarks" value="Feature for generate api key"/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+        </insert>
+        <rollback>
+            <delete tableName="Feature">
+                <where>Code='GEN_API_KEY'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-event-211" author="bhavesh.gohel" context="frontend">
+        <comment>LI-7163</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="211"/>
+            <column name="Name" value="Generate api key"/>
+            <column name="Description" value="Log when user generate api key"/>
+            <column name="Type" value="S"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=211</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="remove-api-role-mapping" author="bhavesh.gohel" dbms="mssql" context="frontend">
+        <comment>LI-7163</comment>
+        <delete tableName="AppUserRole">
+            <where>Authority='ROLE_LI_API_FULL'</where>
+        </delete>      
+    </changeSet>
+	<changeSet id="remove-api-role" author="bhavesh.gohel" dbms="mssql" context="frontend">
+        <comment>LI-7163</comment>
+        <delete tableName="SecurityRole">
+            <where>Code='ROLE_LI_API_FULL'</where>
+        </delete>
+        <rollback>
+            <sql>
+                <![CDATA[INSERT INTO SecurityRole (Name,Code,Description) VALUES ('API user with full access','ROLE_LI_API_FULL','This user has full right to access all API functionality.');]]>
+            </sql>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>  

@@ -1,0 +1,92 @@
+﻿namespace LI.Web.Areas.Administrator.Models
+{
+    /// <summary>
+    /// Query assistant configuration data class
+    /// </summary>
+    public class QueryAssistantConfigurationData
+    {
+        #region Properties
+
+        /// <summary>
+        /// Gets or sets the identifier.
+        /// </summary>
+        /// <value>
+        /// The identifier.
+        /// </value>
+        public long Id { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the model.
+        /// </summary>
+        /// <value>
+        /// The name of the model.
+        /// </value>
+        public string ModelName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the maximum tokens.
+        /// </summary>
+        /// <value>
+        /// The maximum tokens.
+        /// </value>
+        public int MaxTokens { get; set; }
+
+        /// <summary>
+        /// Gets or sets the temperature.
+        /// </summary>
+        /// <value>
+        /// The temperature.
+        /// </value>
+        public float Temperature { get; set; }
+
+        /// <summary>
+        /// Gets or sets the top p.
+        /// </summary>
+        /// <value>
+        /// The top p.
+        /// </value>
+        public float TopP { get; set; }
+
+        /// <summary>
+        /// Gets or sets the frequency penalty.
+        /// </summary>
+        /// <value>
+        /// The frequency penalty.
+        /// </value>
+        public float FrequencyPenalty { get; set; }
+
+        /// <summary>
+        /// Gets or sets the presence penalty.
+        /// </summary>
+        /// <value>
+        /// The presence penalty.
+        /// </value>
+        public float PresencePenalty { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether this instance is active.
+        /// </summary>
+        /// <value>
+        /// True, if it is active; otherwise false.
+        /// </value>
+        public bool IsActive { get; set; }
+
+        /// <summary>
+        /// Gets or sets the created on.
+        /// </summary>
+        /// <value>
+        /// The created on.
+        /// </value>
+        public string DisplayDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets the remarks.
+        /// </summary>
+        /// <value>
+        /// The remarks.
+        /// </value>
+        public string Remark { get; set; }
+
+        #endregion
+    }
+}

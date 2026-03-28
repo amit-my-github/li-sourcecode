@@ -1,0 +1,61 @@
+﻿@using System.Globalization
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.LinkAlertDossierViewModel
+@using (Html.BeginForm("", "", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+    @Html.LightBoxHeader(Model.HeaderText, "popup-icon-attach-alert")
+    <div class="popup-data">
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+      @Html.AntiForgeryToken()
+      <div class="popup-form-row">
+        @Html.HiddenFor(model => model.DossierId)
+        @Html.HiddenFor(model => model.SubDossierId)
+        @Html.HiddenFor(model => model.Hash)
+        @Html.HiddenFor(model => model.DossierDocumentId)
+
+        <p><label class="title">@(Model.SubDossierId == null ? TextResources.LinkAlertDossierHeadingText : TextResources.LinkAlertSubDossierHeadingText)</label></p>
+        @Html.DisplayFor(model => model.DossierName)
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        <p>@Html.LabelFor(model => model.AlertList, new { @class = "title" })</p>
+        <div class="form-select">
+          <label>
+            @Html.DropDownListFor(model => model.AlertId, Model.AlertList.ToList().Select(x => new SelectListItem
+            {
+              Text = x.Value,
+              Value = x.Key.ToString(CultureInfo.InvariantCulture)
+            }).OrderBy(x => x.Text))
+          </label>
+        </div>
+        <input type="button" id="add-alert" class="button bg-secondary c-secondary" value="@TextResources.ButtonAdd" onclick="addAlertInDossier()" />
+        <div class="clear"></div>
+      </div>
+      <div id="popup-scroll" class="popup-scroll-container-sharing-link-alert">
+        @foreach (var linkAlert in Model.LinkedAlerts.ToList())
+        {
+          <div id="alert-@linkAlert.AlertId" class="share-row-item">
+            <div class="tag-desc-share">
+              <span>@linkAlert.AlertName</span> 
+            </div>
+            <p class="tag-delete">
+              <a href="javascript:void(0)" id="alert-delete-@linkAlert.AlertId" class="delete-icon" title="@TextResources.DossierResultDisconnectAlert" onclick="removeAlert(this)"></a>
+            </p>
+            <div class="clear"></div>
+          </div>
+        }
+      </div>
+      <div class="popup-button">
+        <input type="button" class="button prevent-doubleclick bg-secondary c-secondary" onclick="linkAlertToDossier()" value="@TextResources.Save" />
+      </div>
+    </div>
+}
+
+<script type="text/javascript">
+  var saveLinkAlertToDossierUrl = '@Url.Action("SaveLinkAlertToDossier", "DossierResults")';
+  var alertList = @Html.Raw(Json.Encode(Model.LinkedAlerts));
+  var isAddedOrDeletedAlert = false;
+  var addOrDeleteAlertMessage = "@TextResources.NewsletterLinkAlertAddOrDeleteMessage";
+</script>

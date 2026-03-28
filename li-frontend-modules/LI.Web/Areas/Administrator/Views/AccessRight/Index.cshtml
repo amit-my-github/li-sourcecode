@@ -1,0 +1,410 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Areas.Administrator.Models
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Areas.Administrator.ViewModel
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using Newtonsoft.Json
+@using LI.Web.Core.General.WebEnums;
+@using LI.Core.Common.Constants;
+@using LI.Web.Core.Resources
+@model AccessRightViewModel
+
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+  var isCompanyAdministrator = SessionManager.UserRoles.Contains(UserRole.CompanyAdministrator);
+}
+
+@section scripts
+{
+
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.AccessRightViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.CustomizeTabBundle)
+  @Scripts.Render(ScriptBundleConfig.AccessRightsProfileBundle)
+<script type="text/javascript">
+    noAccessCode = '@AccessRightAccessStatus.NoAccess';
+    allAccessCode = '@AccessRightAccessStatus.AllAccess';
+    partialAccessCode = '@AccessRightAccessStatus.PartialAccess';
+    noAccessCodeText = '@Html.Raw(TextResources.AdminAccessRightNoSelection)';
+    allAccessCodeText = '@Html.Raw(TextResources.AdminAccessRightAllSelection)';
+    partialAccessCodeText = '@Html.Raw(TextResources.AdminAccessRightPartialSelection)';
+    publisherContractText = '@Html.Raw(TextResources.AdminAccessRightContract)';
+    noAccessCodeAssignmentText = '@Html.Raw(TextResources.AdminAccessRightNoAccessCodesAssignment)';
+    accessRightsSyncRightsMailSentMessage = '@TextResources.AdminAccessRightsSyncRightsMailSentMessage';
+    getAccessCodesByPublisherUrl = "@Url.Action("GetAccessCodesByPublisher", "AccessRight")";
+    getProfilesByPublisherUrl = "@Url.Action("GetProfilesByPublisher", "AccessRight")";
+    saveAccessRightProfileUrl = "@Url.Action("LoadAddAccessRightsProfileLightBox", "AccessRight")";
+    deleteAccessRightProfileUrl = "@Url.Action("LoadDeleteAccessRightsProfileLightBox", "AccessRight")";
+    accessRightTextMaxLength = '@ConfigurationParameter.AccessRightTextMaxLength';
+    sharingTextMaxLength='@ConfigurationParameter.SharingTextMaxLength';
+    accessRightMaxAllowedTitles = '@ConfigurationParameter.AccessRightMaxAllowedTitles';
+    saveAccessCodesUrl = "@Url.Action("SaveAccessCodes", "AccessRight")";
+    saveUserDeviationAccessCodeUrl = "@Url.Action("SaveUserDeviationAccessCode", "AccessRight")";
+    accessRightProfileDetailsUrl = "@Url.Action("AccessRightProfileDetails", "AccessRight")";
+    generateWoltersKluwerAccessRightsDeviationReportUrl="@Url.Action("GenerateWoltersKluwerAccessRightsDeviationReport", "AccessRight")";
+    accessCodePublishers = '';
+    singleSelection = '@AccessRightConstants.Single';
+    accessSelection = '@AccessRightConstants.Access';
+    excludeSelection = '@AccessRightConstants.Exclude';
+    userSelection = '@AccessRightConstants.User';
+    siteSelection = '@AccessRightConstants.Site';
+    allSelection = '@AccessRightConstants.All';
+    invoiceType = [{ Key: '-1', Value: '' }, { Key: 'Publisher', Value: "@TextResources.Publisher" }, { Key: 'Jongbloed', Value: 'Jongbloed' }];
+    @if (Model.Publishers != null && Model.Publishers.Count > 0)
+    {
+      @: accessCodePublishers = '@Html.Raw(JsonConvert.SerializeObject(Model.Publishers).JavaScriptEscapeSingleQuote())';
+        }
+    @if (Model.IsUserMode)
+    {
+      @: accessRightVM.isUserMode(true);
+    }
+    loadPublishers();
+    $(function () {
+      window.location.href.indexOf("/users/") > -1 ? $("#top-navigation .users").parent().addClass("active") : $("#top-navigation .customers").parent().addClass("active");
+      $(".page-navigation #submenu-accessrights").parent().addClass("active bg-primary-active");
+      $(".accordion-block .accordion-title a").click(function (e) {
+        e.preventDefault();
+        $(this).parent(".accordion-title").toggleClass("active");
+        $(this).parent(".accordion-title").parent(".accordion-block").find(".accordion-container").toggleClass("active");
+      });
+      $("#btnBack").click(function () {
+          var redirectUrl = '';
+        @if (isCompanyAdministrator)
+        {
+         @: redirectUrl = "@Url.Action("Index", "Users")";
+        }
+        else
+        {
+         @: redirectUrl = "@Url.Action("Edit", "Companies", new{id = Model.CompanyId})";
+        }
+        window.location = redirectUrl;
+      });
+      if (accessRightVM.isUserMode()) {
+        $('.responsive-tab-header').css('display', 'none');
+      }
+      $("#paid-sources").addClass('active bg-primary-active');
+      $("#custom-filter").removeClass('active bg-primary-active');
+      $("#exclude-public-source").removeClass('active bg-primary-active');
+    });
+</script>
+}
+
+@section header
+{
+  <article class="top-bar2" id="top-content">
+      <div class="breadcrumb c-primary">
+          <ul>
+              @{
+                  if (Model.UserId.HasValue)
+                  {
+                      <li><span>@TextResources.Users</span></li>
+                  }
+                  else
+                  {
+                      <li><span>@TextResources.Customers</span></li>
+                  }
+              }
+              <li class="c-primary"><span>@TextResources.AccessRightsCompany</span></li>
+          </ul>
+          <div class="clear"></div>
+      </div>
+    <div class="page-navigation">
+      @(Model.UserId.HasValue ? Html.Partial(PartialViewPath.AdministratorUserSubmenu, new UserSubmenuViewModel { CompanyId = Model.CompanyId, UserId = Model.UserId }) : Html.Partial(PartialViewPath.AdministratorCompanySubmenu, new CompanySubmenuData { CompanyId = Model.CompanyId, IsCompanyDetailPage = false }))
+    </div>
+  </article>
+}
+
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@using (Html.BeginForm(null, null, null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  <div>@Html.ValidationSummary(false, string.Empty)</div>
+  @Html.AntiForgeryToken()
+  @Html.CustomAntiForgeryToken()
+  <div id="actionMessage">
+    @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+    {
+      @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+    }
+    @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar pad-left-30" })
+    @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar pad-left-30" })
+  </div>
+  <section class="main-container">
+    <div class="preview-right company-list-block">
+      <div class="admin-container">
+        <div class="container">
+          <div class="legal-Intelligence-block">
+            @{
+              if (!string.IsNullOrWhiteSpace(Model.UserName))
+              {
+                <h3 class="page-title c-primary">@Model.CompanyName / @Model.UserName</h3>
+              }
+              else
+              {
+              <h3 class="page-title c-primary">@Model.CompanyName</h3>
+              }
+            }
+            <div class="responsive-tab">
+              @Html.Partial(PartialViewPath.AdministratorAccessRightTab, new CompanySubmenuData { CompanyId = Model.CompanyId, IsCompanyDetailPage = false })
+              <div class="cst-tabs-container">
+                <div class="cst-tab-content active-tab">
+                  <!--ko if: publishers != null &&  publishers().length > 0  -->
+                  <div data-bind="foreach: publishers">
+                    <div class="accordion-block">
+                      <div class="accordion-title c-primary">
+                        <a class="c-primary c-primary-link" href="javascript:void(0);" data-bind="click: $root.getAccessCodesByPublisher.bind($data, $data, $index())">
+                          <label data-bind="text: Name"></label>
+                          <span data-bind="text: getStatus(AccessStatus, IsContractDefined)"></span>
+                        </a>
+                      </div>
+                      <div class="accordion-container">
+                       
+                        <div class="acc-inner-block">
+                          <div class="cst-acc-inner">
+                            <!--ko if: AccessCount > accessRightMaxAllowedTitles -->
+                            <div class="cst-search">
+                              <div class="cst-input-field">
+                                <input type="text" class="textbox" data-bind="textInput: SearchText, attr: { 'id': 'searchText_' + $index() }" />
+                              </div>
+                              <input type="submit" class="button bg-secondary c-secondary margin-right-small" id="search-submit" value="@TextResources.Search" data-bind="click: $root.getAccessCodesBySearchText.bind($data, $data, $index()), attr: { 'id': 'searchSubmit_' + $index() }" />
+                            </div>
+                            <!-- /ko -->
+                            <!--ko if: $root.isUserMode() == false -->
+                            <div>
+                              @if (Model.IsValidCompany)
+                              {
+                                <!--ko if: IsValidForSyncRights == true -->
+                                <input type="button" class="button mr-bt-10 bg-secondary c-secondary" value="@TextResources.AdminAccessRightSyncRights" data-bind="click: $root.syncAccessRights.bind($data, $data, $index()), attr: { 'id': 'searchSubmit_' + $index() }"/>
+                                <!-- /ko -->
+                              }
+                            </div>
+                            <!-- /ko -->
+                          </div>
+                        </div>
+                        <!--ko if: $root.isUserMode() == false -->
+                        <!--ko if: AccessRightProfiles().length > 0 -->
+                        <div class="acc-inner-block">
+                          <div class="cst-acc-inner">
+                            <h3 class="cmn-title-st2 c-primary">@TextResources.AdminAccessRightAccessProfile
+                            </h3>
+                          </div>
+                          <ul class="chk-listing" data-bind="foreach: AccessRightProfiles">
+                            <li>
+                              <p class="smallcheckboxradio">
+                                <input type="checkbox" data-bind="attr: { id: 'ap_' + Id }, click: enableDeleteProfile.bind($data, $parent)" class="checkbox" /><label data-bind="  text: Name" ></label>
+                              </p>
+                            </li>
+                          </ul>
+                          <p class="cst-note mr-bt-20"><strong>@TextResources.Note :</strong> @TextResources.AdminAccessRightAccessProfileMessage</p>
+                          <div>
+                            <input type="button" class="button mr-bt-10 bg-secondary c-secondary" value="@TextResources.AdminAccessRightAccessProfileApply" data-bind="click: $root.getAccessRightProfileDetails.bind($data, $data)" />
+                          </div>
+                        </div>
+                        <!-- /ko -->
+                        <!-- /ko -->
+                        <div class="profile-link">
+                          <!--ko if: $root.isUserMode() == false -->
+                           <!--ko if: AccessRightProfiles().length > 0 -->
+                          <div class="delete-profile">
+                            <!--ko if: IsDeleteProfile() == true -->
+                            <a href="javascript:void(0);" class="form-link c-primary c-primary-link" data-bind="click: $root.deleteAccessRightProfile.bind($data, $data, $index())">@TextResources.AdminAccessRightAccessProfileDelete</a>
+                            <!-- /ko -->
+                            <!--ko if: IsDeleteProfile() == false -->
+                            <a href="javascript:void(0);"  class="disable-text">@TextResources.AdminAccessRightAccessProfileDelete</a>
+                            <!-- /ko -->
+                          </div>
+                          <!-- /ko -->
+                          <div class="div-add-profile">
+                            <!--ko if: IsEnableProfile() == true -->
+                            <a href="javascript:void(0);" class="form-link c-primary c-primary-link" data-bind="click: $root.saveAccessRightProfile.bind($data, $data, $index()), attr: { id: 'adp_' + Id }">@TextResources.AdminAccessRightAccessProfileSave</a>
+                            <!-- /ko -->
+                            <!--ko if: IsEnableProfile() == false -->
+                            <a href="javascript:void(0);" class="disable-text">@TextResources.AdminAccessRightAccessProfileSave</a>
+                            <!-- /ko -->
+                          </div>
+                          <!-- /ko -->
+                        </div>
+                        <!--ko if: AccessCodes() != null &&  AccessCodes().length > 0  -->
+                        <div class="acc-inner-block no-space-border mr-bt-10">
+                          <div class="cst-responsive table-company">
+                            <table class="table-company-accesscodes table-normal">
+                              <thead>
+                                <tr>
+                                  <th>@TextResources.Access</th>
+                                  <th>@TextResources.Publication</th>
+                                  <th>@TextResources.Code</th>
+                                  <!--ko if: $root.isUserMode() == false -->
+                                  <th class="cst-col-4">@TextResources.AdminAccessRightExclude</th>
+                                  <th class="cst-col-5">@TextResources.AdminAccessRightUserDefault</th>
+                                  <!-- /ko -->
+                                </tr>
+                              </thead>
+                              <tbody data-bind="foreach: AccessCodes">
+                                <tr>
+                                  <td class="cst-col-1" data-label="@TextResources.Access" >
+                                    <p class="smallcheckboxradio">
+                                      <!--ko if: InternalKnowhowAccessCode() == false -->
+                                      <input type="checkbox" class="checkbox" id='access' data-bind="checked: HasAccess, attr: { id: 'ha_' + Id }, click: update.bind($data, $parent, singleSelection, accessSelection)" />
+                                      <!-- /ko -->
+                                      <!--ko if: InternalKnowhowAccessCode() == true -->
+                                      <input type="checkbox" class="checkbox" data-bind="checked: HasAccess, enable: false, attr: { id: 'ha_' + Id } " />
+                                      <!-- /ko -->
+                                      <label></label>
+                                    </p>
+                                  </td>
+                                  <td data-label="@TextResources.Publication">
+                                    <!--ko if:(Title != null && Title != '') -->
+                                    <p data-bind="text: trimText(Title), attr: { title: Title }"></p>
+                                    <!-- /ko -->
+                                    <!--ko if:(InactiveTitle != null && InactiveTitle != '') -->
+                                    <p class="inactive" data-bind="text: trimText(InactiveTitle), attr: { title: InactiveTitle }"></p>
+                                    <!-- /ko -->
+                                    <p data-bind="text: trimText(Description), attr: { title: Description }, css: { inactive: !IsSourceActive() }"></p>
+                                    <!--ko if: $parent.SubSiteCount > 1  -->
+                                    <ul class="chk-listing" data-bind="foreach: SubSites">
+                                      <li>
+                                        <p class="smallcheckboxradio">
+                                          <!--ko if: $parent.InternalKnowhowAccessCode() == false -->
+                                          <input type="checkbox" class="checkbox" data-bind="checked: IsChecked, attr: { id: 's_' + SubSiteCode }" />
+                                          <!-- /ko -->
+                                          <!--ko if: $parent.InternalKnowhowAccessCode() == true -->
+                                          <input type="checkbox" class="checkbox" data-bind="checked: IsChecked, attr: { id: 's_' + SubSiteCode }, enable: false" />
+                                          <!-- /ko -->
+                                          <label data-bind="text: SubSiteCode"></label>
+                                        </p>
+                                      </li>
+                                    </ul>
+                                    <!-- /ko -->
+                                  </td>
+                                  <td data-label="@TextResources.Code">
+                                    <p data-bind="text: Code, css: { inactive: !IsSourceActive() }"></p>
+                                    <!--ko if: $root.isUserMode() == false -->
+                                    <p data-bind="text: ContractMessage, css: { inactive: !IsSourceActive() }"></p>
+                                    <!-- /ko -->
+                                  </td>
+                                  <!--ko if: $root.isUserMode() == false -->
+                                  <td class="cst-col-4" data-label="@TextResources.AdminAccessRightExclude" >
+                                    <p class="smallcheckboxradio">
+                                      <!--ko if: InternalKnowhowAccessCode() == false -->
+                                      <input type="checkbox" class="checkbox" data-bind=" attr: { id: 'ie_' + Id }, checked: IsExcluded, enable: !HasAccess(), click: update.bind($data, $parent, singleSelection, excludeSelection)" />
+                                      <!-- /ko -->
+                                      <!--ko if: InternalKnowhowAccessCode() == true -->
+                                      <input type="checkbox" class="checkbox" data-bind=" attr: { id: 'ie_' + Id }, checked: IsExcluded, enable: false" />
+                                      <!-- /ko -->
+                                      <label></label>
+                                    </p>
+                                  </td>
+                                  <td class="cst-col-5" data-label="@TextResources.AdminAccessRightUserDefault" >
+                                    <p class="smallcheckboxradio">
+                                      <!--ko if: InternalKnowhowAccessCode() == false -->
+                                      <input type="checkbox" class="checkbox" data-bind="checked: HasAccessToAll, enable: HasAccess(), attr: { id: 'hata_' + Id }, click: update.bind($data, $parent, singleSelection, userSelection) " />
+                                      <!-- /ko -->
+                                      <!--ko if: InternalKnowhowAccessCode() == true -->
+                                      <input type="checkbox" class="checkbox" data-bind="checked: HasAccessToAll, enable: false, attr: { id: 'hata_' + Id } "/>
+                                      <!-- /ko -->
+                                      <label></label>
+                                    </p>
+                                  </td>
+                                  <!-- /ko -->
+                                </tr>
+                              </tbody>
+                              <!--ko if: AccessCodes() != null &&  AccessCodes().length > 1  -->
+                              <tbody>
+                                <tr class="cst-all-row">
+                                  <td class="cst-col-1">
+                                    <p class="smallcheckboxradio">
+                                      <input type="checkbox" class="checkbox" data-bind="attr: { id: 'allaccess_' + Id }, click: update.bind($data, $parent, allSelection, accessSelection), checked: AllAccess" />
+                                      <label></label>
+                                    </p>
+                                  </td>
+                                  <td>
+                                    <p>@TextResources.AdminAccessRightAll</p>
+                                  </td>
+                                  <td></td>
+                                  <!--ko if: $root.isUserMode() == false -->
+                                  <td class="cst-col-4">
+                                    <p class="smallcheckboxradio">
+                                      <input type="checkbox" class="checkbox" data-bind="attr: { id: 'allisexcluded_' + Id }, click: update.bind($data, $parent, allSelection, excludeSelection), checked: AllExcluded" /><label></label>
+                                    </p>
+                                  </td>
+                                  <td class="cst-col-4">
+                                    <p class="smallcheckboxradio">
+                                      <input type="checkbox" class="checkbox" data-bind="attr: { id: 'allhata_' + Id }, click: update.bind($data, $parent, allSelection, userSelection), checked: AllUserDefault" /><label></label>
+                                    </p>
+                                  </td>
+                                  <!-- /ko -->
+                                </tr>
+                              </tbody>
+                              <!-- /ko -->
+                            </table>
+                          </div>
+                        </div>
+                        <!-- /ko -->
+                        <div class="acc-inner-block">
+                          <!--ko if: $root.isUserMode() == false -->
+                          <div class="cst-input-field width-label">
+                            <label>@TextResources.AdminAccessRightInvoiceType</label>
+                            <div class="form-select">
+                              <label>
+                                <select id="invoice-type" data-bind="options: invoiceType, optionsText: 'Value', optionsValue: 'Key', value: InvoicingMethod"></select>
+                              </label>
+                            </div>
+                          </div>
+                          <!-- /ko -->
+                          <div class="cst-input-field width-label">
+                            <span>@Html.LabelFor(model => model.Remark)</span>
+                            @Html.CustomTextAreaFor(model => model.Remark, new { @class = "comprehensive-search-textarea", data_bind = "textInput: Remark" })
+                          </div>
+                          <!-- ko if: !$root.isUserMode()  -->
+                          <div class="cst-input-field width-label" data-bind="visible:IsShowContactEmailAddress">
+                            <label>@TextResources.AdminAccessRightContactEmail</label>
+                            @Html.CustomTextBoxFor(model => model.ContactEmailAddress, new { @type = "email", @class = "textbox input", @placeholder = TextResources.AdminAccessRightContactEmail, data_bind = "textInput: ContactEmailAddress" })
+                          </div>
+                          <!-- /ko -->
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="admin-button-area">
+                    <a href="javascript:void(0);"></a>
+                    <input type="button" class="button bg-secondary c-secondary" id="btnBack" value="@TextResources.Back" />
+                    <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Save" data-bind="click: $root.saveAccessCodes.bind()" />
+                  </div>
+                  <!-- /ko -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}
+<div id="dummyLoad" style="display: none;"></div>
+<div id="user-deviation" class="popup" style="display: none" onkeypress="javascript:return fireDefaultButton(event, 'close-deviation-popup', false);">
+  <div class="popup-title bg-primary">
+    <p class="popup-heading">
+      <span class="popup-icon-text">@TextResources.AdminAccessRightDeviationConfirmation</span>
+    </p>
+    <a href="javascript:void(0); " data-bind="event: { click: $root.closePopupWindow()}" class="popup-close">close</a>
+    <div class="clear"></div>
+  </div>
+  <div class="popup-data">
+    <div class="popup-row-border">
+      <p>@TextResources.AdminAccessRightDeviationConfirmationMessage</p>
+      <p data-bind="text: $root.accessCodeItems "></p>
+      <p>@TextResources.AdminAccessRightDeviationConfirmationSubMessage</p>
+    </div>
+    <div class="popup-button">
+      <input type="button" id="close-deviation-popup" class="button bg-secondary c-secondary" value="@TextResources.NotAgreed" data-bind="click: $root.closePopupWindow()" />
+      <input type="button" id="save-user-deviation-access-code" class="button bg-secondary c-secondary" value="@TextResources.Agree" data-bind="click: $root.saveDeviationAccessCodes" />
+    </div>
+  </div>
+  <div class="clear"></div>
+</div>

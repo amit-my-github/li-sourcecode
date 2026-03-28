@@ -1,0 +1,127 @@
+---
+# NEWRELIC LOGS
+fluentbit_log_files:
+  - {
+      "path": "{{ solr_log_dir }}/solr.log",
+      "tag": "solr_log",
+      "parser": "solr_regex",
+    }
+fluentbit_parsers:
+  - {
+      "name": "solr_regex",
+      "regex": '/(?<timestamp>[\d-]+ [\d:.]+) (?:\[\w+\] )?(?<level>[A-Z]+)(?<message>[\s\S]*)/',
+      "format": "regex",
+    }
+# NEWRELIC JAVA AGENT
+newrelic_java_agent_file_owner: solr
+newrelic_java_agent_app_name: "{{ aws_env | upper }} - Solr (AWS)"
+newrelic_java_agent: "-javaagent:{{ newrelic_java_agent_dir }}/newrelic-java-agent.jar"
+# LINUX
+# ULIMIT
+linux_ulimits:
+  - { domain: "solr", value: 130000, limit_type: "hard", limit_item: "nofile" }
+  - { domain: "solr", value: 65000, limit_type: "soft", limit_item: "nofile" }
+  - { domain: "solr", value: 65000, limit_type: "soft", limit_item: "nproc" }
+# USERS
+baseline_linux_users:
+  - {
+      comment: "Solr user",
+      groups: "",
+      home: "/home/solr",
+      name: "solr",
+      state: present,
+      uid: "1050",
+    }
+sudoers:
+  - {
+      name: "solr",
+      group: "solr",
+      commands: "/usr/bin/systemctl * solr",
+      passwd: "ALL=NOPASSWD:",
+    }
+# ZOOKEEPER
+ZK_HOST: "li-zk-{{ build_env }}01.int.{{ aws_env }}"
+# SOLR
+force_collections: false
+force_upload_solr_xml: false
+solr_download_url: "https://archive.apache.org/dist/lucene/solr/{{ solr_version }}/solr-{{ solr_version }}.tgz"
+solr_jute_maxbuffer: 50000000
+solr_prevent_reverse_lookup: false
+solr_languageDir: lang
+solr_data: /data
+solr_log_dir: /var/log/solr
+solr_unpack_dir: /usr/local
+solr_install_dir: /usr/local/solr
+solr_jmxremote_local_only: false
+solr_jmxremote_ssl: false
+solr_jmxremote_authenticate: false
+# JAVA 11 FOR SOLR
+amazon_linux_extras:
+  - { package_name: "java-openjdk11", creates: "/usr/bin/java" }
+# COPY FILES TO ALL HOSTS VIA BASELINE
+baseline_linux_instance_files:
+  - {
+      src: "histories/be_solr_bash_history",
+      dest: "/home/ec2-user/.bash_history",
+      user: "ec2-user",
+      mode: "0644",
+      owner: "ec2-user",
+      group: "ec2-user",
+    }
+# TEMPLATES
+baseline_linux_instance_templates:
+  - {
+      src: "be/solr/systemd/systemd-solr.conf.j2",
+      dest: "/etc/systemd/system/solr.service",
+      mode: "0644",
+      owner: "root",
+      group: "root",
+    }
+sysprep_linux_instance_templates:
+  - {
+      src: "newrelic/newrelic-java.yml.j2",
+      dest: "{{ newrelic_java_agent_dir }}/newrelic.yml",
+      mode: "0440",
+      owner: "{{ newrelic_java_agent_file_owner }}",
+      group: "root",
+    }
+# DIRECTORIES
+sysprep_linux_instance_directories:
+  - {
+      path: "{{ solr_data_dir }}",
+      state: "directory",
+      mode: "0755",
+      owner: "solr",
+      group: "solr",
+    }
+  - {
+      path: "{{ solr_home }}/lib",
+      state: "directory",
+      mode: "0755",
+      owner: "solr",
+      group: "solr",
+    }
+# LINUX FILESYSTEMS
+log_volume_size: "5.00 GB"
+data_volume_size: "2.00 TB"
+sysprep_linux_filesystems:
+  - {
+      fstype: "xfs",
+      dev: "{{ log_volume }}",
+      uuid: "{{ log_uuid | default () }}",
+      path: "{{ solr_log_dir }}",
+      opts: "defaults,noatime",
+      owner: "solr",
+      group: "solr",
+      mode: "0755",
+    }
+  - {
+      fstype: "xfs",
+      dev: "{{ data_volume }}",
+      uuid: "{{ data_uuid | default () }}",
+      path: "/data",
+      opts: "defaults,noatime",
+      owner: "solr",
+      group: "solr",
+      mode: "0755",
+    }

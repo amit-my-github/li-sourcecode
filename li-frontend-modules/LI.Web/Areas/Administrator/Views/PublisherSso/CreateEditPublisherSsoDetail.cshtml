@@ -1,0 +1,404 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Core.Common.Constants.Sso
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Core.Database.Tables
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.Areas.Administrator.ViewModel.SavePublisherSsoViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+@section scripts
+{
+  <script type="text/javascript">
+   $(document).ready(function() {
+     $("#top-navigation .settings").parent().addClass("active");
+     $(".page-navigation #submenu-overview").parent().addClass("active bg-primary-active");
+   });
+ </script>
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.PublisherSsoCreateEditViewModelBundle)
+  @if (Model.Id != null)
+  {
+    <script type="text/javascript">
+      $(document).ready(function() {
+        var ssoUrlPrefixes = '@Html.Raw(JsonConvert.SerializeObject(Model.UrlPrefixes).JavaScriptEscapeSingleQuote())';
+        var ssoSamlDetail = '@Html.Raw(JsonConvert.SerializeObject(Model.SsoSamlDetail).JavaScriptEscapeSingleQuote())';
+        var vm = publisherSsoDetailVM;
+        vm.name('@Html.Raw(@Model.Name.JavaScriptEscapeSingleQuote())');
+        var isEnabled = "@Model.Enabled";
+        if (isEnabled == "False") {
+          vm.enabled(false);
+        } else {
+          vm.enabled(true);
+        }
+        vm.id(@Model.Id);
+        vm.sessionRequestUrl('@Html.Raw(@Model.SessionRequestUrl.JavaScriptEscapeSingleQuote())');
+        vm.protocol('@Model.Protocol');
+        vm.sessionRequestId('@Html.Raw(@Model.SessionRequestId.JavaScriptEscapeSingleQuote())');
+        vm.soapFunctionName('@Html.Raw(@Model.SoapFunctionName.JavaScriptEscapeSingleQuote())');
+        vm.soapFunctionParameters('@Html.Raw(@Model.SoapFunctionParameters.JavaScriptEscapeSingleQuote())');
+        vm.soapProxyClassFilePath('@Html.Raw(@Model.SoapProxyClassFilePath.JavaScriptEscapeSingleQuote())');
+        vm.soapProxyClassType('@Html.Raw(@Model.SoapProxyClassType.JavaScriptEscapeSingleQuote())');
+        var useMtom = "@Model.UseMtom";
+        if (useMtom == "True") {
+          vm.useMtom(true);
+        } else {
+          vm.useMtom(false);
+        }
+        vm.soapFunctionValue('@Html.Raw(@Model.SoapFunctionValue.JavaScriptEscapeSingleQuote())');
+        vm.urlParameters('@Html.Raw(@Model.UrlParameters.JavaScriptEscapeSingleQuote())');
+        vm.agentConfigFilePath('@Html.Raw(@Model.AgentConfigFilePath.JavaScriptEscapeSingleQuote())');
+        vm.extraUrlParameter('@Html.Raw(@Model.ExtraUrlParameter.JavaScriptEscapeSingleQuote())');
+        if (ssoUrlPrefixes != 'null') {
+          vm.urlPrefixes(JSON.parse(ssoUrlPrefixes));
+        }
+        if (ssoSamlDetail != 'null') {
+          vm.ssoSamlDetail(JSON.parse(ssoSamlDetail));
+        }
+        vm.oauthScope('@Html.Raw(@Model.OAuthScope.JavaScriptEscapeSingleQuote())');
+        vm.oauthUserName('@Html.Raw(@Model.OAuthUserName.JavaScriptEscapeSingleQuote())');
+        vm.authPassword('@Html.Raw(@Model.OAuthPassword.JavaScriptEscapeSingleQuote())');
+        vm.jwtSecret('@Html.Raw(@Model.JwtSecret.JavaScriptEscapeSingleQuote())');
+        vm.jwtIssuer('@Html.Raw(@Model.JwtIssuer.JavaScriptEscapeSingleQuote())');
+      });
+    </script>
+  }
+}
+<script type="text/javascript">
+  var savePublisherSsoUrl = "@Url.Action("Save", "PublisherSso")";
+  var redirectUrl = "@Url.Action("Index", "PublisherSso")";
+  var validateSsoSamlUrl = "@Url.Action("ValidateSamlValue","PublisherSso")";
+  var companySubscribedMessage = "@TextResources.AdminPublisherSsoCompanySubscribedMessage<br/>";
+  var nameRequiredMessage = "@TextResources.AdminPublisherSsoNameRequired";
+  var jwtSecretRequiredMessage = "@TextResources.AdminPublisherSsoJwtSecretRequired";
+  var jwtIssuerRequiredMessage = "@TextResources.AdminPublisherSsoJwtIssuerRequired";
+  var urlPrefixRequiredMessage = "@TextResources.AdminPublisherSsoUrlPrefixRequired";
+  var sessionRequestUrlRequiredMessage = "@TextResources.AdminPublisherSsoSessionRequestUrlRequired";
+  var sessionRequestIdRequiredMessage = "@TextResources.AdminPublisherSsoSessionRequestIdRequired";
+  var extraUrlParameterRequiredMessage = "@TextResources.AdminPublisherSsoExtraUrlParameterRequired";
+  var soapFunctionNameRequiredMessage = "@TextResources.AdminPublisherSsoSoapFunctionNameRequired";
+  var soapFunctionValueRequiredMessage = "@TextResources.AdminPublisherSsoSoapFunctionValueRequired";
+  var soapProxyClassFilePathRequiredMessage = "@TextResources.AdminPublisherSsoSoapProxyClassFilePathRequired";
+  var soapProxyClassTypeRequiredMessage = "@TextResources.AdminPublisherSsoSoapProxyClassTypeRequired";
+  var soapFunctionParameterRequired = "@TextResources.AdminPublisherSsoSoapFunctionParameterRequired";
+  var samlParameterNameRequiredMessage = "@TextResources.AdminPublisherSsoSamlParameterNameRequired";
+  var samlParameterValueRequiredMessage = "@TextResources.AdminPublisherSsoSamlParameterValueRequired";
+  var urlParametersRequiredMessage = "@TextResources.AdminPublisherSsoUrlParametersRequired";
+  var agentConfigFilePathRequiredMessage = "@TextResources.AdminPublisherSsoAgentConfigFilePathRequired";
+  var samlParameterInvalidMessage = "@TextResources.AdminPublisherSsoSamlParameterValueInvalid";
+  var alreadyExists = "@TextResources.AdminPublisherSsoAlreadyExists";
+  var alreadyExistsStatus = "@ResponseStatus.AlreadyExist";
+  var invalidInputErrorMessage = "@TextResources.HtmlTagErrorMessage";
+  var inputValidationPattern = "@Html.Raw(LI.Core.Common.RegularExpressions.HtmlRegex.HtmlTag)";
+  var oauthScopeRequiredMessage = "@TextResources.AdminPublisherSsoOAuthScopeRequired";
+  var oauthUserNameRequiredMessage = "@TextResources.AdminPublisherSsoOAuthUserNameRequired";
+  var oauthPasswordRequiredMessage = "@TextResources.AdminPublisherSsoOAuthPasswordRequired";
+</script>
+  
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Settings</span></li>
+        <li class="c-primary"><span>Publisher</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+ @Html.AntiForgeryToken()
+<div id="actionMessages">
+  @{
+  if (Model.FrontEndActionMessageViewModel != null)
+  {
+      @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+  }
+  }
+  @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+</div>
+<section class="main-container" id="page-content">
+    <div class="preview-right company-list-block">
+      <div id="divPublisherssoform" class="admin-wrapper">
+        <div class="admin-container">
+          <div class="single-block-ui">
+            <div class="form-title c-primary">
+                  @TextResources.AdminPublisherSsoTitle
+            </div>
+            <div>
+              <div>
+                <div class="form-row">
+                  <div class="form-col-left">
+                    <div class="form-data">
+                      @Html.HiddenFor(model => model.Id)
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.Name)</label>
+                        <input id="name" type="text" data-bind="value: name" class="textbox" placeholder="@TextResources.Name" maxlength="@SsoDetails.Name">
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@TextResources.AdminPublisherSsoHeaderUrlPrefix</label>
+                        <input id="url-prefixes" maxlength="@PublisherSsoUrlPrefix.DocUrlPrefix" type="text" data-bind="value: urlPrefix" class="textbox" placeholder="@TextResources.AdminPublisherSsoHeaderUrlPrefix">
+                        <div class="publisher-sso">
+                          <a class="add-icon" id="btn-add-urlprefix" href="javascript:void(0)" data-bind="click: $root.saveUrlPrefix" title="@TextResources.Add" ></a>
+                        </div>
+                        <!-- ko if: urlPrefix() != null && urlPrefixes().length > 0 -->
+                        <div class="form-data-row">
+                          <div class="form-caption">&nbsp;</div>
+                          <label class="publisher-sso-inner-header">@TextResources.AdminPublisherSsoHeaderUrlPrefix</label>
+                        </div>
+                        <div class="clear"></div>
+                        <div id="url-prefix" class="form-data-row">
+                          <div data-bind="foreach: urlPrefixes" >
+                            <div class="form-caption">&nbsp;</div>
+                            <div class="line">
+                              <div class="add-publishersso-block">
+                                <div class="urlprefix-data">
+                                <label data-bind=" text: UrlPrefix, attr: { id: 'l-' + $index() }"></label>
+                                  <input type="text" class="textbox" data-bind=" text: UrlPrefix, attr: { id: 't-' + $index() }"  style="display: none;"/>
+                                  </div>
+                                <div class="action-button">
+                                  <a class="cancel-publishersso" href="javascript:void(0)" title="@TextResources.Cancel" data-bind="attr: { id: 'c-' + $index() }" onclick="cancelUrlPrefix(this)" style="display: none;"></a>
+                                  <a class="save-publishersso" href="javascript:void(0)" title="@TextResources.SaveText" data-bind="attr: { id: 'u-' + $index() }" onclick="updateUrlPrefix(this)" style="display: none;"></a>
+                                  <a class="delete-publishersso-urlprefix" href="javascript:void(0)" data-bind="click: $root.removeUrlPrefix" title="@TextResources.Delete"></a>
+                                  <a class="edit-publishersso" href="javascript:void(0)" title="@TextResources.UpdateButtonTooltip" data-bind="attr: { id: 'e-' + $index() }" onclick="editUrlPrefix(this)"></a>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="clear"></div>
+                          </div>
+                        </div>
+                        <div class="clear"></div>
+                        <!-- /ko -->
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.Enabled)</label>
+                        <p class="checkboxradio float-left">
+                          <input id="rb-yes" type="radio" data-bind="checked: enabled, checkedValue: true" value="true" name="enabled" />
+                          <label for="rb-yes">@TextResources.Yes</label>
+                        </p>
+                        <p class="checkboxradio float-left">
+                          <input id="rb-no" type="radio" data-bind="checked: enabled, checkedValue: false" value="false" name="enabled" />
+                          <label for="rb-no">@TextResources.No</label>
+                        </p>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@TextResources.AdminPublisherSsoSessionRequestUrl</label>
+                        <input id="session-request-url" type="text" data-bind="value: sessionRequestUrl" class="textbox" placeholder="@TextResources.AdminPublisherSsoSessionRequestUrl" maxlength="@SsoDetails.SessionRequestUrl" >
+                        <div class="clear"></div>
+                        <label class="form-caption">&nbsp;</label>
+                        <label>@TextResources.AdminPublisherSsoPlaceholderText&nbsp;@PublisherSsoParameter.CompanyIdRegex</label>
+                      </div>
+                      <div id="protocol" class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.Protocol)</label>
+                        <p class="checkboxradio float-left">
+                          <input id="rb-get" type="radio" value="@PublisherSsoRequestProtocol.HttpGet" data-bind="checked: protocol"  name="Protocol" checked="checked" />
+                          <label for="rb-get" >@PublisherSsoRequestProtocol.HttpGet</label>
+                        </p>
+                        <p class="checkboxradio float-left">
+                          <input id="rb-post" type="radio" value="@PublisherSsoRequestProtocol.HttpPost" data-bind="checked: protocol" name="Protocol" />
+                          <label for="rb-post">@PublisherSsoRequestProtocol.HttpPost</label>
+                        </p>
+                        <p class="checkboxradio float-left">
+                          <input id="rb-soap"  type="radio" value="@PublisherSsoRequestProtocol.Soap" data-bind="checked: protocol" name="Protocol"/>
+                          <label for="rb-soap">@PublisherSsoRequestProtocol.Soap</label>
+                        </p>
+                        <p class="checkboxradio float-left">
+                            <input id="rb-oauthsdu" type="radio" value="@PublisherSsoRequestProtocol.OAuthPasswordGrantSdu" data-bind="checked: protocol" name="Protocol" />
+                            <label for="rb-oauthsdu">@PublisherSsoRequestProtocol.OAuthPasswordGrantSdu</label>
+                        </p>
+                        <label class="form-caption">&nbsp;</label>
+                        <p class="checkboxradio float-left">
+		                  <input id="rb-saml" type="radio" value="@PublisherSsoRequestProtocol.Saml" data-bind="checked: protocol" name="Protocol"/>
+		                  <label for="rb-saml">@PublisherSsoRequestProtocol.Saml</label>
+	                    </p>
+                        <p class="checkboxradio float-left">
+                          <input id="rb-jwtbju" type="radio" value="@PublisherSsoRequestProtocol.JwtBju" data-bind="checked: protocol" name="Protocol"/>
+                          <label for="rb-jwtbju">@PublisherSsoRequestProtocol.JwtBju</label>
+                        </p>
+                        <p class="checkboxradio float-left">
+                          <input id="rb-aes" type="radio" value="@PublisherSsoRequestProtocol.Aes" data-bind="checked: protocol" name="Protocol"/>
+                          <label for="rb-aes">@PublisherSsoRequestProtocol.Aes</label>
+                        </p>
+                        <p class="checkboxradio float-left">
+                          <input id="rb-auth-client-credential" type="radio" value="@PublisherSsoRequestProtocol.OAuthClientCredential" data-bind="checked: protocol" name="Protocol"/>
+                          <label for="rb-auth-client-credential">@PublisherSsoRequestProtocol.OAuthClientCredential</label>
+                        </p>
+                        
+                        <label class="form-caption">&nbsp;</label>
+                        <p class="checkboxradio float-left">
+                          <input id="rb-oauthbju" type="radio" value="@PublisherSsoRequestProtocol.OAuthPasswordGrantBju" data-bind="checked: protocol" name="Protocol"/>
+                          <label for="rb-oauthbju">@PublisherSsoRequestProtocol.OAuthPasswordGrantBju</label>
+                        </p>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@TextResources.AdminPublisherSsoSoapFunctionName</label>
+                        <input id="soap-function-name" type="text" data-bind="value: soapFunctionName" class="textbox" placeholder="@TextResources.AdminPublisherSsoSoapFunctionName" disabled="disabled" maxlength="@SsoDetails.SoapFunctionName">
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@TextResources.AdminPublisherSsoSoapFunctionValue</label>
+                        <input id="soap-function-value" type="text" data-bind="value: soapFunctionValue" class="textbox" placeholder="@TextResources.AdminPublisherSsoSoapFunctionValue" disabled="disabled" maxlength="@SsoDetails.SoapFunctionValue">
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@TextResources.AdminPublisherSsoSoapFunctionParameters</label>
+                        <input id="soap-function-parameters" type="text" data-bind="value: soapFunctionParameters" class="textbox" placeholder="@TextResources.AdminPublisherSsoSoapFunctionParameters" disabled="disabled" maxlength="@SsoDetails.SoapFunctionParameters">
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@TextResources.AdminPublisherSsoSoapProxyClassFilePath</label>
+                        <input id="soap-proxyclass-filepath" type="text" data-bind="value: soapProxyClassFilePath" class="textbox" placeholder="@TextResources.AdminPublisherSsoSoapProxyClassFilePath" disabled="disabled" maxlength="@SsoDetails.SoapProxyClassFilePath">
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@TextResources.AdminPublisherSsoSoapProxyClassType</label>
+                        <input id="soap-proxyclass-type" type="text" data-bind="value: soapProxyClassType" class="textbox" placeholder="@TextResources.AdminPublisherSsoSoapProxyClassType" disabled="disabled" maxlength="@SsoDetails.SoapProxyClassType">
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@TextResources.AdminPublisherSsoUseMtom</label>
+                        <p class="checkboxradio float-left width150">
+                          <input id="use-mtom" type="checkbox"  data-bind="checked: useMtom"  name="useMtom" disabled="disabled" />
+                          <label></label>
+                        </p>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@TextResources.AdminPublisherSsoSessionRequestId</label>
+                        <input id="session-request-id" type="text" data-bind="value: sessionRequestId" class="textbox" placeholder="@TextResources.AdminPublisherSsoSessionRequestId" maxlength="@SsoDetails.SessionRequestId">
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@TextResources.AdminPublisherSsoExtraUrlParameter</label>
+                        <input id="extra-url-parameter" type="text" data-bind="value: extraUrlParameter" class="textbox" placeholder="@TextResources.AdminPublisherSsoExtraUrlParameter" maxlength="@SsoDetails.SessionRequestUrl">
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@TextResources.AdminPublisherSsoSamlUrlParameter</label>
+                        <input id="url-parameters" type="text" data-bind="value: urlParameters" class="textbox" placeholder="@TextResources.AdminPublisherSsoSamlUrlParameter" disabled="disabled" maxlength="@SsoDetails.UrlParameters">
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@TextResources.AdminPublisherSsoAgentConfigFilePath</label>
+                        <input id="agent-config-filepath" type="text" data-bind="value: agentConfigFilePath" class="textbox" placeholder="@TextResources.AdminPublisherSsoAgentConfigFilePath" disabled="disabled" maxlength="@SsoDetails.AgentConfigFilePath">
+                        <div class="clear"></div>
+                      </div>
+                      <div id="sso-saml" style="display: none">
+                        <div  class="form-data-row" >
+                          <label class="form-caption" >@TextResources.AdminPublisherSsoSamlFieldDefinition</label>
+                          <div class="clear"></div>
+                        </div>
+                        <div id="saml-pname" class="form-data-row" >
+                          <label class="form-caption">@TextResources.AdminPublisherSsoSamlParameterName</label>
+                          <input id="param-name" type="text"  class="textbox" placeholder="@TextResources.AdminPublisherSsoSamlParameterName" /> 
+                          <div class="clear"></div>
+                        </div>
+                        <div id="saml-pvalue" class="form-data-row">
+                          <label class="form-caption">@TextResources.AdminPublisherSsoSamlParameterValue</label>
+                          <input id="param-value" type="text"  class="textbox" placeholder="@TextResources.AdminPublisherSsoSamlParameterValue"/>
+                          <div class="publisher-sso">
+                            <a id="add-saml" class="add-icon" href="javascript:void(0)" data-bind="click: $root.saveSsoSmal" title="@TextResources.Add"></a>
+                          </div>
+                          <div class="clear"></div>
+                        </div>
+                        <!-- ko if: ssoSamlDetail().length > 0 -->
+                        <div class="form-data-row">
+                          <div class="form-caption">&nbsp;</div>
+                          <div class="add-publisherssosaml-block">
+                            <label class="publisher-ssosmal-inner-header">@TextResources.AdminPublisherSsoSamlParameterName</label>
+                            <label class="publisher-ssosmal-inner-header">@TextResources.AdminPublisherSsoSamlParameterValue</label>
+                          </div>
+                        </div>
+                        <div class="clear"></div>
+                        <div id="saml-data" class="form-data-row">
+                          <div data-bind="foreach: ssoSamlDetail">
+                            <div class="form-caption">&nbsp;</div>
+                            <div class="add-publisherssosaml-block" >
+                              <div class="line">
+                                <div class="saml-data-align">
+                                <label data-bind=" text: ParameterName, attr: { id: 'l-name_' + $index() }" ></label> 
+                                <label data-bind=" text: ParameterValue, attr: { id: 'l-value_' + $index() }" ></label> 
+                                <input type="text" maxlength="@SsoSamlData.ParameterName" class="textbox value-textbox" data-bind=" text: ParameterName, attr: { id: 't-name_' + $index() }"  style="display: none;"/> 
+                                <input type="text" maxlength="@SsoSamlData.ParameterValue" class="textbox" data-bind=" text: ParameterValue, attr: { id: 't-value_' + $index() }"  style="display: none;"/>
+                               </div>
+                                <div class="action-button">
+                                  <a class="delete-publishersso-saml" href="javascript:void(0)" data-bind="click: $root.removeSsoSmal" title="@TextResources.Delete"></a>
+                                  <a class="edit-publishersso-saml " href="javascript:void(0)" title="@TextResources.UpdateButtonTooltip" data-bind="attr: { id: 'e-smal_' + $index() }" onclick="editSsoSmal(this)"></a>
+                                  <a class="cancel-publishersso-saml" href="javascript:void(0)" title="@TextResources.Cancel" data-bind="attr: { id: 'c-smal_' + $index() }" onclick="cancelSsoSmal(this)" style="display: none;"></a>
+                                  <a class="save-publishersso-saml" href="javascript:void(0)" title="@TextResources.SaveText" data-bind="attr: { id: 'u-smal_' + $index() }" onclick="updateSsoSmal(this)" style="display: none;"></a>
+                                  </div>
+                              </div>
+                              </div>
+                            <div class="clear"></div>
+                          </div>
+                        </div>
+                        <div class="clear"></div>
+                        <!-- /ko -->
+                        <div class="clear"></div>
+                      </div>
+                      <div id="sso-oauth" style="display: none">
+                        <div class="form-data-row">
+                          <label class="form-caption">@TextResources.AdminPublisherSsoOAuthFieldDefinitions</label>
+                          <div class="clear"></div>
+                        </div>
+                        <div id="oauth-scope" class="form-data-row">
+                          <label class="form-caption">@TextResources.AdminPublisherSsoOAuthScope</label>
+                          <input id="param-scope" type="text" data-bind="value: oauthScope" class="textbox" placeholder="@TextResources.AdminPublisherSsoOAuthScope" />
+                          <div class="clear"></div>
+                        </div>
+                        <div id="oauth-user-name" class="form-data-row">
+                          <label class="form-caption">@TextResources.AdminPublisherSsoOAuthUserName</label>
+                          <input id="param-user-name" type="text" data-bind="value: oauthUserName" class="textbox" placeholder="@TextResources.AdminPublisherSsoOAuthUserName" />
+                          <div class="clear"></div>
+                        </div>
+                        <div id="oauth-password" class="form-data-row">
+                          <label class="form-caption">@TextResources.AdminPublisherSsoOAuthPassword</label>
+                          <input id="param-password" type="text" data-bind="value: authPassword" class="textbox" placeholder="@TextResources.AdminPublisherSsoOAuthPassword" />
+                          <div class="clear"></div>
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+                      <div id="jwt-bju" style="display: none">
+                        <div class="form-data-row">
+                          <label class="form-caption">@TextResources.AdminPublisherSsoJwtSecret</label>
+                          <input id="jwt-secret" type="text" data-bind="value: jwtSecret" class="textbox" placeholder="@TextResources.AdminPublisherSsoJwtSecret" maxlength="@SsoDetails.JwtSecret">
+                          <div class="clear"></div>
+                        </div>
+                        <div class="form-data-row">
+                          <label class="form-caption">@TextResources.AdminPublisherSsoJwtIssuer</label>
+                          <input id="jwt-issuer" type="text" data-bind="value: jwtIssuer" class="textbox" placeholder="@TextResources.AdminPublisherSsoJwtIssuer" maxlength="@SsoDetails.JwtIssuer">
+                          <div class="clear"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+              </div>
+              <div id="publishersso-button-block">
+                <div class="admin-button-area">
+                   <input type="button" id="btnBack" class="button bg-secondary c-secondary" value="@TextResources.Back"/>
+                  &nbsp;
+                  <input type="submit" id="btnSave" class="button bg-secondary c-secondary" value="@TextResources.Save" onclick="savePublisherSso()"/>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+ </section>

@@ -1,0 +1,100 @@
+﻿<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <title>Legal Intelligence </title>
+  <script type="text/javascript">
+    var websiteBasePath = GetBaseURL();
+    if (websiteBasePath.lastIndexOf("/") != websiteBasePath.length - 1) {
+      websiteBasePath = websiteBasePath + "/";
+    }
+    document.write("<link href=\"" + websiteBasePath + "OfflineContent/CSS/LI.css\" type=\"text/css\" rel=\"stylesheet\" />");
+    function GetBaseURL() {
+      var url = location.href;  // entire url including querystring 
+      var baseUrl = url.substring(0, url.indexOf('/', 9));
+
+      if (baseUrl.indexOf('https://localhost') != -1 || baseUrl.indexOf('http://localhost') != -1) {
+        // Base Url for localhost
+        return GetBaseURLForLocalhost();
+      }
+      else {
+        // Root Url for domain name
+        try {
+          if (location.hostname.indexOf('.') != -1) {
+            return baseUrl + "/";
+          }
+          else {
+            return GetBaseURLForLocalhost();
+          }
+        } catch (e) {
+          return baseUrl + "/";
+        }
+      }
+    }
+    function GetBaseURLForLocalhost() {
+      var url = location.href;
+      var pathname = location.pathname;
+      var index1 = url.indexOf(pathname);
+      var index2 = url.indexOf("/", index1 + 1);
+      var baseLocalUrl = url.substr(0, index2);
+
+      return baseLocalUrl + "/";
+    }
+  </script>
+</head>
+<body>
+  <form method="post" id="mForm">
+    <!--Header Start Here-->
+    <header class="header" id="header">
+      <div class="header-container">
+        <div class="brand-logo">
+          <script type="text/javascript">document.write("<a href=\"" + websiteBasePath + "\"><img  class='brand-logo-img' src=\"" + websiteBasePath + "OfflineContent/Images/LI/logo.svg\" /></a>");</script>
+        </div>
+      </div>
+    </header>
+    <!--Header End Here-->
+    <!-- Main Container Start Here -->
+    <div id="wrapper" class="main-container message-container">
+      <div class="inner-container">
+        <div class="container">
+          <div class="main-block">
+            <div class="text-container">
+              <div class="msg-item-error">
+                <div class="msg-box-icon">
+                  <script type="text/javascript">document.write("<img class='msg-item-error-img' src=\"" + websiteBasePath + "OfflineContent/Images/LI/cross-svg.svg\" />");</script>
+                </div>
+                <div class="msg-box-text-area">
+                  <h2>De Site is momenteel offline</h2>
+                  <span>Momenteel werken we aan de verbetering van onze website. Probeer het alstublieft later opnieuw.</span>  
+                </div>
+
+                <div class="clear"></div>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div class="clear"></div>
+          </div>
+        </div>
+      </div>
+      <div class="clear"></div>
+    </div>
+    <!-- Main Container End Here -->
+    <!-- Footer Start Here-->
+    <footer class="footer bg-dark-gray">
+      <div class="container">
+          <div class="footer-widget">
+	          <span class="text-tag">U kunt contact met ons opnemen via info@legalintelligence.com en tijdens kantooruren op telefoonnummer 0172 – 88 36 00</span>
+            <script type="text/javascript">document.write("&nbsp;<span class='copyright'>Copyright &copy; " + new Date().getFullYear() + "</span>");</script>
+          </div>
+        </div>
+    </footer>
+    <!-- Footer End Here-->
+    <script type="text/javascript">
+      if (navigator.userAgent.indexOf("MSIE 7.0") > -1) {
+        // Hack for ie css      
+        document.body.className = 'b-ie7';
+      } 
+    </script>
+  </form>
+</body>
+</html>

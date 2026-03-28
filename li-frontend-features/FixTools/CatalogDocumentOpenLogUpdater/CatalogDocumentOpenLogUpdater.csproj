@@ -1,0 +1,120 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{BA4026EE-4807-4108-906C-8267339EADBF}</ProjectGuid>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>CatalogDocumentOpenLogUpdater</RootNamespace>
+    <AssemblyName>CatalogDocumentOpenLogUpdater</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="AutoMapper">
+      <HintPath>..\References\CatalogDocumentOpenLogUpdater\AutoMapper.dll</HintPath>
+    </Reference>
+    <Reference Include="AutoMapper.Net4">
+      <HintPath>..\References\CatalogDocumentOpenLogUpdater\AutoMapper.Net4.dll</HintPath>
+    </Reference>
+    <Reference Include="Castle.Core">
+      <HintPath>..\References\CatalogDocumentOpenLogUpdater\Castle.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="LI.Core">
+      <HintPath>..\References\CatalogDocumentOpenLogUpdater\LI.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="LI.Core.Extensions">
+      <HintPath>..\References\CatalogDocumentOpenLogUpdater\LI.Core.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="LI.DataAccess">
+      <HintPath>..\References\CatalogDocumentOpenLogUpdater\LI.DataAccess.dll</HintPath>
+    </Reference>
+    <Reference Include="LI.Logging">
+      <HintPath>..\References\CatalogDocumentOpenLogUpdater\LI.Logging.dll</HintPath>
+    </Reference>
+    <Reference Include="LI.SolrClient">
+      <HintPath>..\References\CatalogDocumentOpenLogUpdater\LI.SolrClient.dll</HintPath>
+    </Reference>
+    <Reference Include="log4net">
+      <HintPath>..\References\CatalogDocumentOpenLogUpdater\log4net.dll</HintPath>
+    </Reference>
+    <Reference Include="MoreLinq">
+      <HintPath>..\packages\morelinq.3.3.2\lib\net451\MoreLinq.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="StatsdClient">
+      <HintPath>..\References\CatalogDocumentOpenLogUpdater\StatsdClient.dll</HintPath>
+    </Reference>
+    <Reference Include="StatsdClient.Configuration">
+      <HintPath>..\References\CatalogDocumentOpenLogUpdater\StatsdClient.Configuration.dll</HintPath>
+    </Reference>
+    <Reference Include="StructureMap">
+      <HintPath>..\References\CatalogDocumentOpenLogUpdater\StructureMap.dll</HintPath>
+    </Reference>
+    <Reference Include="StructureMap.Net4">
+      <HintPath>..\References\CatalogDocumentOpenLogUpdater\StructureMap.Net4.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="ApplicationUsageLogProcessor.cs" />
+    <Compile Include="ApplicationUsageLogUpdater.cs" />
+    <Compile Include="Configuration\ApplicationSetting.cs" />
+    <Compile Include="CatalogDocumentInformation.cs" />
+    <Compile Include="DatabaseHelper.cs" />
+    <Compile Include="IApplicationUsageLogProcessor.cs" />
+    <Compile Include="IApplicationUsageLogUpdater.cs" />
+    <Compile Include="Ioc\ContainerBootstrapper.cs" />
+    <Compile Include="Ioc\DefaultRegistry.cs" />
+    <Compile Include="IProcessor.cs" />
+    <Compile Include="Logging\ILogger.cs" />
+    <Compile Include="Logging\LogData.cs" />
+    <Compile Include="Logging\Logger.cs" />
+    <Compile Include="Logging\LogType.cs" />
+    <Compile Include="Processor.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+    <None Include="Installation and Usage Guide.docx" />
+    <None Include="Log4Net.config">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

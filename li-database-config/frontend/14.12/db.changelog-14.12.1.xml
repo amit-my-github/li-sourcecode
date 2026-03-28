@@ -1,0 +1,71 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-14.12">
+        <tagDatabase tag="pre-frontend-release-14.12.1"/>
+    </changeSet>	
+	<changeSet id="drop-index-indx_BookLicense_CompanyId_MarkDeleted" author="yesha.shah" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<indexExists indexName="indx_BookLicense_CompanyId_MarkDeleted" tableName="BookLicense"/>
+		</preConditions>
+		<comment>LEGI-12342</comment>
+		<dropIndex indexName="indx_BookLicense_CompanyId_MarkDeleted" tableName="BookLicense"/>
+		<rollback>
+			<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX indx_BookLicense_CompanyId_MarkDeleted ON [dbo].[BookLicense] ([CompanyId] ASC,[MarkDeleted] ASC)  
+			]]>
+			</sql>
+		</rollback>
+	</changeSet>
+	<changeSet id="create-index-indx_BookLicense_CompanyId_SourceId_MarkDeleted" author="yesha.shah" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="indx_BookLicense_CompanyId_SourceId_MarkDeleted" tableName="BookLicense"/></not>
+			<columnExists tableName="BookLicense" columnName="CompanyId"/>
+			<columnExists tableName="BookLicense" columnName="SourceId"/>
+			<columnExists tableName="BookLicense" columnName="MarkDeleted"/>
+        </preConditions>
+		<comment>LEGI-12342</comment>
+		<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX [indx_BookLicense_CompanyId_SourceId_MarkDeleted] ON [dbo].[BookLicense] ([CompanyId] ASC, [SourceId] ASC, [MarkDeleted] ASC)
+			]]>
+		</sql>
+		<rollback/>
+    </changeSet>
+	<changeSet id="create-index-indx_BookReadingLock_SourceId" author="yesha.shah" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="indx_BookReadingLock_SourceId" tableName="BookReadingLock"/></not>
+			<columnExists tableName="BookReadingLock" columnName="SourceId"/>
+        </preConditions>
+		<comment>LEGI-12342</comment>
+		<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX [indx_BookReadingLock_SourceId] ON [dbo].[BookReadingLock] ([SourceId] ASC)
+			]]>
+		</sql>
+		<rollback/>
+    </changeSet>
+	<changeSet id="insert-feature-APPLY_INVIEW_LABEL_CHANGES" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE code='APPLY_INVIEW_LABEL_CHANGES'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12414</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="APPLY_INVIEW_LABEL_CHANGES"/>
+			<column name="Name" value="Apply InView label changes"/>
+			<column name="Remarks" value="Feature is used to change labels from Navigator to InView when InView go live."/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='APPLY_INVIEW_LABEL_CHANGES'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+</databaseChangeLog>

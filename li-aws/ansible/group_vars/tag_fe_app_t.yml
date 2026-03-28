@@ -1,0 +1,84 @@
+---
+link_librarycatalogcoverimage: true
+liquibase_update_database: true
+# LIAppserver
+fe_wolters_kluwer_sso_id: "100007"
+fe_wolters_kluwer_publisher_ids: "1"
+fe_SDU_publisher_ids: "4"
+newrelic_account_id: "415168"
+newrelic_api_user_key: "NRAK-NOPEQWV7SVETV1XB5RF5ZNBEWWM"
+# Intershop
+intershop_service_url: "https://qa-wkli-osa-r53.wkgposvc.cloud/ecommerce.svc/"
+# Similar documents
+similar_documents_service_url: "https://ms-api.tst.legalintelligence.com/similar-documents-service/api/v1/similar-documents"
+# QUERY ASSISTANT
+query_assistant_service_url: "https://genai-dev.wolterskluwer.com/dev-li/deployments/gpt-35-turbo/chat/completions?api-version=2023-08-01-preview"
+# BATCH
+batch_webserver_expiry_cache_urls: "['http://li-www-{{ build_env }}01.int.{{ aws_env }}:81/ExpiryCache?token={{ aws_env }}']"
+# Defined tasks
+batch_scheduled_tasks:
+  - {
+      name: "LI - AlertsSelectorAndSender - Intraday",
+      description: "Selects and sends alerts",
+      action_path: "powershell.exe",
+      action_arguments: "{{ batch_tasks_dir }}\\AlertsSelectorAndSender.ps1 -Intraday",
+      triggers:
+        [
+          { type: "Daily", at: "07:00:00" },
+          { type: "Daily", at: "12:00:00" },
+          { type: "Daily", at: "15:00:00" },
+          { type: "Daily", at: "17:30:00" },
+        ],
+    }
+  - {
+      name: "LI - AlertsSelectorAndSender",
+      description: "Selects and sends alerts",
+      action_path: "powershell.exe",
+      action_arguments: "{{ batch_tasks_dir }}\\AlertsSelectorAndSender.ps1",
+      triggers:
+        [{ type: "Daily", at: "03:00:00" }, { type: "Daily", at: "21:00:00" }],
+    }
+  - {
+      name: "LI - DailyRun",
+      description: "",
+      action_path: "powershell.exe",
+      action_arguments: "{{ batch_tasks_dir }}\\RunBatch.ps1 -BatchJob DailyRun",
+      triggers: [{ type: "Daily", at: "02:00:00" }],
+    }
+  - {
+      name: "LI - StartOfMonth",
+      description: "#136119",
+      action_path: "powershell.exe",
+      action_arguments: "{{ batch_tasks_dir }}\\RunBatch.ps1 -BatchJob StartOfMonth",
+      triggers: [{ type: "Monthly", at: "10:00:00", daysOfMonth: "1" }],
+    }
+  - {
+      name: "LI - StartOfWeek",
+      description: "",
+      action_path: "powershell.exe",
+      action_arguments: "{{ batch_tasks_dir }}\\RunBatch.ps1 -BatchJob StartOfWeek",
+      triggers: [{ type: "Weekly", at: "01:00:00", daysOfWeek: "Monday" }],
+    }
+  - {
+      name: "LI - CleanupLogs",
+      description: "Clean (Old) Usage logs",
+      action_path: "powershell.exe",
+      action_arguments: "{{ batch_tasks_dir }}\\RunBatch.ps1 -BatchJob CleanupLogs",
+      triggers: [{ type: "Weekly", at: "23:00:00", daysOfWeek: "Saturday" }],
+    }
+  - {
+      name: "LI - AcademicBookshopOrderStatusSynchronizer",
+      description: "Synchronize Academic Bookshop Order Status",
+      action_path: "powershell.exe",
+      action_arguments: "{{ batch_tasks_dir }}\\RunBatch.ps1 -BatchJob AcademicBookshopOrderStatusSynchronizer",
+      triggers:
+        [
+          { type: "Daily", at: "10:00:00" },
+          { type: "Daily", at: "12:00:00" },
+          { type: "Daily", at: "14:00:00" },
+          { type: "Daily", at: "16:00:00" },
+          { type: "Daily", at: "17:00:00" },
+          { type: "Daily", at: "18:00:00" },
+          { type: "Daily", at: "21:00:00" }, 
+        ],
+    }

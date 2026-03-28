@@ -1,0 +1,248 @@
+﻿@using LI.Core.Database.Tables
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@using System.Web.Optimization
+
+@model LI.Web.Areas.Administrator.ViewModel.Digibieb.LibraryBookUploadViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+
+@section scripts
+{
+  @if (Model.HasValidKnowhowConfiguration)
+  {
+    @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+    @Scripts.Render(ScriptBundleConfig.LibraryBookUploadViewModelBundle)
+    <script type="text/javascript">
+      libraryBookUploadUrl = "@Url.Action("UploadBook","Library", new { Area = "Administrator" })";
+      mandatoryErrorMessage = "@TextResources.MandatoryErrorMessage";
+      inputValidationForHtmlTag = "@TextResources.InputValidationForHtmlTag";
+      authorNameMaxLength = "@LibraryBook.AuthorName";
+      replaceDisplayName = "@ResourcePlaceholderKey.DisplayName";
+      maximumLengthErrorMessage = "@TextResources.MaximumLengthErrorMessage";
+      replaceCharLimit = "@ResourcePlaceholderKey.MaxChar";
+      inputValidationPattern = "@Html.Raw(LI.Core.Common.RegularExpressions.HtmlRegex.HtmlTag)";
+      var vm = libraryBookUploadVM;
+      var authors = '@Html.Raw(JsonConvert.SerializeObject(Model.Authors).JavaScriptEscapeSingleQuote())';
+      if (authors != '[]') {
+        vm.setAuthors(JSON.parse(authors));
+      } else {
+        vm.addAuthor();
+      }
+    </script>
+  }
+  else
+  {
+    <script type="text/javascript">
+      $(function () {
+        $("#top-navigation #menu-digibieb").parent().addClass("active");
+        $("#menu-digibieb-upload-book").parent().addClass("active bg-primary-active");
+      });
+    </script>
+  }
+}
+
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.AdminDigibiebShop </span></li>
+        <li class="c-primary"><span>@TextResources.AdminDigibiebSubmenuUploadBook</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.DigibiebShopSubmenu)
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+
+@using (Html.BeginForm("UploadBook", "Library", FormMethod.Post, new { id = "frmLibraryBookUpload", enctype = "multipart/form-data" }))
+{
+  @Html.ValidationSummary(false, string.Empty)
+  <div id="actionMessage">
+    @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+    {
+      @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+    }
+  </div>
+  if (Model.HasValidKnowhowConfiguration)
+  {
+    @Html.AntiForgeryToken()
+    <section class="main-container" id="page-content">
+      <div id="upload-book-form" class="admin-wrapper">
+        <div class="admin-container">
+          <div class="single-block-ui">
+            <div class="form-title c-primary">@TextResources.AdminDigibiebSubmenuUploadBook</div>
+            <div id="form-field">
+              <div class="form-row">
+                <div class="form-col-left">
+                  <div class="form-data">
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.TitleTextOfBook, new { @class = "form-caption required" })
+                      @Html.CustomTextBoxFor(model => model.TitleTextOfBook, new { @class = "textbox", placeholder = TextResources.LibraryBookTitleTextOfBook })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.SubtitleTextOfBook, new { @class = "form-caption" })
+                      @Html.CustomTextBoxFor(model => model.SubtitleTextOfBook, new { @class = "textbox", placeholder = TextResources.LibraryBookSubtitleTextOfBook })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.EditionNumber, new { @class = "form-caption" })
+                      @Html.CustomTextBoxFor(model => model.EditionNumber, new { @class = "textbox small-text-box", placeholder = TextResources.LibraryBookEditionNumber })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.SeriesNumber, new { @class = "form-caption" })
+                      @Html.CustomTextBoxFor(model => model.SeriesNumber, new { @class = "textbox small-text-box", placeholder = TextResources.LibraryBookSeriesNumber })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.TitleTextOfSeries, new { @class = "form-caption" })
+                      @Html.CustomTextBoxFor(model => model.TitleTextOfSeries, new { @class = "textbox", placeholder = TextResources.LibraryBookTitleTextOfSeries })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.CollectionName, new { @class = "form-caption" })
+                      @if (Model.LibraryCollectionNames != null && Model.LibraryCollectionNames.Count > 0)
+                      {
+                        <div class="form-select law-area">
+                          <label>
+                            @Html.DropDownListFor(x => x.CollectionName, new SelectList(Model.LibraryCollectionNames, "Value", "Text", Model.CollectionName))
+                          </label>
+                        </div>
+                      }
+                      else
+                      {
+                        <span class="form-control-placeholder-message">@TextResources.NoCollectionAccessMessage</span>
+                      }
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.Summary, new { @class = "form-caption required" })
+                      @Html.CustomTextAreaFor(model => model.Summary, new { @class = "textbox multi-line", placeholder = TextResources.LibraryBookSummary })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.Sku, new { @class = "form-caption" })
+                      @Html.CustomTextBoxFor(model => model.Sku, new { @class = "textbox small-text-box", placeholder = TextResources.LibraryBookProductNumberSku })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.Isbn, new { @class = "form-caption required" })
+                      @Html.CustomTextBoxFor(model => model.Isbn, new { @class = "textbox small-text-box", placeholder = TextResources.LibraryBookIsbn })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.PublisherName, new { @class = "form-caption" })
+                      <div><span id="publisher-name">@Model.PublisherName</span></div>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.IssueYear, new { @class = "form-caption required" })
+                      @Html.CustomTextBoxFor(model => model.IssueYear, new { @class = "textbox small-text-box", placeholder = TextResources.LibraryBookIssueYear })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.PublicationDate, new { @class = "form-caption required" })
+                      @Html.CustomTextBoxFor(model => model.PublicationDate, new { @class = "textbox reload-date-box date-field", @placeholder = TextResources.DatePlaceholder })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.CityOfPublication, new { @class = "form-caption required" })
+                      @Html.CustomTextBoxFor(model => model.CityOfPublication, new { @class = "textbox", placeholder = TextResources.LibraryBookCityOfPublication })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.Authors, new { @class = "form-caption required" })
+                      <div>
+                        <table class="library-book-authors-table">
+                          <tbody data-bind="foreach: authors">
+                            <tr>
+                              <td><input class="textbox" type="text" data-val="true" placeholder="@TextResources.LibraryBookAuthorName" maxlength="@LibraryBook.AuthorName" required="required" data-bind="value: AuthorName, valueUpdate: 'afterkeydown', attr: { id: 'Authors_' + $index(), name: 'Authors[' + $index() + ']' }"></td>
+                              <td class="action">
+                                <!--ko if:$index() !== 0 -->
+                                <a data-bind="click: $root.deleteAuthor" title="@TextResources.Delete" href="javascript:void(0);" class="delete-author ic-trash"></a>
+                                <!-- /ko -->
+                              </td>
+                            </tr>
+                          </tbody>
+                          <tfoot>
+                            <tr>
+                              <td colspan="2" class="action"><a class="add-author" data-bind="click: $root.addAuthor" title="@TextResources.Add" href="javascript:void(0);"><span class="ic-plus"></span><span class="add-author-label"> @TextResources.LibraryBookAddAuthor</span></a></td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.LawArea, new { @class = "form-caption required" })
+                      <div class="form-select law-area">
+                        <label>
+                          @Html.DropDownListFor(x => x.LawArea, new SelectList(Model.LawAreaOptions, "Value", "Text", Model.LawArea))
+                        </label>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.CoverImage, new { @class = "form-caption required" })
+                      @Html.CustomTextBoxFor(model => model.CoverImage, new { type = "file", accept = ".png,.jpg,.jpeg" })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.Document, new { @class = "form-caption required" })
+                      @Html.CustomTextBoxFor(model => model.Document, new { type = "file", accept = ".pdf" })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.PublishingStatus, new { @class = "form-caption required" })
+                      <div class="form-select">
+                        <label>
+                          @Html.DropDownListFor(x => x.PublishingStatus, new SelectList(Model.PublishingStatusOptions, "Value", "Text", Model.PublishingStatus))
+                        </label>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.Pages, new { @class = "form-caption" })
+                      @Html.TextBoxFor(model => model.Pages, new { @class = "textbox small-text-box", placeholder = TextResources.LibraryBookPages })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.Price, new { @class = "form-caption" })
+                      @Html.CustomTextBoxFor(model => model.Price, new { @class = "textbox small-text-box", placeholder = TextResources.LibraryBookPrice })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <span class="form-control-valid-price-message">@TextResources.Note: @TextResources.LibraryBookValidPriceMessage</span>
+                      <div class="clear"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="clear"></div>
+              </div>
+            </div>
+            <div class="form-button-area">
+              <div class="admin-button-area">
+                <input type="button" onclick="return resetUploadBookForm(); " class="button bg-secondary c-secondary" value="@TextResources.Cancel" />
+                <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.LibraryBookUploadButton" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+}

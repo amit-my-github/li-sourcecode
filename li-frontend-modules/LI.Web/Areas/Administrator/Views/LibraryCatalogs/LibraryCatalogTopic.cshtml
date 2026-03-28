@@ -1,0 +1,99 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Areas.Administrator.ViewModel.Library
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LibraryCatalogTopicViewModel
+
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.LibraryCatalogTopicBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+  <script type="text/javascript">
+    $(document).ready(function () {
+      $("#top-navigation #menu-library-catalog").parent().addClass("active");
+      $(".page-navigation #submenu-topic").parent().addClass("active bg-primary-active");
+      libraryCatalogTopicListVM.getTopics();
+    });
+    loadAddEditTopicUrl = "@Url.Action("LoadEditLibraryCatalogTopic", "LibraryCatalogs")";
+    loadDeleteCatalogTopicUrl = "@Url.Action("LoadDeleteLibraryCatalogTopic", "LibraryCatalogs")";
+    getTopicsUrl ="@Url.Action("GetTopics", "LibraryCatalogs")";
+  </script>
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.AdministratorMenuLibraryCatalog</span></li>
+        <li class="c-primary"><span>@TextResources.AdministratorLocationInformation</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.AdministratorLibraryCatalogSubmenu, new LibraryCatalogSubmenuViewModel ())
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+
+@Html.CustomAntiForgeryToken()
+<section class="main-container content-auto" id="main-page-catalog-topic">
+  <div class="admin-wrapper">
+    <div class="admin-container">
+      <div class="single-block-ui" id="result-list">
+        <div data-valmsg-summary="true" class="validation-summary-valid validation-summary-errors-administrator">
+          <ul></ul>
+        </div>
+        <div class="client-details-block">
+          <div class="add-client-block">
+            <span class="catalog-topic-title">@TextResources.Topic</span>
+          </div>
+          <div class=" catalog-topic-add-topic">
+            <span><a class="redBtn add-link bg-secondary c-secondary" onclick="openAddNewLibraryCatalogTopic()">@TextResources.AddTopic</a></span>
+          </div>
+        </div>
+        <div class="accordion-block">
+          <div class="accordion-title active c-primary">
+            <a class="c-primary c-primary-link" href="#">@TextResources.LibraryCatalogTopicDetails</a>
+          </div>
+          <div class="accordion-container active">
+            <!-- ko if: totalCount() > 0 -->
+            <div class="admin-list-table">
+              <table class="table-normal">
+                <thead>
+                  <tr>
+                    <th>@TextResources.Topic</th>
+                    <th>@TextResources.Action</th>
+                  </tr>
+                </thead>
+                <tbody data-bind="foreach: topics" id="topic-list">
+                  <tr>
+                    <td data-label="@TextResources.Topic" class="company-name-column">
+                      <span class="catalog-topic-list" data-bind="text: Topic"></span>
+                    </td>
+                    <td data-label="@TextResources.Action" class="catalog-topic-action">
+                      <a title="@TextResources.Edit" href="javascript:void(0)" class="ic-pencil catalog-topic-edit" data-bind="click: $parent.loadAddLibraryCatalogTopic.bind($data)"></a>
+                      <a title="@TextResources.Delete" href="javascript:void(0)" class="ic-trash catalog-topic-table-heading" data-bind="click: $parent.loadDeleteLibraryCatalogTopic.bind($data)"></a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="paging-area" class="noprint"></div>
+            <!-- /ko -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="dummyLoad" style="display: none;"></div>

@@ -1,0 +1,16 @@
+<nav aria-label="breadcrumb">
+  <ol class="wk-breadcrumb-list" role="presentation">
+    <ng-container *ngFor="let breadCrumb of breadCrumbs; let last = last">
+      <li class="wk-breadcrumb-item" role="presentation">
+        <ng-container *ngIf="last; else clickableBreadcrumb">
+          <span class="wk-breadcrumb-link">{{ breadCrumb.label }}</span>
+        </ng-container>
+        <ng-template #clickableBreadcrumb>
+          <a *ngIf="!last" [routerLink]="breadCrumb.url" title="{{ breadCrumb.label }}" class="wk-breadcrumb-link">{{ breadCrumb.label }}</a>
+          <span *ngIf="last" class="wk-breadcrumb-link">{{ breadCrumb.label }}</span>
+        </ng-template>
+        <span class="wk-icon-chevron-right" aria-hidden="true" *ngIf="!last"></span>
+      </li>
+    </ng-container>
+  </ol>
+</nav>

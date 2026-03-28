@@ -1,0 +1,1281 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Core.Database.Tables
+@using LI.Core.Search.Navigation
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.PersonalHomeViewModel
+@{
+    Layout = LayoutPath.LayoutAfterLogOn;
+}
+@section scripts
+{
+    @Scripts.Render(ScriptBundleConfig.InfiniteScrollBundle)
+    @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+    @Scripts.Render(ScriptBundleConfig.PersonalHomepageBundle)
+    @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+    @Scripts.Render(ScriptBundleConfig.SsoUserPasswordBundle)
+    <script type="text/javascript">
+      $(document).ready(function () {
+        if (isMobileView()) {
+          hideConfiguration();
+        } else {
+          $("#configure").show();
+        }
+        homepageSuggestionList.getSuggestionList();
+        homepageNewsList.getHomepageNewsList();
+        knowhowList.getKnowhowRecord();
+        homepageSourceList.getHomepageSourceList();
+        rssList.getRssList();
+        homepageDossierList.getHomepageDossierList();
+        homepageAwarenessList.getHomepageAwarenessList();
+        homepageCustomFilters.getHomepageCustomFilters();
+        homepageCustomLinks.getCustomLinks();
+        homepageCompanyNewsList.getHomepageCompanyNewsList();
+        homepageCatalogList.getHomepageCatalogList();
+        homepageRecentlyOpenedDocumentList.getRecentlyOpenedDocumentList();
+        var tourQueryString = getParameterByName("tour");
+        var stepQueryString = getParameterByName("step");
+        if (typeof (window.academicBookshopBasicIntroTour) !== "undefined" && tourQueryString.toUpperCase() === tourCode.AcademicBookshopBasic.toUpperCase() && !(window.academicBookshopBasicIntroTour.isUniversityUser || window.academicBookshopBasicIntroTour.isAlumniCompanyUser)) {
+          showValidationMessage("@Html.Raw(TextResources.WebsiteTourNonAcademicBookshopValidationMessage)");
+          setTimeout(function () { window.location = window.personalHomeUrl.toLowerCase(); }, 3000);
+        }
+        if (typeof (window.alertPageIntroTour) !== "undefined" && tourQueryString.toUpperCase() === tourCode.AlertPage.toUpperCase() && !alertPageIntroTour.isRunning) {
+          if ("@Model.UserPreferredContent.IsShowAlertWidgetOnPhp" == "True") {
+            window.alertPageIntroTour.goToStepId = 17;
+          } else {
+            window.alertPageIntroTour.goToStepId = 13;
+            window.alertPageIntroTour.start();
+          }
+        }
+        if (typeof (window.personalHomepageIntroTour) !== "undefined" && tourQueryString.toUpperCase() === tourCode.PersonalHomepage.toUpperCase() && !personalHomepageIntroTour.isRunning && stepQueryString === "") {
+          if ("@Model.UserPreferredContent.IsShowAlertWidgetOnPhp" == "True" && "@Model.UserPreferredContent.IsShowDossierWidgetOnPhp" == "True" && "@Model.UserPreferredContent.IsShowSourceWidgetOnPhp" == "True" && "@Model.UserPreferredContent.IsShowRssFeedWidgetOnPhp" == "True" && "@Model.UserPreferredContent.IsShowCustomFilterWidgetOnPhp" == "True" && "@Model.UserPreferredContent.IsShowCustomLinkWidgetOnPhp" == "True" && "@Model.UserPreferredContent.IsShowLastSearchWidgetOnPhp" == "True") {
+            window.personalHomepageIntroTour.isShowUserPreferences = true;
+          }
+          displayLoader();
+          window.personalHomepageIntroTour.goToStepId = 1;
+        } else if (typeof (window.personalHomepageIntroTour) !== "undefined" && tourQueryString.toUpperCase() === tourCode.PersonalHomepage.toUpperCase() && !personalHomepageIntroTour.isRunning && stepQueryString === "5") {
+          displayLoader();
+          window.personalHomepageIntroTour.goToStepId = 5;
+        }
+      });
+      sharingTypePrivate = '@Html.Raw(TextResources.SharingTypePrivateText)';
+      sharingTypeGroup = '@TextResources.Group';
+      sharingTypeDept = '@TextResources.Department';
+      sharingTypeCompany = '@TextResources.Company';
+      sharingTypeOpenbaar = '@TextResources.SharingTypePublic';
+      var getNewsListForHomepageUrl = '@Url.Action("GetNewsList", "PersonalHome")';
+      var getCompanyNewsListForHomepageUrl = '@Url.Action("GetCompanyNewsList", "PersonalHome")';
+      var getRssFeedListUrl = '@Url.Action("GetRssFeedList", "PersonalHome")';
+      var deleteRssFeedFromPersonalHomepage = '@Url.Action("SaveDeleteRssFeedOfPersonalHomepage", "PersonalHome")';
+      var loadAddRssFeedOnPersonalHomepageUrl = '@Url.Action("LoadAddRssFeedOnPersonalHomepage", "PersonalHome")';
+      var loadEditRssFeedOnPersonalHomepageUrl = '@Url.Action("LoadEditRssFeedOnPersonalHomePage", "PersonalHome")';
+      var loadBronnenOnPersonalHomepageUrl = '@Url.Action("LoadBronnenOnPersonalHomepage", "PersonalHome")';
+      var getUserKnowhowRecordUrl = '@Url.Action("GetUserKnowhowFilters", "PersonalHome")';
+      var getHomepageSuggestionListUrl = '@Url.Action("GetHomepageSuggestionList", "PersonalHome")';
+      var knowhowWidget = '@PersonalHomeWidget.Knowhow';
+      var saveAlertUrl = '@Url.Action("SaveAlert", "Awareness")';
+      var loadAlertUrl = "@Url.Action("LoadAlert", "Awareness")";
+      var logPhpClickUsageEventUrl = '@Url.Action("LogPhpClickUsageEvent", "PersonalHome")';
+      var updateLastSearchDateUrl = '@Url.Action("UpdateLastSearchDate", "PersonalHome")';
+      var getSourceListForHomepageUrl = '@Url.Action("GetSourceListForHomepage", "PersonalHome")';
+      var getSelectedBronnenTypeDataUrl = '@Url.Action("GetSelectedBronnenTypeData", "PersonalHome")';
+      var addBronnenOnHomepageUrl = '@Url.Action("AddSourceOnHomepage", "PersonalHome")';
+      var getSelectedBronnenDataByGroupIdAndDisplayModeUrl = '@Url.Action("GetSelectedBronnenDataByGroupIdAndDisplayMode", "PersonalHome")';
+      var pinnedUnpinnedSourceFromPersonalHomepage = '@Url.Action("ChangePinnedSourceStatusOfPersonalHomepage", "PersonalHome")';
+      var openSsoUserPasswordGenerationUrl = "@Url.Action("SsoUserPasswordGeneration", "UserProfile")";
+      var addSsoUserPasswordUrl = "@Url.Action("AddSsoUserPassword", "UserProfile")";
+      var userProfileUrl = "@Url.Action("Index", "UserProfile")";
+      noNewsFoundMessage = '@TextResources.PersonalHomepageNoNewsFoundMessage';
+      newSearchResultUrl = "@Url.Action("Index", "Search")";
+      var getHomepageDossierListUrl = '@Url.Action("GetHomepageDossiers", "PersonalHome")';
+      var pinnedUnpinnedDossierFromPersonalHomepage = '@Url.Action("ChangePinnedDossierStatusOfPersonalHomepage", "PersonalHome")';
+      var configureWidgetOnPersonalHomepageUrl = '@Url.Action("LoadConfigWidgetsForPersonalHomepage", "PersonalHome")';
+      var getHomepageWidgetsPositionByUserIdUrl = '@Url.Action("GetHomepageWidgetsPositionByUserId", "PersonalHome")';
+      var unpinnedSucessfullMessage = '@TextResources.HomepageUnpinnedSuccessfullyAddedMessage';
+      var unpinnedMessage = "@Html.Raw(TextResources.UnpinnedItemTooltip)";
+      var pinnedSucessfullMessage = '@TextResources.HomepagePinnedSuccessfullyAddedMessage';
+      var pinnedMessage = "@Html.Raw(TextResources.PinnedItemTooltip)";
+      var initiateFromPersonalHomepage = '@RequestInitiator.PersonalHomepage';
+      var awarenessWidget = '@PersonalHomeWidget.Awareness';
+      var dossierResultUrl = "@Url.Action("Index", "Dossiers")";
+      var loadAddDossierOnPersonalHomepageUrl = '@Url.Action("LoadAddDossierOnPersonalHomepage", "PersonalHome")';
+      var getSelectedBronnenDataBySearchTextUrl = '@Url.Action("GetSelectedBronnenDataBySearchText", "PersonalHome")';
+      var loadAddCustomFilterOnPersonalHomepageUrl = '@Url.Action("LoadAddCustomFilterOnPersonalHomepage", "PersonalHome")';
+      var loadAwarenessToAddOnHomepage = '@Url.Action("LoadAwarenessToAddOnHomepage", "PersonalHome")';
+      var getHomepageAwarenessUrl = '@Url.Action("GetHomepageAwareness", "PersonalHome")';
+      var pinnedUnpinnedAwarenessFromPersonalHomepage = '@Url.Action("ChangeAwarenessStatusOnPersonalHomepage", "PersonalHome")';
+      var executeAwarenessUrl = '@Url.Action("ExecuteAwareness", "Awareness")';
+      var getHomepageCustomFiltersUrl = '@Url.Action("GetHomepageCustomFilters", "PersonalHome")';
+      var pinnedUnpinnedCustomFilterFromPersonalHomepage = '@Url.Action("ChangePinnedCustomFilterStatusOfPersonalHomepage", "PersonalHome")';
+      var getNewDocumentsCountUrl = '@Url.Action("GetNewDocumentsCount", "PersonalHome")';
+      var loadAddCustomLinkOnPersonalHomepageUrl = '@Url.Action("LoadAddCustomLinkLightBox", "PersonalHome")';
+      var getHomepageCustomLinksUrl = '@Url.Action("GetCustomLinks", "PersonalHome")';
+      var deleteHomepageCustomLinkUrl = '@Url.Action("DeleteCustomLinkById", "PersonalHome")';
+      var loadAddKnowhowFilterOnPersonalHomepageUrl = "@Url.Action("LoadAddKnowhowFilterOnPersonalHomepage", "PersonalHome")";
+      var deleteKnowhowFilterDeleteUrl = "@Url.Action("DeleteKnowhowFilter", "PersonalHome")";
+      var updateVisitedDateUrl = "@Url.Action("UpdateVisitedDate", "PersonalHome")";
+      var getTotalDocumentCountByFilterUrl = "@Url.Action("GetTotalDocumentCountByFilter", "PersonalHome")";
+      var getNewlyAddedDocumentCountByFilterUrl = "@Url.Action("GetNewlyAddedDocumentCount", "PersonalHome")";
+      var documentPluralText = "@TextResources.DocumentPlural";
+      var documentText = "@TextResources.Document";
+      var noDocuments = "@TextResources.NoDocuments";
+      var sourceWidget = '@PersonalHomeWidget.Source';
+      var defaultSortByNsp = '@TextSearchSortOrder.RelevanceDesc';
+      var alertNameMaxCharacterLength = '@Alert.Name';
+      var newSinceLastSearchMessage = "@TextResources.PersonalHomepageNewSinceLastSearch";
+      var getHomepageAwarenessPreviewUrl = '@Url.Action("GetHomepageAwarenessPreview", "PersonalHome")';
+      var gethomepageRecentlyOpenedDocumentListUrl = '@Url.Action("GetRecentlyOpenedDocuments", "PersonalHome")';
+      customFilterField = "@CustomNavigations.CustomFilters";
+      phpCustomFilterWidgetNoDataFoundMessage = '@TextResources.PhpCustomFilterWidgetNoDataFoundMessage';
+      phpDossierWidgetNoDataFoundMessage = '@TextResources.PhpDossierWidgetNoDataFoundMessage';
+      phpRssWidgetNoDataFoundMessage = '@TextResources.PersonalHomepageRssWidgetNoDataFoundMessage';
+      phpSourceWidgetNoDataFoundMessage = '@TextResources.PersonalHomepageSourceWidgetNoDataFoundMessage';
+      phpAwarenessWidgetNoDataFoundMessage = '@TextResources.PersonalHomepageAwarenessWidgetNoDataFoundMessage';
+      phpLatestSearchWidgetNoDataFoundMessage = '@TextResources.PersonalHomepageLatestSearchWidgetNoDataFoundMessage';
+      phpCustomLinkWidgetNodataFoundMessage = '@TextResources.PersonalHomepageCustomLinkWidgetNoDataFoundMessage';
+      phpKnowhowWidgetNodataFoundMessage = '@TextResources.PersonalHomepageKnowhowWidgetNoDataFoundMessage';
+      widgetKnowHowHeader = '@TextResources.PersonalHomepageHeaderKnowhow';
+      widgetNewsHeader = '@TextResources.PersonalHomepageHeaderNews';
+      widgetSuggestionHeader = '@TextResources.PersonalHomepageHeaderSuggestion';
+      widgetSourceHeader = '@TextResources.Sources';
+      widgetAlertHeader = '@TextResources.Alerts';
+      widgetDossierHeader = '@TextResources.Dossiers';
+      widgetCustomFilterHeader = '@TextResources.CustomFilters';
+      widgetRssHeader = '@TextResources.PersonalHomepageHeaderRss';
+      widgetCustomLinkHeader = '@TextResources.CustomLinks';
+      widgetCompanyInternalNewsHeader = "@TextResources.PersonalHomepageHeaderCompanyInternalNews";
+      var saveAlertMessage = '@TextResources.PersonalHomepageAlertSaveSuccess';
+      var saveKnowhowFilterUrl = "@Url.Action("SaveKnowhowFilter", "PersonalHome")";
+      var catalogFilter = '@KnowhowFilterType.Catalog';
+      widgetLibraryCatalogHeader = "@TextResources.PersonalHomepageLibraryCatalogWidget";
+      phpLibraryCatalogWidgetNoDataFoundMessage = '@TextResources.PersonalHomepageLibraryCatalogWidgetNoDataFoundMessage';
+      var getCatalogListForHomepageUrl = '@Url.Action("GetCatalogListForHomepage", "PersonalHome")';
+      var pinnedUnpinnedCatalogFromPersonalHomepage = '@Url.Action("ChangePinnedCatalogStatusOfPersonalHomepage", "PersonalHome")';
+      var getNewSourceDocumentsCountUrl = '@Url.Action("GetNewSourceDocumentsCount", "PersonalHome")';
+      var rssFeedSaveSuccessMessage = '@TextResources.PersonalHomepageRssFeedAddSuccess';
+      var customLinkSaveSuccessMessage = '@TextResources.PersonalHomepageCustomLinkAddSuccess';
+      phpRecentlyOpenedDocumentNoDataFoundMessage = "@TextResources.PersonalHomepageRecentlyOpenedDocumentsNoDataFoundMessage";
+      widgetRecentlyOpenedDocumentHeader = "@TextResources.PersonalHomepageRecentlyOpenedDocuments";
+      var saveAlertSuccessMessage = '@TextResources.SaveAlertSuccessMessage';
+      var loadFileUploadHandlerUrl = "@Url.Action("LoadUploadFileHandler", "Dossiers")";
+      var npsEmailUnsubscribedSuccessMessage = "@TextResources.NpsEmailUnsubscribedSuccessText";
+      var npsEmailUnsubscribedFailureMessage = "@TextResources.NpsEmailUnsubscribedFailureText";
+      @if (Model != null && Model.UserPreferredContent.IsShowThreeColumnsOnPhp)
+      {
+        @:isDisplayThreeColumns = true;
+      }
+      sinceDate = '@TextResources.Since';
+      newCount = '@TextResources.PersonalHomepageNew';
+      $("#add-info").on("click", function () {
+        $('#add-details').toggleClass("active");
+        $("#add-details-options").toggle();
+      });
+    </script>
+}
+@section headerbottom
+{
+    <div id="dummy-div2"></div>
+}
+
+@using (Html.BeginForm())
+{
+    @Html.ValidationSummary(false, string.Empty)
+    <!-- content section start -->
+    <div id="actionMessages">
+        @Html.PhpMessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBarForPhp", @class = "message-bar" })
+    </div>
+    <!-- For Ajax Request -->
+    @Html.CustomAntiForgeryToken()
+    <!-- content section start -->
+    <section class="main-container" id="page-content" data-section="content-section">
+        <div class="add-button">
+            @Html.ActionLink(TextResources.HomepageUserSettingButtonText, "Index", "UserProfile", null, new { @class = "add-details bg-secondary c-secondary", @id = "homepageUserSettingButton" })
+            @if (Model.UserPreferredContent.IsShowDossierWidgetOnPhp || Model.UserPreferredContent.IsShowSourceWidgetOnPhp || Model.UserPreferredContent.IsShowAlertWidgetOnPhp || Model.UserPreferredContent.IsShowRssFeedWidgetOnPhp || Model.UserPreferredContent.IsShowCustomFilterWidgetOnPhp || Model.UserPreferredContent.IsShowCustomLinkWidgetOnPhp || Model.UserPreferredContent.IsShowLibraryCatalogWidgetOnPhp)
+            {
+                <div class="config-btn-info" id="configure">
+                    <a href="javascript:openAddLightBox('divConfigWidgets', window.configureWidgetOnPersonalHomepageUrl);" class="config-widgets bg-secondary c-secondary" id="config-widgets" title="@TextResources.PersonalHomepageShowConfigButton">
+                        <span class="ic-move"></span>
+                    </a>
+                </div>
+                <div class="add-btn-info" id="add-info">
+                    <a href="javascript:void(0);" class="add-details bg-secondary c-secondary" id="add-details">
+                        <span class="add-image ic-plus"></span>
+                        <div class="php-add-widget-details">@TextResources.PersonalHomepageShowMenuButton</div>
+                    </a>
+                    <div class="add-details-dropdown" id="add-details-options">
+                        <ul>
+                            @if (Model.UserPreferredContent.IsShowSourceWidgetOnPhp)
+                            {
+                                <li><a class="bg-primary-link" onclick="javascript: openAddLightBox('divAddSource', window.loadBronnenOnPersonalHomepageUrl);" href="javascript:void(0);">@TextResources.Source</a></li>
+                            }
+                            @if (Model.UserPreferredContent.IsShowDossierWidgetOnPhp)
+                            {
+                                <li><a class="bg-primary-link" href="javascript: openAddLightBox('divAddDossier', window.loadAddDossierOnPersonalHomepageUrl);">@TextResources.Dossier</a></li>
+                            }
+                            @if (Model.UserPreferredContent.IsShowAlertWidgetOnPhp)
+                            {
+                                <li><a class="bg-primary-link" href="javascript: openAddLightBox('divAddAwareness', window.loadAwarenessToAddOnHomepage);">@TextResources.Alert</a></li>
+                            }
+                            @if (Model.UserPreferredContent.IsShowCustomFilterWidgetOnPhp)
+                            {
+                                <li><a class="bg-primary-link" href="javascript: openAddLightBox('divAddCustomFilter', window.loadAddCustomFilterOnPersonalHomepageUrl);">@TextResources.PersonalHomepageCustomFilter</a></li>
+                            }
+                            @if (Model.UserPreferredContent.IsShowRssFeedWidgetOnPhp)
+                            {
+                                <li><a class="bg-primary-link" onclick="javascript: openAddLightBox('divAddRss', window.loadAddRssFeedOnPersonalHomepageUrl);" href="javascript:void(0);">@TextResources.PersonalHomepageRssFeed</a></li>
+                            }
+                            @if (Model.UserPreferredContent.IsShowCustomLinkWidgetOnPhp)
+                            {
+                                <li><a class="bg-primary-link" onclick="javascript: openCustomLinkLightBox('divAddCustomLink', window.loadAddCustomLinkOnPersonalHomepageUrl, 0);" href="javascript:void(0);">@TextResources.PersonalHomepageCustomLink</a></li>
+                            }
+                            @if (Model.UserPreferredContent.IsShowAddKnowhowLinkOnPhp)
+                            {
+                                <li><a class="bg-primary-link" onclick="javascript: openAddLightBox('divAddKnowhowContent', window.loadAddKnowhowFilterOnPersonalHomepageUrl);" href="javascript:void(0);">@TextResources.PersonalHomepageHeaderKnowhow</a></li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+            @if (CommonFunction.IsEnableCitationExtraction())
+            {
+                <div class="btn-citation-extraction">
+                    <a class="citation-extraction-link bg-secondary c-secondary" title="@TextResources.CitationExtraction" onclick="openFileUploader();" href="javascript:void(0);">@TextResources.CitationExtraction</a>
+                </div>
+            }
+            <div class="clear"></div>
+        </div>
+        <div class="column-cnt">
+            <!--SSO password generation block-->
+            @if (CommonFunction.ShowGeneratePasswordForSsoUser())
+            {
+                <div id="ssoPasswordBlock" class="welcome-block">
+                    <div class="head-block border-bottom brdc-primary">
+                        <span class="icon ic-pencil"></span> <span class="widget-title">@TextResources.SsoUserPasswordGenerationPopHeader</span><a class="ic-cross right close-icon c-primary" onclick="$('#ssoPasswordBlock').hide()" href="javascript:void(0);"></a>
+                        <div class="clear"></div>
+                    </div>
+                    <div class="clear"></div>
+                    <div class="panel-data">
+                        <span id="ssoUserInformation">@TextResources.PersonalHomepageSsoUserInformationText</span>
+                        <div class="btn-php">
+                            <a class="add-details bg-secondary c-secondary" onclick="openSsoUserPasswordGeneration();" href="javascript:void(0);">@TextResources.SsoUserPasswordGenerationPopHeader</a>
+                        </div>
+                    </div>
+                </div>
+            }
+            <div id="main-div-content" class="pin-boot">
+                @{
+                    var totalColumnCount = Model.UserPreferredContent.IsShowThreeColumnsOnPhp ? 3 : 2;
+                    var widgetClass = Model.UserPreferredContent.IsShowThreeColumnsOnPhp ? "widget-three-column-view" : "widget-two-column-view";
+                    if (Model.HomepageWidgetsPosition.Count() == 1)
+                    {
+                        widgetClass = "widget-center-align";
+                    }
+                    for (var column = 1; column < totalColumnCount + 1; column++)
+                    {
+                        var widgetColumnWiseList = Model.HomepageWidgetsPosition.Where(x => x.ColumnNumber == column).ToList();
+                        @Html.Raw("<div class='" + widgetClass + "'>")
+                        if (widgetColumnWiseList.Any())
+                        {
+                            foreach (var homepageWidgetPostion in widgetColumnWiseList)
+                            {
+                                if (homepageWidgetPostion.WidgetName == HomepageWidget.LatestSearches)
+                                {
+                                    <article id="suggestion-widget" class="white-panel">
+                                        <div class="head-block border-bottom brdc-primary">
+                                            <span class="icon ic-search"></span> <span class="widget-title">@TextResources.PersonalHomepageHeaderSuggestion</span>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="clear"></div>
+                                        <div id="SuggesstionContent" parentmainId="suggesstionMainArea">
+                                            <div id="loaderSuggestion" class="loader-php-widget">
+                                                <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" style="width:26px; height:26px;" />
+                                            </div>
+                                            <div class="clear"></div>
+                                            <div class="panel-data">
+                                                <div id="actionMessagersForSuggestion" style="display: none;">
+                                                    @Html.PhpMessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBarForSuggestion", @class = "message-bar" })
+                                                </div>
+                                                <!--ko if: displaySuggestions() !=null && displaySuggestions().length > 0 -->
+                                                <div id="suggestions" data-bind="foreach: displaySuggestions" style="display: none;">
+                                                    <div class="listing-cont">
+                                                        <div id="suggestion-widget-list" class="icon-content">
+                                                            <a class="arrow expand-link c-primary" data-bind="attr : {id: 's_' + $index() } " onclick="toggleExpandCollapse(this.id);" href="javascript:void(0)"></a>
+                                                            <div class="in-cont">
+                                                                <a class="title-link" href="javascript:void(0)" data-bind="attr : {id: 's_' + $index()}, text: getMomentShortDate(Timestamp) + ' - ' + SearchText, click: $parent.openResultFromSuggestion"></a>
+                                                                <div style="display: none;" data-bind="attr : {parentId: 's_' + $index()} ">
+                                                                    <div class="icon-bar">
+                                                                        <a href="javascript:void(0)" class="ic ic-bell c-primary-imp" data-bind="click: $parent.saveAlertData " title="@TextResources.PersonalHomepageCreateAlert"></a>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="suggestion-widget-message" data-bind="attr : {id: 'sugg_' + $index()} " style="display: none;">
+                                                                    @Html.PhpMessageBar(MessageType.Success, "", new { @style = "display:none;", data_bind = "attr: { id: 'suggmess_' + $index()}", @class = "message-bar" })
+                                                                </div>
+                                                            </div>
+                                                            <div class="clear"></div>
+                                                        </div>
+                                                        <div class="clear"></div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </div>
+                                                <!-- /ko -->
+                                            </div>
+                                        </div>
+                                    </article>
+                                }
+                                else if (homepageWidgetPostion.WidgetName == HomepageWidget.Dossiers)
+                                {
+                                    <article id="dossier-widget" class="white-panel">
+                                        <div class="head-block border-bottom brdc-primary">
+                                            <span class="icon ic-folder"></span> <span class="widget-title">@TextResources.Dossiers</span>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="clear"></div>
+                                        <div id="divDossierContent" parentmainid="divDossierMainArea">
+                                            <div id="loaderDossier" class="loader-php-widget">
+                                                <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" style="width:26px; height:26px;" />
+                                            </div>
+                                            <div class="panel-data">
+                                                <div id="actionMessageDossier" style="display: none;" class="cnt-text">
+                                                    @Html.PhpMessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBarForDossier", @class = "message-bar" })
+                                                </div>
+                                                <!--ko if: homepagePinnedDossiers() != null && homepagePinnedDossiers().length > 0 -->
+                                                <div id="pinned-dossiers" data-bind="foreach: homepagePinnedDossiers" style="display: none;">
+                                                    <div class="listing-cont">
+                                                        <div class="icon-content">
+                                                            <a class="arrow expand-link c-primary" data-bind="attr : {id: 'pd_' + $index(),sectionId: 'pd'} " onclick="toggleExpandCollapse(this.id);" href="javascript:void(0)"></a>
+                                                            <div class="in-cont">
+                                                                <a href="javascript:void(0);" class="title-link" data-bind="attr :{ 'data-bdd': 'pd_' + $index() }, text: Name,  click: $root.openDossieresultFromHomePage.bind($data)"></a>
+                                                                <!--ko if:NewDocumentCount > 0 -->
+                                                                <span class="head-title-small c-primary php-notification-link" data-bind="text: '(' +  formatNumber(NewDocumentCount) + '&nbsp;'+ newSinceLastSearchMessage.replace('{0}', getMomentFullDateTime(LastSearchDate)) +') ', click: $root.openDossieresultFromHomePage.bind($data)"></span>
+                                                                <!-- /ko -->
+                                                                <div data-bind="attr : {parentId: 'pd_' + $index()} " style="display: none;">
+                                                                    <!--ko if: DateCreated != null && DateCreated != '' -->
+                                                                    -
+                                                                    <span data-bind="text: getMomentShortDate(DateCreated)"></span>
+                                                                    <span> (@TextResources.DateCreated)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: LastModifiedDate != null && LastModifiedDate != '' -->
+                                                                    -
+                                                                    <span data-bind="text: getMomentShortDate(LastModifiedDate)"></span>
+                                                                    <span> (@TextResources.DateOfLastChange)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: SharingInfo != null && SharingInfo != '' -->
+                                                                    -
+                                                                    <span data-bind="text: SharingInfo"></span>
+                                                                    <span> (@TextResources.Share)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: DossierType != null && DossierType != '' -->
+                                                                    -
+                                                                    <span data-bind="text: DossierType"></span>
+                                                                    <span> (@TextResources.DossierType)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: DossierNote != null && DossierNote != '' -->
+                                                                    -
+                                                                    <span data-bind="text: DossierNote"></span>
+                                                                    <span> (@TextResources.Description)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!-- ko if: IsPinned === true -->
+                                                                    <div class="icon-bar">
+                                                                        <a class="ic ic-star-filled c-primary-imp" href="javascript:void(0)" data-bind="click: $parent.changeDossierStatusFromHomepage,attr: { id: 'dp_' + $index()}" title="@TextResources.PinnedItemTooltip">&nbsp;</a>
+                                                                    </div>
+                                                                    <!-- /ko -->
+                                                                    <div class="widget-message" data-bind="attr : {id: 'dhpm_' + $index()} " style="display: none;">
+                                                                        @Html.PhpMessageBar(MessageType.Success, "", new { @style = "display:none;", data_bind = "attr: { id: 'dpmess_' + $index()}", @class = "message-bar" })
+                                                                    </div>
+                                                                    <div class="clear"></div>
+                                                                </div>
+                                                                <div class="clear"></div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="clear"></div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </div>
+                                                <!-- /ko -->
+                                                <!--ko if: homepageUnpinnedDossiers() != null && homepageUnpinnedDossiers().length > 0 -->
+                                                <div class="sub-head" style="display: none;" id="dossier-sub-head"> @TextResources.PersonalHomepageLastVisited</div>
+                                                <div id="unpinned-dossier" data-bind="foreach: homepageUnpinnedDossiers" style="display: none;">
+                                                    <div class="listing-cont">
+                                                        <div class="icon-content">
+                                                            <a class="arrow expand-link c-primary" data-bind="attr : {id: 'upd_' + $index(),sectionId: 'upd'} " onclick="toggleExpandCollapse(this.id);" href="javascript:void(0)"></a>
+                                                            <div class="in-cont">
+                                                                <a href="javascript:void(0);" class="title-link" data-bind="attr :{ 'data-bdd': 'upd_' + $index() }, text: Name,  click: $root.openDossieresultFromHomePage.bind($data)"></a>
+                                                                <!--ko if:NewDocumentCount > 0 -->
+                                                                <span class="head-title-small c-primary php-notification-link" data-bind="text: '(' +  formatNumber(NewDocumentCount) + '&nbsp;'+ newSinceLastSearchMessage.replace('{0}', getMomentFullDateTime(LastSearchDate)) + ')', click: $root.openDossieresultFromHomePage.bind($data)"></span>
+                                                                <!-- /ko -->
+                                                                <div data-bind="attr : {parentId: 'upd_' + $index()} " style="display: none;">
+                                                                    <!--ko if: DateCreated != null && DateCreated != '' -->
+                                                                    -
+                                                                    <span data-bind="text: getMomentShortDate(DateCreated)"></span>
+                                                                    <span> (@TextResources.DateCreated)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: LastModifiedDate != null && LastModifiedDate != '' -->
+                                                                    -
+                                                                    <span data-bind="text: getMomentShortDate(LastModifiedDate)"></span>
+                                                                    <span> (@TextResources.DateOfLastChange)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: SharingInfo != null && SharingInfo != '' -->
+                                                                    -
+                                                                    <span data-bind="text: SharingInfo"></span>
+                                                                    <span> (@TextResources.Share)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: DossierType != null && DossierType != '' -->
+                                                                    -
+                                                                    <span data-bind="text: DossierType"></span>
+                                                                    <span> (@TextResources.DossierType)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: DossierNote != null && DossierNote != '' -->
+                                                                    -
+                                                                    <span data-bind="text: DossierNote"></span>
+                                                                    <span> (@TextResources.Description)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!-- ko if: IsPinned !== true -->
+                                                                    <div class="icon-bar">
+                                                                        <a class="ic ic-star c-primary-imp" href="javascript:void(0)" data-bind="click: $parent.changeDossierStatusFromHomepage,attr: { id: 'dup_' + $index()}" title="@TextResources.UnpinnedItemTooltip">&nbsp;</a>
+                                                                    </div>
+                                                                    <!-- /ko -->
+                                                                    <div class="widget-message" data-bind="attr : {id: 'dhupm_' + $index()} " style="display: none;">
+                                                                        @Html.PhpMessageBar(MessageType.Success, "", new { @style = "display:none;", data_bind = "attr: { id: 'dupmess_' + $index()}", @class = "message-bar" })
+                                                                    </div>
+                                                                    <div class="clear"></div>
+                                                                </div>
+                                                                <div class="clear"></div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="clear"></div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </div>
+                                                <!-- /ko -->
+                                            </div>
+                                        </div>
+                                    </article>
+                                }
+                                else if (homepageWidgetPostion.WidgetName == HomepageWidget.Knowhow)
+                                {
+                                    <article id="knowhow-widget" class="white-panel">
+                                        <div class="head-block border-bottom brdc-primary">
+                                            <span class="icon ic-drawer"></span><span class="widget-title">@TextResources.PersonalHomepageHeaderKnowhow</span>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div id="loaderKnowhow" class="loader-php-widget">
+                                            <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" style="width:26px; height:26px;" />
+                                        </div>
+                                        <div class="clear"></div>
+                                        <div class="panel-data">
+                                            <div id="actionMessageknowhow" style="display: none;">
+                                                @Html.PhpMessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBarForKnowhow", @class = "message-bar" })
+                                            </div>
+                                            <!--ko if: knowhowRecords() != null && knowhowRecords().length > 0 -->
+                                            <div id="knowhow-records" data-bind="foreach: knowhowRecords" style="display: none;">
+                                                <div class="sub-head" id="knowhow-sub-head"><a href="javascript:void(0);" data-bind="click: $parent.searchKnowhowCategory, text:Title"></a></div>
+                                                <div class="clear"></div>
+                                                <div data-bind="foreach: Filters">
+                                                    <div class="listing-cont">
+                                                        <div class="icon-content">
+                                                            <a class="arrow expand-link c-primary" data-bind="attr : {id: 'hkh_' + $parentContext.$index()+ '_' + $index(), sectionId: 'kh' }, click: $root.toggleDescription" href="javascript:void(0)"></a>
+                                                            <div class="in-cont">
+                                                                <a href="javascript:void(0);" class="title-link" data-bind="click: $root.searchKnowhowFilter, text: Title"></a>
+                                                                <div class="knowhowfilter-count-loading" style="display: none;" data-bind="attr : {id: 'count_kh_loader_' + $parentContext.$index() + '_' + $index(), loaderid: 'hkh_' + $parentContext.$index()+ '_' + $index()}"></div>
+                                                                <!--ko if: NewlyAddedDocuments() > 0-->
+                                                                <span class="head-title-small c-primary php-notification-link" data-bind="text: '(' +  formatNumber(NewlyAddedDocuments()) + '&nbsp;'+ newSinceLastSearchMessage.replace('{0}', getMomentFullDateTime(VisitedDate())) +') ', click: $root.searchKnowhowFilter"></span>
+                                                                <!-- /ko -->
+                                                                <div style="display: none;" data-bind="attr : {parentid: 'hkh_' + $parentContext.$index()+ '_' + $index()} ">
+                                                                    -
+                                                                    <span data-bind="text: TotalDocuments"></span>
+                                                                    <div class="clear"></div>
+                                                                    <div class="icon-bar">
+                                                                        <a class="ic ic-trash c-primary-imp curpointer" data-bind="click: $root.deleteKnowHowFilter" title="@TextResources.Delete"></a>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="clear"></div>
+                                                            </div>
+                                                            <div class="clear"></div>
+                                                        </div>
+                                                        <div class="clear"></div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </div>
+                                            </div>
+                                            <!-- /ko -->
+                                        </div>
+                                    </article>
+                                }
+                                else if (homepageWidgetPostion.WidgetName == HomepageWidget.News)
+                                {
+                                    <article id="news-widget" class="white-panel">
+                                        <div class="head-block border-bottom brdc-primary">
+                                            <span class="icon ic-announcement"></span> <span class="widget-title">@TextResources.PersonalHomepageHeaderNews</span>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div id="loaderNews" class="loader-php-widget">
+                                            <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" style="width:26px; height:26px;" />
+                                        </div>
+                                        <div class="clear"></div>
+                                        <div class="panel-data">
+                                            <div id="actionMessageNews" style="display: none;">
+                                                @Html.PhpMessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBarForNews", @class = "message-bar" })
+                                            </div>
+                                            <!--ko if: homepageNews() != null && homepageNews().length > 0 -->
+                                            <div id="news" style="display: none;" data-bind="foreach: homepageNews">
+                                                <div class="listing-cont">
+                                                    <div id="news-widget-list" class="icon-content">
+                                                        <a class="arrow expand-link c-primary" data-bind="attr : {id: 'hn_' + $index(), sectionId: 'hn'  } " onclick="toggleExpandCollapse(this.id);" href="javascript:void(0)"></a>
+                                                        <div class="in-cont">
+                                                            <span class="title-link curpointer" onclick="toggleExpandCollapseNews(this.id);" data-bind="attr : {id: 'ns_' + $index(), expandSection:'hn_' + $index()}, text: getMomentShortDate(Timestamp) + ' - ' + NewsTitle, css: { 'news-highlight': getMomentShortDate(Timestamp) == getMomentNowShortDate()}"></span>&nbsp;
+                                                            <label data-bind="text: '(' + Category + ')', css: { 'news-highlight': getMomentShortDate(Timestamp) == getMomentNowShortDate()}"></label>
+                                                            <div data-bind="attr : {parentId: 'hn_' + $index()} " style="display: none;">
+                                                                <span class="news-description" data-bind="html: NewsDescription"></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="clear"></div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </div>
+                                                <div class="clear"></div>
+                                            </div>
+                                            <!-- /ko -->
+                                        </div>
+                                    </article>
+                                }
+                                else if (homepageWidgetPostion.WidgetName == HomepageWidget.Sources)
+                                {
+                                    <article id="source-widget" class="white-panel">
+                                        <div class="head-block border-bottom brdc-primary">
+                                            <span class="divSourceMainAreaicon icon ic-book-open"></span> <span class="widget-title">@TextResources.Sources</span>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="clear"></div>
+                                        <div id="loaderSource" class="loader-php-widget">
+                                            <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" style="width:26px; height:26px;" />
+                                        </div>
+                                        <div class="clear"></div>
+                                        <div id="divSourceContent" parentmainid="divSourceMainArea">
+                                            <div class="panel-data">
+                                                <div id="actionMessageSource" style="display: none;">
+                                                    @Html.PhpMessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBarForSource", @class = "message-bar" })
+                                                </div>
+                                                <!--ko if: pinnedSources() != null && pinnedSources().length > 0 -->
+                                                <div id="pinned-source" style="display: none;" data-bind="foreach: pinnedSources">
+                                                    <div class="listing-cont">
+                                                        <div class="icon-content">
+                                                            <a class="arrow expand-link c-primary" data-bind="attr : {id: 'pinsw_' + $index(), sectionId: 'sw' } " onclick="toggleExpandCollapse(this.id);" href="javascript:void(0)"></a>
+                                                            <div class="in-cont">
+                                                                <!--ko if: IsReference != null && IsReference == true -->
+                                                                <a class="title-link" href="javascript:void(0);" data-bind="text: Title, click: $root.openPermalinkPageFromSource.bind($data)"></a>
+                                                                <!-- /ko -->
+                                                                <!--ko if: IsReference == null || IsReference == false -->
+                                                                <a class="title-link" href="javascript:void(0);" data-bind="text: Title, click: $root.openSearchPageFromSource.bind($data)"></a>
+                                                                <!-- /ko -->
+                                                                <div class="source-count-loading" style="display: none;" data-bind="attr : {id: 'count_ps_loader' + $index()}"></div>
+                                                                <span class="head-title-small c-primary php-notification-link" data-bind="attr : {id: 'psc_' + $index()}, click: $root.openSearchPageFromSource.bind($data)"></span>
+
+                                                                <div style="display: none;" data-bind="attr : {parentid: 'pinsw_' + $index()} ">
+                                                                    <!--ko if: PublisherName != null && PublisherName != '' -->
+                                                                    - <span data-bind="text: PublisherName"></span> <span>(@TextResources.PersonalHomepagePublisherName)</span>
+                                                                    <br />
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: SourceType != null && SourceType != '' -->
+                                                                    - <span data-bind="text: SourceType.join(',')"></span> <span>(@TextResources.PersonalHomepageSourceType)</span>
+                                                                    <br />
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: Description != null && Description != '' -->
+                                                                    -&nbsp;<span data-bind="text: Description"></span> <span>(@TextResources.Description)</span>
+                                                                    <br />
+                                                                    <!-- /ko -->
+                                                                    <div class="clear"></div>
+                                                                    <!--ko if: LawAreas != null && LawAreas.length > 0 -->
+                                                                    -&nbsp;<span data-bind="text: LawAreas.join(', ')"></span> <span>(@TextResources.LawAreas)</span>
+                                                                    <div class="clear"></div>
+                                                                    <!-- /ko -->
+                                                                    <div class="icon-bar">
+                                                                        <a href="javascript:void(0)" class="ic ic-star-filled c-primary-imp" data-bind="click: $parent.changeSourceStatusFromHomepage,attr: { id: 'sp_' + $index()}" title="@TextResources.PinnedItemTooltip"></a>
+                                                                    </div>
+                                                                    <div class="widget-message" data-bind="attr : {id: 'shpm_' + $index()} " style="display: none;">
+                                                                        @Html.PhpMessageBar(MessageType.Success, "", new { @style = "display:none;", data_bind = "attr: { id: 'spmess_' + $index()}", @class = "message-bar" })
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="clear"></div>
+                                                        </div>
+                                                        <div class="clear"></div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </div>
+                                                <!-- /ko -->
+                                                <!--ko if: unpinnedSources() != null && unpinnedSources().length > 0 -->
+                                                <div id="unpinned-header" style="display: none;" class="sub-head">@TextResources.PersonalHomepageLastVisited</div>
+                                                <div id="unpinned-source" style="display: none;" data-bind="foreach: unpinnedSources">
+                                                    <div class="listing-cont">
+                                                        <div class="icon-content">
+                                                            <a class="arrow expand-link c-primary" data-bind="attr : {id: 'unpinsw_' + $index(), sectionId: 'sw' } " onclick="toggleExpandCollapse(this.id);" href="javascript:void(0)"></a>
+                                                            <div class="in-cont">
+                                                                <!--ko if: IsReference != null && IsReference == true -->
+                                                                <a class="title-link" href="javascript:void(0);" data-bind="text: Title, click: $root.openPermalinkPageFromSource.bind($data) "></a>
+                                                                <!-- /ko -->
+                                                                <!--ko if: IsReference == null || IsReference == false -->
+                                                                <a class="title-link" href="javascript:void(0);" data-bind="text: Title, click: $root.openSearchPageFromSource.bind($data) "></a>
+                                                                <!-- /ko -->
+
+                                                                <div class="source-count-loading" style="display: none;" data-bind="attr : {id: 'count_ups_loader' + $index()}"></div>
+                                                                <span class="head-title-small c-primary php-notification-link" data-bind="attr : {id: 'upsc_' + $index()}, click: $root.openSearchPageFromSource.bind($data)"></span>
+
+                                                                <div style="display: none;" data-bind="attr : {parentid: 'unpinsw_' + $index()} ">
+                                                                    <!--ko if: PublisherName != null && PublisherName != '' -->
+                                                                    - <span data-bind="text: PublisherName"></span>&nbsp;(@TextResources.PersonalHomepagePublisherName)
+                                                                    <br />
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: SourceType != null && SourceType != '' -->
+                                                                    - <span data-bind="text: SourceType.join(',')"></span> <span>(@TextResources.PersonalHomepageSourceType)</span>
+                                                                    <br />
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: Description != null && Description != '' -->
+                                                                    -&nbsp;<span data-bind="text: Description"></span> <span>(@TextResources.Description)</span>
+                                                                    <br />
+                                                                    <!-- /ko -->
+                                                                    <div class="clear"></div>
+                                                                    <!--ko if: LawAreas != null && LawAreas.length > 0 -->
+                                                                    -&nbsp;<span data-bind="text: LawAreas.join(', ')"></span> <span>(@TextResources.LawAreas)</span>
+                                                                    <div class="clear"></div>
+                                                                    <!-- /ko -->
+                                                                    <div class="icon-bar">
+                                                                        <a href="javascript:void(0)" class="ic ic-star c-primary-imp" data-bind="click: $parent.changeSourceStatusFromHomepage,attr: { id: 'sup_' + $index()}" title="@TextResources.UnpinnedItemTooltip"></a>
+                                                                    </div>
+                                                                    <div class="widget-message" data-bind="attr : {id: 'shupm_' + $index()} " style="display: none;">
+                                                                        @Html.PhpMessageBar(MessageType.Success, "", new { @style = "display:none;", data_bind = "attr: { id: 'supmess_' + $index()}", @class = "message-bar" })
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="clear"></div>
+                                                        </div>
+                                                        <div class="clear"></div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </div>
+                                                <!-- /ko -->
+                                                <div class="clear"></div>
+                                            </div>
+                                        </div>
+                                        <div class="clear"></div>
+                                    </article>
+                                }
+                                else if (homepageWidgetPostion.WidgetName == HomepageWidget.Alerts)
+                                {
+                                    <article id="awareness-widget" class="white-panel">
+                                        <div class="head-block border-bottom brdc-primary">
+                                            <span class="icon ic-bell"></span> <span class="widget-title">@TextResources.Alerts</span>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="clear"></div>
+                                        <div id="loaderAwareness" class="loader-php-widget">
+                                            <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" style="width:26px; height:26px;" />
+                                        </div>
+                                        <div class="clear"></div>
+                                        <div id="divAwarenessContent" parentmainid="divAwarenessMainArea">
+                                            <div class="panel-data">
+                                                <div id="actionMessageAwareness" style="display: none;">
+                                                    @Html.PhpMessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBarForAwareness", @class = "message-bar" })
+                                                </div>
+                                                <!--ko if: homepagePinnedAwareness() !=null && homepagePinnedAwareness().length > 0 -->
+                                                <div id="pinned-awareness" style="display: none;" data-bind="foreach: homepagePinnedAwareness">
+                                                    <div class="listing-cont">
+                                                        <div class="icon-content">
+                                                            <a class="arrow expand-link c-primary" data-bind="attr : {id: 'pa_' + $index(),sectionId: 'pa'}, click: $root.openHomepageAwarenessPreviewMetaData.bind($data,'pa_' + $index())" onclick="toggleExpandCollapse(this.id);" href="javascript:void(0)"></a>
+                                                            <div class="in-cont">
+                                                                <a href="javascript:void(0);" class="title-link" data-bind="attr :{ 'data-bdd': 'pa_' + $index() }, text: Name,  click: $root.openOrReplayAlert.bind($data)"></a><span class="head-title-small c-primary php-notification-link" data-bind="attr : {id: 'pac_' + $index()}, click: $root.openOrReplayAlert.bind($data)"></span>
+                                                                <div class="awareness-count-loading" style="display: none;" data-bind="attr : {id: 'count_pa_loader' + $index()}"></div>
+                                                                <div data-bind="attr : {parentId: 'pa_' + $index()} " style="display: none;">
+                                                                    <div class="widget-message" data-bind="attr : {id: 'actionMessagePinnedAwareness_' + $index()} " style="display: none;">
+                                                                        @Html.PhpMessageBar(MessageType.Error, "", new { @style = "display:none;", data_bind = "attr: { id: 'errorActionMessageBarForPinnedAwareness_' + $index()}", @class = "message-bar" })
+                                                                    </div>
+                                                                    <!-- ko if:IsDisplayPreview() -->
+                                                                    <!--ko if: AlertSearchType() != null && AlertSearchType() != '' -->
+                                                                    -
+                                                                    <span data-bind="text: AlertSearchType"></span>
+                                                                    <span> (@TextResources.SearchType)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: SearchQuery() != null && SearchQuery() != '' -->
+                                                                    -
+                                                                    <span data-bind="text: SearchQuery"></span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: Filters() !=null && Filters().length > 0 -->
+                                                                    -
+                                                                    <span data-bind="foreach: Filters">
+                                                                        <span>@Html.Raw(TextResources.ComprehensiveSearchBreadcrumbAllResultText)</span>
+                                                                        <span> &nbsp; > &nbsp; </span>
+                                                                        <span data-bind="text: $data"></span><br />
+                                                                    </span>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: SharingType() != null && SharingType() != '' -->
+                                                                    -
+                                                                    <span data-bind="text: SharingType"></span>
+                                                                    <span> (@TextResources.Share)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: Frequency() != null && Frequency() != '' -->
+                                                                    -
+                                                                    <span data-bind="text: Frequency"></span>
+                                                                    <span> (@TextResources.Frequency)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: LastEmailSendDate() != null && LastEmailSendDate() != '' -->
+                                                                    -
+                                                                    <span data-bind="text: LastEmailSendDate"></span>
+                                                                    <span> (@TextResources.AwarenessListLastEmail)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: Description() != null && Description() != '' -->
+                                                                    -
+                                                                    <span data-bind="text: Description"></span>
+                                                                    <span> (@TextResources.Description)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <div class="icon-bar">
+                                                                        <a class="ic ic-star-filled c-primary-imp" href="javascript:void(0)" data-bind="click: $parent.changeAwarenessFromHomepage,attr: { id: 'ap_' + $index()}" title="@TextResources.PinnedItemTooltip">&nbsp;</a>
+                                                                    </div>
+                                                                    <div class="awareness-widget-message" data-bind="attr : {id: 'ahpm_' + $index()} " style="display: none;">
+                                                                        @Html.PhpMessageBar(MessageType.Success, "", new { @style = "display:none;", data_bind = "attr: { id: 'apmess_' + $index()}", @class = "message-bar" })
+                                                                    </div>
+                                                                    <!-- /ko -->
+                                                                    <div class="clear"></div>
+                                                                </div>
+                                                                <div class="clear"></div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="clear"></div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </div>
+                                                <!-- /ko -->
+                                                <!--ko if: homepageUnpinnedAwareness() !=null && homepageUnpinnedAwareness().length > 0 -->
+                                                <div class="sub-head" style="display: none;" id="awareness-sub-head">@TextResources.PersonalHomepageLastVisited</div>
+                                                <div id="unpinned-awareness" style="display: none;" data-bind="foreach: homepageUnpinnedAwareness">
+                                                    <div class="listing-cont">
+                                                        <div class="icon-content">
+                                                            <a class="arrow expand-link c-primary" data-bind="attr : {id: 'upa_' + $index(),sectionId: 'upa'}, click: $root.openHomepageAwarenessPreviewMetaData.bind($data,'upa_' + $index())" onclick="toggleExpandCollapse(this.id);" href="javascript:void(0)"></a>
+                                                            <div class="in-cont">
+                                                                <a href="javascript:void(0);" class="title-link" data-bind="attr :{ 'data-bdd': 'upa_' + $index() }, text: Name,  click: $root.openOrReplayAlert.bind($data)"></a><span class="c-primary head-title-small php-notification-link" data-bind="attr : {id: 'upac_' + $index()}, click: $root.openOrReplayAlert.bind($data)"></span>
+                                                                <div class="awareness-count-loading" style="display: none;" data-bind="attr : {id: 'count_upa_loader' + $index()}"></div>
+                                                                <div data-bind="attr : {parentId: 'upa_' + $index()} " style="display: none;">
+                                                                    <div class="widget-message" data-bind="attr : {id: 'actionMessageUnpinnedAwareness_' + $index()} " style="display: none;">
+                                                                        @Html.PhpMessageBar(MessageType.Error, "", new { @style = "display:none;", data_bind = "attr: { id: 'errorActionMessageBarForUnpinnedAwareness_' + $index()}", @class = "message-bar" })
+                                                                    </div>
+                                                                    <!-- ko if:IsDisplayPreview() -->
+                                                                    <!--ko if: AlertSearchType() != null && AlertSearchType() != '' -->
+                                                                    -
+                                                                    <span data-bind="text: AlertSearchType"></span>
+                                                                    <span> (@TextResources.SearchType)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: SearchQuery() != null && SearchQuery() != '' -->
+                                                                    -
+                                                                    <span data-bind="text: SearchQuery"></span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if:  Filters() !=null && Filters().length > 0 -->
+                                                                    -
+                                                                    <span data-bind="foreach: Filters">
+                                                                        <span>@Html.Raw(TextResources.ComprehensiveSearchBreadcrumbAllResultText)</span>
+                                                                        <span> &nbsp; > &nbsp; </span>
+                                                                        <span data-bind="text: $data"></span><br />
+                                                                    </span>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: SharingType() != null && SharingType() != '' -->
+                                                                    -
+                                                                    <span data-bind="text: SharingType"></span>
+                                                                    <span> (@TextResources.Share)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: Frequency() != null && Frequency() != '' -->
+                                                                    -
+                                                                    <span data-bind="text: Frequency"></span>
+                                                                    <span> (@TextResources.Frequency)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: LastEmailSendDate() != null && LastEmailSendDate() != '' -->
+                                                                    -
+                                                                    <span data-bind="text: LastEmailSendDate"></span>
+                                                                    <span> (@TextResources.AwarenessListLastEmail)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: Description() != null && Description() != '' -->
+                                                                    -
+                                                                    <span data-bind="text: Description"></span>
+                                                                    <span> (@TextResources.Description)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <div class="icon-bar">
+                                                                        <a class="ic ic-star c-primary-imp" href="javascript:void(0)" data-bind="click: $parent.changeAwarenessFromHomepage,attr: { id: 'aup_' + $index()}" title="@TextResources.UnpinnedItemTooltip">&nbsp;</a>
+                                                                    </div>
+                                                                    <div class="awareness-widget-message" data-bind="attr : {id: 'ahupm_' + $index()} " style="display: none;">
+                                                                        @Html.PhpMessageBar(MessageType.Success, "", new { @style = "display:none;", data_bind = "attr: { id: 'aupmess_' + $index()}", @class = "message-bar" })
+                                                                    </div>
+                                                                    <!-- /ko -->
+                                                                    <div class="clear"></div>
+                                                                </div>
+                                                                <div class="clear"></div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="clear"></div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </div>
+                                                <!-- /ko -->
+                                            </div>
+                                        </div>
+                                    </article>
+                                }
+                                else if (homepageWidgetPostion.WidgetName == HomepageWidget.CustomFilters)
+                                {
+                                    <article id="custom-filter-widget" class="white-panel">
+                                        <div class="head-block border-bottom brdc-primary">
+                                            <span class="icon ic-funnel"></span> <span class="widget-title">@TextResources.CustomFilters</span>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="clear"></div>
+                                        <div id="loaderCustomFilter" class="loader-php-widget">
+                                            <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" style="width:26px; height:26px;" />
+                                        </div>
+                                        <div class="clear"></div>
+                                        <div id="divCustomFilterContent" parentmainid="divCustomFilterMainArea">
+                                            <div class="panel-data">
+                                                <div id="actionMessageCustomFilter" style="display: none;" class="cnt-text">
+                                                    @Html.PhpMessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBarForCustomFilter", @class = "message-bar" })
+                                                </div>
+                                                <!--ko if: homepagePinnedCustomFilters() !=null && homepagePinnedCustomFilters().length > 0 -->
+                                                <div id="pinned-custom-filter" style="display: none;" data-bind="foreach: homepagePinnedCustomFilters">
+                                                    <div class="listing-cont">
+                                                        <div class="icon-content">
+                                                            <a class="arrow expand-link c-primary" data-bind="attr : {id: 'pcf_' + $index(),sectionId: 'pcf'} " onclick="toggleExpandCollapse(this.id);" href="javascript:void(0)"></a>
+                                                            <div class="in-cont">
+                                                                <a href="javascript:void(0);" class="title-link" data-bind="attr :{ 'data-bdd': 'pcf_' + $index() }, text: Name,  click: $root.openResultFromCustomFilter.bind($data)"></a>
+                                                                <div data-bind="attr : {parentId: 'pcf_' + $index()} " style="display: none;">
+                                                                    <!--ko if: SearchQuery != null && SearchQuery != '' -->
+                                                                    <div data-bind="template: { foreach: SearchQuery, as: 'searchQuery' }">
+                                                                        -
+                                                                        <span data-bind="text: searchQuery"></span>
+                                                                        <span> (@TextResources.CustomFilterSearchQuery)</span> <br>
+                                                                    </div>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: FilterPath != null && FilterPath != '' -->
+                                                                    <div data-bind="template: { foreach: FilterPath, as: 'filter' }">
+                                                                        -
+                                                                        <span data-bind="text: filter.replace('@TextSymbol.CustomFilterExcludedImage','&nbsp;-&nbsp;')"></span>
+                                                                        <span> (@TextResources.Filters)</span>
+                                                                        <br>
+                                                                    </div>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: IsPreSelectionProfileShared -->
+                                                                    -
+                                                                    <span>@TextResources.Shared</span>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: !IsPreSelectionProfileShared -->
+                                                                    -
+                                                                    <span>@TextResources.DossierListNotShared</span>
+                                                                    <!-- /ko -->
+                                                                    <span> (@TextResources.Share)</span> <br>
+                                                                    <!--ko if: SharingType != null && SharingType != '' -->
+                                                                    -
+                                                                    <span data-bind="text: SharingTypeObj.getText(SharingType)"></span>
+                                                                    <span> (@TextResources.Type)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: Description != null && Description != '' -->
+                                                                    -
+                                                                    <span data-bind="text: Description"></span>
+                                                                    <span> (@TextResources.Description)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!-- ko if: IsPinned === true -->
+                                                                    <div class="icon-bar">
+                                                                        <a class="ic ic-star-filled c-primary-imp" href="javascript:void(0)" data-bind="click: $parent.changeCustomFilterStatusFromHomepage,attr: { id: 'cfp_' + $index()}" title="@TextResources.PinnedItemTooltip">&nbsp;</a>
+                                                                    </div>
+                                                                    <!-- /ko -->
+                                                                    <div class="widget-message" data-bind="attr : {id: 'cfhpm_' + $index()} " style="display: none;">
+                                                                        @Html.PhpMessageBar(MessageType.Success, "", new { @style = "display:none;", data_bind = "attr: { id: 'cfpmess_' + $index()}", @class = "message-bar" })
+                                                                    </div>
+                                                                    <div class="clear"></div>
+                                                                </div>
+                                                                <div class="clear"></div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="clear"></div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </div>
+                                                <!-- /ko -->
+                                                <!--ko if: homepageUnpinnedCustomFilters() !=null && homepageUnpinnedCustomFilters().length > 0 -->
+                                                <div class="sub-head" style="display: none;" id="custom-filter-sub-head"> @TextResources.PersonalHomepageLastVisited</div>
+                                                <div id="unpinned-custom-filter" style="display: none;" data-bind="foreach: homepageUnpinnedCustomFilters">
+                                                    <div class="listing-cont">
+                                                        <div class="icon-content">
+                                                            <a class="arrow expand-link c-primary" data-bind="attr : {id: 'upcf_' + $index(),sectionId: 'upcf'} " onclick="toggleExpandCollapse(this.id);" href="javascript:void(0)"></a>
+                                                            <div class="in-cont">
+                                                                <a href="javascript:void(0);" class="title-link" data-bind="attr :{ 'data-bdd': 'upcf_' + $index() }, text: Name,  click: $root.openResultFromCustomFilter.bind($data)"></a>
+                                                                <div data-bind="attr : {parentId: 'upcf_' + $index()} " style="display: none;">
+                                                                    <!--ko if: SearchQuery != null && SearchQuery != '' -->
+                                                                    <div data-bind="template: { foreach: SearchQuery, as: 'searchQuery' }">
+                                                                        -
+                                                                        <span data-bind="text: searchQuery"></span>
+                                                                        <span> (@TextResources.CustomFilterSearchQuery)</span> <br>
+                                                                    </div>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: FilterPath != null && FilterPath != '' -->
+                                                                    <div data-bind="template: { foreach: FilterPath, as: 'filter' }">
+                                                                        -
+                                                                        <span data-bind="text: filter.replace('@TextSymbol.CustomFilterExcludedImage','&nbsp;-&nbsp;')"></span>
+                                                                        <span> (@TextResources.Filters)</span>
+                                                                        <br>
+                                                                    </div>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: IsPreSelectionProfileShared -->
+                                                                    -
+                                                                    <span>@TextResources.Shared</span>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: !IsPreSelectionProfileShared -->
+                                                                    -
+                                                                    <span>@TextResources.DossierListNotShared</span>
+                                                                    <!-- /ko -->
+                                                                    <span> (@TextResources.Share)</span> <br>
+                                                                    <!--ko if: SharingType != null && SharingType != '' -->
+                                                                    -
+                                                                    <span data-bind="text: SharingTypeObj.getText(SharingType)"></span>
+                                                                    <span> (@TextResources.Type)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: Description != null && Description != '' -->
+                                                                    -
+                                                                    <span data-bind="text: Description"></span>
+                                                                    <span> (@TextResources.Description)</span> <br>
+                                                                    <!-- /ko -->
+                                                                    <!-- ko if: IsPinned !== true -->
+                                                                    <div class="icon-bar">
+                                                                        <a class="ic ic-star c-primary-imp" href="javascript:void(0)" data-bind="click: $parent.changeCustomFilterStatusFromHomepage,attr: { id: 'cfup_' + $index()}" title="@TextResources.UnpinnedItemTooltip">&nbsp;</a>
+                                                                    </div>
+                                                                    <!-- /ko -->
+                                                                    <div class="widget-message" data-bind="attr : {id: 'cfupm_' + $index()} " style="display: none;">
+                                                                        @Html.PhpMessageBar(MessageType.Success, "", new { @style = "display:none;", data_bind = "attr: { id: 'cfupmess_' + $index()}", @class = "message-bar" })
+                                                                    </div>
+                                                                    <div class="clear"></div>
+                                                                </div>
+                                                                <div class="clear"></div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="clear"></div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </div>
+                                                <!-- /ko -->
+                                            </div>
+                                        </div>
+                                    </article>
+                                }
+                                else if (homepageWidgetPostion.WidgetName == HomepageWidget.Rss)
+                                {
+                                    <article id="rss-widget" class="white-panel">
+                                        <div class="head-block border-bottom brdc-primary">
+                                            <span class="icon ic-rss"></span> <span class="widget-title">@TextResources.PersonalHomepageHeaderRss</span>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div id="RssContent" parentmainid="rssMainArea">
+                                            <div id="loaderRss" class="loader-php-widget">
+                                                <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" style="width:26px; height:26px;" />
+                                            </div>
+                                            <div class="clear"></div>
+                                            <div class="panel-data">
+                                                <div id="actionMessageRss" style="display: none;">
+                                                    @Html.PhpMessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBarForRss", @class = "message-bar" })
+                                                </div>
+                                                <!--ko if: rssRecords() != null && rssRecords().length > 0 -->
+                                                <div class="rss-data" id="rss-list" style="display: none;" data-bind="foreach: rssRecords">
+                                                    <div class="listing-cont">
+                                                        <div class="icon-content">
+                                                            <a class="arrow expand-link c-primary" data-bind="attr : {id: 'r_' + $index(),sectionId: 'r' } " onclick="toggleExpandCollapse(this.id);" href="javascript:void(0)"></a>
+                                                            <div class="in-cont">
+                                                                <!--ko if:Status == '@ResponseStatus.InError' -->
+                                                                <span class="head-title-error c-primary-imp">@TextResources.PersonalHomepageInvalidRss</span>
+                                                                <!-- /ko -->
+                                                                <!--ko if:Status == '@ResponseStatus.RssFeedUnavailable' -->
+                                                                <span class="head-title-error c-primary-imp">@TextResources.PersonalHomepageUnavailableRss</span>
+                                                                <!-- /ko -->
+                                                                <!--ko if:Status == '@ResponseStatus.Success' -->
+                                                                <span class="title-link" data-bind="text: Title"></span>
+                                                                <!-- /ko -->
+                                                                <!--ko if:NewResultCount > 0 -->
+                                                                <span class="head-title-small c-primary" data-bind="text: '('+ formatNumber(NewResultCount) + '&nbsp;'+'@TextResources.PersonalHomepageNew' +')' "></span>
+                                                                <!-- /ko -->
+                                                                <br />
+                                                                <span class="lightgray" data-bind="text: Description"></span>
+                                                                <div data-bind="attr : {parentId: 'r_' + $index() } " style="display: none;">
+                                                                    <ul data-bind="foreach: Documents">
+                                                                        <li>
+                                                                            <a class="title-link" data-bind="text: Title,attr : { id: 'rssDes_'+  $parentContext.$index()+'_'+ $index()}" href="javascript:void(0);" onclick="toggleExpandCollapseRssDescription(this.id);"></a>
+                                                                            <br />
+                                                                            <!--ko if: PublishedDate != null && PublishedDate != '' -->
+                                                                            <span class="lightgray" data-bind="text: getMomentShortDate(PublishedDate)"></span>
+                                                                            <!-- /ko -->
+                                                                            <!--ko if: Link != null && Link != '' -->
+                                                                            <a class="rss-source-link" data-bind="attr : { href: Link, target: '_blank'}" rel="noopener">@TextResources.Source</a>
+                                                                            <!-- /ko -->
+                                                                        </li>
+                                                                        <li style="display: none;" data-bind="attr : {rssParentId: 'rssDes_'+ $parentContext.$index()+'_'+$index()}"><span data-bind="text: Description"></span></li>
+                                                                    </ul>
+                                                                    <div class="icon-bar">
+                                                                        <a class="ic ic-pencil c-primary-imp curpointer" data-bind="click: $parent.editRssFeedFromHomepage" title="@TextResources.PersonalHomepageEdit"></a> <a class="ic ic-trash c-primary-imp curpointer" data-bind="click: $parent.deleteRssFeedFromHomepage" title="@TextResources.Delete"></a>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="clear"></div>
+                                                            </div>
+                                                            <div class="clear"></div>
+                                                        </div>
+                                                        <div class="clear"></div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </div>
+                                                <!-- /ko -->
+                                            </div>
+                                        </div>
+                                    </article>
+                                }
+                                else if (homepageWidgetPostion.WidgetName == HomepageWidget.CustomLinks)
+                                {
+                                    <article id="custom-link-widget" class="white-panel">
+                                        <div class="head-block border-bottom brdc-primary">
+                                            <span class="icon ic-globe"></span> <span class="widget-title">@TextResources.CustomLinks</span>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="clear"></div>
+                                        <div id="loaderCustomLinks" class="loader-php-widget">
+                                            <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" style="width:26px; height:26px;" />
+                                        </div>
+                                        <div class="clear"></div>
+                                        <div id="divCustomLinkContent" parentmainid="divCustomLinkMainArea">
+                                            <div class="panel-data">
+                                                <div id="actionMessageCustomLinks" style="display: none;" class="cnt-text">
+                                                    @Html.PhpMessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBarForCustomLink", @class = "message-bar" })
+                                                </div>
+                                                <!--ko if: customLinks() !=null && customLinks().length > 0 -->
+                                                <div id="custom-links" style="display: none;" data-bind="foreach: customLinks">
+                                                    <div class="listing-cont">
+                                                        <div class="icon-content">
+                                                            <a class="arrow expand-link c-primary" data-bind="attr : {id: 'cl_' + $index(),sectionId: 'cl'} " onclick="toggleExpandCollapse(this.id);" href="javascript:void(0)"></a>
+                                                            <div class="in-cont">
+                                                                <a href="javascript:void(0);" class="title-link" data-bind="attr :{ 'data-bdd': 'cl_' + $index() }, click: $parent.openCustomLink, text: Name " rel="noopener"></a>
+                                                                <div data-bind="attr : {parentId: 'cl_' + $index()} " style="display: none;">
+                                                                    -
+                                                                    <span data-bind="text: Url"></span>
+                                                                    <div class="clear"></div>
+                                                                    <div class="icon-bar">
+                                                                        <a class="ic ic-pencil c-primary-imp curpointer" data-bind="click: $parent.editCustomLink" title="@TextResources.PersonalHomepageEdit"></a> <a class="ic ic-trash c-primary-imp curpointer" data-bind="click: $parent.deleteCustomLink" title="@TextResources.Delete"></a>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="clear"></div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="clear"></div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </div>
+                                                <!-- /ko -->
+                                            </div>
+                                        </div>
+                                    </article>
+                                }
+                                else if (homepageWidgetPostion.WidgetName == HomepageWidget.CompanyInternalNews)
+                                {
+                                    <article id="company-news-widget" class="white-panel">
+                                        <div class="head-block border-bottom brdc-primary">
+                                            <span class="icon ic-announcement"></span> <span class="widget-title">@TextResources.PersonalHomepageHeaderCompanyInternalNews</span>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div id="loaderCompanyNews" class="loader-php-widget">
+                                            <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" style="width:26px; height:26px;" />
+                                        </div>
+                                        <div class="clear"> </div>
+                                        <div class="panel-data">
+                                            <div id="actionMessageCompanyNews" style="display: none;">
+                                                @Html.PhpMessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBarForCompanyNews", @class = "message-bar" })
+                                            </div>
+                                            <!--ko if: homepageCompanyNews() != null && homepageCompanyNews().length > 0 -->
+                                            <div id="companynews" style="display: none;" data-bind="foreach: homepageCompanyNews">
+                                                <div class="listing-cont">
+                                                    <div id="company-news-widget-list" class="icon-content">
+                                                        <a class="arrow expand-link c-primary" data-bind="attr : {id: 'chn_' + $index(), sectionId: 'chn'  } " onclick="toggleExpandCollapse(this.id);" href="javascript:void(0)"></a>
+                                                        <div class="in-cont">
+                                                            <span class="title-link curpointer" onclick="toggleExpandCollapseNews(this.id);" data-bind="attr : {id: 'cns_' + $index(), expandSection:'chn_' + $index()}, text: getMomentShortDate(Timestamp) + ' - ' + NewsTitle, css: { 'news-highlight': getMomentShortDate(Timestamp) == getMomentNowShortDate()}"></span>&nbsp;
+                                                            <label data-bind="text: '(' + Category + ')', css: { 'news-highlight': getMomentShortDate(Timestamp) == getMomentNowShortDate()}"></label>
+                                                            <div data-bind="attr : {parentId: 'chn_' + $index()} " style="display: none;">
+                                                                <span class="news-description" data-bind="html: NewsDescription"></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="clear"></div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </div>
+                                                <div class="clear"></div>
+                                            </div>
+                                            <!-- /ko -->
+                                        </div>
+                                    </article>
+                                }
+                                else if (homepageWidgetPostion.WidgetName == HomepageWidget.LibraryCatalog)
+                                {
+                                    <article id="catalog-widget" class="white-panel">
+                                        <div class="head-block border-bottom brdc-primary">
+                                            <span class=" icon ic-library"></span> <span class="widget-title">@TextResources.PersonalHomepageLibraryCatalogWidget</span>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="clear"></div>
+                                        <div id="loaderCatalog" class="loader-php-widget">
+                                            <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" style="width:26px; height:26px;" />
+                                        </div>
+                                        <div class="clear"></div>
+                                        <div id="divCatalogContent" parentmainid="divCatalogMainArea">
+                                            <div class="panel-data">
+                                                <div id="actionMessageCatalog" style="display: none;">
+                                                    @Html.PhpMessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBarForLibraryCatalog", @class = "message-bar" })
+                                                </div>
+                                                <!--ko if: pinnedCatalogs() != null && pinnedCatalogs().length > 0 -->
+                                                <div id="pinned-catalog" data-bind="foreach: pinnedCatalogs">
+                                                    <div id="catalog-list" class="listing-cont">
+                                                        <div class="icon-content">
+                                                            <a class="arrow expand-link c-primary" data-bind="attr : {id: 'ch_'+ $index(), sectionId: 'ch'} " onclick="toggleExpandCollapse(this.id);" href="javascript:void(0)"></a>
+                                                            <div class="in-cont">
+                                                                <a class="title-link" href="javascript:void(0);" data-bind="text: Title, click: $root.openCatalogFromHomepage.bind($data)"></a>
+                                                                <div style="display: none;" data-bind="attr : {parentId: 'ch_'+ $index()} ">
+                                                                    <!--ko if: Publisher != null && Publisher != '' -->
+                                                                    - <span data-bind="text: Publisher"></span> <span>(@TextResources.Publisher)</span>
+                                                                    <br />
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: DocumentType != null && DocumentType != '' -->
+                                                                    - <span data-bind="text: DocumentType"></span> <span>(@TextResources.DocumentOpenLibraryCatalogDocumentType)</span>
+                                                                    <br />
+                                                                    <!-- /ko -->
+                                                                    <!--ko if: Title != null && Title != '' -->
+                                                                    - <span data-bind="text: Title"></span> <span>(@TextResources.Title)</span>
+                                                                    <br />
+                                                                    <!-- /ko -->
+                                                                    <div class="icon-bar">
+                                                                        <a href="javascript:void(0)" class="ic ic-star-filled c-primary-imp" data-bind="click: $parent.changeCatalogStatusFromHomepage,attr: { id: 'sp_' + $index()}" title="@TextResources.PinnedItemTooltip"></a>
+                                                                    </div>
+                                                                    <div class="widget-message" data-bind="attr : {id: 'shpm_' + $index()} " style="display: none;">
+                                                                        @Html.PhpMessageBar(MessageType.Success, "", new { @style = "display:none;", data_bind = "attr: { id: 'spmess_' + $index()}", @class = "message-bar" })
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="clear"></div>
+                                                        </div>
+                                                        <div class="clear"></div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </div>
+                                                <!-- /ko -->
+                                            </div>
+                                        </div>
+                                    </article>
+                                }
+                                else if (homepageWidgetPostion.WidgetName == HomepageWidget.RecentlyOpenedDocument)
+                                {
+                                    <article id="recently-opened-document-widget" class="white-panel">
+                                        <div class="head-block border-bottom brdc-primary">
+                                            <span class="icon ic-file-text"></span> <span class="widget-title">@TextResources.PersonalHomepageRecentlyOpenedDocuments</span>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="clear"></div>
+                                        <div id="recently-opened-document-content" parentmainId="recently-opened-document-main-area">
+                                            <div id="loader-recently-opened-document" class="loader-php-widget">
+                                                <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" style="width:26px; height:26px;" />
+                                            </div>
+                                            <div class="clear"></div>
+                                            <div class="panel-data">
+                                                <div id="actionMessagers-recently-opened-document" style="display: none;">
+                                                    @Html.PhpMessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBarForRecentlyOpenedDocument", @class = "message-bar" })
+                                                </div>
+                                                <!--ko if: recentlyOpenedDocuments() != null && recentlyOpenedDocuments().length > 0 -->
+                                                <div id="recently-opened-document" data-bind="foreach: recentlyOpenedDocuments" style="display: none;">
+                                                    <div class="listing-cont">
+                                                        <!--ko if: Title != null -->
+                                                        <div class="icon-content">
+                                                            <div>
+                                                                <a class="title-link" href="javascript:void(0)" data-bind="attr : {id: 's_' + $index()}, text: getMomentShortDate(Timestamp) + ' - ' + Title, click: $parent.openResultFromRecentlyOpenedDocuments"></a>
+                                                            </div>
+                                                            <div class="clear"></div>
+                                                        </div>
+                                                        <!-- /ko -->
+                                                        <div class="clear"></div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </div>
+                                                <!-- /ko -->
+                                            </div>
+                                        </div>
+                                    </article>
+                                }
+                            }
+                        }
+                        @Html.Raw("</div>")
+                    }
+                }
+            </div>
+        </div>
+        <div class="clear"></div>
+    </section>
+    <!-- content section ends -->
+}
+
+@section beforebodyclose
+{
+    @if (Model != null)
+    {
+        if (Model.AutoLaunchMainPageTour)
+        {
+            <script type="text/javascript">
+                mainPageIntroTour.autoStart = true;
+            </script>
+        }
+        if (Model.AutoLaunchSearchTour)
+        {
+            <script type="text/javascript">
+                searchIntroTour.autoStart = true;
+            </script>
+        }
+        if (Model.AutoLaunchPersonalHomepageTour)
+        {
+            <script type="text/javascript">
+         window.personalHomepageIntroTour.autoStart = true;
+         if ("@Model.UserPreferredContent.IsShowAlertWidgetOnPhp" == "True" && "@Model.UserPreferredContent.IsShowDossierWidgetOnPhp" == "True" && "@Model.UserPreferredContent.IsShowSourceWidgetOnPhp" == "True" && "@Model.UserPreferredContent.IsShowRssFeedWidgetOnPhp" == "True" && "@Model.UserPreferredContent.IsShowCustomFilterWidgetOnPhp" == "True" && "@Model.UserPreferredContent.IsShowCustomLinkWidgetOnPhp" == "True" && "@Model.UserPreferredContent.IsShowLastSearchWidgetOnPhp" == "True") {
+           window.personalHomepageIntroTour.isShowUserPreferences = true;
+         }
+            </script>
+        }
+        if (Model.AutoLaunchInfoPanelTour)
+        {
+            <script type="text/javascript">
+                window.infoPanelIntroTour.autoStart = true;
+            </script>
+        }
+        if (Model.AutoLaunchAcademicBookshopBasicTour)
+        {
+            <script type="text/javascript">
+                window.academicBookshopBasicIntroTour.autoStart = true;
+            </script>
+        }
+        if (Model.AutoLaunchJustiBotTour)
+        {
+            <script type="text/javascript">
+                window.justiBotIntroTour.autoStart = true;
+            </script>
+        }
+    }
+    @if (TempData[GeneralTempDataKeyName.NpsEmailUnsubscribedSuccess] != null && Convert.ToBoolean(TempData[GeneralTempDataKeyName.NpsEmailUnsubscribedSuccess]))
+    {
+        <script type="text/javascript">
+            customToastr.success(window.npsEmailUnsubscribedSuccessMessage, null, {
+                timeOut: 7000,
+            });
+        </script>
+    }
+    else if(TempData[GeneralTempDataKeyName.NpsEmailUnsubscribedFailure] != null && Convert.ToBoolean(TempData[GeneralTempDataKeyName.NpsEmailUnsubscribedFailure]))
+    {
+        <script type="text/javascript">
+            customToastr.error(window.npsEmailUnsubscribedFailureMessage, null, {
+                timeOut: 7000,
+            });
+        </script>
+    }
+    <script type="text/javascript">
+    infoPanelTopic = "@InformationPanelTopic.PersonalHomepage"
+    </script>
+}

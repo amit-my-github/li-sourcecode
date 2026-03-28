@@ -1,0 +1,26 @@
+---
+# TET LICENSE
+tet_license_key: "{{ lookup('aws_ssm', '/{{ aws_env }}/license/tet_license_2', region=aws_region) }}"
+# ETIKETTA NEEDS A MASTER
+etiketta_storage_master: false
+#
+# SCHEDULES, FTP CONFIGURATIONS AND CREDENTIALS FOR OUR TEST CRAB SERVER
+backend_cfgs:
+  #
+  # CLEANUP
+  #
+  - cfg: com.legalintelligence.cleanup
+    key: cleanup.daily.cron
+    val: 0 0 2 * * *
+  - cfg: com.legalintelligence.cleanup
+    key: cleanup.weekly.cron
+    val: 0 0 18 * * SAT
+  - cfg: com.legalintelligence.cleanup
+    key: cleanup.files.cron
+    val: 0 0 22 * * *
+  - cfg: com.legalintelligence.cleanup
+    key: cleanup.file.retireAge
+    val: 10
+  - cfg: com.legalintelligence.cleanup
+    key: cleanup.file.config
+    val: file:///usr/local/karaf/etc/com.legalintelligence.cleanup.files.cfg

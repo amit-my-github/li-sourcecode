@@ -1,0 +1,56 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.ParliamentSummaryViewModel
+@{
+  Layout = null;
+}
+@using (Html.BeginForm())
+{
+  @Html.LightBoxHeader(TextResources.ParliamentSummaryHeader,null)
+  
+  <div id="divSummary">
+    <div class="popup-data">
+      <div class="popup-row-border">
+        <div class="parliament-summary-graybox">
+          <div class="parliament-summary-row">
+            <p class="font14red c-primary">@Model.SummaryResponse.DocumentTitle</p>
+            <div class="clear"></div>
+          </div>
+          <div class="parliament-summary-row">
+            <span class="parliament-summary-label">@TextResources.ParliamentSummarySynonyms	</span>
+            <span class="parliament-summary-text">
+              @Html.DisplayFor(model => model.SummaryResponse.Synonyms, new { @class = "textbox" })
+            </span>
+            <div class="clear"></div>
+          </div>
+          @if (!string.IsNullOrWhiteSpace(Model.SummaryResponse.LawId))
+          {
+            <div class="parliament-summary-row">
+              <span class="parliament-summary-label">@TextResources.Number	</span>
+              <span class="parliament-summary-text">
+                @Html.DisplayFor(model => model.SummaryResponse.LawId, new { @class = "textbox" })
+              </span>
+              <div class="clear"></div>
+            </div>
+          }
+          <div class="parliament-summary-row">
+            <span class="parliament-summary-label">@TextResources.ParliamentSummaryMinistry	</span>
+            <span class="parliament-summary-text">
+              @Html.DisplayFor(model => model.SummaryResponse.IssuingInstitution, new { @class = "textbox" })
+            </span>
+            <div class="clear"></div>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+        <div class="parliament-summary-row">
+          <div class="parliament-summary-print-label font14red c-primary">@TextResources.ParliamentSummarySummaryOfChanges</div>
+          <input type="button" class="parliament-summary-print button bg-secondary c-secondary" value="@TextResources.Print" title="@TextResources.Print" onclick="printParliamentSummary()" />
+          <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+        <div class="parliament-summary-info-table"></div>
+      </div>
+    </div>
+  </div> 
+  }

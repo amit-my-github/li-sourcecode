@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!--
+        Execute this changeset when a full database needs to be created, or against a database
+        that had been previously created from the full changeset / has been synchronised with the full
+        changeset.
+
+        For use against databases created before introduction of Liquibase, preferable to use
+        db.changelog-master.xml
+
+    -->
+
+    <!-- Definition of parameterized column data types -->
+    <include file="properties.xml" relativeToChangelogFile="true"/>
+
+    <!-- Changelog files for legacy db, changes introduced by FE, and changes by BE -->
+    <include file="legacy/db.changelog-legacy-frontend.xml" relativeToChangelogFile="true"/>
+    <include file="legacy/db.changelog-legacy-backend.xml" relativeToChangelogFile="true"/>
+    <include file="legacy/db.changelog-legacy-frontend-sp-function-view.xml" relativeToChangelogFile="true"/>
+
+    <include file="frontend/db.changelog-fe-master.xml" relativeToChangelogFile="true"/>
+    <include file="backend/db.changelog-be-master.xml" relativeToChangelogFile="true"/>
+
+</databaseChangeLog>

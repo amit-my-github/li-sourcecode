@@ -1,0 +1,488 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+   <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.2">
+        <tagDatabase tag="pre-frontend-release-10.2.4"/>
+    </changeSet>
+	<changeSet id="Add-column-SubscribeFrom" author="moon.verma" context="frontend">
+       <comment>LEGI-7690</comment>
+       <addColumn tableName="Dossier">
+            <column name="SubscribeFrom" type="${date}" />
+       </addColumn>
+	   <rollback>
+            <dropColumn tableName="Dossier" columnName="SubcribeFrom"/>
+       </rollback>
+	</changeSet>
+	<changeSet id="Add-column-SubscriptionFrequency" author="moon.verma" context="frontend">
+       <comment>LEGI-7690</comment>
+       <addColumn tableName="Dossier">
+            <column name="SubscriptionFrequency" type="varchar(1)" />
+       </addColumn>
+	   <rollback>
+            <dropColumn tableName="Dossier" columnName="SubscriptionFrequency"/>
+       </rollback>
+	</changeSet>
+	<changeSet id="alter-storedProcedure-usp_GetUsersAlertListing" author="moon.verma" dbms="mssql" context="frontend">
+	  <comment>LEGI-7690</comment>
+	  <createProcedure procedureName="usp_GetUsersAlertListing">
+		<![CDATA[
+		ALTER PROCEDURE [dbo].[usp_GetUsersAlertListing]                      
+			@UserId int,
+			@PageIndex INT,
+			@PageSize INT,
+			@strSortBy NVARCHAR(250),
+			@TypeWhereClause VARCHAR(4000),
+			@DelenWhereClause VARCHAR(4000),
+			@EmailWhereClause VARCHAR(4000),
+			@AlertNameClause VARCHAR(500),
+			@SiteID int,
+			@TagNameClause VARCHAR(4000),
+			@OwnerNameClause VARCHAR(500),
+			@ShowPHPAlert bit,
+			@ShowNieuwsBrief bit  
+		AS  
+			DECLARE @SQL1 NVARCHAR(MAX)
+			DECLARE @SQL2 NVARCHAR(MAX)
+			DECLARE @SQL3 NVARCHAR(MAX)
+			DECLARE @SQL4 NVARCHAR(MAX)
+			DECLARE @WhereDeleted NVARCHAR(3250)
+			DECLARE @WhereSiteID NVARCHAR(200)
+			Declare @SQL5 NVARCHAR(200)
+			DECLARE @SQL6 NVARCHAR(4000)
+			DECLARE @TagWhereClause NVARCHAR(Max)
+			DECLARE @PHPWhereClause NVARCHAR(Max)
+			DECLARE @NieuwsBriefWhereClause NVARCHAR(Max)
+			DECLARE @FromRow INT
+			DECLARE @ToRow INT
+			
+			SET @WhereDeleted  = ' AND Alert.markdeleted=0 '
+			SET @WhereSiteID  = ' AND Alert.SiteID=@P_SiteID'
+			SET @FromRow = (@PageIndex - 1) * @PageSize + 1
+			SET @ToRow = @PageSize * @PageIndex
+			
+			IF @ShowPHPAlert = 1  
+			SET @PHPWhereClause = ' AND Alert.ID IN (SELECT AwarenessId FROM HomepageAwareness WHERE UserId=@P_UserId AND AwarenessType=''ALERT'')'           
+			ELSE
+			BEGIN
+			SET @PHPWhereClause = ''
+			END
+			
+			IF @ShowNieuwsBrief = 1
+			SET @NieuwsBriefWhereClause = ' AND Alert.ID IN (SELECT a.ID FROM DossierHeader dh INNER JOIN DossierDoc dd ON dd.DossierHeaderID = dh.ID LEFT OUTER JOIN DossierHeaderAlertMapping dham ON dham.DossierHeaderID = dd.DossierHeaderID and dham.DossierID = dd.DossierID LEFT OUTER JOIN Alert a ON a.ID = dham.AlertID AND a.MarkDeleted = 0  AND a.SearchType <> ''Dossiers'' WHERE dd.DossierID IN (select id from Dossier WHERE UserID=@P_UserId and DossierType =''DOSSIER'' and MarkDeleted = 0) AND dd.DossierHeaderID IS NOT NULL and a.ID IS NOT NULL) '
+			ELSE
+			BEGIN
+			SET @NieuwsBriefWhereClause = ''
+			END
+			
+			IF ISNULL( @TagNameClause,'') <> ''
+			SET @TagWhereClause = '  AND  Alert.ID IN (SELECT AlertID FROM  AlertTag INNER JOIN AlertTagMapping ON AlertTag.ID = AlertTagMapping.AlertTagID WHERE 1=1  '+ @TagNameClause +' ) '
+			ELSE
+			BEGIN
+			SET @TagNameClause='';  
+			SET @TagWhereClause='';
+			END  
+			
+			CREATE TABLE #TempAlert1 (ID INT ,UserID INT ,Name VARCHAR(200) NULL,SaveDate varchar(20) NULL,SaveDateSort datetime NULL,EmailText VARCHAR(3) ,TypeName VARCHAR(1),  ItemID INT NULL,Delen VARCHAR(20) ,Active BIT NULL,SearchType VARCHAR(50) NULL,Remarks VARCHAR(500) NULL,SendAlertEmail BIT ,rownumber INT not NULL, LastAlertSendDate varchar(20) NULL,LastSearchDate varchar(20) NULL,LastSearchDateUS datetime NULL,AlertsSent INT NULL,UAccessRights varchar(10) ,ResultCount INT,OwnerName nvarchar(512),IsSaveFromNewSearch BIT NULL)  
+			
+			SET @SQL1 = 'SELECT TypeName,COUNT(*)  AS TotalAlert,ItemId FROM
+			(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END) AS Delen,'''' AS TypeName,Type AS ItemId 
+			FROM Alert WHERE userid=@P_UserId' + @WhereSiteID + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' '+@TagWhereClause+' '+@OwnerNameClause+''+ @PHPWhereClause +''+ @NieuwsBriefWhereClause +'
+			UNION ALL 
+			SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END  END) AS Delen,'''' AS TypeName,Type AS ItemId FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +'  AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+')AS DelenTable ' + @DelenWhereClause + ' GROUP BY TypeName,ItemId'
+			
+			SET @SQL2 = 'SELECT Delen,COUNT(*)  AS TotalAlert FROM
+			(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END) AS Delen FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +'
+			UNION ALL
+			SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +') AS DelenTable ' + @DelenWhereClause + ' GROUP BY Delen '
+			
+			SET @SQL3 = 'SELECT id,UserID,Name,SaveDate,SaveDateSort,EmailText,TypeName,ItemID,Delen,Active,SearchType,Remarks,SendAlertEmail,(ROW_NUMBER() OVER(' + @strSortBy + ')) AS ROWNUMBER, LastAlertSendDate,LastSearchDate,LastSearchDateUS,AlertsSent,UAccessRights,ISNULL(ResultCount,0) as ResultCount,OwnerName,IsSaveFromNewSearch FROM   (SELECT Alert.ID,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,ISNULL(DateModified, DateCreated) AS SaveDateSort,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' ELSE ''Ja'' END) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,(CASE (SELECT count(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END  END) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,Convert(Varchar(20),ISNULL(LastAlertSendDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastAlertSendDate,Convert(Varchar(20),ISNULL(LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,  ISNULL(Alert.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,Alert.AlertsSent AS AlertsSent,''O'' as UAccessRights,Alert.AlertsSent AS ResultCount,(SELECT FullName FROM AppUser au WHERE au.UserID=Alert.UserID and au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName, Alert.IsSaveFromNewSearch FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' ' +@TagWhereClause+  ' '+@OwnerNameClause+' ' + @PHPWhereClause +' '+ @NieuwsBriefWhereClause +'
+			UNION ALL
+			SELECT Alert.id,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,ISNULL(DateModified, DateCreated) AS SaveDateSort,        
+			(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' ELSE ''Ja'' END) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,(CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id and  SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,Convert(Varchar(20),ISNULL(LastAlertSendDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastAlertSendDate,Convert(Varchar(20),ISNULL(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,ISNULL(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,SharedAlerts.AlertsSent AS AlertsSent,ISNULL(SharedAlerts.AccessRights,''L'') AS UAccessRights,SharedAlerts.LastAlertDocumentCount AS ResultCount,(SELECT FullName from AppUser au WHERE au.UserID=alert.UserID AND au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName, Alert.IsSaveFromNewSearch FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause +  @TagWhereClause+ @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause +') AS MyAlert1 ' + @DelenWhereClause + '' 
+			
+			SET @SQL5='SELECT *  FROM   #TempAlert1'
+			IF @PageIndex > 0    
+			SET @SQL5 = @SQL5 + ' WHERE ROWNUMBER BETWEEN @PG1 AND @PG2 '
+			SET @SQL5 = @SQL5 + @strSortBy
+			SET @SQL4 = 'SELECT EmailText,COUNT(*)  AS TotalAlert,SendAlertEmail FROM
+			(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END  END) AS Delen,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' Else ''Ja'' END) AS EmailText,  ISNULL(Alert.SendAlertEmail,1) AS SendAlertEmail FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause+'
+			UNION ALL 
+			SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' Else ''Ja'' END) AS EmailText, ISNULL(SendAlertEmail,1) AS SendAlertEmail FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID=@P_UserId' + @WhereSiteID +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+') AS EmailTable ' + @DelenWhereClause + 'GROUP BY EmailText,SendAlertEmail'
+			IF ISNULL( @TagNameClause,'') <> '' SET @TagWhereClause =  @TagNameClause  ELSE BEGIN SET @TagNameClause=''; SET @TagWhereClause=''; END  
+
+			SET @SQL6 = 'SELECT ID,Name,Total,''Tag'' AS Type from (SELECT AlertTag.ID AS ID ,TagName AS Name,COUNT(TagName) AS Total FROM AlertTagMapping INNER JOIN  AlertTag ON AlertTagMapping.AlertTagID = AlertTag.ID WHERE  AlertTagMapping.AlertID IN (SELECT ID FROM #TempAlert1  )' + @TagWhereClause + ' GROUP BY TagName,AlertTag.ID) AS TAB1  ORDER BY Name ' 
+			
+			EXEC sp_executesql @SQL1, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+			EXEC sp_executesql @SQL2, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+			INSERT INTO #TempAlert1 EXEC sp_executesql @SQL3, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID  
+			EXEC sp_executesql @SQL5, N'@PG1 int, @PG2 int',@PG1=@FromRow, @PG2=@ToRow  
+			EXEC sp_executesql @SQL4, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID    
+			EXEC sp_executesql @SQL6 
+			SELECT ID,Name,Total,'Owner' as Type FROM (SELECT UserID AS ID,OwnerName as Name ,COUNT(OwnerName) AS Total FROM #TempAlert1 GROUP BY OwnerName,UserID) AS Tmp;
+		]]>
+	  </createProcedure>
+	  <rollback>
+		<createProcedure procedureName="usp_GetUsersAlertListing">
+			<![CDATA[
+			ALTER PROCEDURE [dbo].[usp_GetUsersAlertListing]                      
+				@UserId int,
+				@PageIndex INT,
+				@PageSize INT,
+				@strSortBy NVARCHAR(250),
+				@TypeWhereClause VARCHAR(4000),
+				@DelenWhereClause VARCHAR(4000),
+				@EmailWhereClause VARCHAR(4000),
+				@AlertNameClause VARCHAR(500),
+				@SiteID int,
+				@TagNameClause VARCHAR(4000),
+				@OwnerNameClause VARCHAR(500),
+				@ShowPHPAlert bit,
+				@ShowNieuwsBrief bit  
+			AS  
+				DECLARE @SQL1 NVARCHAR(MAX)
+				DECLARE @SQL2 NVARCHAR(MAX)
+				DECLARE @SQL3 NVARCHAR(MAX)
+				DECLARE @SQL4 NVARCHAR(MAX)
+				DECLARE @WhereDeleted NVARCHAR(3250)
+				DECLARE @WhereSiteID NVARCHAR(200)
+				Declare @SQL5 NVARCHAR(200)
+				DECLARE @SQL6 NVARCHAR(4000)
+				DECLARE @TagWhereClause NVARCHAR(Max)
+				DECLARE @PHPWhereClause NVARCHAR(Max)
+				DECLARE @NieuwsBriefWhereClause NVARCHAR(Max)
+				DECLARE @FromRow INT
+				DECLARE @ToRow INT
+				
+				SET @WhereDeleted  = ' AND Alert.markdeleted=0 '
+				SET @WhereSiteID  = ' AND Alert.SiteID=@P_SiteID'
+				SET @FromRow = (@PageIndex - 1) * @PageSize + 1
+				SET @ToRow = @PageSize * @PageIndex
+				
+				IF @ShowPHPAlert = 1  
+				SET @PHPWhereClause = ' AND Alert.ID IN (SELECT AwarenessId FROM HomepageAwareness WHERE UserId=@P_UserId AND AwarenessType=''ALERT'')'           
+				ELSE
+				BEGIN
+				SET @PHPWhereClause = ''
+				END
+				
+				IF @ShowNieuwsBrief = 1
+				SET @NieuwsBriefWhereClause = ' AND Alert.ID IN (SELECT a.ID FROM DossierHeader dh INNER JOIN DossierDoc dd ON dd.DossierHeaderID = dh.ID LEFT OUTER JOIN DossierHeaderAlertMapping dham ON dham.DossierHeaderID = dd.DossierHeaderID and dham.DossierID = dd.DossierID LEFT OUTER JOIN Alert a ON a.ID = dham.AlertID AND a.MarkDeleted = 0  AND a.SearchType <> ''Dossiers'' WHERE dd.DossierID IN (select id from Dossier WHERE UserID=@P_UserId and DossierType =''NEWSLETTER'' and MarkDeleted = 0) AND dd.DossierHeaderID IS NOT NULL and a.ID IS NOT NULL) '
+				ELSE
+				BEGIN
+				SET @NieuwsBriefWhereClause = ''
+				END
+				
+				IF ISNULL( @TagNameClause,'') <> ''
+				SET @TagWhereClause = '  AND  Alert.ID IN (SELECT AlertID FROM  AlertTag INNER JOIN AlertTagMapping ON AlertTag.ID = AlertTagMapping.AlertTagID WHERE 1=1  '+ @TagNameClause +' ) '
+				ELSE
+				BEGIN
+				SET @TagNameClause='';  
+				SET @TagWhereClause='';
+				END  
+				
+				CREATE TABLE #TempAlert1 (ID INT ,UserID INT ,Name VARCHAR(200) NULL,SaveDate varchar(20) NULL,SaveDateSort datetime NULL,EmailText VARCHAR(3) ,TypeName VARCHAR(1),  ItemID INT NULL,Delen VARCHAR(20) ,Active BIT NULL,SearchType VARCHAR(50) NULL,Remarks VARCHAR(500) NULL,SendAlertEmail BIT ,rownumber INT not NULL, LastAlertSendDate varchar(20) NULL,LastSearchDate varchar(20) NULL,LastSearchDateUS datetime NULL,AlertsSent INT NULL,UAccessRights varchar(10) ,ResultCount INT,OwnerName nvarchar(512),IsSaveFromNewSearch BIT NULL)  
+				
+				SET @SQL1 = 'SELECT TypeName,COUNT(*)  AS TotalAlert,ItemId FROM
+				(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END) AS Delen,'''' AS TypeName,Type AS ItemId 
+				FROM Alert WHERE userid=@P_UserId' + @WhereSiteID + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' '+@TagWhereClause+' '+@OwnerNameClause+''+ @PHPWhereClause +''+ @NieuwsBriefWhereClause +'
+				UNION ALL 
+				SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END  END) AS Delen,'''' AS TypeName,Type AS ItemId FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +'  AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+')AS DelenTable ' + @DelenWhereClause + ' GROUP BY TypeName,ItemId'
+				
+				SET @SQL2 = 'SELECT Delen,COUNT(*)  AS TotalAlert FROM
+				(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END) AS Delen FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +'
+				UNION ALL
+				SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +') AS DelenTable ' + @DelenWhereClause + ' GROUP BY Delen '
+				
+				SET @SQL3 = 'SELECT id,UserID,Name,SaveDate,SaveDateSort,EmailText,TypeName,ItemID,Delen,Active,SearchType,Remarks,SendAlertEmail,(ROW_NUMBER() OVER(' + @strSortBy + ')) AS ROWNUMBER, LastAlertSendDate,LastSearchDate,LastSearchDateUS,AlertsSent,UAccessRights,ISNULL(ResultCount,0) as ResultCount,OwnerName,IsSaveFromNewSearch FROM   (SELECT Alert.ID,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,ISNULL(DateModified, DateCreated) AS SaveDateSort,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' ELSE ''Ja'' END) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,(CASE (SELECT count(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END  END) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,Convert(Varchar(20),ISNULL(LastAlertSendDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastAlertSendDate,Convert(Varchar(20),ISNULL(LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,  ISNULL(Alert.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,Alert.AlertsSent AS AlertsSent,''O'' as UAccessRights,Alert.AlertsSent AS ResultCount,(SELECT FullName FROM AppUser au WHERE au.UserID=Alert.UserID and au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName, Alert.IsSaveFromNewSearch FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' ' +@TagWhereClause+  ' '+@OwnerNameClause+' ' + @PHPWhereClause +' '+ @NieuwsBriefWhereClause +'
+				UNION ALL
+				SELECT Alert.id,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,ISNULL(DateModified, DateCreated) AS SaveDateSort,        
+				(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' ELSE ''Ja'' END) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,(CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id and  SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,Convert(Varchar(20),ISNULL(LastAlertSendDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastAlertSendDate,Convert(Varchar(20),ISNULL(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,ISNULL(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,SharedAlerts.AlertsSent AS AlertsSent,ISNULL(SharedAlerts.AccessRights,''L'') AS UAccessRights,SharedAlerts.LastAlertDocumentCount AS ResultCount,(SELECT FullName from AppUser au WHERE au.UserID=alert.UserID AND au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName, Alert.IsSaveFromNewSearch FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause +  @TagWhereClause+ @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause +') AS MyAlert1 ' + @DelenWhereClause + '' 
+				
+				SET @SQL5='SELECT *  FROM   #TempAlert1'
+				IF @PageIndex > 0    
+				SET @SQL5 = @SQL5 + ' WHERE ROWNUMBER BETWEEN @PG1 AND @PG2 '
+				SET @SQL5 = @SQL5 + @strSortBy
+				SET @SQL4 = 'SELECT EmailText,COUNT(*)  AS TotalAlert,SendAlertEmail FROM
+				(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END  END) AS Delen,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' Else ''Ja'' END) AS EmailText,  ISNULL(Alert.SendAlertEmail,1) AS SendAlertEmail FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause+'
+				UNION ALL 
+				SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' Else ''Ja'' END) AS EmailText, ISNULL(SendAlertEmail,1) AS SendAlertEmail FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID=@P_UserId' + @WhereSiteID +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+') AS EmailTable ' + @DelenWhereClause + 'GROUP BY EmailText,SendAlertEmail'
+				IF ISNULL( @TagNameClause,'') <> '' SET @TagWhereClause =  @TagNameClause  ELSE BEGIN SET @TagNameClause=''; SET @TagWhereClause=''; END  
+	
+				SET @SQL6 = 'SELECT ID,Name,Total,''Tag'' AS Type from (SELECT AlertTag.ID AS ID ,TagName AS Name,COUNT(TagName) AS Total FROM AlertTagMapping INNER JOIN  AlertTag ON AlertTagMapping.AlertTagID = AlertTag.ID WHERE  AlertTagMapping.AlertID IN (SELECT ID FROM #TempAlert1  )' + @TagWhereClause + ' GROUP BY TagName,AlertTag.ID) AS TAB1  ORDER BY Name ' 
+				
+				EXEC sp_executesql @SQL1, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+				EXEC sp_executesql @SQL2, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+				INSERT INTO #TempAlert1 EXEC sp_executesql @SQL3, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID  
+				EXEC sp_executesql @SQL5, N'@PG1 int, @PG2 int',@PG1=@FromRow, @PG2=@ToRow  
+				EXEC sp_executesql @SQL4, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID    
+				EXEC sp_executesql @SQL6 
+				SELECT ID,Name,Total,'Owner' as Type FROM (SELECT UserID AS ID,OwnerName as Name ,COUNT(OwnerName) AS Total FROM #TempAlert1 GROUP BY OwnerName,UserID) AS Tmp;
+			]]>
+	  </createProcedure>
+	  </rollback>
+	</changeSet>	
+	<changeSet id="alter-storedProcedure-usp_GetUsersDossierListing" author="moon.verma" dbms="mssql" context="frontend">
+	  <comment>LEGI-7690</comment>
+	  <createProcedure procedureName="usp_GetUsersDossierListing">
+			<![CDATA[
+				ALTER PROCEDURE [dbo].[usp_GetUsersDossierListing]
+					@UserId INT,
+					@CompanyId INT,
+					@PageIndex INT,
+					@PageSize INT,
+					@strSortBy NVARCHAR(250),
+					@TypeWhereClause VARCHAR(4000),
+					@DelenWhereClause VARCHAR(4000),
+					@DossierNameClause VARCHAR(500),
+					@TagNameClause VARCHAR(4000),                      
+					@OwnerNameClause VARCHAR(4000),
+					@DossierTypeClause VARCHAR(1000),
+					@ParentNewsletterId BIGINT
+				AS  
+					DECLARE @SQL1 NVARCHAR(Max)   
+					DECLARE @WhereDeleted NVARCHAR(3250)         
+					DECLARE @TagWhereClause NVARCHAR(Max)
+					DECLARE @FromRow INT
+					DECLARE @ToRow INT            
+	
+					SET @FromRow = (@PageIndex - 1) * @PageSize + 1
+					SET @ToRow = @PageSize * @PageIndex           
+					SET @WhereDeleted  = ' and dossier.markdeleted=0 '   
+					IF ISNULL( @TagNameClause,'') <> ''  
+					SET @TagWhereClause = '  AND  Dossier.ID IN ( SELECT DossierID FROM  DossierTag INNER JOIN DossierTagMapping ON DossierTag.ID = DossierTagMapping.DossierTagID WHERE 1=1  '+ @TagNameClause +' ) '        
+					ELSE  
+					BEGIN  
+					SET @TagNameClause='';  
+					SET @TagWhereClause='';   
+					END  
+									
+					DECLARE @OpenbaarClause NVARCHAR(100)
+					IF ISNULL( @TypeWhereClause,'') = ''  
+					SET @OpenbaarClause = ' AND ItemId NOT IN (-1) ';
+					ELSE  
+					BEGIN  
+					SET @OpenbaarClause='';
+					END
+
+					DECLARE @NewsletterArchieveClause NVARCHAR(100)
+					IF ISNULL( @ParentNewsletterId,'') = ''  
+					SET @NewsletterArchieveClause = ' WHERE ParentNewsletterId IS NULL ';
+					ELSE IF @ParentNewsletterId = -2  
+					SET @NewsletterArchieveClause = ' WHERE ParentNewsletterId IS NOT NULL ';
+					ELSE
+					BEGIN
+					SET @NewsletterArchieveClause = ' WHERE ParentNewsletterId IS NOT NULL AND ParentNewsletterId = @P_ParentNewsletterId';
+					END
+
+					SET @SQL1 = 'SELECT id,userid,dossierrights,totalshareddoc,name,lastchangeddate,totaldoc,TypeName,delen,lastchangeddatesort,remarks,itemid,SiteName,OwnerName,DossierType,IsPublic,ParentNewsletterId  
+ 
+					INTO #TempDossier  
+					FROM  
+					(  
+					SELECT dossier.id,dossier.userid,''Full'' AS dossierrights,  
+					(SELECT COUNT(*) FROM   shareddossiers WHERE  shareddossiers.dossierid = dossier.id AND shareddossiers.userid IN (SELECT userid FROM   appuser WHERE markdeleted <> ''Y'')) AS totalshareddoc,Dossier.DossierType AS DossierType,dossier.name,CONVERT(VARCHAR(20), lastchangeddate, 105) AS lastchangeddate,lastchangeddate AS lastchangeddatesort,(SELECT COUNT(*) FROM   dossierdoc WHERE  dossierdoc.dossierid = dossier.id AND DossierDoc.DossierHeaderID IS NULL) AS totaldoc,'''' AS TypeName,(CASE (SELECT COUNT(*) FROM shareddossiers sd WHERE sd.dossierid=dossier.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  
+					WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM shareddossiers sd WHERE sd.dossierid=dossier.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END) AS delen,ISNULL(remarks, '''') AS remarks,dossier.TYPE AS itemid, SiteInformation.Name AS SiteName,(SELECT FullName FROM AppUser au WHERE au.UserID=dossier.UserID AND au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName,''0'' AS IsPublic,ParentNewsletterId FROM  dossier INNER JOIN SiteInformation ON dossier.SiteID=SiteInformation.ID WHERE dossier.ParentNewsletterId IS NULL AND userid=@P_UserId ' + @DossierNameClause + ' ' + @WhereDeleted + ' ' + @TagWhereClause + ' '+@OwnerNameClause+' ' + ' UNION ALL '  
+  
+					SET @SQL1 = @SQL1 + ' SELECT dossier.id,dossier.userid, accessrights AS dossierrights,''-1'' AS totalshareddoc,Dossier.DossierType AS DossierType,dossier.name,CONVERT(VARCHAR(20), lastchangeddate, 105) AS lastchangeddate, lastchangeddate AS lastchangeddatesort, (SELECT COUNT(*) FROM dossierdoc WHERE dossierdoc.dossierid = dossier.id AND DossierDoc.DossierHeaderID IS NULL) AS totaldoc, (CASE ISNULL((SELECT ''ext'' FROM dossier WHERE id=shareddossiers.dossierid AND userid NOT IN (SELECT userid FROM appuser WHERE compid IN (SELECT compid FROM appuser WHERE userid=shareddossiers.userid))), ''reg'') WHEN ''reg'' THEN '''' ELSE (SELECT ''Extern Gedeeld'' FROM   dossier WHERE  id = shareddossiers.dossierid AND userid NOT IN (SELECT userid FROM appuser WHERE compid IN (SELECT compid FROM appuser WHERE userid = shareddossiers.userid)) AND EnableSharingWithExternalCompany=1 ) END) AS TypeName,(CASE (SELECT COUNT(*) FROM shareddossiers sd WHERE sd.dossierid=dossier.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM shareddossiers sd WHERE sd.dossierid=dossier.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld door mij'' else ''Gedeeld met mij'' END END) AS delen,ISNULL(remarks, '''') AS remarks,( CASE ISNULL((SELECT ''-2'' FROM dossier WHERE id=shareddossiers.dossierid AND userid NOT IN (SELECT userid FROM appuser WHERE compid IN (SELECT compid FROM appuser WHERE userid=shareddossiers.userid))), -1) WHEN -1 THEN (SELECT TYPE FROM dossier WHERE  id = shareddossiers.dossierid)	ELSE (SELECT ''0'' FROM dossier WHERE  id = shareddossiers.dossierid AND userid NOT IN (SELECT userid FROM appuser WHERE compid IN (SELECT compid FROM appuser WHERE userid = shareddossiers.userid))) END) AS itemi, SiteInformation.Name AS SiteName,(SELECT FullName FROM AppUser au WHERE au.UserID=dossier.UserID AND au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName,''0'' AS IsPublic,ParentNewsletterId FROM dossier INNER JOIN shareddossiers ON dossier.id = shareddossiers.dossierid  INNER JOIN SiteInformation ON dossier.SiteID=SiteInformation.ID WHERE  shareddossiers.userid =@P_UserId '+ @DossierNameClause + ' ' + @TagWhereClause + ' ' + '  AND (SharedDossiers.AddedFrom IN(''D'',''I'',''C'') OR (SharedDossiers.AddedFrom=''E'' AND SharedDossiers.IsInvitationAccepted=1 AND SharedDossiers.ApprovalStatus = ''ACCEPTED'')) AND dossier.ParentNewsletterId IS NULL AND dossier.userid IN (SELECT userid FROM appuser WHERE markdeleted <> ''Y'') ' +  @WhereDeleted + 'UNION ALL '  
+
+					SET @SQL1 = @SQL1 + ' SELECT dossier.id,dossier.userid,''Full'' AS dossierrights,(SELECT COUNT(*) FROM shareddossiers WHERE shareddossiers.dossierid = dossier.id AND shareddossiers.userid IN (SELECT userid FROM appuser WHERE markdeleted <> ''Y'')) AS totalshareddoc,Dossier.DossierType AS DossierType,  
+					dossier.name,CONVERT(VARCHAR(20), lastchangeddate, 105) AS lastchangeddate,lastchangeddate AS lastchangeddatesort,(SELECT COUNT(*) FROM   dossierdoc WHERE  dossierdoc.dossierid = dossier.id AND DossierDoc.DossierHeaderID IS NULL) AS totaldoc,''Openbaar'' AS TypeName,''Openbaar'' AS delen,ISNULL(remarks, '''') AS remarks,''-1'' AS itemid, SiteInformation.Name AS SiteName,(SELECT FullName FROM AppUser au WHERE au.UserID=dossier.UserID AND au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName, Dossier.IsPublic, Dossier.ParentNewsletterId FROM dossier INNER JOIN SiteInformation ON dossier.SiteID=SiteInformation.ID WHERE userid <> @P_UserId AND dossier.markdeleted=0 AND IsPublic=1 AND Dossier.ID NOT IN (SELECT DossierID FROM SharedDossiers WHERE UserID= @P_UserId) AND Dossier.UserID IN (SELECT UserID FROM AppUser WHERE CompID= @P_CompanyId AND MarkDeleted<>''Y'') AND userid NOT IN(SELECT userid FROM appuser WHERE CAST(CONVERT(varchar,GETDATE(),101) AS DATETIME) > CAST(CONVERT(varchar,appuser.EndDate,101) AS DATETIME) OR CAST(CONVERT(varchar,appuser.StartDate,101) AS DATETIME) > CAST(CONVERT(varchar,GETDATE(),101) AS DATETIME)) ' + @TagWhereClause + @DossierNameClause + ' ' + ' UNION ALL '  
+
+					SET @SQL1 = @SQL1 +' SELECT dossier.id,dossier.userid, '''' AS dossierrights,''-1'' AS totalshareddoc,''Archive'' AS DossierType,dossier.name,CONVERT(VARCHAR(20), lastchangeddate, 105) AS lastchangeddate,lastchangeddate AS lastchangeddatesort,(SELECT COUNT(*) FROM dossierdoc WHERE dossierdoc.dossierid = dossier.id AND DossierDoc.DossierHeaderID IS NULL) AS totaldoc,''Nieuwsbrief archief'' AS TypeName,(CASE (SELECT COUNT(*) FROM shareddossiers sd WHERE sd.dossierid=dossier.ParentNewsletterId AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM shareddossiers sd WHERE sd.dossierid=dossier.ParentNewsletterId AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END)	AS delen,ISNULL(remarks, '''') AS remarks,(SELECT Type FROM dossier AS d1 WHERE d1.id = dossier.ParentNewsletterId ) AS itemid, SiteInformation.Name AS SiteName,(SELECT FullName FROM AppUser au WHERE au.UserID=dossier.UserID AND au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName,''0'' AS IsPublic,ParentNewsletterId FROM dossier INNER JOIN SiteInformation ON dossier.SiteID=SiteInformation.ID	WHERE dossier.ParentNewsletterId IS NOT NULL AND dossier.userid IN (SELECT userid FROM appuser WHERE  markdeleted <> ''Y'') AND dossier.MarkDeleted = 0 AND dossier.userid = @P_UserId '+ @DossierNameClause + ' UNION '  
+
+					SET @SQL1 = @SQL1 +' SELECT dossier.id,dossier.userid, '''' AS dossierrights,''-1'' AS totalshareddoc,''Archive'' AS DossierType,dossier.name,CONVERT(VARCHAR(20), lastchangeddate, 105) AS lastchangeddate,lastchangeddate AS lastchangeddatesort,(SELECT COUNT(*) FROM dossierdoc WHERE  dossierdoc.dossierid = dossier.id AND DossierDoc.DossierHeaderID IS NULL) AS totaldoc,''Nieuwsbrief archief'' AS TypeName,(CASE (SELECT COUNT(*) FROM shareddossiers sd WHERE sd.dossierid=dossier.ParentNewsletterId AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM shareddossiers sd WHERE sd.dossierid=dossier.ParentNewsletterId AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' else ''Gedeeld met mij'' END END) AS delen,ISNULL(remarks, '''') AS remarks,(SELECT Type FROM dossier AS d1 WHERE d1.id = dossier.ParentNewsletterId) AS itemid, SiteInformation.Name AS SiteName,(SELECT FullName FROM AppUser au WHERE au.UserID=dossier.UserID AND au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName,''0'' AS IsPublic,ParentNewsletterId FROM dossier INNER JOIN (SELECT * FROM SharedDossiers WHERE UserID = @P_UserId) AS shareddossier ON shareddossier.DossierID = dossier.ParentNewsletterId	INNER JOIN SiteInformation ON dossier.SiteID=SiteInformation.ID	WHERE (( shareddossier.AddedFrom IN(''D'',''I'',''C'') OR (shareddossier.AddedFrom=''E'' AND shareddossier.IsInvitationAccepted=1 AND shareddossier.ApprovalStatus = ''ACCEPTED'')) AND dossier.userid IN (SELECT userid FROM appuser WHERE  markdeleted <> ''Y'') AND dossier.MarkDeleted = 0 AND dossier.ParentNewsletterId IS NOT NULL) '+ @DossierNameClause + ' ) AS Doss WHERE 1=1' + @TypeWhereClause + @OwnerNameClause + @DelenWhereClause + @DossierTypeClause + @strSortBy  + ';'  
+  
+					SET @SQL1 = @SQL1 + ' SELECT TypeName,TotalDossier,ItemId FROM (SELECT TypeName AS TypeName,COUNT(TypeName) AS TotalDossier,itemId,Max(Delen) as Delen   
+					From #TempDossier ' + @NewsletterArchieveClause + ' Group by TypeName,ItemID) AS Tmp;  
+					SELECT Delen,TotalDossier FROM (SELECT Delen,COUNT(Delen) AS TotalDossier FROM #TempDossier ' + @NewsletterArchieveClause + ' Group By Delen) AS Tmp;'  
+  
+					SET @SQL1 = @SQL1 + 'SELECT id,UserID,DossierRights,TotalSharedDoc,name,LastChangedDate,totaldoc,TypeName,delen,LastChangedDateSort,Remarks,ItemId,SiteName,OwnerName,DossierType,IsPublic,ParentNewsletterId  FROM (SELECT id,UserID,DossierRights,TotalSharedDoc,name,LastChangedDate,totaldoc,TypeName,delen,LastChangedDateSort,(ROW_NUMBER() over(' + @strSortBy + ')) AS rownumber,Remarks,ItemId,SiteName,OwnerName,DossierType,IsPublic,ParentNewsletterId FROM #TempDossier ' + @NewsletterArchieveClause + @OpenbaarClause+ ' ) AS DossPg '
+
+					if @PageIndex >0 SET @SQL1 = @SQL1 + ' WHERE  rownumber between @PG1 AND @PG2 '    
+					IF ISNULL(@TagNameClause,'') <> ''  SET @TagWhereClause =  @TagNameClause  ELSE  BEGIN SET @TagNameClause=''; SET @TagWhereClause=''; END  SET @SQL1 = @SQL1 + ' ;SELECT ID,Name,Total,''Tag'' AS Type FROM (SELECT DossierTag.ID AS ID ,TagName AS Name,COUNT(TagName) AS Total FROM DossierTagMapping INNER JOIN  DossierTag ON DossierTagMapping.DossierTagID = DossierTag.ID WHERE DossierTagMapping.DossierID IN (SELECT id FROM #TempDossier  ) '+ @TagNameClause + ' GROUP BY TagName,DossierTag.ID) AS TAB1  ORDER BY Name '  
+					SET @SQL1= @SQL1 + 'SELECT ID,Name,Total,''Owner'' AS Type FROM (SELECT UserID AS ID,OwnerName AS Name ,COUNT(OwnerName) AS Total FROM #TempDossier ' + @NewsletterArchieveClause + ' GROUP BY OwnerName,UserID) AS Tmp;'  
+					SET @SQL1 = @SQL1 + 'SELECT DossierType,TotalDossierType FROM (SELECT DossierType,COUNT(DossierType) AS TotalDossierType FROM #TempDossier GROUP BY DossierType) AS Tmp;'  
+					if @ParentNewsletterId = '-2' SET @SQL1 = @SQL1 + ' SELECT ParentNewsletter.ParentNewsletterId,Dossier.Name,ParentNewsletter.TotalNewsletterArchive FROM  (SELECT ParentNewsletterId,TotalNewsletterArchive FROM (SELECT ParentNewsletterId,COUNT(ParentNewsletterId) AS TotalNewsletterArchive FROM #TempDossier GROUP BY ParentNewsletterId) AS Tmp) AS ParentNewsletter INNER JOIN dossier ON ParentNewsletter.ParentNewsletterId = dossier.Id ;'  
+					EXEC sp_executesql @SQL1, N'@P_UserId INT, @P_CompanyId INT, @P_ParentNewsletterId BIGINT, @PG1 INT, @PG2 INT', @P_UserId=@UserId, @P_CompanyId=@CompanyId, @P_ParentNewsletterId=@ParentNewsletterId,@PG1=@FromRow,@PG2=@ToRow
+			]]>
+		</createProcedure>
+	<rollback>
+	  <createProcedure procedureName="usp_GetUsersDossierListing">
+	  		<![CDATA[
+				ALTER PROCEDURE [dbo].[usp_GetUsersDossierListing]
+					@UserId INT,
+					@CompanyId INT,                 
+					@PageIndex INT,              
+					@PageSize INT,               
+					@strSortBy NVARCHAR(250),        
+					@TypeWhereClause VARCHAR(4000),        
+					@DelenWhereClause VARCHAR(4000),  
+					@DossierNameClause VARCHAR(500),  
+					@TagNameClause VARCHAR(4000),                        
+					@OwnerNameClause VARCHAR(4000),  
+					@DossierTypeClause VARCHAR(1000),  
+					@IsNewsLetterAccssibleClause VARCHAR(1000),
+					@ParentNewsletterId BIGINT
+				AS  
+					DECLARE @SQL1 NVARCHAR(Max)   
+					DECLARE @WhereDeleted NVARCHAR(3250)         
+					DECLARE @TagWhereClause NVARCHAR(Max)
+					DECLARE @FromRow INT
+					DECLARE @ToRow INT            
+	
+					SET @FromRow = (@PageIndex - 1) * @PageSize + 1
+					SET @ToRow = @PageSize * @PageIndex           
+					SET @WhereDeleted  = ' and dossier.markdeleted=0 '   
+					IF ISNULL( @TagNameClause,'') <> ''  
+					SET @TagWhereClause = '  AND  Dossier.ID IN ( SELECT DossierID FROM  DossierTag INNER JOIN DossierTagMapping ON DossierTag.ID = DossierTagMapping.DossierTagID WHERE 1=1  '+ @TagNameClause +' ) '        
+					ELSE  
+					BEGIN  
+					SET @TagNameClause='';  
+					SET @TagWhereClause='';   
+					END  
+									
+					DECLARE @OpenbaarClause NVARCHAR(100)
+					IF ISNULL( @TypeWhereClause,'') = ''  
+					SET @OpenbaarClause = ' AND ItemId NOT IN (-1) ';
+					ELSE  
+					BEGIN  
+					SET @OpenbaarClause='';
+					END
+
+					DECLARE @NewsletterArchieveClause NVARCHAR(100)
+					IF ISNULL( @ParentNewsletterId,'') = ''  
+					SET @NewsletterArchieveClause = ' WHERE ParentNewsletterId IS NULL ';
+					ELSE IF @ParentNewsletterId = -2  
+					SET @NewsletterArchieveClause = ' WHERE ParentNewsletterId IS NOT NULL ';
+					ELSE
+					BEGIN
+					SET @NewsletterArchieveClause = ' WHERE ParentNewsletterId IS NOT NULL AND ParentNewsletterId = @P_ParentNewsletterId';
+					END
+
+					SET @SQL1 = 'SELECT id,userid,dossierrights,totalshareddoc,name,lastchangeddate,totaldoc,TypeName,delen,lastchangeddatesort,remarks,itemid,SiteName,OwnerName,DossierType,IsPublic,ParentNewsletterId  
+ 
+					INTO #TempDossier  
+					FROM  
+					(  
+					SELECT dossier.id,dossier.userid,''Full'' AS dossierrights,  
+					(SELECT COUNT(*) FROM   shareddossiers WHERE  shareddossiers.dossierid = dossier.id AND shareddossiers.userid IN (SELECT userid FROM   appuser WHERE markdeleted <> ''Y'')) AS totalshareddoc,Dossier.DossierType AS DossierType,dossier.name,CONVERT(VARCHAR(20), lastchangeddate, 105) AS lastchangeddate,lastchangeddate AS lastchangeddatesort,(SELECT COUNT(*) FROM   dossierdoc WHERE  dossierdoc.dossierid = dossier.id AND DossierDoc.DossierHeaderID IS NULL) AS totaldoc,'''' AS TypeName,(CASE (SELECT COUNT(*) FROM shareddossiers sd WHERE sd.dossierid=dossier.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  
+					WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM shareddossiers sd WHERE sd.dossierid=dossier.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END) AS delen,ISNULL(remarks, '''') AS remarks,dossier.TYPE AS itemid, SiteInformation.Name AS SiteName,(SELECT FullName FROM AppUser au WHERE au.UserID=dossier.UserID AND au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName,''0'' AS IsPublic,ParentNewsletterId FROM  dossier INNER JOIN SiteInformation ON dossier.SiteID=SiteInformation.ID WHERE dossier.ParentNewsletterId IS NULL AND userid=@P_UserId ' + @DossierNameClause + ' ' + @WhereDeleted + ' ' + @TagWhereClause + ' '+@OwnerNameClause+' ' + @IsNewsLetterAccssibleClause + ' ' + ' UNION ALL '  
+  
+					SET @SQL1 = @SQL1 + ' SELECT dossier.id,dossier.userid, accessrights AS dossierrights,''-1'' AS totalshareddoc,Dossier.DossierType AS DossierType,dossier.name,CONVERT(VARCHAR(20), lastchangeddate, 105) AS lastchangeddate, lastchangeddate AS lastchangeddatesort, (SELECT COUNT(*) FROM dossierdoc WHERE dossierdoc.dossierid = dossier.id AND DossierDoc.DossierHeaderID IS NULL) AS totaldoc, (CASE ISNULL((SELECT ''ext'' FROM dossier WHERE id=shareddossiers.dossierid AND userid NOT IN (SELECT userid FROM appuser WHERE compid IN (SELECT compid FROM appuser WHERE userid=shareddossiers.userid))), ''reg'') WHEN ''reg'' THEN '''' ELSE (SELECT ''Extern Gedeeld'' FROM   dossier WHERE  id = shareddossiers.dossierid AND userid NOT IN (SELECT userid FROM appuser WHERE compid IN (SELECT compid FROM appuser WHERE userid = shareddossiers.userid)) AND EnableSharingWithExternalCompany=1 ) END) AS TypeName,(CASE (SELECT COUNT(*) FROM shareddossiers sd WHERE sd.dossierid=dossier.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM shareddossiers sd WHERE sd.dossierid=dossier.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld door mij'' else ''Gedeeld met mij'' END END) AS delen,ISNULL(remarks, '''') AS remarks,( CASE ISNULL((SELECT ''-2'' FROM dossier WHERE id=shareddossiers.dossierid AND userid NOT IN (SELECT userid FROM appuser WHERE compid IN (SELECT compid FROM appuser WHERE userid=shareddossiers.userid))), -1) WHEN -1 THEN (SELECT TYPE FROM dossier WHERE  id = shareddossiers.dossierid)	ELSE (SELECT ''0'' FROM dossier WHERE  id = shareddossiers.dossierid AND userid NOT IN (SELECT userid FROM appuser WHERE compid IN (SELECT compid FROM appuser WHERE userid = shareddossiers.userid))) END) AS itemi, SiteInformation.Name AS SiteName,(SELECT FullName FROM AppUser au WHERE au.UserID=dossier.UserID AND au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName,''0'' AS IsPublic,ParentNewsletterId FROM dossier INNER JOIN shareddossiers ON dossier.id = shareddossiers.dossierid  INNER JOIN SiteInformation ON dossier.SiteID=SiteInformation.ID WHERE  shareddossiers.userid =@P_UserId '+ @DossierNameClause + ' ' + @TagWhereClause + ' ' + @IsNewsLetterAccssibleClause + ' ' + '  AND (SharedDossiers.AddedFrom IN(''D'',''I'',''C'') OR (SharedDossiers.AddedFrom=''E'' AND SharedDossiers.IsInvitationAccepted=1 AND SharedDossiers.ApprovalStatus = ''ACCEPTED'')) AND dossier.ParentNewsletterId IS NULL AND dossier.userid IN (SELECT userid FROM   appuser WHERE  markdeleted <> ''Y'') ' +  @WhereDeleted + 'UNION ALL '  
+
+					SET @SQL1 = @SQL1 + ' SELECT dossier.id,dossier.userid,''Full'' AS dossierrights,(SELECT COUNT(*) FROM shareddossiers WHERE shareddossiers.dossierid = dossier.id AND shareddossiers.userid IN (SELECT userid FROM appuser WHERE markdeleted <> ''Y'')) AS totalshareddoc,Dossier.DossierType AS DossierType,  
+					dossier.name,CONVERT(VARCHAR(20), lastchangeddate, 105) AS lastchangeddate,lastchangeddate AS lastchangeddatesort,(SELECT COUNT(*) FROM   dossierdoc WHERE  dossierdoc.dossierid = dossier.id AND DossierDoc.DossierHeaderID IS NULL) AS totaldoc,''Openbaar'' AS TypeName,''Openbaar'' AS delen,ISNULL(remarks, '''') AS remarks,''-1'' AS itemid, SiteInformation.Name AS SiteName,(SELECT FullName FROM AppUser au WHERE au.UserID=dossier.UserID AND au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName, Dossier.IsPublic, Dossier.ParentNewsletterId FROM dossier INNER JOIN SiteInformation ON dossier.SiteID=SiteInformation.ID WHERE userid <> @P_UserId AND dossier.markdeleted=0 AND IsPublic=1 AND Dossier.ID NOT IN (SELECT DossierID FROM SharedDossiers WHERE UserID= @P_UserId) AND Dossier.UserID IN (SELECT UserID FROM AppUser WHERE CompID= @P_CompanyId AND MarkDeleted<>''Y'') AND userid NOT IN(SELECT userid FROM appuser WHERE CAST(CONVERT(varchar,GETDATE(),101) AS DATETIME) > CAST(CONVERT(varchar,appuser.EndDate,101) AS DATETIME) OR CAST(CONVERT(varchar,appuser.StartDate,101) AS DATETIME) > CAST(CONVERT(varchar,GETDATE(),101) AS DATETIME)) ' + @TagWhereClause + @DossierNameClause + ' ' + ' UNION ALL '  
+
+					SET @SQL1 = @SQL1 +' SELECT dossier.id,dossier.userid, '''' AS dossierrights,''-1'' AS totalshareddoc,''Archive'' AS DossierType,dossier.name,CONVERT(VARCHAR(20), lastchangeddate, 105) AS lastchangeddate,lastchangeddate AS lastchangeddatesort,(SELECT COUNT(*) FROM dossierdoc WHERE dossierdoc.dossierid = dossier.id AND DossierDoc.DossierHeaderID IS NULL) AS totaldoc,''Nieuwsbrief archief'' AS TypeName,(CASE (SELECT COUNT(*) FROM shareddossiers sd WHERE sd.dossierid=dossier.ParentNewsletterId AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM shareddossiers sd WHERE sd.dossierid=dossier.ParentNewsletterId AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END)	AS delen,ISNULL(remarks, '''') AS remarks,(SELECT Type FROM dossier AS d1 WHERE d1.id = dossier.ParentNewsletterId ) AS itemid, SiteInformation.Name AS SiteName,(SELECT FullName FROM AppUser au WHERE au.UserID=dossier.UserID AND au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName,''0'' AS IsPublic,ParentNewsletterId FROM dossier INNER JOIN SiteInformation ON dossier.SiteID=SiteInformation.ID	WHERE dossier.ParentNewsletterId IS NOT NULL AND dossier.userid IN (SELECT userid FROM appuser WHERE  markdeleted <> ''Y'') AND dossier.MarkDeleted = 0 AND dossier.userid = @P_UserId '+ @DossierNameClause + ' ' + @IsNewsLetterAccssibleClause + ' UNION '  
+
+					SET @SQL1 = @SQL1 +' SELECT dossier.id,dossier.userid, '''' AS dossierrights,''-1'' AS totalshareddoc,''Archive'' AS DossierType,dossier.name,CONVERT(VARCHAR(20), lastchangeddate, 105) AS lastchangeddate,lastchangeddate AS lastchangeddatesort,(SELECT COUNT(*) FROM dossierdoc WHERE  dossierdoc.dossierid = dossier.id AND DossierDoc.DossierHeaderID IS NULL) AS totaldoc,''Nieuwsbrief archief'' AS TypeName,(CASE (SELECT COUNT(*) FROM shareddossiers sd WHERE sd.dossierid=dossier.ParentNewsletterId AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM shareddossiers sd WHERE sd.dossierid=dossier.ParentNewsletterId AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' else ''Gedeeld met mij'' END END) AS delen,ISNULL(remarks, '''') AS remarks,(SELECT Type FROM dossier AS d1 WHERE d1.id = dossier.ParentNewsletterId) AS itemid, SiteInformation.Name AS SiteName,(SELECT FullName FROM AppUser au WHERE au.UserID=dossier.UserID AND au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName,''0'' AS IsPublic,ParentNewsletterId FROM dossier INNER JOIN (SELECT * FROM SharedDossiers WHERE UserID = @P_UserId) AS shareddossier ON shareddossier.DossierID = dossier.ParentNewsletterId	INNER JOIN SiteInformation ON dossier.SiteID=SiteInformation.ID	WHERE (( shareddossier.AddedFrom IN(''D'',''I'',''C'') OR (shareddossier.AddedFrom=''E'' AND shareddossier.IsInvitationAccepted=1 AND shareddossier.ApprovalStatus = ''ACCEPTED'')) AND dossier.userid IN (SELECT userid FROM appuser WHERE  markdeleted <> ''Y'') AND dossier.MarkDeleted = 0 AND dossier.ParentNewsletterId IS NOT NULL) '+ @DossierNameClause + ' ' + @IsNewsLetterAccssibleClause + '
+					) AS Doss WHERE 1=1' + @TypeWhereClause + @OwnerNameClause + @DelenWhereClause + @DossierTypeClause + @strSortBy  + ';'  
+  
+					SET @SQL1 = @SQL1 + ' SELECT TypeName,TotalDossier,ItemId FROM (SELECT TypeName AS TypeName,COUNT(TypeName) AS TotalDossier,itemId,Max(Delen) as Delen   
+					From #TempDossier ' + @NewsletterArchieveClause + ' Group by TypeName,ItemID) AS Tmp;  
+					SELECT Delen,TotalDossier FROM (SELECT Delen,COUNT(Delen) AS TotalDossier FROM #TempDossier ' + @NewsletterArchieveClause + ' Group By Delen) AS Tmp;'  
+  
+					SET @SQL1 = @SQL1 + 'SELECT id,UserID,DossierRights,TotalSharedDoc,name,LastChangedDate,totaldoc,TypeName,delen,LastChangedDateSort,Remarks,ItemId,SiteName,OwnerName,DossierType,IsPublic,ParentNewsletterId  FROM (SELECT id,UserID,DossierRights,TotalSharedDoc,name,LastChangedDate,totaldoc,TypeName,delen,LastChangedDateSort,(ROW_NUMBER() over(' + @strSortBy + ')) AS rownumber,Remarks,ItemId,SiteName,OwnerName,DossierType,IsPublic,ParentNewsletterId FROM #TempDossier ' + @NewsletterArchieveClause + @OpenbaarClause+ ' ) AS DossPg '
+
+					if @PageIndex >0 SET @SQL1 = @SQL1 + ' WHERE  rownumber between @PG1 AND @PG2 '    
+					IF ISNULL(@TagNameClause,'') <> ''  SET @TagWhereClause =  @TagNameClause  ELSE  BEGIN SET @TagNameClause=''; SET @TagWhereClause=''; END  SET @SQL1 = @SQL1 + ' ;SELECT ID,Name,Total,''Tag'' AS Type FROM (SELECT DossierTag.ID AS ID ,TagName AS Name,COUNT(TagName) AS Total FROM DossierTagMapping INNER JOIN  DossierTag ON DossierTagMapping.DossierTagID = DossierTag.ID WHERE DossierTagMapping.DossierID IN (SELECT id FROM #TempDossier  ) '+ @TagNameClause + ' GROUP BY TagName,DossierTag.ID) AS TAB1  ORDER BY Name '  
+					SET @SQL1= @SQL1 + 'SELECT ID,Name,Total,''Owner'' AS Type FROM (SELECT UserID AS ID,OwnerName AS Name ,COUNT(OwnerName) AS Total FROM #TempDossier ' + @NewsletterArchieveClause + ' GROUP BY OwnerName,UserID) AS Tmp;'  
+					SET @SQL1 = @SQL1 + 'SELECT DossierType,TotalDossierType FROM (SELECT DossierType,COUNT(DossierType) AS TotalDossierType FROM #TempDossier GROUP BY DossierType) AS Tmp;'  
+					if @ParentNewsletterId = '-2' SET @SQL1 = @SQL1 + ' SELECT ParentNewsletter.ParentNewsletterId,Dossier.Name,ParentNewsletter.TotalNewsletterArchive FROM  (SELECT ParentNewsletterId,TotalNewsletterArchive FROM (SELECT ParentNewsletterId,COUNT(ParentNewsletterId) AS TotalNewsletterArchive FROM #TempDossier GROUP BY ParentNewsletterId) AS Tmp) AS ParentNewsletter INNER JOIN dossier ON ParentNewsletter.ParentNewsletterId = dossier.Id ;'  
+					EXEC sp_executesql @SQL1, N'@P_UserId INT, @P_CompanyId INT, @P_ParentNewsletterId BIGINT, @PG1 INT, @PG2 INT', @P_UserId=@UserId, @P_CompanyId=@CompanyId, @P_ParentNewsletterId=@ParentNewsletterId,@PG1=@FromRow,@PG2=@ToRow
+			]]>
+	  </createProcedure>
+	</rollback>	  
+	</changeSet>
+	<changeSet id="delete-ROLE_COMPANY_NEWSLETTER_EDITOR-NewsSecurityRole" author="moon.verma" context="frontend" dbms="mssql">
+        <comment>LEGI-7690</comment>
+		<delete tableName="NewsSecurityRole">
+			<where>Authority = 'ROLE_COMPANY_NEWSLETTER_EDITOR'</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-ROLE_COMPANY_NEWSLETTER_EDITOR-AppUserRole" author="moon.verma" context="frontend" dbms="mssql">
+        <comment>LEGI-7690</comment>
+		<delete tableName="AppUserRole">
+			<where>Authority = 'ROLE_COMPANY_NEWSLETTER_EDITOR'</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-ROLE_COMPANY_NEWSLETTER_EDITOR-SecurityRole" author="moon.verma" context="frontend" dbms="mssql">
+        <comment>LEGI-7690</comment>
+		<delete tableName="SecurityRole">
+			<where>Code = 'ROLE_COMPANY_NEWSLETTER_EDITOR'</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="update-Newsletter-To-Dossier" author="moon.verma" context="frontend">
+        <comment>LEGI-7690</comment>
+		<update tableName="Dossier">
+            <column name="DossierType" type="varchar(30)" value="DOSSIER"/>			
+            <where>
+              DossierType = 'NEWSLETTER'
+            </where>
+		</update>
+        <rollback/>
+    </changeSet>
+	<changeSet id="alter-table-SSODetails-add-JWTIssuer" author="jainik.patel" context="frontend">
+       <comment>LEGI-7820</comment>
+       <addColumn tableName="SSODetails">
+            <column name="JWTIssuer" type="varchar(100)"></column>		
+       </addColumn>	   
+	   <rollback>
+            <dropColumn tableName="SSODetails" columnName="JWTIssuer"/>		
+       </rollback>
+	</changeSet>
+	<changeSet id="alter-table-SSODetails-add-JWTSecret" author="jainik.patel" context="frontend">
+       <comment>LEGI-7820</comment>
+       <addColumn tableName="SSODetails">
+            <column name="JWTSecret" type="varchar(150)"></column>		
+       </addColumn>	   
+	   <rollback>
+            <dropColumn tableName="SSODetails" columnName="JWTSecret"/>		
+       </rollback>
+	</changeSet>
+	<!-- <changeSet id="insert-SSODetails-JWTBJU" author="manish.solanki" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM SSODetails WHERE Name='BJU SSO' AND Protocol='JWT BJU'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-7820</comment>
+		<insert tableName="SSODetails">
+			<column name="Name" value="BJU SSO"/>
+			<column name="Enabled" value="${bool_true}"/>
+			<column name="Protocol" value="JWT BJU"/>
+			<column name="SessionRequestSessionID" value="jwt"/>
+			<column name="ProductID" value="1"/>
+			<column name="JWTSecret" value="ZGpIwRnSQmiYXKBzgBg18rLUWB8waqg1eHbfUGhKJ1F2PgJE7EZi8TESUpVEVpsA"/>
+			<column name="JWTIssuer" value="LegalIntelligence"/>
+		</insert>
+		<rollback>
+			<delete tableName="SSODetails">
+				<where>Name='BJU SSO' AND Protocol='JWT BJU'</where>
+			</delete>
+		</rollback>
+	</changeSet>	
+	<changeSet id="insert-PublisherSSOURLPrefix-JWTBJU" author="manish.solanki" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM SSODetails where Name='BJU SSO' AND Protocol='JWT BJU'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-7820</comment>
+		<sql>
+			<![CDATA[
+				INSERT INTO PublisherSSOURLPrefix(SSOID, DocURLPrefix)
+				VALUES ((SELECT ID FROM SSODetails where Name='BJU SSO' AND Protocol='JWT BJU') , 'https://boeken.rechtsgebieden.boomportaal.nl/publicaties/')
+			]]>
+		</sql>
+		<rollback>
+			<delete tableName="PublisherSSOURLPrefix">
+				<where>SSOID = (SELECT TOP 1 ID FROM SSODetails where Name='BJU SSO' AND Protocol='JWT BJU')</where>
+			</delete>
+		</rollback>
+	</changeSet> -->
+</databaseChangeLog>
+

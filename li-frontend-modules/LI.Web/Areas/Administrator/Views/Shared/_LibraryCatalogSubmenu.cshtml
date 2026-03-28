@@ -1,0 +1,21 @@
+﻿@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.Library.LibraryCatalogSubmenuViewModel
+<nav>
+  <ul>
+    @{
+      <li>@Html.ActionLink(TextResources.Overview, "Index", "LibraryCatalogs", null, new { @id = "submenu-overview", @class = "bg-primary-link" })</li>
+      if (Model != null && Model.Id.HasValue && Model.Id.Value > 0)
+        {
+          <li>@Html.ActionLink(TextResources.General, "Index", "/LibraryCatalogs/" + Model.Id.Value, null, new { @id = "submenu-general", @class = "bg-primary-link" })</li>
+          <li>@Html.ActionLink(TextResources.AdministratorLocationInformation, "Bookshelf", "/LibraryCatalogs/" + Model.Id.Value, null, new { @id = "submenu-bookshelf", @class = "bg-primary-link" })</li>
+        }
+        else
+        {
+          <li><a id="submenu-general" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.General</a></li>
+          <li><a id="submenu-bookshelf" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.AdministratorLocationInformation</a></li>
+        }
+      <li>@Html.ActionLink(TextResources.LibraryCatalogTopicTitle, "Topics", "LibraryCatalogs", null, new { @id = "submenu-topic", @class = "bg-primary-link" })</li>
+    }
+  </ul>
+</nav>
+<div class="clear"></div>

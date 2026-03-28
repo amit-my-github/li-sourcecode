@@ -1,0 +1,11 @@
+# {{ ansible_managed }}
+# file: templates/newrelic/logging/parsers.conf.j2
+
+{% if fluentbit_parsers is defined %}
+{% for parser in fluentbit_parsers %}
+[PARSER]
+  Name        {{ parser.name }}
+  Format      {{ parser.format }}
+  Regex       {{ parser.regex }}
+{% endfor %}
+{% endif %}

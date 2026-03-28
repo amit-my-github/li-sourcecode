@@ -1,0 +1,30 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet author="Tigran Gyozalyan" id="BEST-4412 backend.RepositoryTrail" failOnError="true" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists indexName="IX_RepositoryTrail_Ref_Status_DateCreated" schemaName="ContentRepos" tableName="RepositoryTrail"/>
+            </not>
+        </preConditions>
+        <createIndex indexName="IX_RepositoryTrail_Ref_Status_DateCreated" tableName="RepositoryTrail" schemaName="ContentRepos">
+            <column name="dateCreated"/>
+            <column name="status"/>
+            <column name="refId"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="Tigran Gyozalyan" id="BEST-4109 backend.RepositoryTrail" failOnError="true" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists indexName="IX_Packs_StatusDateCreated" schemaName="ContentRepos" tableName="Packs"/>
+            </not>
+        </preConditions>
+        <createIndex indexName="IX_Packs_StatusDateCreated" tableName="Packs" schemaName="ContentRepos">
+            <column name="dateCreated"/>
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

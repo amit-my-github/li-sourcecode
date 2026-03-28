@@ -1,0 +1,60 @@
+﻿@using LI.Web.Core.General
+@using LI.Core.Common.Constants
+@using LI.Web.Core.Resources
+<nav>
+  <ul>
+    @if (SessionManager.UserRoles.Contains(UserRole.CompanyAdministrator) && SessionManager.IsPublisherLogOn.HasValue && SessionManager.IsPublisherLogOn.Value)
+    {
+      if (SessionManager.AllowAccessOfSourceUsageReportToPublisherAdmin)
+      {
+        <li>@Html.ActionLink(TextResources.ReportSubmenuSourceUse, "SourceUsage", "Reports", null, new { @id = "submenu-sourceUsage", @class = "bg-primary-link" })</li>
+      }
+      <li>@Html.ActionLink(TextResources.AccessRights, "PublicationAccess", "Reports", null, new { @id = "submenu-publication-access", @class = "bg-primary-link" })</li>
+    }
+    else
+    {
+      <li>@Html.ActionLink(TextResources.ReportSubmenuApplicationUsage, "ApplicationUsage", "Reports", null, new { @id = "submenu-applicationUsage", @class = "bg-primary-link" })</li>
+      <li>@Html.ActionLink(TextResources.ReportSubmenuSourceUse, "SourceUsage", "Reports", null, new { @id = "submenu-sourceUsage", @class = "bg-primary-link" })</li>
+      if (SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator))
+      {
+        <li>@Html.ActionLink(TextResources.ReportSubmenuVisitUse, "Visit", "Reports", null, new { @id = "submenu-visit", @class = "bg-primary-link" })</li>
+      }
+      <li>@Html.ActionLink(TextResources.Dossiers, "DossierOverview", "Reports", null, new { @id = "submenu-dossiers", @class = "bg-primary-link" })</li>
+      <li>@Html.ActionLink(TextResources.Alerts, "AlertOverview", "Reports", null, new { @id = "submenu-alerts", @class = "bg-primary-link" })</li>
+      if (SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator))
+      {
+        <li>@Html.ActionLink(TextResources.ReportSubmenuAdministration, "AuditTrail", "Reports", null, new { @id = "submenu-adminitrator", @class = "bg-primary-link" })</li>
+        <li>@Html.ActionLink(TextResources.ReportSubmenuInvoicing, "InvoiceOverview", "Reports", null, new { @id = "submenu-invoicing", @class = "bg-primary-link" })</li>
+      }
+      if (SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator))
+      {
+        <li>@Html.ActionLink(TextResources.AccessRights, "PublicationAccess", "Reports", null, new { @id = "submenu-publication-access", @class = "bg-primary-link" })</li>
+      }
+      if (SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator))
+      {
+        <li>@Html.ActionLink(TextResources.AdministratorMenuDigibiebShop, "Index", "Library", null, new { @id = "menu-digibieb-overview", @class = "bg-primary-link" })</li>
+      }
+    }
+    @if (SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator))
+    {
+      <li>@Html.ActionLink(TextResources.SourceAccessChange, "Index", "ProductOverviewReport", null, new { @id = "menu-sourceaccessright", @class = "bg-primary-link" })</li>
+    }
+    @if (SessionManager.UserRoles.Contains(UserRole.CompanyAdministrator))
+    {
+      <li>
+        <a class="bg-primary-link" id="menu-sourceaccessright" href="@Url.RouteUrl("Administrator_Report_CompanyAdmin_ProductOverviewReport")">
+          @Html.Raw(TextResources.SourceAccessChange)
+        </a>
+      </li>
+    }
+    @if (SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator))
+    {
+      <li> @Html.ActionLink(TextResources.AdministratorMenuHelpCenter, "Index", "HelpCenterFeedback", null, new { @id = "menu-helpcenter-feedback", @class = "bg-primary-link" })</li>
+    }
+    @if (SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator) || SessionManager.UserRoles.Contains(UserRole.CompanyAdministrator) && SessionManager.IsAllowNpsDashboardToCompanyAdmin)
+    {
+      <li> @Html.ActionLink(TextResources.NpsDashboardHeader, "Index", "NpsDashboard", null, new { @id = "menu-nps", @class = "bg-primary-link" })</li>
+    }
+  </ul>
+</nav>
+<div class="clear"></div>

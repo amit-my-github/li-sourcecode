@@ -1,0 +1,481 @@
+﻿@using LI.Core.Common.Constants.Library
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.CatalogDocumentViewModel
+
+<div class="catalog-table-viewer catalog-table-main">
+  @if (Model.LibraryCatalog.LibraryCatalogInformation != null && Model.LibraryCatalog.LibraryCatalogInformation.Count > 0 && Model.LibraryCatalog.LibraryCatalogInformation.Count(x => x.Depot) > 0 && Model.LibraryCatalog.LibraryCatalogInformation.Count(x => !x.Depot) == 0 && !Model.FromCatalogAdminPage)
+  {
+      <div class="message-bar">
+          <img id="warning-message-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="warning-image" />
+          <span id="library-catalog-warning-message" class="message-font">@TextResources.LibraryCatalogDepotMaterialMessage</span>
+      </div>
+      <br />
+  }
+  @if (Model.LibraryCatalog != null)
+  {
+    <p class="catalog-title">@Model.LibraryCatalog.Title</p>
+    <br />
+  }
+  <div class="clear"></div>
+  <table class="catalog-table-main">
+    <tr>
+      <td class="catalog-col1">
+        <div class="clear"></div>
+        <table class="catalog-table-style">
+          <tbody>
+            @if (Model.LibraryCatalog != null)
+            {
+              if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.Title))
+              {
+                <tr>
+                  <td class="catalog-heading">@TextResources.DocumentOpenLibraryTitle</td>
+                  <td class="catalog-data">@Model.LibraryCatalog.Title</td>
+                </tr>
+              }
+              if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.Author))
+              {
+                <tr>
+                  <td class="catalog-heading">@TextResources.DocumentOpenLibraryCatalogAuthor</td>
+                  <td class="catalog-data">@Model.LibraryCatalog.Author</td>
+                </tr>
+              }
+              if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.SeriesName))
+              {
+                <tr>
+                  <td class="catalog-heading">@TextResources.DocumentOpenLibraryCatalogSeriesName</td>
+                  <td>@Model.LibraryCatalog.SeriesName</td>
+                </tr>
+              }
+              if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.SeriesNumber))
+              {
+                <tr>
+                  <td class="catalog-heading">@TextResources.DocumentOpenLibraryCatalogSeriesNumber</td>
+                  <td>@Model.LibraryCatalog.SeriesNumber</td>
+                </tr>
+              }
+              if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.PublicationNumber))
+              {
+                <tr>
+                  <td class="catalog-heading">@TextResources.DocumentOpenLibraryCatalogPublicationNumber</td>
+                  <td>@Model.LibraryCatalog.PublicationNumber</td>
+                </tr>
+              }
+              if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.Publisher))
+              {
+                if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.OtherPublisher))
+                {
+                  <tr>
+                    <td class="catalog-heading">@TextResources.DocumentOpenLibraryCatalogPublisher</td>
+                    <td>@Model.LibraryCatalog.Publisher, @Model.LibraryCatalog.OtherPublisher </td>
+                  </tr>
+                }
+                else
+                {
+                  <tr>
+                    <td class="catalog-heading">@TextResources.DocumentOpenLibraryCatalogPublisher</td>
+                    <td>@Model.LibraryCatalog.Publisher</td>
+                  </tr>
+                }
+              }
+              if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.PlaceOfPublication))
+              {
+                <tr>
+                  <td class="catalog-heading">@TextResources.DocumentOpenLibraryCatalogPlaceOfPublication</td>
+                  <td>@Model.LibraryCatalog.PlaceOfPublication</td>
+                </tr>
+              }
+              if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.Edition))
+              {
+                <tr>
+                  <td class="catalog-heading">@TextResources.DocumentOpenLibraryCatalogEdition</td>
+                  <td>@Model.LibraryCatalog.Edition</td>
+                </tr>
+              }
+              if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.Isbn))
+              {
+                <tr>
+                  <td class="catalog-heading">@TextResources.DocumentOpenLibraryCatalogIsbn</td>
+                  <td>@Model.LibraryCatalog.Isbn</td>
+                </tr>
+              }
+              if (Model.LibraryCatalog.PublicationDate != null)
+              {
+                <tr>
+                  <td class="catalog-heading">@TextResources.DocumentOpenLibraryCatalogPublicationDate</td>
+                  <td>
+                    @CultureManager.GetShortDate(Model.LibraryCatalog.PublicationDate.Value)
+                  </td>
+                </tr>
+              }
+              if (Model.LibraryCatalog.IssueYear != null)
+              {
+                <tr>
+                  <td class="catalog-heading">@TextResources.LibraryCatalogIssueYear</td>
+                  <td>@Model.LibraryCatalog.IssueYear</td>
+                </tr>
+              }
+              if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.LawArea))
+              {
+                <tr>
+                  <td class="catalog-heading">@TextResources.DocumentOpenLibraryCatalogLawArea</td>
+                  <td class="catalog-data">@Model.LibraryCatalog.LawArea</td>
+                </tr>
+              }
+              if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.Topic))
+              {
+                <tr>
+                  <td class="catalog-heading">@TextResources.DocumentOpenLibraryCatalogTopic</td>
+                  <td class="catalog-data">@Model.LibraryCatalog.Topic</td>
+                </tr>
+              }
+              if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.DocumentType))
+              {
+                <tr>
+                  <td class="catalog-heading">@TextResources.DocumentOpenLibraryCatalogDocumentType</td>
+                  <td>@Model.LibraryCatalog.DocumentType</td>
+                </tr>
+              }
+              if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.Keyword))
+              {
+                <tr>
+                  <td class="catalog-heading">@TextResources.DocumentOpenLibraryCatalogKeyword</td>
+                  <td>@Model.LibraryCatalog.Keyword</td>
+                </tr>
+              }
+              if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.NumberOfPages))
+              {
+                <tr>
+                  <td class="catalog-heading">@TextResources.DocumentOpenLibraryCatalogNumberOfPages</td>
+                  <td>@Model.LibraryCatalog.NumberOfPages</td>
+                </tr>
+              }
+              if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.Language))
+              {
+                <tr>
+                  <td class="catalog-heading">@TextResources.DocumentOpenLibraryCatalogLanguage</td>
+                  <td>@Model.LibraryCatalog.Language</td>
+                </tr>
+              }
+              if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.Annotation))
+              {
+                <tr>
+                  <td class="catalog-heading">@TextResources.DocumentOpenLibraryCatalogAnnotation</td>
+                  <td class="catalog-data">@Model.LibraryCatalog.Annotation</td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </td>
+      <td class="catalog-col2">
+        <div>
+          @if (Model.LibraryCatalog != null)
+          {
+            if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.CoverImageFile))
+            {
+              <img class="catalog-cover-img" src="@Url.Action("GetCatalogDocumentCoverImage", "Documents", new {area = "", catalogId = Model.LibraryCatalog.Id})" alt="" />
+            }
+          }
+        </div>
+      </td>
+    </tr>
+    @if (Model.LibraryCatalog != null)
+    {
+      if (!string.IsNullOrWhiteSpace(Model.LibraryCatalog.Summary))
+      {
+        <tr class="summary">
+          <td colspan="2">
+            <p class="catalog-table-summary">@TextResources.DocumentOpenLibraryCatalogSummary</p>
+            <p class="summary-content">@Html.Raw(Model.LibraryCatalog.Summary)</p>
+          </td>
+        </tr>
+      }
+      if (Model.LibraryCatalog.IsUploaded && Model.LibraryCatalog.IsDocumentFileUploaded)
+      {
+        <tr>
+          <td colspan="2">
+            <p class="catalog-pdf"> <a href="@Model.DocumentUrl" target="_blank">@TextResources.DocumentOpenLibraryCatalogPdf</a></p>
+          </td>
+        </tr>
+      }
+
+      if (Model.LibraryCatalog.Urls != null && Model.LibraryCatalog.Urls.Count > 0)
+      {
+        <tr class="summary">
+          <td colspan="2">
+            <p class="catalog-table-url catalog-url-pad">@TextResources.WebsiteText</p>
+            @foreach (var url in Model.LibraryCatalog.Urls)
+            {
+              if (!string.IsNullOrWhiteSpace(url.Url))
+              {
+                if (!string.IsNullOrWhiteSpace(url.Title))
+                {
+                  <p class="catalog-url"> <a href="@url.Url" target="_blank" rel="noopener">@url.Title</a></p>
+                }
+                else
+                {
+                  <p class="catalog-url"> <a href="@url.Url" target="_blank" rel="noopener">@url.Url</a></p>
+                }
+              }
+            }
+          </td>
+        </tr>
+      }
+      if (Model.LibraryCatalog.LibraryCatalogInformation != null && Model.LibraryCatalog.LibraryCatalogInformation.Count > 0 && (Model.LibraryCatalog.LibraryCatalogInformation.Count(x => !x.Depot) > 0 || Model.FromCatalogAdminPage))
+      {
+        <tr>
+          <td colspan="2">
+            <div class="catalog-list-table">
+              <table id="catalog-table" class="table-normal catalog-table-border">
+                <thead>
+                  <tr>
+                    @if (Model.IsShowPlaceCode)
+                    {
+                      <th class="catalog-table-border col-tab-all">@TextResources.DocumentOpenLibraryCatalogPlaceCode</th>
+                    }
+                    <th class="catalog-table-border col-tab-all">@TextResources.DocumentOpenLibraryCatalogMaterial</th>
+                    @if (Model.IsShowLocation)
+                    {
+                      <th class="catalog-table-border col-tab-all">@TextResources.DocumentOpenLibraryCatalogLocation</th>
+                    }
+                    <th class="catalog-table-border col-tab-all">@TextResources.LibraryCatalogPlaceTitle</th>
+                    @if (Model.FromCatalogAdminPage)
+                    {
+                      <th class="catalog-table-border col-tab-all">@TextResources.LibraryCatalogDepotTitle</th>
+                    }
+                    <th class="catalog-table-border">@TextResources.BookCode</th>
+                    @if (Model.FromPublicPage)
+                    {
+                      <th class="catalog-table-border col-tab-all">@TextResources.UserName</th>
+                    }
+                    @if ((Model.IsAllowToBorrowLibraryCatalog.HasValue && Model.IsAllowToBorrowLibraryCatalog.Value) || Model.FromPublicPage)
+                    {
+                      <th class="catalog-table-border col-tab-btn">@TextResources.DocumentOpenLibraryCatalogBorrow</th>
+                      <th class="catalog-table-border col-tab-all">@TextResources.DocumentOpenLibraryCatalogCheckoutDate</th>
+                      if (Model.FromCatalogAdminPage)
+                      {
+                        <th class="catalog-table-border col-tab-all">@TextResources.DocumentOpenLibraryCatalogCheckIn</th>
+                      }
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach (var libraryCatalog in Model.LibraryCatalog.LibraryCatalogInformation)
+                  {
+                    if (!libraryCatalog.Depot || Model.FromCatalogAdminPage)
+                    {
+                  <tr class="catalog-table-border">
+                    @if (Model.IsShowPlaceCode)
+                    {
+                      if (!string.IsNullOrWhiteSpace(libraryCatalog.PlaceCode))
+                      {
+                        <td class="catalog-column" data-label="@TextResources.DocumentOpenLibraryCatalogPlaceCode"> <span>@libraryCatalog.PlaceCode</span> </td>
+                      }
+                      else
+                      {
+                        <td class="catalog-column" data-label="@TextResources.DocumentOpenLibraryCatalogPlaceCode"> <span class="pad1"></span> </td>
+                      }
+                    }
+                    @if (!string.IsNullOrWhiteSpace(libraryCatalog.Material))
+                    {
+                      <td class="catalog-column" data-label="@TextResources.DocumentOpenLibraryCatalogMaterial"> <span>@libraryCatalog.Material</span> </td>
+                    }
+                    else
+                    {
+                      <td class="catalog-column" data-label="@TextResources.DocumentOpenLibraryCatalogMaterial"> <span class="pad1"></span> </td>
+                    }
+                    @if (Model.IsShowLocation)
+                    {
+                      if (!string.IsNullOrWhiteSpace(libraryCatalog.Location))
+                      {
+                        <td class="catalog-column" data-label="@TextResources.DocumentOpenLibraryCatalogLocation"> <span>@libraryCatalog.Location</span> </td>
+                      }
+                      else
+                      {
+                        <td class="catalog-column" data-label="@TextResources.DocumentOpenLibraryCatalogLocation"> <span class="pad1"></span> </td>
+                      }
+                    }
+                    @if (!string.IsNullOrWhiteSpace(libraryCatalog.Place))
+                    {
+                      <td class="catalog-column" data-label="@TextResources.LibraryCatalogPlaceTitle"> <span>@libraryCatalog.Place</span> </td>
+                    }
+                    else
+                    {
+                      <td class="catalog-column" data-label="@TextResources.LibraryCatalogPlaceTitle"> <span class="pad1"></span> </td>
+                    }
+                    @if (Model.FromCatalogAdminPage)
+                    {
+                      <td class="catalog-column" data-label="@TextResources.LibraryCatalogDepotTitle">
+                        <span>
+                          @if (libraryCatalog.Depot)
+                          {
+                            @TextResources.Yes
+                          }
+                          else
+                          {
+                            @TextResources.No
+                          }
+                        </span>
+                      </td>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(libraryCatalog.BookCode))
+                    {
+                      <td class="catalog-column" data-label="@TextResources.BookCode"><span>@libraryCatalog.BookCode</span> </td>
+                    }
+                    else
+                    {
+                      <td class="catalog-column" data-label="@TextResources.BookCode"><span class="pad1"></span></td>
+                    }
+                    @if (Model.FromPublicPage)
+                    {
+                      if (!string.IsNullOrWhiteSpace(libraryCatalog.UserName))
+                      {
+                        <td class="catalog-column" data-label="@TextResources.UserName">
+                          <span>
+                            @libraryCatalog.UserName
+                            <br />
+                            @libraryCatalog.Email
+                          </span>
+                        </td>
+                      }
+                      else
+                      {
+                        <td class="catalog-column" data-label="@TextResources.UserName"><span class="pad1"></span></td>
+                      }
+                    }
+                    @if ((Model.IsAllowToBorrowLibraryCatalog.HasValue && Model.IsAllowToBorrowLibraryCatalog.Value) || Model.FromPublicPage)
+                    {
+                      <td class="catalog-column" data-label="@TextResources.DocumentOpenLibraryCatalogBorrow">
+                        @if (libraryCatalog.UserName != null)
+                        {
+                          if (Model.FromPublicPage)
+                          {
+                            if (libraryCatalog.BorrowedByUserId != null)
+                            {
+                              if (libraryCatalog.HideCheckInAndCheckout)
+                              {
+                                <div class="col-btn">
+                                  <input id="@string.Format("checkInCheckOut{0}", libraryCatalog.Id)" type="button" name="@CatalogFilter.CheckIn" title="" class="catalog-button" value="@TextResources.DocumentOpenLibraryCatalogCheckIn" onclick="CheckInConfirmation(@libraryCatalog.Id, @Model.LibraryCatalog.DocumentId, @libraryCatalog.BorrowedByUserId, '@LibraryCatalogCheckInConfirmationAction.PublicPage'); ">
+                                </div>
+                              }
+                            }
+                          }
+                          else
+                          {
+                            if (libraryCatalog.BorrowedByUserId != null && libraryCatalog.BorrowedByUserId != Model.CurrentUserId || (libraryCatalog.BorrowedByUserId == Model.CurrentUserId))
+                            {
+                              if (libraryCatalog.BorrowedByUserId != Model.CurrentUserId)
+                              {
+                                if (Model.FromPublicPage || Model.FromCatalogAdminPage)
+                                {
+                                  @libraryCatalog.UserName
+                                  <br />
+                                  @libraryCatalog.Email
+                                }
+                                else
+                                {
+                                  <div class="col-btn">
+                                    @libraryCatalog.UserName
+                                  </div>
+                                }
+                              }
+                              else
+                              {
+                                if (Model.FromCatalogAdminPage)
+                                {
+                                  if (libraryCatalog.BorrowedByUserId != null)
+                                  {
+                                    @libraryCatalog.UserName
+                                    <br />
+                                    @libraryCatalog.Email
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                        @if (string.IsNullOrWhiteSpace(libraryCatalog.UserName) || libraryCatalog.BorrowedByUserId == Model.CurrentUserId)
+                        {
+                          if (Model.FromPublicPage || Model.FromCatalogAdminPage)
+                          {
+                            if (libraryCatalog.BorrowedByUserId == null)
+                            {
+                              if (libraryCatalog.HideCheckInAndCheckout)
+                              {
+                                <div class="col-btn">
+                                  <input id="@string.Format("checkInCheckOut{0}", libraryCatalog.Id)" type="button" name="@CatalogFilter.Checkout" title="" class="catalog-button" value="@TextResources.DocumentOpenLibraryCatalogCheckout" onclick="CheckoutCheckIn(@libraryCatalog.Id, @Model.LibraryCatalog.DocumentId);">
+                                </div>
+                              }
+                            }
+                          }
+                          else
+                          {
+                            <div class="col-btn">
+                              @if (libraryCatalog.BorrowedByUserId == Model.CurrentUserId)
+                              {
+                                if (SessionManager.IsAllowCheckInForUser.HasValue && SessionManager.IsAllowCheckInForUser.Value)
+                                {
+                                  if (libraryCatalog.HideCheckInAndCheckout)
+                                  {
+                                    <input id="@string.Format("checkInCheckOut{0}", libraryCatalog.Id)" type="button" name="@CatalogFilter.CheckIn" title="" class="catalog-button" value="@TextResources.DocumentOpenLibraryCatalogCheckIn" onclick="CheckInConfirmation(@libraryCatalog.Id, @Model.LibraryCatalog.DocumentId, 0, '@LibraryCatalogCheckInConfirmationAction.FrontEnd');">
+                                  }
+                                }
+                                else
+                                {
+                                  @libraryCatalog.UserName
+                                }
+                              }
+                              else
+                              {
+                                if (libraryCatalog.HideCheckInAndCheckout)
+                                {
+                                  <input id="@string.Format("checkInCheckOut{0}", libraryCatalog.Id)" type="button" name="@CatalogFilter.Checkout" title="" class="catalog-button" value="@TextResources.DocumentOpenLibraryCatalogCheckout" onclick="CheckInConfirmation(@libraryCatalog.Id, @Model.LibraryCatalog.DocumentId, 0, '@LibraryCatalogCheckInConfirmationAction.FrontEnd');">
+                                }
+                              }
+                            </div>
+                          }
+                        }
+                      </td>
+                      <td class="catalog-column pad-right" data-label="@TextResources.DocumentOpenLibraryCatalogCheckoutDate">
+                        <span>
+                          @if (libraryCatalog.BorrowedOn != null)
+                          {
+                            <span id="@string.Format("BorrowedOn{0}", libraryCatalog.Id)">@CultureManager.GetShortDate(libraryCatalog.BorrowedOn.Value) </span>
+                          }
+                          else
+                          {
+                            <span id="@string.Format("BorrowedOn{0}", libraryCatalog.Id)" style="visibility: hidden;">Not Available </span>
+                          }
+                        </span>
+                      </td>
+                      if (Model.FromCatalogAdminPage)
+                      {
+                        <td class="catalog-column pad-right" data-label="@TextResources.DocumentOpenLibraryCatalogCheckIn">
+                          @if (libraryCatalog.BorrowedByUserId != null)
+                          {
+                            if (libraryCatalog.HideCheckInAndCheckout)
+                            {
+                              <input id="@string.Format("checkInCheckOut{0}", libraryCatalog.Id)" type="button" name="@CatalogFilter.CheckIn" title="" class="catalog-button" value="@TextResources.DocumentOpenLibraryCatalogCheckIn" onclick="CheckInConfirmation(@libraryCatalog.Id, @Model.LibraryCatalog.DocumentId, @libraryCatalog.BorrowedByUserId, '@LibraryCatalogCheckInConfirmationAction.CatalogAdmin');">
+                            }
+                          }
+                          else
+                          {
+                            <span class="pad1"></span>
+                          }
+                        </td>
+                      }
+                    }
+                  </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </td>
+        </tr>
+      }
+    }
+  </table>
+</div>

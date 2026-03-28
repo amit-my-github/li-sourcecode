@@ -1,0 +1,40 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.8">
+        <tagDatabase tag="pre-frontend-release-12.8.1"/>
+    </changeSet>	
+	<changeSet id="add-column-IsPasswordMigrated-table-AppUser" author="manish.solanki" context="frontend">
+        <comment>LEGI-9910</comment>
+        <addColumn tableName="AppUser">
+            <column name="IsPasswordMigrated" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="AppUser" columnName="IsPasswordMigrated"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="insert-event-261" author="jainik.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=261</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10240</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="261"/>
+			<column name="Name" value="Change dossier ownership"/>
+			<column name="Description" value="Event logged when dossier ownership is changed"/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=261</where>
+			</delete>
+		 </rollback>
+    </changeSet>	
+</databaseChangeLog>
+

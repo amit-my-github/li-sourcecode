@@ -1,0 +1,70 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-11.16">
+        <tagDatabase tag="pre-frontend-release-11.16.0"/>
+    </changeSet>	
+	<changeSet id="Create-librarycollection-table" author="amit.gupta" context="frontend">
+		<comment>LEGI-9785</comment>
+		<createTable tableName="LibraryCollection">
+			<column name="Id" type="${bigint}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_LibraryCollection"/>
+			</column>
+			<column name="Name" type="varchar(150)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Publisher" type="varchar(150)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="AccessCode" type="varchar(350)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="DateCreated" type="${datetime}" defaultValueComputed="${current_date}">
+				<constraints nullable="false"/>
+			</column>
+            <column name="DateModified" type="${datetime}">
+				<constraints nullable="true"/>
+			</column>
+		</createTable>
+	</changeSet>
+    <changeSet id="Create-librarycollectionaccess-table" author="amit.gupta" context="frontend">
+		<comment>LEGI-9785</comment>		
+		<createTable tableName="LibraryCollectionAccess">
+			<column name="Id" type="${bigint}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_LibraryCollectionAccess"/>
+			</column>
+			<column name="LibraryCollectionId" type="${bigint}">
+				<constraints nullable="false" foreignKeyName="FK_LibraryCollectionAccess_LibraryCollectionId" references="LibraryCollection(Id)"/>
+			</column>
+            <column name="CompanyId" type="${int}">
+				<constraints nullable="false" foreignKeyName="FK_LibraryCollectionAccess_CompanyId" references="Company(CompID)"/>
+			</column>
+			<column name="SiteId" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="License" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+            <column name="DateCreated" type="${datetime}" defaultValueComputed="${current_date}">
+				<constraints nullable="false"/>
+			</column>
+            <column name="DateModified" type="${datetime}">
+				<constraints nullable="true"/>
+			</column>
+		</createTable>
+	</changeSet>	
+	<changeSet id="add-column-Place-table-LibraryCatalogInformation" author="pankti.dave" context="frontend">
+        <comment>LEGI-9819</comment>
+        <addColumn tableName="LibraryCatalogInformation">
+            <column name="Place" type="varchar(200)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="LibraryCatalogInformation" columnName="Place"/>
+		</rollback>
+    </changeSet>	
+</databaseChangeLog>

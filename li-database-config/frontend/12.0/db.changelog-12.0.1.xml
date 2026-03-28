@@ -1,0 +1,449 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.0">
+        <tagDatabase tag="pre-frontend-release-12.0.1"/>
+    </changeSet>		
+	<changeSet id="create-table-HomepageLibraryCatalog" author="kiranjeet.damana" context="frontend">
+		<comment>LEGI-9848</comment>
+		<createTable tableName="HomepageLibraryCatalog">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_HomepageLibraryCatalog"/>
+			</column>
+			<column name="UserId" type="${int}">
+				<constraints nullable="false" references="AppUser(UserID)" foreignKeyName="FK_HomepageLibraryCatalog_AppUser"/>
+			</column>	
+			<column name="DocumentId" type="varchar(50)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="IsPinned" type="${bool}" defaultValue="${bool_true}" >
+				<constraints nullable="false"/>
+			</column>
+			<column name="ModifiedDate" type="${datetime}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="IsDeleted" type="${bool}" defaultValue="${bool_false}" >
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="add-column-IsShowLibraryCatalogWidgetOnPhp-table-UserPreferences" author="kiranjeet.damana" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="UserPreferences" columnName="IsShowLibraryCatalogWidgetOnPhp"/>
+			</not>			
+		</preConditions>
+		<comment>LEGI-9848</comment>
+        <addColumn tableName="UserPreferences">
+            <column name="IsShowLibraryCatalogWidgetOnPhp" type="${bool}" defaultValue="${bool_true}">
+			<constraints nullable="false"/>
+            </column>
+		 </addColumn>
+		 <rollback>
+			<dropColumn tableName="UserPreferences" columnName="IsShowLibraryCatalogWidgetOnPhp"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="insert-event-255" author="jainik.patel" context="frontend" dbms="mssql">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=255</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9818</comment>		
+		<insert tableName="Event">
+			<column name="EventID" valueNumeric="255"/>
+			<column name="Name" value="Expired password"/>
+			<column name="Description" value="Logs when SSO user attempts login with expired password(28 days after last SSO login)"/>
+			<column name="Type" value="S"/>
+			<column name="AppID" valueNumeric="1"/>
+		</insert>
+		<rollback>
+			<delete tableName="Event">
+				<where>EventID=255</where>
+			</delete>
+		</rollback>
+    </changeSet>
+	<changeSet id="remove-BatchJob-code-ALERT_COMPOSER" author="manish.solanki" context="frontend">	
+		<comment>LEGI-9823</comment>
+		<delete tableName="BatchJob">
+			<where>JobCode='ALERT_COMPOSER'</where>
+		</delete>
+		<rollback>
+			<insert tableName="BatchJob">
+				<column name="JobCode" value="ALERT_COMPOSER"/>
+				<column name="Description" value="Alerts Composer"/>
+			</insert>
+		</rollback>
+	</changeSet>
+    <changeSet id="update-emailTemplates-nl-NL-AlertsGenerator_AlertEmail" author="amit.gupta" context="frontend">
+		<comment>LEGI-9861</comment>
+		<update tableName="EmailTemplates">
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height:30px; font-size:0; line-height:0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display:block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background:#ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height:40px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top">
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td colspan="2" style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top">&nbsp;</td>
+														</tr>
+														<tr>
+															<td colspan="2" height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="http://localhost/LIWeb/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size:15px; line-height:19px; color:#333333; text-align:left;" valign="top" width="50%"><strong>{$AlertFrequency}</strong></td>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:right;" valign="top" width="50%"><a href="{$UnsubscribeLink}" style="font-size:12px; color:{$SITE_COLOR}; text-decoration:none;" target="_blank">Stop e-mails voor deze attendering</a></td>
+														</tr>
+													</tbody>
+												</table>
+												</td>
+											</tr>
+											<tr>
+												<td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td bgcolor="#f0f0f0" style="background:#f0f0f0;" valign="top">
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>
+															<td bgcolor="#f0f0f0" style="background:#f0f0f0;" valign="top">{$Header}</td>
+															<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>
+														</tr>
+													</tbody>
+												</table>
+												</td>
+											</tr>
+											<tr>
+												<td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top">
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td colspan="2" style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top">{$BreadCrumb}</td>
+														</tr>
+														<tr>
+															<td colspan="2" height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top" width="50%">{$TotalResult}</td>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:right;" valign="top" width="50%"><a href="{$ReplayAlert}" style="font-size:12px; color:{$SITE_COLOR}; text-decoration:none;display:{$ShowOrHideReplayAlert};" target="_blank">Bekijk in {$SITE_NAME}</a></td>
+														</tr>
+													</tbody>
+												</table>
+												</td>
+											</tr>
+											<tr>
+												<td height="27" style="height:27px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="27" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top">
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">{$Results}
+												</table>
+												</td>
+											</tr>
+											<tr>
+												<td height="10" style="height:10px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="10" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td colspan="3" height="1" style="height:1px; border-top:1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td colspan="3" height="1" style="height:1px; border-top:1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td>
+									<table border="0" cellpadding="0" cellspacing="0" width="560">
+										<tbody>
+											<tr>
+												<td height="1" style="height:1px; border-top:1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+											</tr>
+										</tbody>
+									</table>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>]]></column>
+			<where>Name='AlertsGenerator_AlertEmail' And CultureCode='nl-NL'</where>
+		</update>
+	</changeSet>
+<changeSet id="update-emailTemplates-en-US-AlertsGenerator_AlertEmail" author="amit.gupta" context="frontend">
+		<comment>LEGI-9861</comment>
+		<update tableName="EmailTemplates">
+			<column name="Value"><![CDATA[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height:30px; font-size:0; line-height:0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display:block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background:#ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height:40px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top">
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td colspan="2" style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top">&nbsp;</td>
+														</tr>
+														<tr>
+															<td colspan="2" height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="http://localhost/LIWeb/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size:15px; line-height:19px; color:#333333; text-align:left;" valign="top" width="50%"><strong>{$AlertFrequency}</strong></td>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:right;" valign="top" width="50%"><a href="{$UnsubscribeLink}" style="font-size:12px; color:{$SITE_COLOR}; text-decoration:none;" target="_blank">Stop emails for this alert</a></td>
+														</tr>
+													</tbody>
+												</table>
+												</td>
+											</tr>
+											<tr>
+												<td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td bgcolor="#f0f0f0" style="background:#f0f0f0;" valign="top">
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>
+															<td bgcolor="#f0f0f0" style="background:#f0f0f0;" valign="top">{$Header}</td>
+															<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>
+														</tr>
+													</tbody>
+												</table>
+												</td>
+											</tr>
+											<tr>
+												<td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top">
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td colspan="2" style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top">{$BreadCrumb}</td>
+														</tr>
+														<tr>
+															<td colspan="2" height="15" style="height:15px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top" width="50%">{$TotalResult}</td>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:right;" valign="top" width="50%"><a href="{$ReplayAlert}" style="font-size:12px; color:{$SITE_COLOR}; text-decoration:none;display:{$ShowOrHideReplayAlert};" target="_blank">View in {$SITE_NAME}</a></td>
+														</tr>
+													</tbody>
+												</table>
+												</td>
+											</tr>
+											<tr>
+												<td height="27" style="height:27px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="27" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top">
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">{$Results}
+												</table>
+												</td>
+											</tr>
+											<tr>
+												<td height="10" style="height:10px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="10" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td colspan="3" height="1" style="height:1px; border-top:1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td colspan="3" height="1" style="height:1px; border-top:1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td>
+									<table border="0" cellpadding="0" cellspacing="0" width="560">
+										<tbody>
+											<tr>
+												<td height="1" style="height:1px; border-top:1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display:block;" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+											</tr>
+										</tbody>
+									</table>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>]]></column>
+			<where>Name='AlertsGenerator_AlertEmail' And CultureCode='en-US'</where>
+		</update>
+	</changeSet>
+</databaseChangeLog>	

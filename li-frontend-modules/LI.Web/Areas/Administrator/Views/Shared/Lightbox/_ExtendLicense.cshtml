@@ -1,0 +1,68 @@
+@using System.Web.Optimization
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.Digibieb.ExtendLicenseViewModel
+@Scripts.Render(ScriptBundleConfig.ExtendLicenseViewModelBundle)
+<div id="divSelection">
+  <div class="popup-title bg-primary">
+    <p class="popup-heading">
+      <span class="popup-icon ic-cart-empty extend-license"></span>
+      <span class="popup-icon-text">@TextResources.AdminDigibiebOrder</span>
+    </p>
+    <a href="javascript:void(0); " data-bind="event: { click: $root.closeAllLightBox.bind()}" class="popup-close">close</a>
+    <div class="clear"></div>
+  </div>
+  <div class="popup-data">
+    <div id="actionMessages">
+      @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+    <!--ko if: hasAccess -->
+    <div class="popup-form" id='purchase-license'>
+      <div class="popup-form-row" data-bind="with: selectedBook">
+        @TextResources.AdminDigibiebOrderMessage.Replace("@PublisherTitle@", "") <span class="book-titles c-primary-imp" data-bind="text:Source"></span><br><br>
+        @TextResources.AdminDigibiebOrderSubMessage<input type="text" class="orderinbox" id="extend-license" data-bind="textInput: $root.extendLicense,event: { keyup: $root.licenseTextKeyPress }" maxlength="@LI.Core.Database.Tables.BookLicense.License" /><br><br>
+        <div>
+          @TextResources.AdminLibraryReference<input type="text" placeholder="@TextResources.AdminLibraryPlaceholderReference" class="referenceinbox" data-bind="textInput: $root.reference" maxlength="@LI.Core.Database.Tables.BookPurchase.Reference" /> &nbsp;&nbsp;&nbsp;&nbsp;
+          <!--ko if: $data.SubSites.length >1 -->
+          @TextResources.AdminDigibiebShowIn:&nbsp;<ul class="chk-listing sub-site-listing" data-bind="foreach:$data.SubSites">
+            <li>
+              <p class="smallcheckboxradio">
+                <input type="checkbox" class="checkbox" data-bind="checked: HasAccess,attr: { id: 's_' + SubSiteCode }">
+                <label class="sub-site-listing-label-padding-left" data-bind="text: SubSiteCode"></label>
+              </p>
+            </li>
+          </ul>
+          <!-- /ko -->
+        </div>
+        <br />
+        
+        <span data-bind="html:$root.orderMessage()"></span>
+      </div>
+      <div class="popup-form-row float-right">
+        <a class="redBtn add-link bg-secondary c-secondary margin-right-small" href="javascript:void(0);" id="remove-company-cancel-button" data-bind="event: { click: $root.closeAllLightBox.bind()}">@TextResources.Cancel</a>
+        <a class="redBtn add-link bg-secondary c-secondary" href="javascript:void(0); " data-bind="event: { click: $root.extendBookLicense}">@TextResources.AdminDigibiebOrderAgreement</a>
+      </div>
+      <div class="clear"></div>
+    </div>
+    <!-- /ko -->
+    <div class="popup-form-row float-right" id='close-load'>
+      <a class="redBtn add-link bg-secondary c-secondary margin-right-small" href="javascript:void(0);" data-bind="event: { click: $root.refresh.bind($data)}">@TextResources.Close</a>
+    </div>
+  </div>
+  <div class="clear"></div>
+</div>
+<div id="dummyLoad" style="display: none;"></div>
+<script>
+  request = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model));
+  extendBookLicenseInfoUrl = '@Url.Action("GetBook", "Library")';
+  $(document).ready(function () {
+    ko.applyBindings(extendedLicenseVm, document.getElementById('divSelection'));
+    if (window.orderViewModel.IsbnIssn !== "" || window.orderViewModel.ViewId !== "" || window.orderViewModel.AlertId > 0) {
+      extendedLicenseVm.isReplayMode(true);
+    }
+    extendedLicenseVm.getbookInfo();
+  });
+</script>

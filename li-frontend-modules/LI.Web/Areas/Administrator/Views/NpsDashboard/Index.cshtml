@@ -1,0 +1,448 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Core.Common.Constants.FeedbackCampaign
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using System.Web.Optimization
+@model LI.Web.Areas.Administrator.ViewModel.NpsDashboardViewModel
+
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+  var hasLiAdminRole = SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator);
+}
+
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.HighChartStockBundle)
+  @Scripts.Render(ScriptBundleConfig.InfiniteScrollBundle)
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.AutoCompleteBundle)
+  @Scripts.Render(ScriptBundleConfig.NpsDashboardViewModelBundle)
+  <script type="text/javascript">
+    window.autocompleteCompanyDataServiceUrl = "@Url.Action("AutoCompleteCompanyList", "NpsDashboard")";
+    window.getUserCampaignsUrl = "@Url.Action("GetUserCampaigns","NpsDashboard")";
+    window.getNetPromoterScoreChartDataUrl = "@Url.Action("GetNetPromoterScoreChartData", "NpsDashboard")";
+    window.generalStatisticsListUrl = "@Url.Action("GetGeneralList", "NpsDashboard")";
+    window.getCompanyNetPromoterScoreUrl = "@Url.Action("GetCompanyNetPromoterScore", "NpsDashboard")";
+    window.campaignRecordsNotFound = "@TextResources.NpsDashboardRecordNotFound";
+    window.invalidDateMessage = "@TextResources.ReportDateNotValidMessage";
+    window.invalidStartAndEndDatePeriod = "@TextResources.ReportDateDifferenceMessage";
+    window.emptyDateMessage = "@TextResources.ReportBlankDateMessage";
+    window.maximumDateMessage = "@TextResources.AdminSourceUsageMaximumDateMessage";
+    window.promoters = "@TextResources.NpsDashboardPromoters";
+    window.passives = "@TextResources.NpsDashboardPassives";
+    window.detractors = "@Html.Raw(TextResources.NpsDashboardDetractors)";
+    window.impressions = "@TextResources.NpsDashboardImpressions";
+    window.nps = "@TextResources.NpsDashboardHeader";
+    window.responses = "@Html.Raw(TextResources.NpsDashboardResponses)";
+    window.maxDaysForReporting = "@ConfigurationParameter.MaxDaysForReportExport";
+    window.incorrectDateErrorMessage = "@Html.Raw(TextResources.IncorrectDateErrorMessage)";
+    $(document).ready(function() {
+      $("#top-navigation .reports").parent().addClass("active");
+      $(".page-navigation #menu-nps").parent().addClass("active bg-primary-active");
+      datePickerBinding();
+      var companyAutocomplete = $('#txtCompanyAutocomplete');
+      if (companyAutocomplete.length > 0) {
+        setTimeout(function() { autocompleteCompany(); }, 1000);
+      }
+    });
+  </script>
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Reports</span></li>
+        <li class="c-primary">@TextResources.NpsDashboardHeader</li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.AdministratorReportSubmenu)
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@using (Html.BeginForm())
+{
+  @Html.ValidationSummary(false, string.Empty)
+  <div id="actionMessages">
+    @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+  </div>
+  @Html.CustomAntiForgeryToken()
+  <section id="npsDashboard" class="main-container" onkeypress="javascript:return fireDefaultButton(event, 'application-report-display', false);">
+    <div class="admin-wrapper">
+      <div class="admin-container">
+        <div class="legal-Intelligence-block">
+          <div class="page-title c-primary">
+            @TextResources.NpsDashboardHeader
+          </div>
+        </div>
+        <div id="npsDashboardFilter">
+          <div class="common-row">
+            <div class="half-width">
+              <div id="divCompany" class="common-form-row">
+                @if (hasLiAdminRole)
+                {
+                  <div class="form-data-row">
+                    @Html.LabelFor(model => model.CompanyId, new { @class = "company_label" })
+                    <input type="text" id="txtCompanyAutocomplete" placeholder="@TextResources.Customer">
+                    <label id="autocompletelabel">@TextResources.NpsDashboardAutoCompleteMessage</label>
+                    <input type="hidden" class="textbox" id="txtCompanyAutocomplete">
+                  </div>
+                }
+                @Html.HiddenFor(model => model.CompanyId)
+              </div>
+              <div class="common-form-row">
+                <span>@Html.LabelFor(model => model.StartDate)</span>
+                @Html.TextBox("startingDate", Model.StartDate, new { @class = "textbox" })
+                @Html.HiddenFor(model => model.StartDate)
+              </div>
+              <div class="common-form-row">
+                <div class="form-data-row">
+                  <label class="form-caption">@Html.LabelFor(model => model.ReportPeriod)</label>
+                  <div class="form-select">
+                    <label>
+                      @Html.DropDownList("reportPeriod-Type", new SelectList(Model.FeedbackPeriods, "Value", "Text", Model.ReportPeriod))
+                      @Html.HiddenFor(model => model.ReportPeriod)
+                    </label>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+              </div>
+            </div>
+            <div class="half-width">
+              @if (hasLiAdminRole)
+              {
+                <div class="common-form-row">
+                  <div class="form-data-row">
+                    <label class="form-caption">@TextResources.CustomerSegment</label>
+                    <div class="form-select">
+                      <label>
+                        @Html.DropDownListFor(x => x.CustomerSegmentId, Model.CustomerSegmentItems, TextResources.UserVisitReportsAllSegment)
+                      </label>
+                    </div>
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              }
+              <div class="common-form-row">
+                <div class="form-data-row">
+                  <span>@Html.LabelFor(model => model.EndDate)</span>
+                  @Html.TextBox("endingDate", Model.EndDate, new { @class = "textbox" })
+                  @Html.HiddenFor(model => model.EndDate)
+                </div>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div class="clear"></div>
+          </div>
+        </div>
+        <div class="popup-button" style="float: right">
+          <input id="application-report-display" type="button" data-bind="click: $root.getGeneralStatisticsData" class="button bg-secondary c-secondary" value="@TextResources.Show" />
+        </div>
+        <div class="container">
+          @if (SessionManager.UserRoles.Contains(UserRole.CompanyAdministrator) && SessionManager.IsAllowNpsDashboardToCompanyAdmin)
+          {
+            <div class="accordion-block">
+              <div class="accordion-title c-primary" id="accordion-nps-general-statistics">
+                <a class="c-primary c-primary-link" href="#">@TextResources.NpsGeneral - @NpsDashboard.DefaultHeader</a>
+              </div>
+              <div class="accordion-container">
+                <div class="admin-list-table">
+                  <table class="table-normal" id="npsGeneralStatistic">
+                    <thead>
+                      <tr>
+                        <th>@TextResources.NpsGeneralDashboardAllTime</th>
+                        <th>@TextResources.NpsGeneralDashboardCurrentMonth</th>
+                        <th>@TextResources.NpsGeneralDashboardYear</th>
+                        <th>@TextResources.NpsGeneralDashboardResponsesAllTime</th>
+                      </tr>
+                    </thead>
+                    <!--ko if:generalStatisticsList != null -->
+                    <tbody data-bind="foreach: $root.generalStatisticsList">
+                      <tr>
+                        <td data-label="@TextResources.NpsGeneralDashboardAllTime"><span data-bind="text: FinalScore"></span></td>
+                        <td data-label="@TextResources.NpsGeneralDashboardCurrentMonth"><span data-bind="text: CurrentMonthScoreForCompanies"></span></td>
+                        <td data-label="@TextResources.NpsGeneralDashboardYear"><span data-bind="text: CurrentYearScoreForCompanies"></span></td>
+                        <td data-label="@TextResources.NpsGeneralDashboardResponsesAllTime"><span data-bind="text: FinalResponses"></span>%</td>
+                      </tr>
+                    </tbody>
+                    <!-- /ko -->
+                  </table>
+                  <div class="clear"></div>
+                  <div id="loaderGeneral" class="loader-nps">
+                    <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" width="26px" height="26px" />
+                  </div>
+                </div>
+                <div class="clear"></div>
+              </div>
+            </div>
+            <div class="clear"></div>
+            <div class="accordion-block">
+              <div class="accordion-title c-primary" id="accordion-nps-general-statistics_company">
+                <a class="c-primary c-primary-link" href="#">@TextResources.NpsGeneral - @Model.CompanyName</a>
+              </div>
+              <div class="accordion-container">
+                <div class="admin-list-table">
+                  <table class="table-normal" id="npsGeneralStatistic">
+                    <thead>
+                      <tr>
+                        <th>@TextResources.NpsGeneralDashboardAllTime</th>
+                        <th>@TextResources.NpsGeneralDashboardCurrentMonth</th>
+                        <th>@TextResources.NpsGeneralDashboardYear</th>
+                        <th>@TextResources.NpsGeneralDashboardImpressionsCurrentMonth</th>
+                        <th>@TextResources.NpsGeneralDashboardImpressionsYear</th>
+                        <th>@TextResources.NpsGeneralDashboardResponsesCurrentMonth</th>
+                        <th>@TextResources.NpsGeneralDashboardResponsesYear</th>
+                        <th>@TextResources.NpsGeneralDashboardResponsesAllTime</th>
+                        <th>@TextResources.NpsGeneralDashboardResponsesMonth</th>
+                        <th>@TextResources.NpsGeneralDashboardNpsResponsesYear</th>
+                      </tr>
+                    </thead>
+                    <!--ko if:generalStatisticsList != null -->
+                    <tbody data-bind="foreach: $root.generalStatisticsList">
+                      <tr>
+                        <td data-label="@TextResources.NpsGeneralDashboardAllTime"><span data-bind="text: CompanyFinalScore"></span></td>
+                        <td data-label="@TextResources.NpsGeneralDashboardCurrentMonth"><span data-bind="text: CurrentMonthScore"></span></td>
+                        <td data-label="@TextResources.NpsGeneralDashboardYear"><span data-bind="text: CurrentYearScore"></span></td>
+                        <td data-label="@TextResources.NpsGeneralDashboardImpressionsCurrentMonth"><span data-bind="text: CurrentMonthImpressions"></span></td>
+                        <td data-label="@TextResources.NpsGeneralDashboardImpressionsYear"><span data-bind="text: CurrentYearImpressions"></span></td>
+                        <td data-label="@TextResources.NpsGeneralDashboardResponsesCurrentMonth"><span data-bind="text: CurrentMonthResponses"></span></td>
+                        <td data-label="@TextResources.NpsGeneralDashboardResponsesYear"><span data-bind="text: CurrentYearResponses"></span></td>
+                        <td data-label="@TextResources.NpsGeneralDashboardResponsesAllTime"><span data-bind="text: CompanyFinalResponses"></span>%</td>
+                        <td data-label="@TextResources.NpsGeneralDashboardResponsesMonth"><span data-bind="text: MonthResponses"></span>%</td>
+                        <td data-label="@TextResources.NpsGeneralDashboardNpsResponsesYear"><span data-bind="text: YearResponses"></span>%</td>
+                      </tr>
+                    </tbody>
+                    <!-- /ko -->
+                  </table>
+                  <div class="clear"></div>
+                  <div id="loaderGeneral_company" class="loader-nps">
+                    <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" width="26px" height="26px" />
+                  </div>
+                </div>
+                <div class="clear"></div>
+              </div>
+            </div>
+            <div class="clear"></div>
+          }
+          @if (hasLiAdminRole)
+          {
+            <div class="accordion-block">
+              <div class="accordion-title c-primary" id="accordion-nps-general-statistics">
+                <a class="c-primary c-primary-link" href="#">@TextResources.NpsGeneral <span class="nps-note-message">(@TextResources.NpsDashboardGeneralStatisticsMessage)</span></a>
+              </div>
+              <div class="accordion-container">
+                <div class="admin-list-table">
+                  <table class="table-normal" id="npsGeneralStatistic">
+                    <thead>
+                      <tr>
+                        <th>@TextResources.NpsGeneralDashboardAllTime</th>
+                        <th>@TextResources.NpsGeneralDashboardCurrentMonth</th>
+                        <th>@TextResources.NpsGeneralDashboardYear</th>
+                        <th>@TextResources.NpsGeneralDashboardImpressionsCurrentMonth</th>
+                        <th>@TextResources.NpsGeneralDashboardImpressionsYear</th>
+                        <th>@TextResources.NpsGeneralDashboardResponsesCurrentMonth</th>
+                        <th>@TextResources.NpsGeneralDashboardResponsesYear</th>
+                        <th>@TextResources.NpsGeneralDashboardResponsesAllTime</th>
+                        <th>@TextResources.NpsGeneralDashboardResponsesMonth</th>
+                        <th>@TextResources.NpsGeneralDashboardNpsResponsesYear</th>
+                      </tr>
+                    </thead>
+                    <!--ko if:generalStatisticsList != null -->
+                    <tbody data-bind="foreach: $root.generalStatisticsList">
+                      <tr>
+                        <td data-label="@TextResources.NpsGeneralDashboardAllTime"><span data-bind="text: FinalScore"></span></td>
+                        <td data-label="@TextResources.NpsGeneralDashboardCurrentMonth"><span data-bind="text: CurrentMonthScore"></span></td>
+                        <td data-label="@TextResources.NpsGeneralDashboardYear"><span data-bind="text: CurrentYearScore"></span></td>
+                        <td data-label="@TextResources.NpsGeneralDashboardImpressionsCurrentMonth"><span data-bind="text: CurrentMonthImpressions"></span></td>
+                        <td data-label="@TextResources.NpsGeneralDashboardImpressionsYear"><span data-bind="text: CurrentYearImpressions"></span></td>
+                        <td data-label="@TextResources.NpsGeneralDashboardResponsesCurrentMonth"><span data-bind="text: CurrentMonthResponses"></span></td>
+                        <td data-label="@TextResources.NpsGeneralDashboardResponsesYear"><span data-bind="text: CurrentYearResponses"></span></td>
+                        <td data-label="@TextResources.NpsGeneralDashboardResponsesAllTime"><span data-bind="text: FinalResponses"></span>%</td>
+                        <td data-label="@TextResources.NpsGeneralDashboardResponsesMonth"><span data-bind="text: MonthResponses"></span>%</td>
+                        <td data-label="@TextResources.NpsGeneralDashboardNpsResponsesYear"><span data-bind="text: YearResponses"></span>%</td>
+                      </tr>
+                    </tbody>
+                    <!-- /ko -->
+                  </table>
+                  <div class="clear"></div>
+                  <div id="loaderGeneral" class="loader-nps">
+                    <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" width="26px" height="26px" />
+                  </div>
+                </div>
+                <div class="clear"></div>
+              </div>
+            </div>
+            <div class="clear"></div>
+          }
+          <div class="accordion-block">
+            <div class="accordion-title c-primary" id="accordion-net-promoter-score">
+              <a class="c-primary c-primary-link " href="#">@TextResources.NpsDashboardHeader</a>
+            </div>
+            <div class="accordion-container">
+              <div id="loader-net-promoter-score" class="loader-nps">
+                <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" width="26" height="26" />
+              </div>
+              <div class="clear"></div>
+              <div id="net-promoter-score-container"></div>
+              <div class="clear"></div>
+            </div>
+          </div>
+          <div class="clear"></div>
+          <div class="accordion-block">
+            <div class="accordion-title c-primary" id="accordion-impression-score">
+              <a class="c-primary c-primary-link " href="#">@TextResources.NpsDashboardImpressionsResponses</a>
+            </div>
+            <div class="accordion-container">
+              <div id="loader-impression-score" class="loader-nps">
+                <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" width="26" height="26" />
+              </div>
+              <div class="clear"></div>
+              <div id="impression-score-container"></div>
+              <div class="clear"></div>
+            </div>
+          </div>
+          <div class="clear"></div>
+          @if (hasLiAdminRole)
+          {
+            <div class="accordion-block">
+              <div class="accordion-title c-primary" id="accordion-company-score">
+                <a class="c-primary c-primary-link " href="#">@TextResources.Customers <span class="nps-note-message">(@TextResources.NpsDashboardCompanyStatisticsMessage)</span></a>
+              </div>
+              <div class="accordion-container">
+                <div class="admin-list-table">
+                  <div id="loader-company-score" class="loader-nps">
+                    <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" width="26" height="26" />
+                  </div>
+                  <!--ko if:$root.companyNetPromoterScoreData() == null || $root.companyNetPromoterScoreData().length <= 0-->
+                  <div class="nps-company-message float-left" id="nps-company-warning">
+                    <span id="nps-customer-warning-message">@TextResources.CompanyNotSelected</span>
+                  </div>
+                  <div class="nps-company-message float-left" id="nps-company-no-record">
+                    <span id="nps-customer-warning-message">@TextResources.NoRecords</span>
+                  </div>
+                  <!-- /ko -->
+                  <!--ko if: $root.companyNetPromoterScoreData() != null && $root.companyNetPromoterScoreData().length > 0 -->
+                  <table class="table-normal" id="nps-company-score">
+                    <thead>
+                      <tr>
+                        <th>@TextResources.Customer</th>
+                        <th>@TextResources.NpsDashboardHeader</th>
+                        <th>@TextResources.NpsDashboardDetractors</th>
+                        <th>@TextResources.NpsDashboardPassives</th>
+                        <th>@TextResources.NpsDashboardPromoters</th>
+                        <th>@TextResources.NpsDashboardResponseRate</th>
+                        <th>@TextResources.NpsDashboardResponses</th>
+                        <th>@TextResources.NpsDashboardImpressions</th>
+                      </tr>
+                    </thead>
+                    <tbody data-bind="foreach: $root.companyNetPromoterScoreData">
+                      <tr>
+                        <td data-label="@TextResources.Customer"><span data-bind="text: CompanyName"></span></td>
+                        <td data-label="@TextResources.NpsDashboardHeader"><span data-bind="text: Score"></span></td>
+                        <td data-label="@TextResources.NpsDashboardDetractors"><span data-bind="text: Detractors"></span></td>
+                        <td data-label="@TextResources.NpsDashboardPassives"><span data-bind="text: Passives"></span></td>
+                        <td data-label="@TextResources.NpsDashboardPromoters"><span data-bind="text: Promoters"></span></td>
+                        <td data-label="@TextResources.NpsDashboardResponseRate"><span data-bind="text: ResponseRate"></span></td>
+                        <td data-label="@TextResources.NpsDashboardResponses"><span data-bind="text: Responses"></span></td>
+                        <td data-label="@TextResources.NpsDashboardImpressions"><span data-bind="text: Impressions"></span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <!-- /ko -->
+                </div>
+                <div class="clear"></div>
+              </div>
+            </div>
+            <div class="clear"></div>
+          }
+          <div class="accordion-block">
+            <div class="accordion-title c-primary" id="accordion-nps-user-title">
+              <a class="c-primary c-primary-link " href="#">@TextResources.User</a>
+            </div>
+            <div class="accordion-container">
+              <div class="admin-list-tabledropdown nps-dropdown float-right">
+                <span>@TextResources.NpsDashboardUserPageSize</span>
+                <label>
+                  @Html.DropDownListFor(x => x.UserFeedbackRecordDisplayLimit, Model.UserFeedbackRecordDisplayLimit, new { onchange = "getUserCampaignList();", id = "UserFeedbackDisplayLimitDropDown" })
+                </label>
+              </div>
+              <div class="admin-list-table">
+                <div id="nps-loader" class="loader-nps">
+                  <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" />
+                </div>
+                <table class="table-normal" id="user-data">
+                  <thead>
+                    <tr>
+                      <th>@TextResources.Date</th>
+                      @if (hasLiAdminRole)
+                      {
+                        <th>@TextResources.Customer</th>
+                        <th>@TextResources.User</th>
+                        <th>@TextResources.NpsDashboardUserPage</th>
+                      }
+                      <th>@TextResources.NpsDashboardUser</th>
+                      <th>@TextResources.NpsDashboardUserReason</th>
+                      @if (hasLiAdminRole)
+                      {
+                        <th>@TextResources.Contact</th>
+                        <th>@TextResources.NpsDashboardUserInfo</th>
+                      }
+                    <th>@TextResources.NpsUsageType</th>
+                    </tr>
+                  </thead>
+                  <tbody data-bind="foreach: userCampaignsList">
+                    <tr>
+                      <td class="company-name-column" data-label="@TextResources.Date"><div data-bind="text: convertDate(AddedDate)"></div></td>
+                      @if (hasLiAdminRole)
+                      {
+                        <td data-label="@TextResources.Customer"><div data-bind="text: CompanyName, css: CompanyName == null ? 'npsDashboard-null-css' : ''"></div></td>
+                        <td data-label="@TextResources.User"><div data-bind="text: UserName, css: UserName == null ? 'npsDashboard-null-css' : ''"></div></td>
+                        <td class="nps-tooltip" data-label="@TextResources.NpsDashboardUserPage"><a target="_blank" data-bind="text: trimText(Url), attr: { href: Url }, click: $parent.sorting"></a><span class="nps-tooltip-text" data-bind="text:Url"></span></td>
+                      }
+                      <td class="npsDashboard-null-css @(hasLiAdminRole ? "" : "npsDashboard-score-width")" data-label="@TextResources.NpsDashboardUser">
+                        <!-- ko if: Score != null -->
+                        <div data-bind="css: Score >= 0 && Score <= 6 ? 'npsDashboard-score-red nps-tag' : Score > 6 && Score <= 8 ? 'npsDashboard-score-orange nps-tag' : 'npsDashboard-score-green nps-tag', text: Score"></div>
+                        <!--/ko-->
+                      </td>
+                      <!-- ko if: Comment != null -->
+                      <td class="nps-tooltip" data-label="@TextResources.NpsDashboardUserReason"><div data-bind="text: readMore(Comment)"></div><span class="nps-tooltip-text" data-bind="text: Comment"></span></td>
+                      <!--/ko-->
+                      <!-- ko if: Comment === null -->
+                      <td class="npsDashboard-null-css" data-label="@TextResources.NpsDashboardUserReason"><div data-bind="text: Comment"></div></td>
+                      <!--/ko-->
+                      @if (hasLiAdminRole)
+                      {
+                        <td data-label="@TextResources.Contact"><div data-bind="text: Contact, css: Contact == null ? 'npsDashboard-null-css' : ''"></div></td>
+                        <!-- ko if: ContactInfo != null -->
+                        <td class="nps-tooltip" data-label="@TextResources.NpsDashboardUserInfo"><div data-bind="text: readMore(ContactInfo)"></div><span class="nps-tooltip-text" data-bind="text: ContactInfo"></span></td>
+                        <!--/ko-->
+                        <!-- ko if: ContactInfo === null -->
+                        <td class="npsDashboard-null-css" data-label="@TextResources.NpsDashboardUserInfo"><div data-bind="text: ContactInfo"></div></td>
+                        <!--/ko-->
+                      }
+                      <td class="npsDashboard-null-css" data-label="@TextResources.NpsUsageType"><div data-bind="text: UsageType"></div></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="clear"></div>
+            </div>
+          </div>
+          <div class="clear"></div>
+        </div>
+      </div>
+    </div>
+    <div class="clear"></div>
+  </section>
+}

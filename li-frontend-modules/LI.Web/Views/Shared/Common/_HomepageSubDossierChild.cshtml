@@ -1,0 +1,28 @@
+﻿@model LI.Model.BusinessModel.PersonalHomepage.AddToHomepageDossierListResponse
+@using LI.Core.Extensions
+@using LI.Web.Core.General.WebConstants
+
+@if (Model.HomepageDossierList != null)
+{
+  foreach (var item in Model.HomepageDossierList)
+  {
+  <li class="@(item.HomepageDossierList.HasItem() ? "" : "no-child")">
+    @if (item.HomepageDossierList.HasItem())
+    {
+      <a class="add-dossier-arrow c-primary-imp" id="@item.SubDossierId"></a>
+      <a href="javascript:void(0)"  did="@item.DossierId" onclick="javascipt:AddDossierOnHomepage(@item.DossierId,'@item.DossierDocId'); " class="click-effect c-primary-imp">@item.Name</a>  
+    }
+    else
+    {
+      <a href="javascript:void(0)"  did="@item.DossierId" onclick="javascipt:AddDossierOnHomepage(@item.DossierId,'@item.DossierDocId'); " class="click-effect pop-list-hierarchy c-primary-imp">@item.Name</a>  
+    }
+    <div class="clear"></div>
+    @if (item.HomepageDossierList.HasItem())
+    {
+      <ul parentId="@item.SubDossierId">
+        @Html.Partial(PartialViewPath.HomepageSubDossierChild, item)
+      </ul>
+    }
+  </li>
+  }
+}

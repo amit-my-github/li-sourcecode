@@ -1,0 +1,1009 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+   <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.5">
+        <tagDatabase tag="pre-frontend-release-10.5.0"/>
+    </changeSet>	
+	<changeSet id="alter-view-VW_getCompanyWithEmployeeList-7944" author="jaimin.patel" dbms="mssql" context="frontend">
+		<comment>LEGI-7944</comment>
+		<createView replaceIfExists="true" viewName="VW_getCompanyWithEmployeeList">			
+			<![CDATA[
+			SELECT  dbo.AppUser.UserID, ISNULL(dbo.AppUser.FullName, '') AS FullName, dbo.AppUser.Email, dbo.AppUser.Telephone, CONVERT(varchar, dbo.AppUser.LastLogIn, 105) AS LastLoginDate, CONVERT(varchar, 
+			dbo.AppUser.CurrentLogIn, 105) AS CurrentLoginDate, ISNULL(dbo.AppUser.IsFree, 0) AS IsFree, CASE WHEN CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) > CAST(CONVERT(varchar, appuser.EndDate, 
+			101) AS datetime) THEN 'VERSTREKEN' WHEN CAST(CONVERT(varchar, appuser.StartDate, 101) AS datetime) > CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) 
+			THEN 'NOG NIET ACTIEF' ELSE CASE AppUser.Status WHEN 'N' THEN 'NIEUW' WHEN 'B' THEN 'GEBLOKKEERD' WHEN 'V' THEN 'GELDIG' WHEN 'U' THEN 'VRIJGEGEVEN' WHEN 'F' THEN 'NOG NIET ACTIEF' WHEN 
+			'D' THEN 'GEDEACTIVEERD' WHEN 'S' THEN 'ONBEVESTIGD' END END AS AdminStatus, CASE WHEN CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) > CAST(CONVERT(varchar, appuser.EndDate, 101) 
+			AS datetime) THEN 'VERSTREKEN' WHEN CAST(CONVERT(varchar, appuser.StartDate, 101) AS datetime) > CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) 
+			THEN 'NOG NIET ACTIEF' ELSE CASE AppUser.Status WHEN 'N' THEN 'NIEUW' WHEN 'B' THEN 'GEBLOKKEERD' WHEN 'V' THEN 'GELDIG' WHEN 'U' THEN 'VRIJGEGEVEN' WHEN 'F' THEN 'NOG NIET ACTIEF' WHEN 'D' THEN 'GEDEACTIVEERD' WHEN 'S' THEN 'ONBEVESTIGD' END END AS AdminStatusOri, 
+			CASE AppUser.ActiveStatus WHEN 'A' THEN 'INGELOGD' WHEN 'A_R' THEN 'INGELOGD' WHEN 'A_S_O' THEN 'INGELOGD' WHEN 'A_S_X' THEN 'INGELOGD' WHEN 'D' THEN 'NIET INGELOGD' END AS SessionStatus, 
+			CASE ISNULL(appuser.IsIgnoreSSO, 0) WHEN 1 THEN 'IGNORE' ELSE '' END AS SSOStatusDisplay, 
+			dbo.AppUser.MarkDeleted, dbo.AppUser.CompID AS CompanyID, dbo.Company.Name AS CompanyName, dbo.Company.ConPerName, dbo.Company.Address AS CompAddress, 
+			dbo.AppUser.Department, dbo.AppUser.StartDate, dbo.AppUser.EndDate, 
+			(SELECT COUNT(*) AS Expr1 FROM dbo.AppUser AS U WHERE (MarkDeleted = 'N') AND (CompID = dbo.Company.CompID) AND (IsFree = 0)) AS ActualUsers, dbo.Company.MaxUsers, 
+			(SELECT COUNT(*) AS Expr1 FROM dbo.AppUser WHERE (MarkDeleted = 'N') AND (CompID = dbo.Company.CompID)) AS ActiveUser, dbo.Company.IsHelpdesk, dbo.Company.HelpdeskEmail, dbo.Company.FeedbackText, ISNULL(dbo.AppUser.IsIgnoreSSO,0) AS IsIgnoreSSO, dbo.AppUser.SSOStatus, ISNULL(dbo.AppUser.IncludeInMailings, 0) AS IncludeInMailings, dbo.AppUser.FunctionArea AS func, dbo.AppUser.Status AS AdminStatusFlag, 
+			dbo.AppUser.BlockedOnDate, dbo.AppUser.DeactivationDate, dbo.AppUser.AlternativeUserID, ISNULL(dbo.AppUser.IsEmailVerified, 0) AS IsEmailVerified, 
+			ISNULL((SELECT UseAlternativeUserIdentification FROM dbo.CustomerSSODetail WHERE (CompID = dbo.Company.CompID)), 0) AS UseAlternativeUserIdentification, dbo.Company.MarkDeleted AS CompMarkDeleted, dbo.AppUser.CurrentLogIn AS CurrentLoginDateOri, dbo.Company.ProductID, dbo.AppUser.LastActivityOn, dbo.AppUser.UserGUID, dbo.AppUser.IsSsoPasswordGenerated, dbo.Company.CompanyType, ISNULL(dbo.Company.AllowSelfService, 0) 
+			AS AllowSelfService, ISNULL(dbo.AppUser.IsAllowUserLevelPasswordGeneration, 0) AS IsAllowUserLevelPasswordGeneration FROM dbo.AppUser INNER JOIN dbo.Company ON dbo.AppUser.CompID = dbo.Company.CompID
+			]]>
+		</createView>
+		<rollback>
+			<createView replaceIfExists="true" viewName="VW_getCompanyWithEmployeeList">				
+				<![CDATA[
+				SELECT  dbo.AppUser.UserID, ISNULL(dbo.AppUser.FullName, '') AS FullName, dbo.AppUser.Email, dbo.AppUser.Telephone, CONVERT(varchar, dbo.AppUser.LastLogIn, 105) AS LastLoginDate, CONVERT(varchar, 
+				dbo.AppUser.CurrentLogIn, 105) AS CurrentLoginDate, ISNULL(dbo.AppUser.IsFree, 0) AS IsFree, CASE WHEN CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) > CAST(CONVERT(varchar, appuser.EndDate, 
+				101) AS datetime) THEN 'VERSTREKEN' WHEN CAST(CONVERT(varchar, appuser.StartDate, 101) AS datetime) > CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) 
+				THEN 'NOG NIET ACTIEF' ELSE CASE AppUser.Status WHEN 'N' THEN 'NIEUW' WHEN 'B' THEN 'GEBLOKKEERD' WHEN 'V' THEN 'GELDIG' WHEN 'U' THEN 'VRIJGEGEVEN' WHEN 'F' THEN 'NOG NIET ACTIEF' WHEN 
+				'D' THEN 'GEDEACTIVEERD' WHEN 'S' THEN 'ONBEVESTIGD' END END AS AdminStatus, CASE WHEN CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) > CAST(CONVERT(varchar, appuser.EndDate, 101) 
+				AS datetime) THEN 'VERSTREKEN' WHEN CAST(CONVERT(varchar, appuser.StartDate, 101) AS datetime) > CAST(CONVERT(varchar, GETDATE(), 101) AS datetime) 
+				THEN 'NOG NIET ACTIEF' ELSE CASE AppUser.Status WHEN 'N' THEN 'NIEUW' WHEN 'B' THEN 'GEBLOKKEERD' WHEN 'V' THEN 'GELDIG' WHEN 'U' THEN 'VRIJGEGEVEN' WHEN 'F' THEN 'NOG NIET ACTIEF' WHEN 'D' THEN 'GEDEACTIVEERD' WHEN 'S' THEN 'ONBEVESTIGD' END END AS AdminStatusOri, 
+				CASE AppUser.ActiveStatus WHEN 'A' THEN 'INGELOGD' WHEN 'A_R' THEN 'INGELOGD' WHEN 'A_S_O' THEN 'INGELOGD' WHEN 'A_S_X' THEN 'INGELOGD' WHEN 'D' THEN 'NIET INGELOGD' END AS SessionStatus, 
+				CASE ISNULL(appuser.IsIgnoreSSO, 0) WHEN 1 THEN 'IGNORE' ELSE '' END AS SSOStatusDisplay, 
+				dbo.AppUser.MarkDeleted, dbo.AppUser.CompID AS CompanyID, dbo.Company.Name AS CompanyName, dbo.Company.ConPerName, dbo.Company.Address AS CompAddress, 
+				dbo.Company.IsDispNonAvailSource, dbo.AppUser.Department, dbo.AppUser.StartDate, dbo.AppUser.EndDate, 
+				(SELECT COUNT(*) AS Expr1 FROM dbo.AppUser AS U WHERE (MarkDeleted = 'N') AND (CompID = dbo.Company.CompID) AND (IsFree = 0)) AS ActualUsers, dbo.Company.MaxUsers, 
+				(SELECT COUNT(*) AS Expr1 FROM dbo.AppUser WHERE (MarkDeleted = 'N') AND (CompID = dbo.Company.CompID)) AS ActiveUser, dbo.Company.IsHelpdesk, dbo.Company.HelpdeskEmail, dbo.Company.FeedbackText, ISNULL(dbo.AppUser.IsIgnoreSSO,0) AS IsIgnoreSSO, dbo.AppUser.SSOStatus, ISNULL(dbo.AppUser.IncludeInMailings, 0) AS IncludeInMailings, dbo.AppUser.FunctionArea AS func, dbo.AppUser.Status AS AdminStatusFlag, 
+				dbo.AppUser.BlockedOnDate, dbo.AppUser.DeactivationDate, dbo.AppUser.AlternativeUserID, ISNULL(dbo.AppUser.IsEmailVerified, 0) AS IsEmailVerified, 
+				ISNULL((SELECT UseAlternativeUserIdentification FROM dbo.CustomerSSODetail WHERE (CompID = dbo.Company.CompID)), 0) AS UseAlternativeUserIdentification, dbo.Company.MarkDeleted AS CompMarkDeleted, dbo.AppUser.CurrentLogIn AS CurrentLoginDateOri, dbo.Company.ProductID, dbo.AppUser.LastActivityOn, dbo.AppUser.UserGUID, dbo.AppUser.IsSsoPasswordGenerated, dbo.Company.CompanyType, ISNULL(dbo.Company.AllowSelfService, 0) 
+				AS AllowSelfService, ISNULL(dbo.AppUser.IsAllowUserLevelPasswordGeneration, 0) AS IsAllowUserLevelPasswordGeneration FROM dbo.AppUser INNER JOIN dbo.Company ON dbo.AppUser.CompID = dbo.Company.CompID
+				]]>
+			</createView>
+		</rollback>
+	</changeSet>
+	<changeSet id="alter-view-VW_UserListWithUniStuff-7944" author="jaimin.patel" dbms="mssql" context="frontend">
+		<comment>LEGI-7944</comment>
+		<createView replaceIfExists="true" viewName="VW_UserListWithUniStuff">			
+			<![CDATA[
+			Select tbl.*,dbo.ufn_CheckEmailForUniversity(Email,AlternativeUserID,UseAlternativeUserIdentification,IsEmailVerified) as FinalEmail, 
+			dbo.ufn_GetVerifiedEmailAddress(Email,UseAlternativeUserIdentification,IsEmailVerified) as VerifiedEmail 
+			from VW_getCompanyWithEmployeeList as tbl
+			]]>
+		</createView>
+		<rollback>
+			<createView replaceIfExists="true" viewName="VW_UserListWithUniStuff">				
+				<![CDATA[
+				Select tbl.*,dbo.ufn_CheckEmailForUniversity(Email,AlternativeUserID,UseAlternativeUserIdentification,IsEmailVerified) as FinalEmail, 
+				dbo.ufn_GetVerifiedEmailAddress(Email,UseAlternativeUserIdentification,IsEmailVerified) as VerifiedEmail 
+				from VW_getCompanyWithEmployeeList as tbl
+				]]>
+			</createView>
+		</rollback>
+	</changeSet>
+	<changeSet id="drop-column-Company-IsDispNonAvailSource-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsDispNonAvailSource"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','IsDispNonAvailSource';
+            Exec usp_RemoveIndex 'Company','IsDispNonAvailSource';
+            Exec usp_RemoveColumnConstraint 'Company','IsDispNonAvailSource';
+            Exec usp_RemoveForeignKeyConstraint 'Company','IsDispNonAvailSource';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-IsDispNonAvailSource" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsDispNonAvailSource"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="Company" columnName="IsDispNonAvailSource"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-InternalDocumentTitle-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="InternalDocumentTitle"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','InternalDocumentTitle';
+            Exec usp_RemoveIndex 'Company','InternalDocumentTitle';
+            Exec usp_RemoveColumnConstraint 'Company','InternalDocumentTitle';
+            Exec usp_RemoveForeignKeyConstraint 'Company','InternalDocumentTitle';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-InternalDocumentTitle" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="InternalDocumentTitle"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="Company" columnName="InternalDocumentTitle"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-EnablePreselSharingByNonAdmins-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="EnablePreselSharingByNonAdmins"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','EnablePreselSharingByNonAdmins';
+            Exec usp_RemoveIndex 'Company','EnablePreselSharingByNonAdmins';
+            Exec usp_RemoveColumnConstraint 'Company','EnablePreselSharingByNonAdmins';
+            Exec usp_RemoveForeignKeyConstraint 'Company','EnablePreselSharingByNonAdmins';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-EnablePreselSharingByNonAdmins" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="EnablePreselSharingByNonAdmins"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="Company" columnName="EnablePreselSharingByNonAdmins"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-IsAllowExternalPreSelectionProfiles-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsAllowExternalPreSelectionProfiles"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','IsAllowExternalPreSelectionProfiles';
+            Exec usp_RemoveIndex 'Company','IsAllowExternalPreSelectionProfiles';
+            Exec usp_RemoveColumnConstraint 'Company','IsAllowExternalPreSelectionProfiles';
+            Exec usp_RemoveForeignKeyConstraint 'Company','IsAllowExternalPreSelectionProfiles';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-IsAllowExternalPreSelectionProfiles" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsAllowExternalPreSelectionProfiles"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="Company" columnName="IsAllowExternalPreSelectionProfiles"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-IsAutoCorrectKluwerAccessRights-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsAutoCorrectKluwerAccessRights"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','IsAutoCorrectKluwerAccessRights';
+            Exec usp_RemoveIndex 'Company','IsAutoCorrectKluwerAccessRights';
+            Exec usp_RemoveColumnConstraint 'Company','IsAutoCorrectKluwerAccessRights';
+            Exec usp_RemoveForeignKeyConstraint 'Company','IsAutoCorrectKluwerAccessRights';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-IsAutoCorrectKluwerAccessRights" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="IsAutoCorrectKluwerAccessRights"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="Company" columnName="IsAutoCorrectKluwerAccessRights"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-PreselectionProfileID_V68-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="PreselectionProfileID_V68"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','PreselectionProfileID_V68';
+            Exec usp_RemoveIndex 'Company','PreselectionProfileID_V68';
+            Exec usp_RemoveColumnConstraint 'Company','PreselectionProfileID_V68';
+            Exec usp_RemoveForeignKeyConstraint 'Company','PreselectionProfileID_V68';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-PreselectionProfileID_V68" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="PreselectionProfileID_V68"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="Company" columnName="PreselectionProfileID_V68"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-SolrFunctionQuery_V68-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="SolrFunctionQuery_V68"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','SolrFunctionQuery_V68';
+            Exec usp_RemoveIndex 'Company','SolrFunctionQuery_V68';
+            Exec usp_RemoveColumnConstraint 'Company','SolrFunctionQuery_V68';
+            Exec usp_RemoveForeignKeyConstraint 'Company','SolrFunctionQuery_V68';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-SolrFunctionQuery_V68" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="SolrFunctionQuery_V68"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="Company" columnName="SolrFunctionQuery_V68"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-StartPage_V68-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="StartPage_V68"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','StartPage_V68';
+            Exec usp_RemoveIndex 'Company','StartPage_V68';
+            Exec usp_RemoveColumnConstraint 'Company','StartPage_V68';
+            Exec usp_RemoveForeignKeyConstraint 'Company','StartPage_V68';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-StartPage_V68" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="StartPage_V68"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="Company" columnName="StartPage_V68"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Company-Theme_V68-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="Theme_V68"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','Theme_V68';
+            Exec usp_RemoveIndex 'Company','Theme_V68';
+            Exec usp_RemoveColumnConstraint 'Company','Theme_V68';
+            Exec usp_RemoveForeignKeyConstraint 'Company','Theme_V68';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-Theme_V68" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="Theme_V68"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="Company" columnName="Theme_V68"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-AppUser-iPadLastActivityOn-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="AppUser" columnName="iPadLastActivityOn"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'AppUser','iPadLastActivityOn';
+            Exec usp_RemoveIndex 'AppUser','iPadLastActivityOn';
+            Exec usp_RemoveColumnConstraint 'AppUser','iPadLastActivityOn';
+            Exec usp_RemoveForeignKeyConstraint 'AppUser','iPadLastActivityOn';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-AppUser-iPadLastActivityOn" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="AppUser" columnName="iPadLastActivityOn"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="AppUser" columnName="iPadLastActivityOn"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-CompanySiteAccess-StartPage-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CompanySiteAccess" columnName="StartPage"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'CompanySiteAccess','StartPage';
+            Exec usp_RemoveIndex 'CompanySiteAccess','StartPage';
+            Exec usp_RemoveColumnConstraint 'CompanySiteAccess','StartPage';
+            Exec usp_RemoveForeignKeyConstraint 'CompanySiteAccess','StartPage';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-CompanySiteAccess-StartPage" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CompanySiteAccess" columnName="StartPage"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="CompanySiteAccess" columnName="StartPage"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-CompanySiteAccess-PreselectionProfileID-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CompanySiteAccess" columnName="PreselectionProfileID"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'CompanySiteAccess','PreselectionProfileID';
+            Exec usp_RemoveIndex 'CompanySiteAccess','PreselectionProfileID';
+            Exec usp_RemoveColumnConstraint 'CompanySiteAccess','PreselectionProfileID';
+            Exec usp_RemoveForeignKeyConstraint 'CompanySiteAccess','PreselectionProfileID';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-CompanySiteAccess-PreselectionProfileID" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CompanySiteAccess" columnName="PreselectionProfileID"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="CompanySiteAccess" columnName="PreselectionProfileID"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-CompanySiteAccess-SolrFunctionQuery-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CompanySiteAccess" columnName="SolrFunctionQuery"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'CompanySiteAccess','SolrFunctionQuery';
+            Exec usp_RemoveIndex 'CompanySiteAccess','SolrFunctionQuery';
+            Exec usp_RemoveColumnConstraint 'CompanySiteAccess','SolrFunctionQuery';
+            Exec usp_RemoveForeignKeyConstraint 'CompanySiteAccess','SolrFunctionQuery';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-CompanySiteAccess-SolrFunctionQuery" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CompanySiteAccess" columnName="SolrFunctionQuery"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="CompanySiteAccess" columnName="SolrFunctionQuery"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Alert-ParlHistLastNumResults-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="ParlHistLastNumResults"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Alert','ParlHistLastNumResults';
+            Exec usp_RemoveIndex 'Alert','ParlHistLastNumResults';
+            Exec usp_RemoveColumnConstraint 'Alert','ParlHistLastNumResults';
+            Exec usp_RemoveForeignKeyConstraint 'Alert','ParlHistLastNumResults';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Alert-ParlHistLastNumResults" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="ParlHistLastNumResults"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="Alert" columnName="ParlHistLastNumResults"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Alert-MigratedProfileID-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="MigratedProfileID"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Alert','MigratedProfileID';
+            Exec usp_RemoveIndex 'Alert','MigratedProfileID';
+            Exec usp_RemoveColumnConstraint 'Alert','MigratedProfileID';
+            Exec usp_RemoveForeignKeyConstraint 'Alert','MigratedProfileID';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Alert-MigratedProfileID" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="MigratedProfileID"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="Alert" columnName="MigratedProfileID"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Alert-Fingerprint_V4-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="Fingerprint_V4"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Alert','Fingerprint_V4';
+            Exec usp_RemoveIndex 'Alert','Fingerprint_V4';
+            Exec usp_RemoveColumnConstraint 'Alert','Fingerprint_V4';
+            Exec usp_RemoveForeignKeyConstraint 'Alert','Fingerprint_V4';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Alert-Fingerprint_V4" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="Fingerprint_V4"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="Alert" columnName="Fingerprint_V4"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Alert-PhrasesFingerprint_V4-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="PhrasesFingerprint_V4"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Alert','PhrasesFingerprint_V4';
+            Exec usp_RemoveIndex 'Alert','PhrasesFingerprint_V4';
+            Exec usp_RemoveColumnConstraint 'Alert','PhrasesFingerprint_V4';
+            Exec usp_RemoveForeignKeyConstraint 'Alert','PhrasesFingerprint_V4';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Alert-PhrasesFingerprint_V4" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="PhrasesFingerprint_V4"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="Alert" columnName="PhrasesFingerprint_V4"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Alert-LastReplayID-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="LastReplayID"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Alert','LastReplayID';
+            Exec usp_RemoveIndex 'Alert','LastReplayID';
+            Exec usp_RemoveColumnConstraint 'Alert','LastReplayID';
+            Exec usp_RemoveForeignKeyConstraint 'Alert','LastReplayID';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Alert-LastReplayID" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="LastReplayID"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="Alert" columnName="LastReplayID"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-SharedAlerts-LastReplayID-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="SharedAlerts" columnName="LastReplayID"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'SharedAlerts','LastReplayID';
+            Exec usp_RemoveIndex 'SharedAlerts','LastReplayID';
+            Exec usp_RemoveColumnConstraint 'SharedAlerts','LastReplayID';
+            Exec usp_RemoveForeignKeyConstraint 'SharedAlerts','LastReplayID';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-SharedAlerts-LastReplayID" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="SharedAlerts" columnName="LastReplayID"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="SharedAlerts" columnName="LastReplayID"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Alert-AlertsSentBackup-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="AlertsSentBackup"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Alert','AlertsSentBackup';
+            Exec usp_RemoveIndex 'Alert','AlertsSentBackup';
+            Exec usp_RemoveColumnConstraint 'Alert','AlertsSentBackup';
+            Exec usp_RemoveForeignKeyConstraint 'Alert','AlertsSentBackup';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Alert-AlertsSentBackup" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="AlertsSentBackup"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="Alert" columnName="AlertsSentBackup"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Alert-LastAlertCheckIntraDayDate-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="LastAlertCheckIntraDayDate"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Alert','LastAlertCheckIntraDayDate';
+            Exec usp_RemoveIndex 'Alert','LastAlertCheckIntraDayDate';
+            Exec usp_RemoveColumnConstraint 'Alert','LastAlertCheckIntraDayDate';
+            Exec usp_RemoveForeignKeyConstraint 'Alert','LastAlertCheckIntraDayDate';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Alert-LastAlertCheckIntraDayDate" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="LastAlertCheckIntraDayDate"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="Alert" columnName="LastAlertCheckIntraDayDate"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="alter-storedProcedure-usp_GetUsersAlertListing-7944" author="jaimin.patel" dbms="mssql" context="frontend">
+		<comment>LEGI-7944</comment>
+		<createProcedure procedureName="usp_GetUsersAlertListing">	
+			<![CDATA[
+			ALTER PROCEDURE [dbo].[usp_GetUsersAlertListing]                      
+				@UserId int,
+				@PageIndex INT,
+				@PageSize INT,
+				@strSortBy NVARCHAR(250),
+				@TypeWhereClause VARCHAR(4000),
+				@DelenWhereClause VARCHAR(4000),
+				@EmailWhereClause VARCHAR(4000),
+				@AlertNameClause VARCHAR(500),
+				@SiteID int,
+				@TagNameClause VARCHAR(4000),
+				@OwnerNameClause VARCHAR(500),
+				@ShowPHPAlert bit,
+				@ShowNieuwsBrief bit  
+			AS  
+				DECLARE @SQL1 NVARCHAR(MAX)
+				DECLARE @SQL2 NVARCHAR(MAX)
+				DECLARE @SQL3 NVARCHAR(MAX)
+				DECLARE @SQL4 NVARCHAR(MAX)
+				DECLARE @WhereDeleted NVARCHAR(3250)
+				DECLARE @WhereSiteID NVARCHAR(200)
+				Declare @SQL5 NVARCHAR(200)
+				DECLARE @SQL6 NVARCHAR(4000)
+				DECLARE @TagWhereClause NVARCHAR(Max)
+				DECLARE @PHPWhereClause NVARCHAR(Max)
+				DECLARE @NieuwsBriefWhereClause NVARCHAR(Max)
+				DECLARE @FromRow INT
+				DECLARE @ToRow INT
+				
+				SET @WhereDeleted  = ' AND Alert.markdeleted=0 '
+				SET @WhereSiteID  = ' AND Alert.SiteID=@P_SiteID'
+				SET @FromRow = (@PageIndex - 1) * @PageSize + 1
+				SET @ToRow = @PageSize * @PageIndex
+				
+				IF @ShowPHPAlert = 1  
+				SET @PHPWhereClause = ' AND Alert.ID IN (SELECT AwarenessId FROM HomepageAwareness WHERE UserId=@P_UserId AND AwarenessType=''ALERT'')'           
+				ELSE
+				BEGIN
+				SET @PHPWhereClause = ''
+				END
+				
+				IF @ShowNieuwsBrief = 1
+				SET @NieuwsBriefWhereClause = ' AND Alert.ID IN (SELECT a.ID FROM DossierHeader dh INNER JOIN DossierDoc dd ON dd.DossierHeaderID = dh.ID LEFT OUTER JOIN DossierHeaderAlertMapping dham ON dham.DossierHeaderID = dd.DossierHeaderID and dham.DossierID = dd.DossierID LEFT OUTER JOIN Alert a ON a.ID = dham.AlertID AND a.MarkDeleted = 0  AND a.SearchType <> ''Dossiers'' WHERE dd.DossierID IN (select id from Dossier WHERE UserID=@P_UserId and DossierType =''DOSSIER'' and MarkDeleted = 0) AND dd.DossierHeaderID IS NOT NULL and a.ID IS NOT NULL) '
+				ELSE
+				BEGIN
+				SET @NieuwsBriefWhereClause = ''
+				END
+				
+				IF ISNULL( @TagNameClause,'') <> ''
+				SET @TagWhereClause = '  AND  Alert.ID IN (SELECT AlertID FROM  AlertTag INNER JOIN AlertTagMapping ON AlertTag.ID = AlertTagMapping.AlertTagID WHERE 1=1  '+ @TagNameClause +' ) '
+				ELSE
+				BEGIN
+				SET @TagNameClause='';  
+				SET @TagWhereClause='';
+				END  
+				
+				CREATE TABLE #TempAlert1 (ID INT ,UserID INT ,Name VARCHAR(200) NULL,SaveDate varchar(20) NULL,SaveDateSort datetime NULL,EmailText VARCHAR(3) ,TypeName VARCHAR(1),  ItemID INT NULL,Delen VARCHAR(20) ,Active BIT NULL,SearchType VARCHAR(50) NULL,Remarks VARCHAR(500) NULL,SendAlertEmail BIT ,rownumber INT not NULL,LastSearchDate varchar(20) NULL,LastSearchDateUS datetime NULL,AlertsSent INT NULL,UAccessRights varchar(10) ,ResultCount INT,OwnerName nvarchar(512),IsSaveFromNewSearch BIT NULL)  
+				
+				SET @SQL1 = 'SELECT TypeName,COUNT(*)  AS TotalAlert,ItemId FROM
+				(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END) AS Delen,'''' AS TypeName,Type AS ItemId 
+				FROM Alert WHERE userid=@P_UserId' + @WhereSiteID + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' '+@TagWhereClause+' '+@OwnerNameClause+''+ @PHPWhereClause +''+ @NieuwsBriefWhereClause +'
+				UNION ALL 
+				SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END  END) AS Delen,'''' AS TypeName,Type AS ItemId FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +'  AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+')AS DelenTable ' + @DelenWhereClause + ' GROUP BY TypeName,ItemId'
+				
+				SET @SQL2 = 'SELECT Delen,COUNT(*)  AS TotalAlert FROM
+				(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END) AS Delen FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +'
+				UNION ALL
+				SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +') AS DelenTable ' + @DelenWhereClause + ' GROUP BY Delen '
+				
+				SET @SQL3 = 'SELECT id,UserID,Name,SaveDate,SaveDateSort,EmailText,TypeName,ItemID,Delen,Active,SearchType,Remarks,SendAlertEmail,(ROW_NUMBER() OVER(' + @strSortBy + ')) AS ROWNUMBER, LastSearchDate,LastSearchDateUS,AlertsSent,UAccessRights,ISNULL(ResultCount,0) as ResultCount,OwnerName,IsSaveFromNewSearch FROM   (SELECT Alert.ID,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,ISNULL(DateModified, DateCreated) AS SaveDateSort,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' ELSE ''Ja'' END) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,(CASE (SELECT count(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END  END) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,Convert(Varchar(20),ISNULL(LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,  ISNULL(Alert.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,Alert.AlertsSent AS AlertsSent,''O'' as UAccessRights,Alert.AlertsSent AS ResultCount,(SELECT FullName FROM AppUser au WHERE au.UserID=Alert.UserID and au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName, Alert.IsSaveFromNewSearch FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' ' +@TagWhereClause+  ' '+@OwnerNameClause+' ' + @PHPWhereClause +' '+ @NieuwsBriefWhereClause +'
+				UNION ALL
+				SELECT Alert.id,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,ISNULL(DateModified, DateCreated) AS SaveDateSort,        
+				(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' ELSE ''Ja'' END) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,(CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id and  SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,Convert(Varchar(20),ISNULL(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,ISNULL(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,SharedAlerts.AlertsSent AS AlertsSent,ISNULL(SharedAlerts.AccessRights,''L'') AS UAccessRights,SharedAlerts.LastAlertDocumentCount AS ResultCount,(SELECT FullName from AppUser au WHERE au.UserID=alert.UserID AND au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName, Alert.IsSaveFromNewSearch FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause +  @TagWhereClause+ @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause +') AS MyAlert1 ' + @DelenWhereClause + '' 
+				
+				SET @SQL5='SELECT *  FROM   #TempAlert1'
+				IF @PageIndex > 0    
+				SET @SQL5 = @SQL5 + ' WHERE ROWNUMBER BETWEEN @PG1 AND @PG2 '
+				SET @SQL5 = @SQL5 + @strSortBy
+				SET @SQL4 = 'SELECT EmailText,COUNT(*)  AS TotalAlert,SendAlertEmail FROM
+				(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END  END) AS Delen,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' Else ''Ja'' END) AS EmailText,  ISNULL(Alert.SendAlertEmail,1) AS SendAlertEmail FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause+'
+				UNION ALL 
+				SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' Else ''Ja'' END) AS EmailText, ISNULL(SendAlertEmail,1) AS SendAlertEmail FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID=@P_UserId' + @WhereSiteID +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+') AS EmailTable ' + @DelenWhereClause + 'GROUP BY EmailText,SendAlertEmail'
+				IF ISNULL( @TagNameClause,'') <> '' SET @TagWhereClause =  @TagNameClause  ELSE BEGIN SET @TagNameClause=''; SET @TagWhereClause=''; END  
+
+				SET @SQL6 = 'SELECT ID,Name,Total,''Tag'' AS Type from (SELECT AlertTag.ID AS ID ,TagName AS Name,COUNT(TagName) AS Total FROM AlertTagMapping INNER JOIN  AlertTag ON AlertTagMapping.AlertTagID = AlertTag.ID WHERE  AlertTagMapping.AlertID IN (SELECT ID FROM #TempAlert1  )' + @TagWhereClause + ' GROUP BY TagName,AlertTag.ID) AS TAB1  ORDER BY Name ' 
+				
+				EXEC sp_executesql @SQL1, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+				EXEC sp_executesql @SQL2, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+				INSERT INTO #TempAlert1 EXEC sp_executesql @SQL3, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID  
+				EXEC sp_executesql @SQL5, N'@PG1 int, @PG2 int',@PG1=@FromRow, @PG2=@ToRow  
+				EXEC sp_executesql @SQL4, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID    
+				EXEC sp_executesql @SQL6 
+				SELECT ID,Name,Total,'Owner' as Type FROM (SELECT UserID AS ID,OwnerName as Name ,COUNT(OwnerName) AS Total FROM #TempAlert1 GROUP BY OwnerName,UserID) AS Tmp;
+			]]>
+		</createProcedure>
+	    <rollback>
+			<createProcedure procedureName="usp_GetUsersAlertListing">
+				<![CDATA[
+				ALTER PROCEDURE [dbo].[usp_GetUsersAlertListing]                      
+					@UserId int,
+					@PageIndex INT,
+					@PageSize INT,
+					@strSortBy NVARCHAR(250),
+					@TypeWhereClause VARCHAR(4000),
+					@DelenWhereClause VARCHAR(4000),
+					@EmailWhereClause VARCHAR(4000),
+					@AlertNameClause VARCHAR(500),
+					@SiteID int,
+					@TagNameClause VARCHAR(4000),
+					@OwnerNameClause VARCHAR(500),
+					@ShowPHPAlert bit,
+					@ShowNieuwsBrief bit  
+				AS  
+					DECLARE @SQL1 NVARCHAR(MAX)
+					DECLARE @SQL2 NVARCHAR(MAX)
+					DECLARE @SQL3 NVARCHAR(MAX)
+					DECLARE @SQL4 NVARCHAR(MAX)
+					DECLARE @WhereDeleted NVARCHAR(3250)
+					DECLARE @WhereSiteID NVARCHAR(200)
+					Declare @SQL5 NVARCHAR(200)
+					DECLARE @SQL6 NVARCHAR(4000)
+					DECLARE @TagWhereClause NVARCHAR(Max)
+					DECLARE @PHPWhereClause NVARCHAR(Max)
+					DECLARE @NieuwsBriefWhereClause NVARCHAR(Max)
+					DECLARE @FromRow INT
+					DECLARE @ToRow INT
+					
+					SET @WhereDeleted  = ' AND Alert.markdeleted=0 '
+					SET @WhereSiteID  = ' AND Alert.SiteID=@P_SiteID'
+					SET @FromRow = (@PageIndex - 1) * @PageSize + 1
+					SET @ToRow = @PageSize * @PageIndex
+					
+					IF @ShowPHPAlert = 1  
+					SET @PHPWhereClause = ' AND Alert.ID IN (SELECT AwarenessId FROM HomepageAwareness WHERE UserId=@P_UserId AND AwarenessType=''ALERT'')'           
+					ELSE
+					BEGIN
+					SET @PHPWhereClause = ''
+					END
+					
+					IF @ShowNieuwsBrief = 1
+					SET @NieuwsBriefWhereClause = ' AND Alert.ID IN (SELECT a.ID FROM DossierHeader dh INNER JOIN DossierDoc dd ON dd.DossierHeaderID = dh.ID LEFT OUTER JOIN DossierHeaderAlertMapping dham ON dham.DossierHeaderID = dd.DossierHeaderID and dham.DossierID = dd.DossierID LEFT OUTER JOIN Alert a ON a.ID = dham.AlertID AND a.MarkDeleted = 0  AND a.SearchType <> ''Dossiers'' WHERE dd.DossierID IN (select id from Dossier WHERE UserID=@P_UserId and DossierType =''DOSSIER'' and MarkDeleted = 0) AND dd.DossierHeaderID IS NOT NULL and a.ID IS NOT NULL) '
+					ELSE
+					BEGIN
+					SET @NieuwsBriefWhereClause = ''
+					END
+					
+					IF ISNULL( @TagNameClause,'') <> ''
+					SET @TagWhereClause = '  AND  Alert.ID IN (SELECT AlertID FROM  AlertTag INNER JOIN AlertTagMapping ON AlertTag.ID = AlertTagMapping.AlertTagID WHERE 1=1  '+ @TagNameClause +' ) '
+					ELSE
+					BEGIN
+					SET @TagNameClause='';  
+					SET @TagWhereClause='';
+					END  
+					
+					CREATE TABLE #TempAlert1 (ID INT ,UserID INT ,Name VARCHAR(200) NULL,SaveDate varchar(20) NULL,SaveDateSort datetime NULL,EmailText VARCHAR(3) ,TypeName VARCHAR(1),  ItemID INT NULL,Delen VARCHAR(20) ,Active BIT NULL,SearchType VARCHAR(50) NULL,Remarks VARCHAR(500) NULL,SendAlertEmail BIT ,rownumber INT not NULL, LastAlertSendDate varchar(20) NULL,LastSearchDate varchar(20) NULL,LastSearchDateUS datetime NULL,AlertsSent INT NULL,UAccessRights varchar(10) ,ResultCount INT,OwnerName nvarchar(512),IsSaveFromNewSearch BIT NULL)  
+					
+					SET @SQL1 = 'SELECT TypeName,COUNT(*)  AS TotalAlert,ItemId FROM
+					(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END) AS Delen,'''' AS TypeName,Type AS ItemId 
+					FROM Alert WHERE userid=@P_UserId' + @WhereSiteID + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' '+@TagWhereClause+' '+@OwnerNameClause+''+ @PHPWhereClause +''+ @NieuwsBriefWhereClause +'
+					UNION ALL 
+					SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END  END) AS Delen,'''' AS TypeName,Type AS ItemId FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +'  AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+')AS DelenTable ' + @DelenWhereClause + ' GROUP BY TypeName,ItemId'
+					
+					SET @SQL2 = 'SELECT Delen,COUNT(*)  AS TotalAlert FROM
+					(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END) AS Delen FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +'
+					UNION ALL
+					SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +') AS DelenTable ' + @DelenWhereClause + ' GROUP BY Delen '
+					
+					SET @SQL3 = 'SELECT id,UserID,Name,SaveDate,SaveDateSort,EmailText,TypeName,ItemID,Delen,Active,SearchType,Remarks,SendAlertEmail,(ROW_NUMBER() OVER(' + @strSortBy + ')) AS ROWNUMBER, LastAlertSendDate,LastSearchDate,LastSearchDateUS,AlertsSent,UAccessRights,ISNULL(ResultCount,0) as ResultCount,OwnerName,IsSaveFromNewSearch FROM   (SELECT Alert.ID,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,ISNULL(DateModified, DateCreated) AS SaveDateSort,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' ELSE ''Ja'' END) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,(CASE (SELECT count(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END  END) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,Convert(Varchar(20),ISNULL(LastAlertSendDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastAlertSendDate,Convert(Varchar(20),ISNULL(LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,  ISNULL(Alert.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,Alert.AlertsSent AS AlertsSent,''O'' as UAccessRights,Alert.AlertsSent AS ResultCount,(SELECT FullName FROM AppUser au WHERE au.UserID=Alert.UserID and au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName, Alert.IsSaveFromNewSearch FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' ' +@TagWhereClause+  ' '+@OwnerNameClause+' ' + @PHPWhereClause +' '+ @NieuwsBriefWhereClause +'
+					UNION ALL
+					SELECT Alert.id,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,ISNULL(DateModified, DateCreated) AS SaveDateSort,        
+					(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' ELSE ''Ja'' END) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,(CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id and  SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,Convert(Varchar(20),ISNULL(LastAlertSendDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastAlertSendDate,Convert(Varchar(20),ISNULL(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,ISNULL(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,SharedAlerts.AlertsSent AS AlertsSent,ISNULL(SharedAlerts.AccessRights,''L'') AS UAccessRights,SharedAlerts.LastAlertDocumentCount AS ResultCount,(SELECT FullName from AppUser au WHERE au.UserID=alert.UserID AND au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName, Alert.IsSaveFromNewSearch FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause +  @TagWhereClause+ @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause +') AS MyAlert1 ' + @DelenWhereClause + '' 
+					
+					SET @SQL5='SELECT *  FROM   #TempAlert1'
+					IF @PageIndex > 0    
+					SET @SQL5 = @SQL5 + ' WHERE ROWNUMBER BETWEEN @PG1 AND @PG2 '
+					SET @SQL5 = @SQL5 + @strSortBy
+					SET @SQL4 = 'SELECT EmailText,COUNT(*)  AS TotalAlert,SendAlertEmail FROM
+					(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END  END) AS Delen,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' Else ''Ja'' END) AS EmailText,  ISNULL(Alert.SendAlertEmail,1) AS SendAlertEmail FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause+'
+					UNION ALL 
+					SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' Else ''Ja'' END) AS EmailText, ISNULL(SendAlertEmail,1) AS SendAlertEmail FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID=@P_UserId' + @WhereSiteID +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+') AS EmailTable ' + @DelenWhereClause + 'GROUP BY EmailText,SendAlertEmail'
+					IF ISNULL( @TagNameClause,'') <> '' SET @TagWhereClause =  @TagNameClause  ELSE BEGIN SET @TagNameClause=''; SET @TagWhereClause=''; END  
+
+					SET @SQL6 = 'SELECT ID,Name,Total,''Tag'' AS Type from (SELECT AlertTag.ID AS ID ,TagName AS Name,COUNT(TagName) AS Total FROM AlertTagMapping INNER JOIN  AlertTag ON AlertTagMapping.AlertTagID = AlertTag.ID WHERE  AlertTagMapping.AlertID IN (SELECT ID FROM #TempAlert1  )' + @TagWhereClause + ' GROUP BY TagName,AlertTag.ID) AS TAB1  ORDER BY Name ' 
+					
+					EXEC sp_executesql @SQL1, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+					EXEC sp_executesql @SQL2, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+					INSERT INTO #TempAlert1 EXEC sp_executesql @SQL3, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID  
+					EXEC sp_executesql @SQL5, N'@PG1 int, @PG2 int',@PG1=@FromRow, @PG2=@ToRow  
+					EXEC sp_executesql @SQL4, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID    
+					EXEC sp_executesql @SQL6 
+					SELECT ID,Name,Total,'Owner' as Type FROM (SELECT UserID AS ID,OwnerName as Name ,COUNT(OwnerName) AS Total FROM #TempAlert1 GROUP BY OwnerName,UserID) AS Tmp;
+				]]>
+			</createProcedure>
+		</rollback>
+	</changeSet>
+	<changeSet id="drop-column-Alert-LastAlertSendDate-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="LastAlertSendDate"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Alert','LastAlertSendDate';
+            Exec usp_RemoveIndex 'Alert','LastAlertSendDate';
+            Exec usp_RemoveColumnConstraint 'Alert','LastAlertSendDate';
+            Exec usp_RemoveForeignKeyConstraint 'Alert','LastAlertSendDate';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Alert-LastAlertSendDate" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="LastAlertSendDate"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="Alert" columnName="LastAlertSendDate"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Alert-SearchFilters-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="SearchFilters"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Alert','SearchFilters';
+            Exec usp_RemoveIndex 'Alert','SearchFilters';
+            Exec usp_RemoveColumnConstraint 'Alert','SearchFilters';
+            Exec usp_RemoveForeignKeyConstraint 'Alert','SearchFilters';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Alert-SearchFilters" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="SearchFilters"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="Alert" columnName="SearchFilters"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-CustomerSSODetail-AllowLogout-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CustomerSSODetail" columnName="AllowLogout"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'CustomerSSODetail','AllowLogout';
+            Exec usp_RemoveIndex 'CustomerSSODetail','AllowLogout';
+            Exec usp_RemoveColumnConstraint 'CustomerSSODetail','AllowLogout';
+            Exec usp_RemoveForeignKeyConstraint 'CustomerSSODetail','AllowLogout';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-CustomerSSODetail-AllowLogout" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="CustomerSSODetail" columnName="AllowLogout"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="CustomerSSODetail" columnName="AllowLogout"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-DossierDoc-Remarks_V66-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="DossierDoc" columnName="Remarks_V66"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'DossierDoc','Remarks_V66';
+            Exec usp_RemoveIndex 'DossierDoc','Remarks_V66';
+            Exec usp_RemoveColumnConstraint 'DossierDoc','Remarks_V66';
+            Exec usp_RemoveForeignKeyConstraint 'DossierDoc','Remarks_V66';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-DossierDoc-Remarks_V66" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="DossierDoc" columnName="Remarks_V66"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="DossierDoc" columnName="Remarks_V66"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-DossierDoc-UploadedDossierDocId-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="DossierDoc" columnName="UploadedDossierDocId"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'DossierDoc','UploadedDossierDocId';
+            Exec usp_RemoveIndex 'DossierDoc','UploadedDossierDocId';
+            Exec usp_RemoveColumnConstraint 'DossierDoc','UploadedDossierDocId';
+            Exec usp_RemoveForeignKeyConstraint 'DossierDoc','UploadedDossierDocId';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-DossierDoc-UploadedDossierDocId" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="DossierDoc" columnName="UploadedDossierDocId"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="DossierDoc" columnName="UploadedDossierDocId"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-PreSelectionProfiles-IsShared_V6-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="PreSelectionProfiles" columnName="IsShared_V6"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'PreSelectionProfiles','IsShared_V6';
+            Exec usp_RemoveIndex 'PreSelectionProfiles','IsShared_V6';
+            Exec usp_RemoveColumnConstraint 'PreSelectionProfiles','IsShared_V6';
+            Exec usp_RemoveForeignKeyConstraint 'PreSelectionProfiles','IsShared_V6';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-PreSelectionProfiles-IsShared_V6" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="PreSelectionProfiles" columnName="IsShared_V6"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="PreSelectionProfiles" columnName="IsShared_V6"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-SSODetails.DocURLPrefix_V67-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="SSODetails" columnName="DocURLPrefix_V67"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'SSODetails','DocURLPrefix_V67';
+            Exec usp_RemoveIndex 'SSODetails','DocURLPrefix_V67';
+            Exec usp_RemoveColumnConstraint 'SSODetails','DocURLPrefix_V67';
+            Exec usp_RemoveForeignKeyConstraint 'SSODetails','DocURLPrefix_V67';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-SSODetails-DocURLPrefix_V67" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="SSODetails" columnName="DocURLPrefix_V67"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="SSODetails" columnName="DocURLPrefix_V67"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-UserPreferences-IsPSPPrefChanged_V68-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="IsPSPPrefChanged_V68"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'UserPreferences','IsPSPPrefChanged_V68';
+            Exec usp_RemoveIndex 'UserPreferences','IsPSPPrefChanged_V68';
+            Exec usp_RemoveColumnConstraint 'UserPreferences','IsPSPPrefChanged_V68';
+            Exec usp_RemoveForeignKeyConstraint 'UserPreferences','IsPSPPrefChanged_V68';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-UserPreferences-IsPSPPrefChanged_V68" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="IsPSPPrefChanged_V68"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="UserPreferences" columnName="IsPSPPrefChanged_V68"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-UserPreferences-PreselectionProfileID_V65-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="PreselectionProfileID_V65"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'UserPreferences','PreselectionProfileID_V65';
+            Exec usp_RemoveIndex 'UserPreferences','PreselectionProfileID_V65';
+            Exec usp_RemoveColumnConstraint 'UserPreferences','PreselectionProfileID_V65';
+            Exec usp_RemoveForeignKeyConstraint 'UserPreferences','PreselectionProfileID_V65';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-UserPreferences-PreselectionProfileID_V65" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="PreselectionProfileID_V65"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="UserPreferences" columnName="PreselectionProfileID_V65"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-UserPreferences-ShowTips-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="ShowTips"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'UserPreferences','ShowTips';
+            Exec usp_RemoveIndex 'UserPreferences','ShowTips';
+            Exec usp_RemoveColumnConstraint 'UserPreferences','ShowTips';
+            Exec usp_RemoveForeignKeyConstraint 'UserPreferences','ShowTips';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-UserPreferences-ShowTips" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="ShowTips"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="UserPreferences" columnName="ShowTips"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-UserPreferences-StartPage_V68-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="StartPage_V68"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'UserPreferences','StartPage_V68';
+            Exec usp_RemoveIndex 'UserPreferences','StartPage_V68';
+            Exec usp_RemoveColumnConstraint 'UserPreferences','StartPage_V68';
+            Exec usp_RemoveForeignKeyConstraint 'UserPreferences','StartPage_V68';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-UserPreferences-StartPage_V68" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="StartPage_V68"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="UserPreferences" columnName="StartPage_V68"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-DossierNote-MigratedWeblinkId-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="DossierNote" columnName="MigratedWeblinkId"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'DossierNote','MigratedWeblinkId';
+            Exec usp_RemoveIndex 'DossierNote','MigratedWeblinkId';
+            Exec usp_RemoveColumnConstraint 'DossierNote','MigratedWeblinkId';
+            Exec usp_RemoveForeignKeyConstraint 'DossierNote','MigratedWeblinkId';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-DossierNote-MigratedWeblinkId" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="DossierNote" columnName="MigratedWeblinkId"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="DossierNote" columnName="MigratedWeblinkId"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-DossierNote-MigratedWeblinkDossierId-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="DossierNote" columnName="MigratedWeblinkDossierId"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'DossierNote','MigratedWeblinkDossierId';
+            Exec usp_RemoveIndex 'DossierNote','MigratedWeblinkDossierId';
+            Exec usp_RemoveColumnConstraint 'DossierNote','MigratedWeblinkDossierId';
+            Exec usp_RemoveForeignKeyConstraint 'DossierNote','MigratedWeblinkDossierId';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-DossierNote-MigratedWeblinkDossierId" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="DossierNote" columnName="MigratedWeblinkDossierId"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="DossierNote" columnName="MigratedWeblinkDossierId"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-DossierNote-MigratedNoteParentWeblinkId-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="DossierNote" columnName="MigratedNoteParentWeblinkId"/>
+        </preConditions>
+		<comment>LEGI-7944</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'DossierNote','MigratedNoteParentWeblinkId';
+            Exec usp_RemoveIndex 'DossierNote','MigratedNoteParentWeblinkId';
+            Exec usp_RemoveColumnConstraint 'DossierNote','MigratedNoteParentWeblinkId';
+            Exec usp_RemoveForeignKeyConstraint 'DossierNote','MigratedNoteParentWeblinkId';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-DossierNote-MigratedNoteParentWeblinkId" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="DossierNote" columnName="MigratedNoteParentWeblinkId"/>
+        </preConditions>
+        <comment>LEGI-7944</comment>
+        <dropColumn tableName="DossierNote" columnName="MigratedNoteParentWeblinkId"/>
+        <rollback/>
+    </changeSet>
+</databaseChangeLog>

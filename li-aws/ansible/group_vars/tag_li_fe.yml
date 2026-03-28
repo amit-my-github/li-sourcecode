@@ -1,0 +1,101 @@
+---
+# BASE ADDRESS OF API SERVICE
+service_base_address: "http://alb.int.{{ aws_env }}:9100"
+# DOCUMENTOPEN CACHE LOCATION
+documentopen_filecachepath: "{{ fe_shared_drive }}\\docopencache"
+# DEPLOYMENT
+fe_content_version: "{{ ansible_date_time.date }}"
+# JIRA API
+jira_api_username: "{{ lookup('aws_ssm', '/{{ aws_env }}/api/fe/jira_api_username', region=aws_region) }}"
+jira_api_password: "{{ lookup('aws_ssm', '/{{ aws_env }}/api/fe/jira_api_password', region=aws_region) }}"
+# LEXICONS_SERVICE_SECRET
+lexicons_service_secret: "{{ lookup('aws_ssm', '/{{ aws_env }}/fe/lexicons_service_secret', region=aws_region) }}"
+# LI_CATALOG
+Library_Catalog_Cover_Image: "{{ fe_shared_drive }}\\LibraryCatalogCoverImage"
+Library_Catalog_Upload_Path: "{{ fe_shared_drive }}\\LibraryCatalog"
+# LI UPLOAD FOLDER
+Upload_folder: "{{ fe_shared_drive }}\\Web\\Files"
+# KNOWHOW CATALOG FILE UPLOAD
+owncloud_knowhow_catalog_file_upload_path: "{{ lookup('aws_ssm', '/{{ aws_env }}/owncloud/fe/knowhow_catalog/path', region=aws_region) }}"
+owncloud_knowhow_catalog_file_upload_username: "{{ lookup('aws_ssm', '/{{ aws_env }}/owncloud/fe/knowhow_catalog/username', region=aws_region) }}"
+owncloud_knowhow_catalog_file_upload_password: "{{ lookup('aws_ssm', '/{{ aws_env }}/owncloud/fe/knowhow_catalog/password', region=aws_region) }}"
+# URLS
+fe_backend_url: "http://alb.int.{{ aws_env }}"
+fe_ping_federate_idp_base_url: https://pf.legalintelligence.com
+fe_pingFederate_agentConfigFile: FrontEnd\PingFederate\agent-config.txt
+# FE DOMAINS
+fe_domain: "{{ aws_env }}.legalintelligence.com"
+fe_web_domain: "web.{{ fe_domain }}"
+fe_api_domain: "api.{{ fe_domain }}"
+fe_xml_domain: "xml.{{ fe_domain }}"
+# NETWORK LOADBALANCER FOR TCP TRAFFIC
+aws_nlb_int: "nlb.int.{{ aws_env }}"
+# FE DB CONFIG
+fe_ui_rds_db_identifier: "aiene{{ aws_env }}limsrds"
+fe_ui_db_address: "{{ lookup('aws_ssm', '/{{ aws_env }}/endpoints/{{ fe_ui_rds_db_identifier }}', region=aws_region) }}"
+fe_ui_db_user: "{{ lookup('aws_ssm', '/{{ aws_env }}/db/fe_db/user', region=aws_region) }}"
+fe_ui_db_password: "{{ lookup('aws_ssm', '/{{ aws_env }}/db/fe_db/password', region=aws_region) }}"
+# APPSERVER
+fe_appserver_directory: "{{ fe_install_drive }}:\\{{ fe_env }}\\FrontEnd\\LIAppServer"
+# FE
+fe_install_drive: "D"
+fe_log_directory: "{{ fe_install_drive }}:\\{{ fe_env }}\\Logs"
+fe_product_code: "{{ aws_env | upper }}_LI"
+fe_temp_dir: "{{ fe_install_drive }}:\\{{ fe_env }}\\tmp"
+fe_ui_db_name: "LI_{{ aws_env | upper }}"
+# FE WWW
+fe_www_session_db_name: LI_SESSION
+# RELEASE CONFIG
+fe_release_download_dir: "/data/tmp/{{ fe_version }}"
+fe_release_file_url: "https://files.legalintelligence.com/remote.php/webdav/FE-Releases/Application/{{ fe_version_dir }}/{{ fe_version }}"
+fe_hotfix_file_url: "https://files.legalintelligence.com/remote.php/webdav/FE-Releases/HotFix"
+fe_release_file: LI_Release.zip
+fe_release_unpack_path: "{{ fe_install_drive }}:\\{{ fe_env }}\\FrontEnd"
+fe_release_upload_path: "{{ fe_install_drive }}:\\{{ fe_env }}\\Releases"
+fe_hotfix_upload_path: "{{ fe_install_drive }}:\\{{ fe_env }}\\HotFix"
+# GIT
+git_url: ssh://git@bitbucket.wolterskluwer.io:7999
+git_dir: /data/git
+git_repos:
+  - {
+      dest: "{{ git_dir }}/li-database-config",
+      remote: "origin",
+      url: "{{ git_url }}/proj/li-database-config.git",
+      version: "{{ li_database_config_branch | default('frontend-release') }}",
+      force: true,
+    }
+# WINDOWS ADMIN
+windows_admin_user:
+  - {
+      name: "Administrator",
+      password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/admin/password', region=aws_region) }}",
+    }
+# WINDOWS CONFIG
+windows_users:
+  - {
+      name: "li-{{ aws_env | lower }}",
+      rdp: "true",
+      groups: "Administrators",
+      password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/li/password', region=aws_region) }}",
+      state: "present",
+    }
+  - {
+      name: "nintec-{{ aws_env | lower }}",
+      rdp: "true",
+      groups: "Administrators",
+      password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/nintec/password', region=aws_region) }}",
+      state: "present",
+    }
+  - {
+      name: "gbs-{{ aws_env | lower }}",
+      rdp: "true",
+      groups: "Administrators",
+      password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/gbs/password', region=aws_region) }}",
+      state: "present",
+    }
+# BASELINE CLEAN-UP
+windows_files_clean_up:
+  - "C:\\Users\\Default\\Desktop\\EC2 Feedback.website"
+  - "C:\\Users\\Default\\Desktop\\EC2 Microsoft Windows Guide.website"
+  - "C:\\Users\\li-prd\\Desktop\\EC2 Feedback.website"
+  - "C:\\Users\\li-prd\\Desktop\\EC2 Microsoft Windows Guide.website"

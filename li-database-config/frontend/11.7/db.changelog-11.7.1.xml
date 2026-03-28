@@ -1,0 +1,1299 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-11.7">
+        <tagDatabase tag="pre-frontend-release-11.7.1"/>
+    </changeSet>	
+	<changeSet id="Contents-table-cleanup" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name IN ('AccessRightsProfilePageTitle','AlertOverviewReportPageTitle','CACompanySettings','ChangePassword_Contents','CompanyAccessRightsPageTitle','Content_Laden_TopTextAdvance','Content_Laden_TopTextBasic','CustomerDeletePageTitle','CustomerDetailsTitle','CustomerDocUsageReportPageTitle','CustomerListingPageTitle','CustomerListPageTitle','CustomerReportsFEPageTitle','CustomerSSOAddEmailPageTitle','CustomerSSOAddIPPageTitle','CustomerSSOChangeEmailPageTitle','CustomerSSOChangeIPPageTitle','CustomerSSODeleteEmailPageTitle','CustomerSSODeleteIPPageTitle','CustomerSSOPageTitle','DeleteAlertPageTitle','DocumentLinkPageTitle','DocumentTag','DossierLinkPageTitle','DossierOverviewReportPageTitle','Emailgeverifieerd_TopText','EmailResultBody','EmailResultSubjectPrefix','ForceLogoutPageTitle','GenerateNewPwdPageTitle','GenerateNewPwdPageTitle2','GeneratePassword_Contents','Help_Help','Help_Tips_TopText','Home_DocumentOverzicht_Informatie','Home_RSSEdit_Informatie','HomePageLoggedInTitle','Info_OverLegalIntelligence_Achtergrond','Info_OverLegalIntelligence_Contact','Info_OverLegalIntelligence_Klanten','Info_OverLegalIntelligence_Partners1','Info_OverLegalIntelligence_Partners2','Info_OverLegalIntelligence_Partners3','Info_Pakketten_Content','Info_Prijzen_TitleText','Info_Proefabonnement_TitleText','Info_Universiteiten_Algemeen','Info_Universiteiten_Instructie','Info_Universiteiten_TitleText','Instellingen_Advertisementbeheer_TitleText','Instellingen_OverzichtAdvertisement_TitleText','JongbloedPageTitle','Klanten_Toegangsrechten_BetaaldeBronnen_TitleText','MoveUserPageTitle','MyBronnenPageTitle','NewsUnsubscribe_Contents','ProfilesPageTitle','PublicDossierListPageTitle','PublisherContractPageTitle','PublisherReportsPageTitle','SendGroupEmailPageTitle','ShareAlertPageTitle','SiteSelection_Accessible_Sites','StoredProfileOverviewReportPageTitle','StructureDossierTitle','UitschrijvingNieuwsbrief_TitleText','UitschrijvingNieuwsbrief_TopText','UnblockUserPageTitle','UploadedDocument','UserAccessRightsPageTitle','UserDeletePageTitle','UserListPageTitle','UsersDetailsTitle','ViaLIAppText','WachtwoordVergeten_TitleText1','WachtwoordVergeten_TitleText2','WaitBoxBody','Zoeken_EenvoudigZoeken_VoorselectieText')</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-all-English-content" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>CultureCode='en-US'</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-EmailVerification_Informatie" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='EmailVerification_Informatie' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-EmailVerification_Informatie" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<p>Nadat u op de knop "Valideer" hebt geklikt, wordt een e-mail verstuurd naar het aangegeven adres. Daarin klikt u op de bevestigingslink. U ziet een bevestiging van de controle van het e-mail adres en kunt vervolgens van alle functies in het systeem gebruik maken.</p>]]></column>        
+            <where>Name='EmailVerification_Informatie' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-EmailVerified_Contents" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='EmailVerified_Contents' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-EmailVerified_Contents" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<p>Uw e-mail adres is gecontroleerd; u kunt nu gebruik maken van alle functies waarvoor een e-mail adres nodig is.</p>
+<p>Uw e-mail adres is @@emailadd@@.</p>]]></column>        
+            <where>Name='EmailVerified_Contents' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-Help_Contact_TitleText" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='Help_Contact_TitleText' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-Help_Contact_TitleText" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<p>Hebt u opmerkingen of suggesties over Legal Intelligence, of wilt u een vraag stellen? Vul dan het formulier hieronder&nbsp;in, of neem contact met ons op via:<br />
+<a href="mailto:info@legalintelligence.com">info@legalintelligence.com</a><br />
+<strong>0172 - 88 36 00</strong><br />
+&nbsp;<br />
+Is er een probleem bij het openen van een resultaat, stuur dan een mail naar <a href="mailto:info@legalintelligence.com">info@legalintelligence.com</a> en sluit twee schermfoto's bij: een van de resultatenpagina van Legal Intelligence en een van het venster waarin de foutmelding wordt getoond. Maak altijd een schermfoto van het <em>hele</em> venster.<br />
+&nbsp;<br />
+<span style="line-height: 1.6;">Legal Intelligence</span><br />
+<span style="line-height: 1.6;">Zuidpoolsingel 2</span><br />
+<span style="line-height: 1.6;">2408 ZE Alphen aan den Rijn</span><br />
+<u><a href="https://nl.linkedin.com/company/legal-intelligence" target="_blank">LinkedIn</a></u></p>]]></column>        
+            <where>Name='Help_Contact_TitleText' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-Info_Admin_Help" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='Info_Admin_Help' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-Info_Admin_Help" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<strong>Handleiding voor de beheerdersomgeving</strong><br><br>
+Als administrator van uw bedrijf, kunt u in de Administrator omgeving de accounts van uw kantoor beheren en rapporten uitdraaien. <a href="https://www.legalintelligence.com/files/handleiding-administrator.pdf" target="_blank" class="external-link" rel="nofollow">Klik hier voor de handleiding</a></p>
+<br><br>
+<strong>Handleiding voor de gebruikers.</strong><br><br>
+Een uitgebreide handleiding voor de gebruikers kunt u <a href="https://www.legalintelligence.com/files/legal-intelligence-handleiding-2017.pdf" target="_blank" class="external-link" rel="nofollow">hier bekijken</a>.]]></column>        
+            <where>Name='Info_Admin_Help' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-Info_Juridisch_AlgemeneVoorwaaden" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='Info_Juridisch_AlgemeneVoorwaaden' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-Info_Juridisch_AlgemeneVoorwaaden" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<p>De Algemene Voorwaarden van Legal Intelligence bevatten onder andere condities voor het gebruik van de zoekdienst, en van de documenten die daarmee worden gevonden. U kunt een exemplaar van de Algemene Voorwaarden <a target="_blank_" href="https://www.legalintelligence.com/Files/ALV_LI.pdf"><font color="#ef3e33">hier</font></a> downloaden. Voor het bekijken van de Algemene Voorwaarden kunt u gebruik maken van het gratis programma Acrobat Reader, dat u <a target="_blank" href="http://www.adobe.com/products/acrobat/readstep2.html"><font color="#ff6666">hier</font></a> kunt downloaden.</p>]]></column>        
+            <where>Name='Info_Juridisch_AlgemeneVoorwaaden' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-Info_Juridisch_Disclaimer" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='Info_Juridisch_Disclaimer' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-Info_Juridisch_Disclaimer" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<p>Hoewel Legal Intelligence haar uiterste best doet de aangeboden zoekdiensten (Legal Intelligence, Public Intelligence en Tax Intelligence) en de daarin vervatte documenten volgens de hoogste zorgvuldigheidseisen te verzorgen,&nbsp;wijst zij zich elke aansprakelijkheid voor eventueel niet-correct functioneren van de dienst, en fouten en&nbsp;onvolledigheden&nbsp;in de ontsloten documenten af.</p>
+
+<p>Beschikbaarheid van specifieke bronnen kan afhankelijk zijn van individuele afspraken tussen de gebruiker van de zoekdienst en uitgevers.</p>
+
+<p>Verklaring met betrekking tot auteursrecht en aansprakelijkheid met betrekking tot documenten van het Publicatiebureau van de Europese Unie:<br />
+<br />
+© Europese Unie, 1998-2016&nbsp;- overneming met bronvermelding toegestaan - Er zij op gewezen dat niet kan worden gewaarborgd dat een document dat on-line beschikbaar is, een exacte weergave van een officieel goedgekeurde tekst vormt. Uitsluitend wetgeving van de Europese Unie die in de papieren versie van het Publicatieblad van de Europese Unie is bekendgemaakt is rechtsgeldig.</p>]]></column>        
+            <where>Name='Info_Juridisch_Disclaimer' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-Info_Juridisch_Privacy" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='Info_Juridisch_Privacy' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-Info_Juridisch_Privacy" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<p><i>Waarom een privacy-policy?</i> Deze privacy-policy geeft een overzicht van de maatregelen die Legal Intelligence heeft genomen om de privacy van zijn klanten en de vertrouwelijkheid van verstrekte gegevens te garanderen. In de juridische context is vertrouwelijke omgang met gegevens, in het bijzonder persoonsgegevens, van groot belang. Legal Intelligence erkent dit belang en doet zijn uiterste best vertrouwelijkheid en privacy te garanderen.<br />
+<br />
+<i>Geldend recht.</i> Deze privacy-policy voldoet aan geldende Europese en Nederlandse wet- en regelgeving. Bij overeenkomst kan door Legal Intelligence van niet-dwingend recht worden afgeweken.<br />
+<br />
+<i>Voor wie geldt deze privacy-policy?</i> Deze privacy-policy geldt voor allen die de site Legal Intelligence bezoeken, in het bijzonder degenen die informatie aanvragen en abonnees van de dienst Legal Intelligence.<br />
+<br />
+<i>Voor welke gegevens geldt deze privacy-policy?</i> Deze privacy-policy betreft persoonsgegevens van de bezoekers van de web-site en van de klanten van Legal Intelligence. Persoonsgegevens zijn gegevens die herleidbaar zijn tot natuurlijke personen, waaronder account- en adresgegevens, en de inhoud van zoekacties. Deze privacy-policy heeft daarnaast betrekking op gegevens omtrent het gebruik van de dienst Legal Intelligence, waaronder begrepen statistieken over individueel gebruik van de dienst.<br />
+<br />
+<i>Cookies.</i> Deze web-site maakt gebruik van zogenaamde 'cookies'. Cookies zijn kleine tekstbestanden die op de vaste schijf van uw computer worden geplaatst. Een cookie bevat een tekst en/of nummer dat het mogelijk maakt het gebruik van een web-site te relateren aan een bepaalde computer. In veel gevallen zal die computer door één gebruiker worden benut. Voorzover een cookie aan een natuurlijke persoon kan worden verbonden, is sprake van een persoonsgegeven. U kunt uw browser zodanig configureren dat cookies niet op uw computer kunnen worden geplaatst. Het is dan nog steeds mogelijk de home-page van Legal Intelligence op te vragen. U kunt echter niet inloggen zonder cookies op uw computer toe te laten. Cookies worden gebruikt om te bepalen of u ingelogd bent bij de dienst Legal Intelligence, en of uw sessie nog geldig is.<br />
+<br />
+<i>User accounts.</i> Legal Intelligence is een besloten dienst. Om van deze dienst gebruik te kunnen maken, verschaft u, of uw bedrijf, gegevens aan Legal Intelligence. Deze gegevens zijn nodig om een overeenkomst te kunnen sluiten en deze overeenkomst na te kunnen komen. Om toegang te krijgen tot Legal Intelligence, maakt u gebruik van uw gebruikersnaam en het bijbehorende wachtwoord.<br />
+<br />
+<i>Klantgegevens.</i> De gegevens die een klant aan Legal Intelligence verstrekt zijn in elk geval: bedrijfsnaam, eigennaam, adresgegevens, telefoonnummer en e-mailadres. Deze gegevens zijn nodig voor het uitgeven van user-accounts, facturering, eventuele controle van verstrekte gegevens en ondersteuning bij gebruik van de dienst.<br />
+<br />
+<i>Vertrouwelijke communicatie.</i> Legal Intelligence maakt in zijn diensten gebruik van beveiligingsprotocollen (waaronder begrepen 'secure socket layer') die de vertrouwelijkheid van de communicatie tussen abonnee en dienst waarborgen. De juiste werking van deze protocollen is mede afhankelijk van de configuratie van programmatuur aan de zijde van de abonnee die buiten de controle van Legal Intelligence valt. Legal Intelligence streeft ernaar de vertrouwelijkheid van de communicatie met zijn diensten te garanderen door het juiste gebruik van deze protocollen.<br />
+<br />
+<i>Beveiligde opslag van gegevens.</i> Legal Intelligence biedt zijn dienst on-line aan via een hosting-provider. Deze hosting-provider bewaart op zijn servers de data en gegevens die nodig zijn om de dienst Legal Intelligence te kunnen aanbieden en om de overeenkomsten met klanten te kunnen uitvoeren. De hosting-provider treft, zoals overeengekomen met Legal Intelligence,&nbsp;de noodzakelijke maatregelen om de integriteit en vertrouwelijkheid van gegevens te waarborgen.<br />
+<br />
+<i>Geen gebruik door derden.</i> Persoonsgegevens en statistische gegevens over het gebruik van de dienst Legal Intelligence worden nimmer aan derden verstrekt, tenzij sprake is van verstrekking ter uitvoering van de overeenkomst (waaronder begrepen onder meer hosting-activiteiten voor de dienst Legal Intelligence en facturering), van een rechtsgeldig dwangbevel van een justitiële autoriteit, of wanneer (een deel van) het bedrijf of de dienst Legal Intelligence wordt verkocht, en dergelijke gegevens onderdeel zijn van de koop. Bij marketingsinspanningen die gezamenlijk met derden worden uitgevoerd, zal verwerking van persoonsgegevens onder verantwoordelijkheid van Legal Intelligence geschieden.<br />
+<br />
+<i>Inzage van uw gegevens.</i> U kunt te allen tijde inzage vragen van de gegevens die over u bij Legal Intelligence bekend zijn. Als u abonnee van Legal Intelligence bent, kunt u de meeste gegevens inzien in het gedeelte 'persoonlijke instellingen' van de dienst. Legal Intelligence kan voor overige verstrekkingen van uw gegevens een kleine vergoeding vragen, die vanzelfsprekend het wettelijk toegestane maximumbedrag voor dergelijke verstrekkingen niet overschrijdt.<br />
+<br />
+<i>Versie.</i> Dit is de eerste versie van de privacy-policy van Legal Intelligence. De introductie van nieuwe functies in de dienst kan een nieuwe versie noodzakelijk maken. Deze versie geldt totdat op de web-site van Legal Intelligence duidelijk melding wordt gemaakt van de aanwezigheid van een nieuwe versie, en deze nieuwe versie gepubliceerd wordt op de web-site.<br />
+<br />
+<i>Inlichtingen.</i> Indien u vragen of opmerkingen hebt over zaken die gerelateerd zijn aan privacy en vertrouwelijkheid, dan kunt u contact opnemen via de <a href="https://www.legalintelligence.com/Feedback"><font color="#ef3e33">Feedbackpagina</font></a>.<br />
+<br />
+<span style="line-height: 20.8px;"><span style="font-size:14px;"><strong>Meldplicht Datalekken</strong></span><br />
+Per 1 januari 2016 geldt de meldplicht datalekken. Deze meldplicht houdt in dat als een inbreuk op de beveiliging leidt tot verlies of onrechtmatige verwerking van persoonsgegevens dit direct moet worden gemeld bij de Autoriteit Persoonsgegevens. Legal Intelligence heeft een&nbsp;</span><a href="https://www.legalintelligence.com/files/Factsheet Meldplicht Datalekken.pdf" style="line-height: 20.8px;" target="_blank">procedure</a><span style="line-height: 20.8px;">&nbsp;opgesteld waarin staat omschreven hoe wij handelen in geval van inbreuk op de beveiliging.</span><br style="line-height: 20.8px;" />
+<span style="line-height: 20.8px;">In deze&nbsp;procedure&nbsp;vindt u de stappen die wij, samen met onze hostingprovider Sentia, ondernemen wanneer een beveiligingsincident is geconstateerd.</span></p>]]></column>        
+            <where>Name='Info_Juridisch_Privacy' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-Info_LISociety_Contactinformatie" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='Info_LISociety_Contactinformatie' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-Info_LISociety_Contactinformatie" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<p>Het onderlinge contact wordt onder meer onderhouden met behulp van een webpagina waar eenieder gevraagd en ongevraagd commentaar kan leveren, suggesties kan doen of vragen kan stellen aan de leden. Voor informatie over deze wijze van werken kunt u contact opnemen met de&nbsp;contactpersoon die hieronder staat vernoemd.&nbsp;<br />
+<br />
+Voor het verkrijgen van feedback zal in eerste instantie worden gewerkt met een bestaande lijst van verbeteringen en een lijst met verklaarde wensen voor ontwikkelingen. Suggesties en vragen zijn altijd welkom en vormen een waardevolle bijdrage aan de onderlinge discussie.<br />
+<br />
+Contactpersonen:</p>
+
+<ul>
+	<li>Chris van den Bos (Clifford Chance), 020-7119263</li>
+	<li>Mieke Slagter (Houthoff)</li>
+</ul>
+<br />
+Voor meer informatie contacteer <a href="mailto:info@legalintelligence.com?subject=Legal%20Intelligence%20Society">info@legalintelligence.com</a>.]]></column>        
+            <where>Name='Info_LISociety_Contactinformatie' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-Info_LISociety_Doelstelling" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='Info_LISociety_Doelstelling' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-Info_LISociety_Doelstelling" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<p>De Legal Intelligence Society is opgericht door een aantal organisaties in het juridisch domein, die een systeem voor contentintegratie hebben gekozen voor het verbeteren van hun informatie- en kennismanagement. Het zoeksysteem van Legal Intelligence is specifiek voor dit doel ingericht en afgestemd op de wijze waarop deze organisaties hun juridische bronnen willen benaderen. <br />
+<br />
+De doelstelling van de Legal Intelligence Society is het vervullen van een co&ouml;rdinerende functie bij het verder (doen) ontwikkelen en uitbreiden van de software en diensten van Legal Intelligence. Verder zullen de leden onderling informatie en ervaringen uitwisselen die zijn opgedaan met het gebruiken van software en diensten van Legal Intelligence via een gemeenschappelijk platform. Niet in de laatste plaats zal de Society mogelijkheden onderzoeken voor het toevoegen van nog meer bronnen die beschikbaar gemaakt kunnen worden via Legal Intelligence.</p>]]></column>        
+            <where>Name='Info_LISociety_Doelstelling' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-Info_LISociety_Leden" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='Info_LISociety_Leden' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-Info_LISociety_Leden" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<p>Op dit moment nemen de volgende organisaties deel aan de Legal Intelligence Society:<br />
+&nbsp;</p>
+
+<ul>
+	<li>Arag</li>
+	<li>Bird &amp; Bird</li>
+	<li>Clifford Chance</li>
+	<li>De Brauw Blackstone Westbroek</li>
+	<li>De Nationale Ombudsman</li>
+	<li>Dirkzwager</li>
+	<li>DLA Piper</li>
+	<li>Ekelmans &amp; Meijer</li>
+	<li>Florent</li>
+	<li>Houthoff</li>
+	<li>Kennedy Van Der Laan</li>
+	<li>Lexence</li>
+	<li>Linklaters</li>
+	<li>Loyens &amp; Loeff</li>
+	<li>NautaDutilh</li>
+	<li>Nysingh advocaten-notarissen</li>
+	<li>Paulussen Advocaten</li>
+	<li>Pels Rijcken &amp; Droogleever Fortuijn</li>
+	<li>Ploum</li>
+	<li>Schaap Advocaten Notarissen</li>
+	<li>Simmons &amp; Simmons</li>
+	<li>SRK Rechtbijstand</li>
+	<li>Stibbe</li>
+	<li>Tweede Kamer</li>
+	<li>Van Traa Advocaten</li>
+	<li>Verus</li>
+	<li>VvAA rechtsbijstand</li>
+	<li>Wijn en Stael</li>
+</ul>]]></column>        
+            <where>Name='Info_LISociety_Leden' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-Registration_RegistrationProcessed_Text" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='Registration_RegistrationProcessed_Text' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-Registration_RegistrationProcessed_Text" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[Open in uw mailbox de bevestigingsmail en klik op de link in de mail. Vervolgens ontvangt u een gebruikersnaam en wachtwoord in een nieuwe e-mail. Om in te loggen, gaat u naar <a href="https://www.legalintelligence.com">www.legalintelligence.com</a>]]></column>        
+            <where>Name='Registration_RegistrationProcessed_Text' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-RegistrationContentMessage" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='RegistrationContentMessage' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-RegistrationContentMessage" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<ol>
+	<li>Vul onderstaande gegevens in en klik vervolgens op registreren.</li>
+	<li>Je ontvangt een e-mail, klik op de bevestigingslink om de registratie te voltooien.</li>
+	<li>Meer informatie? Bekijk <a href="https://www.legalintelligence.com/files/QRC_LI_rijksoverheid.pdf">hier</a> de volledige handleiding voor Rijksoverheid.</li>
+</ol>]]></column>        
+            <where>Name='RegistrationContentMessage' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-SolrResultPageErrorDesc" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='SolrResultPageErrorDesc' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-SolrResultPageErrorDesc" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<h2><font color="#cc0000">Er is een fout opgetreden</font></h2>
+<font class="contentbold"><font class="contentbold">Er is een fout opgetreden waardoor de zoekactie niet kon worden uitgevoerd. </font><br />
+<br />
+Dit kan mogelijk komen doordat het ophalen van het resultaat te lang heeft geduurd, waardoor de zoekactie stop is gezet. Probeer het nogmaals, want bij een tweede poging gaat het vaak sneller.<br />
+<br />
+Indien het nog steeds niet lukt dan kunt u&nbsp;contact opnemen met de helpdesk via <font class="contentbold"><a href="mailto:info@legalintelligence.com">info@legalintelligence.com</a></font>, bij voorkeur met deze actie die u uitvoerde voordat deze foutmelding optrad.<br />
+<br />
+Onze excuses voor het ongemak. </font>]]></column>        
+            <where>Name='SolrResultPageErrorDesc' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-SolrSearchParseErrorMessage" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='SolrSearchParseErrorMessage' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-SolrSearchParseErrorMessage" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<h2><font color="#cc0000">Er is een fout opgetreden</font></h2>
+
+<p><br />
+<font class="contentbold">Er is een fout opgetreden waardoor de zoekactie niet kon worden uitgevoerd.</font><font color="#cc0000"> </font><br />
+<br />
+Het lijkt erop dat er in de zoekvraag een symbool of combinatie van symbolen wordt gebruikt welke de zoekmachine helaas niet kan verwerken. Controleer uw zoekopdracht en pas deze aan.<br />
+<br />
+Indien het nog steeds niet lukt dan kunt u&nbsp;contact opnemen met de helpdesk via <font class="contentbold"><a href="mailto:info@legalintelligence.com">info@legalintelligence.com</a></font>, bij voorkeur met de&nbsp;actie die u uitvoerde voordat deze foutmelding optrad en de onderstaande foutmelding:<br />
+&nbsp;</p>]]></column>        
+            <where>Name='SolrSearchParseErrorMessage' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-UnblockAccount_Content_Detail_Text" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='UnblockAccount_Content_Detail_Text' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-UnblockAccount_Content_Detail_Text" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<ol>
+  <li>Controleer of het e-mailadres correct is.</li>
+  <li>Klik op "Heractiveer account".</li>
+  <li>Je ontvangt een mail met een nieuw wachtwoord. Het kan een moment duren voordat de e-mail binnen is. Na inloggen met het nieuwe wachtwoord kun je een nieuw wachtwoord instellen.</li>
+</ol>]]></column>        
+            <where>Name='UnblockAccount_Content_Detail_Text' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-UniversityTermsPageContents" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='UniversityTermsPageContents' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-UniversityTermsPageContents" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<p><span style="line-height: 20.7999992370605px;">U kunt onder de volgende voorwaarden gebruik maken van Legal Intelligence:</span><br style="line-height: 20.7999992370605px;" />
+<span style="line-height: 20.7999992370605px;">- u accepteert de Algemene Voorwaarden, zie&nbsp;</span><a href="http://www.legalintelligence.com/Juridisch" style="line-height: 20.7999992370605px;">www.legalintelligence.com/Juridisch</a><br style="line-height: 20.7999992370605px;" />
+<span style="line-height: 20.7999992370605px;">- als u zich hieronder aanmeldt zonder naam en mailadres, dan worden deze gegevens niet opgeslagen. U kunt dan wel zoeken maar geen attenderingen aanmaken en dossiers delen.&nbsp;</span><br style="line-height: 20.7999992370605px;" />
+<span style="line-height: 20.7999992370605px;">- kiest u ervoor zich te registreren met uw naam en e-mailadres, dan worden deze gegevens opgeslagen t.b.v. attenderings- en dossierfunctionaliteit</span><br style="line-height: 20.7999992370605px;" />
+<span style="line-height: 20.7999992370605px;">- het is niet toegestaan derden gebruik te laten maken van uw account(gegevens)</span></p>]]></column>        
+            <where>Name='UniversityTermsPageContents' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-WachtwoordVergeten_TopText2" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='WachtwoordVergeten_TopText2' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-WachtwoordVergeten_TopText2" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<p>Voordat u kunt beginnen met Legal Intelligence dient u het door Legal Intelligence<br />
+gegenereerde wachtwoord te veranderen in een wachtwoord dat u makkelijk kunt<br />
+onthouden.<br />
+<br />
+U kunt later altijd uw wachtwoord wijzigen via de knop Instellingen, optie Wachtwoord.</p>
+<br />]]></column>        
+            <where>Name='WachtwoordVergeten_TopText2' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-WachtwoordVergeten_TopText3" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='WachtwoordVergeten_TopText3' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-WachtwoordVergeten_TopText3" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<ol>
+  <li>Vul het e-mailadres in dat is gekoppeld aan je Legal Intelligence account</li>
+  <li>Klik op "Wachtwoord resetten"</li>
+  <li>Je ontvangt een mail om een nieuw Wachtwoord aan te maken. Dit kan even duren. vraag ondertussen alstublieft niet opnieuw een wachtwoord aan.</li>
+</ol>]]></column>        
+            <where>Name='WachtwoordVergeten_TopText3' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-WebsiteTourOverviewIntroduction_Text" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='WebsiteTourOverviewIntroduction_Text' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-WebsiteTourOverviewIntroduction_Text" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<p>Hieronder vindt u een complete lijst van alle website tours die beschikbaar zijn, geordend per categorie. Deze tours helpen u op weg met verschillende functionaliteiten en zijn geschikt voor zowel beginners als ervaren gebruikers.</p>
+<p>Een tour kan gestart worden door op de link te klikken. Tevens kan de link gekopieerd worden om te delen met anderen met de rechtermuisknop.</p>
+<p>Een tour die nog niet gestart is, staat gemarkeerd in het rood. Wanneer een tour gevolgd is tot het einde, dan wordt dit aaangegeven met een groen vinkje. Indien de tour niet is afgerond, dan is het vinkje grijs.</p>
+<p>Wanneer een nieuwe tour beschikbaar is, dan wordt dit aangegeven via een icoon bij de Info-knop in het menu boven in het scherm.</p>]]></column>        
+            <where>Name='WebsiteTourOverviewIntroduction_Text' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-WijzigWachtwoord_AlgemenevoorWaarden_Text" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='WijzigWachtwoord_AlgemenevoorWaarden_Text' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-WijzigWachtwoord_AlgemenevoorWaarden_Text" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[Ik ga akkoord met de <strong><a href="https://www.legalintelligence.com/files/ALV_LI.pdf" target="_blank">algemene voorwaarden</a></strong>]]></column>        
+            <where>Name='WijzigWachtwoord_AlgemenevoorWaarden_Text' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-WijzigWachtwoord_Pilot_TopText" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='WijzigWachtwoord_Pilot_TopText' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-WijzigWachtwoord_Pilot_TopText" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[Wachtwoord wijzigen voor proef gebruiker]]></column>        
+            <where>Name='WijzigWachtwoord_Pilot_TopText' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-WijzigWachtwoord_TopText" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='WijzigWachtwoord_TopText' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-WijzigWachtwoord_TopText" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[Geef hieronder een nieuw wachtwoord op van ten minste zes tekens. Het wachtwoord mag niet gelijk zijn aan uw gebruikersnaam. Bevestig vervolgens het wachtwoord, en klik op Opslaan.]]></column>        
+            <where>Name='WijzigWachtwoord_TopText' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-cleanup-ZeroResult-all" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='ZeroResult'</where>
+		</delete>
+		<rollback />
+	</changeSet>	
+	<changeSet id="Contents-table-cleanup-ZeroResultContent" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<delete tableName="Contents">
+			<where>Name='ZeroResultContent' AND SiteID IS NOT NULL</where>
+		</delete>
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-ZeroResultContent" author="jaimin.patel" dbms="mssql" context="frontend">		
+		<comment>LEGI-8957</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<p>- <em>Zoek met minder termen; alle termen moeten in de resultaten voorkomen<br />
+- Maak geen gebruik van operatoren zoals </em>and<em> en </em>or; <em>zij worden niet herkend<br />
+</em>- <i>Controleer de spelling van de zoektermen</i><br />
+- <i>Zoek met minder restricties (bijv. zonder bronnenselectie)<br />
+</i></p>]]></column>        
+            <where>Name='ZeroResultContent' AND SiteID IS NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-EmailVerification_Informatie" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='EmailVerification_Informatie' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="EmailVerification_Informatie"/>
+			<column name="Description" value="Text for email verification"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<p>After clicking on the "Validate" button, an email will be sent to the indicated address. Click on the confirmation link. You will see a confirmation of the verification of the e-mail address and then you can use all functions in the system.</p>]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='EmailVerification_Informatie' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-EmailVerified_Contents" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='EmailVerified_Contents' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="EmailVerified_Contents"/>
+			<column name="Description" value="Content to be displayed on verified email page"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<p>Your e-mail address has been verified; you can now use all functions that require an e-mail address.</p>
+<p>Your e-mail address is @@emailadd@@.</p>]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='EmailVerified_Contents' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-Help_Contact_TitleText" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Help_Contact_TitleText' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="Help_Contact_TitleText"/>
+			<column name="Description" value="Contact page content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<p>Do you have any comments or suggestions about Legal Intelligence, or would you like to ask a question? Fill in the form below, or contact us at:<br />
+<a href="mailto:info@legalintelligence.com">info@legalintelligence.com</a><br />
+<strong>0172 - 88 36 00</strong><br />
+&nbsp;<br />
+If there is a problem opening a result, send an email to <a href="mailto:info@legalintelligence.com">info@legalintelligence.com</a> and include two screenshots: one of the Legal Intelligence results page and one of the windows showing the error message. Always take a screenshot of the <em> entire </em> window.<br />
+&nbsp;<br />
+<span style="line-height: 1.6;">Legal Intelligence</span><br />
+<span style="line-height: 1.6;">Zuidpoolsingel 2</span><br />
+<span style="line-height: 1.6;">2408 ZE Alphen aan den Rijn</span><br />
+<u><a href="https://nl.linkedin.com/company/legal-intelligence" target="_blank">LinkedIn</a></u></p>]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='Help_Contact_TitleText' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-HelpCenterTopicDescription" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='HelpCenterTopicDescription' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="HelpCenterTopicDescription"/>
+			<column name="Description" value="Help center topic page content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<p>More information on various topics can be found here. Click on a topic below to get started.<br />
+<br />
+&nbsp;</p>]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='HelpCenterTopicDescription' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-Info_Admin_Help" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Info_Admin_Help' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="Info_Admin_Help"/>
+			<column name="Description" value="Administrator help page content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<strong>Administrator environment guide</strong><br><br>
+As an administrator of your company, you can manage your office accounts and run reports in the Administrator environment. <a href="https://www.legalintelligence.com/files/handleiding-administrator.pdf" target="_blank" class="external-link" rel="nofollow">Click here for the manual</a></p>
+<br><br>
+<strong>User guide.</strong><br><br>
+A comprehensive user guide please <a href="https://www.legalintelligence.com/files/legal-intelligence-handleiding-2017.pdf" target="_blank" class="external-link" rel="nofollow">view here</a>.]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='Info_Admin_Help' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-Info_Juridisch_AlgemeneVoorwaaden" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Info_Juridisch_AlgemeneVoorwaaden' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="Info_Juridisch_AlgemeneVoorwaaden"/>
+			<column name="Description" value="Legal page content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<p>The General Terms and Conditions of Legal Intelligence contain conditions for the use of the search service, and the documents found therewith. You can download a copy of the Terms and Conditions <a target="_blank_" href="https://www.legalintelligence.com/Files/ALV_LI.pdf"><font color="#ef3e33">here</font></a> download. To view the Terms and Conditions, you can use the free program Acrobat Reader, which you <a target="_blank" href="http://www.adobe.com/products/acrobat/readstep2.html"><font color="#ff6666">download here</font></a>.</p>]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='Info_Juridisch_AlgemeneVoorwaaden' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-Info_Juridisch_Disclaimer" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Info_Juridisch_Disclaimer' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="Info_Juridisch_Disclaimer"/>
+			<column name="Description" value="Legal page content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<p>Although Legal Intelligence does its utmost to provide the search services offered (Legal Intelligence, Public Intelligence and Tax Intelligence) and the documents contained therein in accordance with the highest care requirements, it does not accept any liability for any incorrect functioning of the service, errors and incompleteness in the unlocked documents.</p>
+
+<p>Availability of specific sources may depend on individual agreements between the user of the search service and publishers.</p>
+
+<p>Copyright and liability statement regarding documents of the Publications Office of the European Union:<br />
+<br />
+© European Union, 1998-2016&nbsp;- Reproduction is authorized if the source is acknowledged - Please note that it cannot be guaranteed that a document available online will accurately represent an officially approved text. Only European Union legislation published in the paper version of the Official Journal of the European Union is valid.</p>]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='Info_Juridisch_Disclaimer' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-Info_Juridisch_Privacy" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Info_Juridisch_Privacy' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="Info_Juridisch_Privacy"/>
+			<column name="Description" value="Legal page content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<p><i>Why a privacy policy?</i> This privacy policy provides an overview of the measures that Legal Intelligence has taken to guarantee the privacy of its customers and the confidentiality of data provided. In the legal context, confidential handling of data, in particular personal data, is of great importance. Legal Intelligence recognizes this importance and does its utmost to guarantee confidentiality and privacy.<br />
+<br />
+<i>Applicable law.</i> This privacy policy complies with applicable European and Dutch laws and regulations. An agreement may be deviated from by non-mandatory law by Legal Intelligence.<br />
+<br />
+<i>Who does this privacy policy apply to?</i> This privacy policy applies to all those who visit the Legal Intelligence site, in particular those who request information and subscribers to the Legal Intelligence service.<br />
+<br />
+<i>For which data does this privacy policy apply?</i> This privacy policy concerns personal data of visitors to the website and of Legal Intelligence's customers. Personal data is data that can be traced back to natural persons, including account and address data, and the content of searches. This privacy policy also relates to data regarding the use of the Legal Intelligence service, including statistics about individual use of the service.<br />
+<br />
+<i>Cookies.</i> This web site uses so-called 'cookies'. Cookies are small text files that are placed on your computer's hard drive. A cookie contains a text and / or number that makes it possible to relate the use of a web site to a specific computer. In many cases, that computer will be used by one user. Insofar as a cookie can be linked to a natural person, this is personal data. You can configure your browser so that cookies cannot be placed on your computer. It is still possible to request the Legal Intelligence home page. However, you cannot log in without allowing cookies on your computer. Cookies are used to determine whether you are logged in to the Legal Intelligence service and whether your session is still valid.<br />
+<br />
+<i>User accounts.</i> Legal Intelligence is a private service. To use this service, you or your company provide data to Legal Intelligence. This information is necessary to conclude an agreement and to be able to fulfill this agreement. To access Legal Intelligence, please use your username and associated password.<br />
+<br />
+<i>Customer data.</i> The information that a customer provides to Legal Intelligence is in any case: company name, proper name, address details, telephone number and e-mail address. This data is necessary for issuing user accounts, billing, any verification of data provided and support in using the service.<br />
+<br />
+<i>Confidential communication.</i> Legal Intelligence uses security protocols in its services (including 'secure socket layer') that guarantee the confidentiality of communication between subscriber and service. The correct functioning of these protocols partly depends on the configuration of software on the side of the subscriber that is beyond the control of Legal Intelligence. Legal Intelligence strives to ensure the confidentiality of communications with its services through the proper use of these protocols.<br />
+<br />
+<i>Secure storage of data.</i> Legal Intelligence offers its service on-line through a hosting provider. This hosting provider stores on its servers the data and data necessary to be able to offer the Legal Intelligence service and to execute the agreements with customers. As agreed with Legal Intelligence, the hosting provider will take the necessary measures to ensure the integrity and confidentiality of data.<br />
+<br />
+<i>No use by third parties.</i> Personal data and statistical data about the use of the Legal Intelligence service will never be provided to third parties, unless there is provision for the execution of the agreement (including hosting activities for the Legal Intelligence service and billing), of a legally enforced order of a judicial authority, or when (part of) the company or service Legal Intelligence is sold, and such information is part of the purchase. In marketing efforts carried out jointly with third parties, the processing of personal data will be the responsibility of Legal Intelligence.<br />
+<br />
+<i>Inspection of your data.</i> You can request access to the information known to you at Legal Intelligence at any time. If you are a Legal Intelligence subscriber, you can access most of the information in the 'personal settings' section of the service. Legal Intelligence may charge a small fee for other disclosures of your data, which of course does not exceed the legally permitted maximum amount for such disclosures.<br />
+<br />
+<i>Version.</i> This is the first version of the privacy policy of Legal Intelligence. The introduction of new features in the service may require a new version. This version applies until the presence of a new version on the Legal Intelligence web site is clearly stated and this new version is published on the web site.<br />
+<br />
+<i>Information.</i> If you have any questions or concerns regarding privacy and confidentiality issues, please contact us at the <a href="https://www.legalintelligence.com/Feedback"><font color="#ef3e33">Feedback page</font></a>.<br />
+<br />
+<span style="line-height: 20.8px;"><span style="font-size:14px;"><strong>Data breach notification obligation</strong></span><br />
+As of January 1, 2016, the obligation to report data leaks applies. This notification obligation means that if a security breach results in loss or unlawful processing of personal data, this must be reported immediately to the Dutch Data Protection Authority. Legal Intelligence has one&nbsp;</span><a href="https://www.legalintelligence.com/files/Factsheet Meldplicht Datalekken.pdf" style="line-height: 20.8px;" target="_blank">procedure</a><span style="line-height: 20.8px;">&nbsp;which describes how we act in the event of a security breach.</span><br style="line-height: 20.8px;" />
+<span style="line-height: 20.8px;">In this procedure you will find the steps that we, together with our hosting provider Sentia, take when a security incident is detected.</span></p>]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='Info_Juridisch_Privacy' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-Info_LISociety_Contactinformatie" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Info_LISociety_Contactinformatie' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="Info_LISociety_Contactinformatie"/>
+			<column name="Description" value="LISociety page content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<p>Mutual contact is maintained, among other things, by means of a web page where everyone can provide solicited and unsolicited comments, make suggestions or ask questions to members. For information about this way of working, please contact the contact person mentioned below.&nbsp;<br />
+<br />
+To obtain feedback, an existing list of improvements and a list of stated wishes for developments will initially be used. Suggestions and questions are always welcome and make a valuable contribution to the mutual discussion.<br />
+<br />
+Contacts:</p>
+
+<ul>
+	<li>Chris van den Bos (Clifford Chance), 020-7119263</li>
+	<li>Mieke Slagter (Houthoff)</li>
+</ul>
+<br />
+For more information contact <a href="mailto:info@legalintelligence.com?subject=Legal%20Intelligence%20Society">info@legalintelligence.com</a>.]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='Info_LISociety_Contactinformatie' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-Info_LISociety_Doelstelling" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Info_LISociety_Doelstelling' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="Info_LISociety_Doelstelling"/>
+			<column name="Description" value="LISociety page content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<p>The Legal Intelligence Society was founded by a number of legal organizations that have chosen a content integration system to improve their information and knowledge management. The Legal Intelligence search system has been specifically designed for this purpose and is geared to the way in which these organizations want to approach their legal sources. <br />
+<br />
+The objective of the Legal Intelligence Society is to fulfill a coordinating function in the further development or expansion of the software and services of Legal Intelligence. In addition, members will exchange information and experiences gained from using Legal Intelligence software and services through a common platform. Last but not least, the Society will explore ways to add even more resources that can be made available through Legal Intelligence.</p>]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='Info_LISociety_Doelstelling' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-Info_LISociety_Leden" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Info_LISociety_Leden' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="Info_LISociety_Leden"/>
+			<column name="Description" value="LISociety page content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<p>Currently, the following organizations participate in the Legal Intelligence Society:<br />
+&nbsp;</p>
+
+<ul>
+	<li>Arag</li>
+	<li>Bird &amp; Bird</li>
+	<li>Clifford Chance</li>
+	<li>De Brauw Blackstone Westbroek</li>
+	<li>De Nationale Ombudsman</li>
+	<li>Dirkzwager</li>
+	<li>DLA Piper</li>
+	<li>Ekelmans &amp; Meijer</li>
+	<li>Florent</li>
+	<li>Houthoff</li>
+	<li>Kennedy Van Der Laan</li>
+	<li>Lexence</li>
+	<li>Linklaters</li>
+	<li>Loyens &amp; Loeff</li>
+	<li>NautaDutilh</li>
+	<li>Nysingh advocaten-notarissen</li>
+	<li>Paulussen Advocaten</li>
+	<li>Pels Rijcken &amp; Droogleever Fortuijn</li>
+	<li>Ploum</li>
+	<li>Schaap Advocaten Notarissen</li>
+	<li>Simmons &amp; Simmons</li>
+	<li>SRK Rechtbijstand</li>
+	<li>Stibbe</li>
+	<li>Tweede Kamer</li>
+	<li>Van Traa Advocaten</li>
+	<li>Verus</li>
+	<li>VvAA rechtsbijstand</li>
+	<li>Wijn en Stael</li>
+</ul>]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='Info_LISociety_Leden' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-Registration_RegistrationProcessed_Text" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Registration_RegistrationProcessed_Text' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="Registration_RegistrationProcessed_Text"/>
+			<column name="Description" value="Registration page content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[Open the confirmation email in your mailbox and click on the link in the email. You will then receive a username and password in a new email. To log-in, go to <a href="https://www.legalintelligence.com">www.legalintelligence.com</a>]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='Registration_RegistrationProcessed_Text' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-RegistrationContentMessage" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='RegistrationContentMessage' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="RegistrationContentMessage"/>
+			<column name="Description" value="Registration page content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<ol>
+	<li>Fill in the information below and then click register.</li>
+	<li>You will receive an email, click on the confirmation link to complete the registration.</li>
+	<li>More information? View <a href="https://www.legalintelligence.com/files/QRC_LI_rijksoverheid.pdf">here</a> the complete manual for Central Government.</li>
+</ol>]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='RegistrationContentMessage' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-SolrResultPageErrorDesc" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='SolrResultPageErrorDesc' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="SolrResultPageErrorDesc"/>
+			<column name="Description" value="Result page error message content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<h2><font color="#cc0000">An error has occurred</font></h2>
+<font class="contentbold"><font class="contentbold">An error has occurred preventing the search from being performed. </font><br />
+<br />
+This could be possibly because the retrieval of the result took too long, so that the search was stopped. Try again, because on a second attempt it often goes faster.<br />
+<br />
+If it still does not work, you can contact the helpdesk via <font class="contentbold"><a href="mailto:info@legalintelligence.com">info@legalintelligence.com</a></font>, preferably with this action that you performed before this error occurred.<br />
+<br />
+We apologize for the inconvenience. </font>]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='SolrResultPageErrorDesc' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-SolrSearchParseErrorMessage" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='SolrSearchParseErrorMessage' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="SolrSearchParseErrorMessage"/>
+			<column name="Description" value="Result page error message content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<h2><font color="#cc0000">An error has occurred</font></h2>
+
+<p><br />
+<font class="contentbold">An error has occurred preventing the search from being performed.</font><font color="#cc0000"> </font><br />
+<br />
+It seems that the search query uses a symbol or combination of symbols which the search engine is unfortunately unable to process. Check your search and adjust it.<br />
+<br />
+If it still does not work, you can contact the helpdesk via <font class="contentbold"><a href="mailto:info@legalintelligence.com">info@legalintelligence.com</a></font>, preferably with the action you performed before this error occurred and the error below:<br />
+&nbsp;</p>]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='SolrSearchParseErrorMessage' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-UnblockAccount_Content_Detail_Text" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='UnblockAccount_Content_Detail_Text' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="UnblockAccount_Content_Detail_Text"/>
+			<column name="Description" value="Unblock account content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<ol>
+  <li>Check if the email address is correct.</li>
+  <li>Click on "Reactivate account".</li>
+  <li>You will receive an email with a new password. It may take a moment for the email to arrive. After logged-in with the new password, you can set a new password.</li>
+</ol>]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='UnblockAccount_Content_Detail_Text' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-UniversityTermsPageContents" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='UniversityTermsPageContents' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="UniversityTermsPageContents"/>
+			<column name="Description" value="University terms page content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<p><span style="line-height: 20.7999992370605px;">You can use Legal Intelligence under the following conditions:</span><br style="line-height: 20.7999992370605px;" />
+<span style="line-height: 20.7999992370605px;">- you accept the General Terms and Conditions, see&nbsp;</span><a href="http://www.legalintelligence.com/Juridisch" style="line-height: 20.7999992370605px;">www.legalintelligence.com/Juridisch</a><br style="line-height: 20.7999992370605px;" />
+<span style="line-height: 20.7999992370605px;">- if you log in below without a name and e-mail address, this data will not be stored. You can then search but not create alerts and share dossiers.&nbsp;</span><br style="line-height: 20.7999992370605px;" />
+<span style="line-height: 20.7999992370605px;">- if you choose to register with your name and e-mail address, this data will be stored for alert and dossiers functionality</span><br style="line-height: 20.7999992370605px;" />
+<span style="line-height: 20.7999992370605px;">- it is not allowed to let third parties use your account (data)</span></p>]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='UniversityTermsPageContents' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-WachtwoordVergeten_TopText2" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='WachtwoordVergeten_TopText2' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="WachtwoordVergeten_TopText2"/>
+			<column name="Description" value="Change password page content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<p>Before you can start Legal Intelligence, you must change the <br />
+password generated by Legal Intelligence to one that you can<br />
+easily remember.<br />
+<br />
+You can always change your password later via the Settings button, Change password option.</p>
+<br />]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='WachtwoordVergeten_TopText2' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-WachtwoordVergeten_TopText3" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='WachtwoordVergeten_TopText3' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="WachtwoordVergeten_TopText3"/>
+			<column name="Description" value="Change password page content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<ol>
+  <li>Enter the email address associated with your Legal Intelligence account.</li>
+  <li>Click on "Reset password"</li>
+  <li>You will receive an email to create a new Password. This may take a while. please do not request a new password in the meantime.</li>
+</ol>]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='WachtwoordVergeten_TopText3' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-WebsiteTourOverviewIntroduction_Text" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='WebsiteTourOverviewIntroduction_Text' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="WebsiteTourOverviewIntroduction_Text"/>
+			<column name="Description" value="Website tour page content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<p>Below is a complete list of all website tours available, organized by category. These tours will get you started with various functionalities and are suitable for both beginners and experienced users.</p>
+<p>A tour can be started by clicking on the link. Also, the link can be copied to share with others with the right mouse button.</p>
+<p>A tour that has not yet started is highlighted in red. When a tour has been followed until the end, this is indicated with a green tick. If the tour is not completed, the check mark is gray.</p>
+<p>When a new tour is available, this is indicated by an icon near the Info button in the menu at the top of the screen.</p>]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='WebsiteTourOverviewIntroduction_Text' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-WijzigWachtwoord_AlgemenevoorWaarden_Text" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='WijzigWachtwoord_AlgemenevoorWaarden_Text' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="WijzigWachtwoord_AlgemenevoorWaarden_Text"/>
+			<column name="Description" value="Terms and conditions content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[I agree to the <strong><a href="https://www.legalintelligence.com/files/ALV_LI.pdf" target="_blank">terms and conditions</a></strong>.]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='WijzigWachtwoord_AlgemenevoorWaarden_Text' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-WijzigWachtwoord_Pilot_TopText" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='WijzigWachtwoord_Pilot_TopText' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="WijzigWachtwoord_Pilot_TopText"/>
+			<column name="Description" value="Change password for trial user content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[Change password for trial user]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='WijzigWachtwoord_Pilot_TopText' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="Contents-table-add-en-US-WijzigWachtwoord_TopText" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='WijzigWachtwoord_TopText' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="WijzigWachtwoord_TopText"/>
+			<column name="Description" value="Change password content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[Enter a new password of at least six characters below. The password cannot be the same as your username. Then confirm the password, and click Save.]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='WijzigWachtwoord_TopText' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>	
+	<changeSet id="Contents-table-add-en-US-ZeroResultContent" author="jaimin.patel" dbms="mssql" context="frontend">	
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='ZeroResultContent' AND SiteID IS NULL AND CultureCode='en-US'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8957</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="ZeroResultContent"/>
+			<column name="Description" value="Zero result content"/>
+			<column name="CultureCode" value="en-US"/>
+			<column name="Content">
+				<![CDATA[<p>- <em>Search with fewer terms; all terms must appear in the results<br />
+- Do not use operators such as </em>and<em> and </em>or; <em>they are not recognized<br />
+</em>- <i>Check the spelling of the search terms</i><br />
+- <i>Search with fewer restrictions (eg without source selection)<br />
+</i></p>]]> 
+			</column>         
+		</insert>
+		<rollback>
+			<delete tableName="Contents">
+				<where>Name='ZeroResultContent' AND SiteID IS NULL AND CultureCode='en-US'</where>
+			</delete>
+		</rollback>  
+	</changeSet>
+	<changeSet id="add-column-DefaultLanguage-table-Company" author="kiranjeet.damana" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="Company" columnName="DefaultLanguage"/>
+			</not>			
+		</preConditions>
+		<comment>LEGI-8782</comment>
+        <addColumn tableName="Company">
+			<column name="DefaultLanguage" type="varchar(20)" defaultValue="nl-NL">
+				<constraints nullable="true"/>
+			</column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="DefaultLanguage"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="update-Company-DefaultLanguage" author="kiranjeet.damana" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<columnExists tableName="Company" columnName="DefaultLanguage"/>						
+		</preConditions>
+		<comment>LEGI-8782</comment>
+        <addNotNullConstraint 
+            columnDataType="varchar(20)"
+            columnName="DefaultLanguage"
+            defaultNullValue="nl-NL"
+            tableName="Company" />
+    </changeSet>
+	<changeSet id="add-admin-emailtousers-EmailTemplates" author="kiranjeet.damana" context="frontend">
+        <comment>LEGI-8304</comment>
+       <insert tableName="EmailTemplates">
+          <column name="Name" value="Admin_EmailToUsers"/>
+          <column name="Value">
+    <![CDATA[ <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+	<title></title>
+	<meta charset="utf-8" />
+	<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+	</style>
+</head>
+<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+		<tr>
+			<td valign="top">
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="600">
+				<tbody>
+					<tr>
+						<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTENT STARTS -->
+									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<tbody>
+											<tr>
+												<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td valign="top"><!-- MAIL CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+															<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																<tbody>
+																	<tr>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																		<td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+																		<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																			<tbody>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%"><strong>Onderwerp</strong></td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%">{$UserMailSubject}</td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																				<tr>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%"><strong>Tekst</strong></td>
+																					<td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																					<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%">{$UserMailContent}</td>
+																				</tr>
+																				<tr>
+																					<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+																				</tr>
+																			</tbody>
+																		</table>
+																		</td>
+																		<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+																	</tr>
+																</tbody>
+															</table>
+															</td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- MAIL CONTENT ENDS --></td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+											</tr>
+											<tr>
+												<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+											</tr>
+											<tr>
+												<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+											<tr>
+												<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+											</tr>
+											<tr>
+												<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+											</tr>
+										</tbody>
+									</table>
+									<!-- CONTENT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+									<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+									<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+								<tr>
+									<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			</td>
+		</tr>
+		<tr>
+			<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>
+</body>
+</html>
+ ]]></column>
+          <column name="Description" value="Mail sent to users"/>
+          <column name="Subject" value="{$SITE_NAME} - {$UserMailSubject}"/>
+        </insert>
+        <rollback>
+          <delete tableName="EmailTemplates">
+            <where>Name='Admin_EmailToUsers'</where>
+          </delete>
+        </rollback>  
+    </changeSet>	
+	</databaseChangeLog>

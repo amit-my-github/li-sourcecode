@@ -1,0 +1,163 @@
+﻿@{
+    ViewBag.Title = "Home Page";
+}
+@model MetaData.Models.Book
+
+@using (Html.BeginForm("Index", "Home", FormMethod.Post))
+{
+    <br />
+    <p style="font-size:20px;font-weight:bold;text-decoration:underline"> Demo application for look-up metadata (WorldCat/Google API)</p>
+    <p style="font-size:13px">Note: Metadata details as retrieved from API are shown below.</p>
+    <br />
+    <p><b> Input the ISBN:</b></p>  @Html.TextBoxFor(model => model.isbn, new { placeholder = "Input ISBN" })
+    <button type="submit" name="Search">Search</button>
+   
+    <br />
+    if (!string.IsNullOrEmpty(@ViewBag.Validation))
+    {
+        @ViewBag.Validation
+    }
+    <br />
+    <br />
+    if (Model != null && Model.BookDetails!=null && Model.BookDetails.Count > 0)
+    {
+        <p style="font-size:15px;font-weight:bold"> Response From WorldCat API</p>
+        <table border="1" style="border: 1px solid black;">
+            <thead>
+                <tr>
+                    <th>Author</th>
+                    <th>Editions</th>
+                    <th>Format</th>
+                    <th>Holdings</th>
+                    <th>Year</th>
+                    <th>Item Type</th>
+                    <th>Schemes</th>
+                    <th>Title</th>
+                    <th>Work Id</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.BookDetails)
+                {
+                    <tr>
+                        <td>@item.author</td>
+                        <td>@item.editions</td>
+                        <td>@item.format</td>
+                        <td>@item.holdings</td>
+                        <td>@item.hyr</td>
+                        <td>@item.itemtype</td>
+                        <td>@item.schemes</td>
+                        <td>@item.title</td>
+                        <td>@item.wi</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        if (@ViewBag.NotFoud != null)
+        {
+            <p style="font-size:15px;font-weight:bold"> Response From WorldCat API</p>
+        }
+        <p>@ViewBag.NotFoud</p>
+    }
+    <br />
+    <br />
+    if (Model != null && Model.Application != null && Model.Application.items.Count > 0)
+    {
+        <p style="font-size:15px;font-weight:bold"> Response From Google API</p>
+        <table border="1" style="border: 1px solid black;">
+
+            <thead>
+                <tr>
+                    <th>Author</th>
+                    <th>AverageRating</th>
+                    <th>Description</th>
+                    <th>Language</th>
+                    <th>Title</th>
+                    <th>Categories</th>
+                    <th>PublishedDate</th>
+                    <th>TextSnippet</th>
+                    <th>Country</th>
+                    <th>ContentVersion</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var data in Model.Application.items)
+                {
+                    <tr>
+                        <td>
+                            @if (data.volumeInfo != null && data.volumeInfo.authors != null && data.volumeInfo.authors.Count > 0)
+                            {
+                @data.volumeInfo.authors[0]
+                            }
+                        </td>
+                        <td>
+                            @if (data.volumeInfo != null && data.volumeInfo.averageRating > 0)
+                            {
+                @data.volumeInfo.averageRating
+                            }
+                        </td>
+                        <td>
+                            @if (data.volumeInfo != null && data.volumeInfo.description != null)
+                            {
+                @data.volumeInfo.description
+                            }
+                        </td>
+                        <td>
+                            @if (data.volumeInfo != null && data.volumeInfo.language != null)
+                            {
+                @data.volumeInfo.language
+                            }
+                        </td>
+                        <td>
+                            @if (data.volumeInfo != null && data.volumeInfo.title != null)
+                            {
+                @data.volumeInfo.title
+                            }
+                        </td>
+                        <td>
+                            @if (data.volumeInfo != null && data.volumeInfo.categories != null && data.volumeInfo.categories.Count > 0)
+                            {
+                @data.volumeInfo.categories[0]
+                            }
+                        </td>
+                        <td>
+                            @if (data.volumeInfo != null && data.volumeInfo.publishedDate != null)
+                            {
+                @data.volumeInfo.publishedDate
+                            }
+                        </td>
+                        <td>
+                            @if (data.searchInfo != null && data.searchInfo.textSnippet != null)
+                            {
+                @data.searchInfo.textSnippet
+                            }
+                        </td>
+                        <td>
+                            @if (data.saleInfo != null && data.saleInfo.country != null)
+                            {
+                @data.saleInfo.country
+                            }
+                        </td>
+                        <td>
+                            @if (data.volumeInfo != null && data.volumeInfo.contentVersion != null)
+                            {
+                @data.volumeInfo.contentVersion
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        if (@ViewBag.NotFoud != null)
+        {
+            <p style="font-size:15px;font-weight:bold"> Response From Google API</p>
+        }
+        <p>@ViewBag.NotFoud</p>
+    }
+}

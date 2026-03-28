@@ -1,0 +1,52 @@
+---
+#
+# PACKER FE
+- hosts:
+    - "tag_fe_www_{{ lookup('env', 'BUILD_ENV') }}"
+    #- tag_fe_www
+    - "tag_fe_app_{{ lookup('env', 'BUILD_ENV') }}"
+  gather_facts: true
+  tasks:
+    - name: "PACKER_FE.YML | WAITING FOR CONNECTION"
+      wait_for_connection:
+      timeout: 300
+
+    - name: "PACKER_FE.YML | BASELINE"
+      include_role:
+        name: baseline
+      tags:
+        - always
+        - baseline
+
+    - name: "PACKER_FE.YML | UPDATE WINDOWS USERS"
+      ansible.builtin.win_user:
+        name: "{{ item.name }}"
+        password: "{{ item.password }}"
+        state: "{{ item.state }}"
+        password_never_expires: true
+        groups:
+          - "{{ item.groups }}"
+      with_items:
+        - "{{ windows_users }}"
+      no_log: true
+      tags:
+        - sysprep_update_windows_users
+
+    - name: "PACKER_FE.YML | ENABLE WINDOWS FEATURES"
+      win_feature:
+        name: "{{ item.name }}"
+        include_sub_features: "{{ item.include_sub_features }}"
+        include_management_tools: "{{ item.include_management_tools }}"
+        state: present
+      with_items: "{{ win_features }}"
+      register: win_feature
+      tags:
+        - windows_features
+
+    - name: "PACKER_FE.YML | REBOOT IF ENABLING WINDOWS FEATURES REQUIRES IT"
+      win_reboot:
+        reboot_timeout: 3600
+        post_reboot_delay: 120
+      when: win_feature.results[0]['reboot_required']
+      tags:
+        - windows_features

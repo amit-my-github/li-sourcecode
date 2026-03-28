@@ -1,0 +1,62 @@
+﻿@using LI.Web.Areas.Administrator.ViewModel
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model FeatureCompanyAccessViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveFeatureCompanyAccess", "FeatureAccessSettings", null, FormMethod.Post, new { @id = "formLightBoxFeatureCompanyAccess" }))
+{
+    @Html.LightBoxHeader(TextResources.AdminFeatureAccessCompany, "")
+    <div>
+      <div id="addfeatureaccesscompany" class="popup-data add-feature-access">
+        <div id="actionMessages">
+          @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "feature-error-message-bar", @class = "message-bar" })
+        </div>
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(model => model.FeatureId)
+        @Html.HiddenFor(model => model.Id)
+        <div class="popup-form">
+          <div class="popup-form-row">
+            <div class="accordion-block">
+              <div class="accordion-container active">
+                <!-- Common-row ends -->
+                <div class="common-row">
+                  <div>
+                    <div class="common-form-row">
+                      <span>@Html.LabelFor(model => model.FeatureName)</span>
+                      <span class="margin-left-12">@Model.FeatureName</span>
+                    </div>
+                    <div class="clear"></div>
+                  </div>
+                </div>
+                <div class="common-row">
+                  <div class="common-form-row">
+                    <label class="form-caption">@TextResources.AdminFeatureAccessCompany</label>
+                    <div class="form-select">
+                      <label>
+                        @Html.DropDownListFor(x => x.CompanyId, new SelectList(Model.CompaniesData, "CompanyId", "CompanyName"), new { id = "CompanyId" })
+                      </label>
+                    </div>
+                    <div class="clear"></div>
+                  </div>
+                </div>
+
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div id="feature-button-block">
+              <div class="admin-button-area">
+                <input type="button" id="btnBack" class="button bg-secondary c-secondary" value="@TextResources.Back" onclick="closeAllLightBox();" />
+                &nbsp;
+                <input type="button" id="btnSave" class="button bg-secondary c-secondary" value="@TextResources.Save" onclick="addFeatureCompanyAccess();" />
+              </div>
+            </div>
+            <div class="clear"></div>
+          </div>
+        </div>
+        <div class="clear"></div>
+      </div>
+    </div>
+}

@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.5.xsd">
+
+    <changeSet author="BackEnd Content Repository" id="legacy-db-creation-1" context="backend">
+
+        <sql stripComments="true">
+          CREATE SCHEMA CONTENTREPOS
+          <comment>Fix: "Unexpected error running Liquibase: The specified schema name CONTENTREPOS either does not exist or you do not have permission to use it."</comment>
+        </sql>
+
+        <createTable tableName="Deliveries" schemaName="CONTENTREPOS">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_Deliveries"/>
+            </column>
+            <column name="type" type="${int}"/>
+            <column name="name" type="varchar(512)"/>
+            <column name="location" type="varchar(512)"/>
+            <column name="reason" type="varchar(512)"/>
+            <column name="dateCreatedPublisher" type="${datetime}"/>
+            <column name="dateCreated" type="${datetime}"/>
+            <column name="lastmodified" type="${datetime}"/>
+            <column name="status" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="nrPacks" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="uuid" type="varchar(40)"/>
+        </createTable>
+
+        <createTable tableName="DeliveryEntries" schemaName="CONTENTREPOS">
+            <column name="deliveryID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="packID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="Executions" schemaName="CONTENTREPOS">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_Executions"/>
+            </column>
+            <column name="deliveryID" type="${id}"/>
+            <column name="packID" type="${id}"/>
+            <column name="job" type="varchar(40)"/>
+            <column name="jobExecutionID" type="${id}"/>
+            <column name="serverID" type="varchar(40)"/>
+            <column name="serverStartupTime" type="${datetime}"/>
+            <column name="status" type="${smallint}"/>
+            <column name="startTime" type="${datetime}"/>
+            <column name="endTime" type="${datetime}"/>
+            <column name="dateCreated" type="${datetime}"/>
+            <column name="parameters" type="varchar(256)"/>
+        </createTable>
+
+        <createTable tableName="FieldOverride" schemaName="CONTENTREPOS">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_FieldOverride"/>
+            </column>
+            <column name="documentID" type="varchar(128)"/>
+            <column name="field" type="varchar(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="originalValue" type="varchar(512)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="overrideValue" type="varchar(512)"/>
+            <column defaultValueComputed="${current_date}" name="dateCreated" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="type" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="logCode" type="varchar(9)"/>
+            <column name="repositoryID" type="${id}"/>
+        </createTable>
+
+        <createTable tableName="Log" schemaName="CONTENTREPOS">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_Log"/>
+            </column>
+            <column name="packID" type="${id}"/>
+            <column name="repositoryID" type="${id}"/>
+            <column name="executionID" type="${id}"/>
+            <column name="code" type="char(9)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LEVEL" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="message" type="varchar(256)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="field" type="varchar(64)"/>
+            <column name="VALUE" type="varchar(256)"/>
+            <column name="docTitle" type="varchar(256)"/>
+            <column name="TIMESTAMP" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="completeValue" type="varchar(256)"/>
+            <column name="deliveryID" type="${id}"/>
+        </createTable>
+
+        <createTable tableName="PackEntries" schemaName="CONTENTREPOS">
+            <column name="packID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="repositoryID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dateCreated" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="lastmodified" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="1" name="Active" type="${smallint}"/>
+        </createTable>
+
+        <createTable tableName="Packs" schemaName="CONTENTREPOS">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_Packs"/>
+            </column>
+            <column name="type" type="varchar(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="location" type="varchar(512)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SIZE" type="${bigint}"/>
+            <column name="nrItems" type="${int}"/>
+            <column name="dateCreatedPublisher" type="${datetime}"/>
+            <column name="dateCreated" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="lastmodified" type="${datetime}"/>
+            <column name="status" type="${int}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="Repository" schemaName="CONTENTREPOS">
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_Repository"/>
+            </column>
+            <column name="contentHash" type="char(43)"/>
+            <column name="documentID" type="varchar(128)"/>
+            <column name="format" type="varchar(256)"/>
+            <column name="encoding" type="varchar(40)"/>
+            <column name="location" type="varchar(4092)"/>
+            <column name="SIZE" type="${int}"/>
+            <column name="title" type="varchar(4092)"/>
+            <column name="dateCreatedPublisher" type="${datetime}"/>
+            <column name="dateCreated" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="lastmodified" type="${datetime}"/>
+            <column defaultValueNumeric="0" name="status" type="${int}"/>
+            <column name="metaHash" type="char(43)"/>
+            <column name="extID" type="varchar(512)"/>
+            <column name="documentId_Old" type="varchar(128)"/>
+            <column name="location_file" type="varchar(64)"/>
+        </createTable>
+
+        <createTable tableName="RepositoryTrail" schemaName="CONTENTREPOS">
+            <column name="repositoryID" type="${id}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="${smallint}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dateCreatedPublisher" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dateCreated" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="refID" type="${id}"/>
+            <column autoIncrement="true" name="ID" type="${id}" startWith="100000">
+                <constraints primaryKey="true" primaryKeyName="PK_RepositoryTrail"/>
+            </column>
+            <column name="metaHash" type="char(43)"/>
+            <column name="contentHash" type="char(43)"/>
+        </createTable>
+
+        <addPrimaryKey columnNames="deliveryID, packID" constraintName="PK_DeliveryEntries" tableName="DeliveryEntries"
+            schemaName="CONTENTREPOS"/>
+
+        <addPrimaryKey columnNames="packID, repositoryID" constraintName="PK_PackEntries" tableName="PackEntries"
+            schemaName="CONTENTREPOS"/>
+
+        <createIndex indexName="IX_Deliveries_Name" tableName="Deliveries" schemaName="CONTENTREPOS">
+            <column name="name"/>
+            <column name="status"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Deliveries_UUID" tableName="Deliveries" schemaName="CONTENTREPOS">
+            <column name="uuid"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Executions_DeliveryEntries" tableName="Executions" schemaName="CONTENTREPOS">
+            <column name="packID"/>
+            <column name="deliveryID"/>
+            <column name="startTime"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Executions_JobExecutions" tableName="Executions" schemaName="CONTENTREPOS">
+            <column name="jobExecutionID"/>
+        </createIndex>
+
+        <createIndex indexName="IX_FieldOverride_Document" tableName="FieldOverride" schemaName="CONTENTREPOS">
+            <column name="documentID"/>
+            <column name="type"/>
+        </createIndex>
+
+        <createIndex indexName="IX_FieldOverride_RepositoryID" tableName="FieldOverride" schemaName="CONTENTREPOS">
+            <column name="repositoryID"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Log_Code" tableName="Log" schemaName="CONTENTREPOS">
+            <column name="code"/>
+            <column name="field"/>
+            <column name="VALUE"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Log_Execution" tableName="Log" schemaName="CONTENTREPOS">
+            <column name="executionID"/>
+            <column name="LEVEL"/>
+            <column name="code"/>
+            <column name="ID"/>
+            <column name="repositoryID"/>
+            <column name="packID"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Log_PackEntries" tableName="Log" schemaName="CONTENTREPOS">
+            <column name="packID"/>
+            <column name="repositoryID"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Log_timestamp" tableName="Log" schemaName="CONTENTREPOS">
+            <column name="TIMESTAMP"/>
+        </createIndex>
+
+        <createIndex indexName="IX_PackEntries_ReposId_PackID" tableName="PackEntries" schemaName="CONTENTREPOS"
+            unique="true">
+            <column name="repositoryID"/>
+            <column name="packID"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Packs_Location" tableName="Packs" schemaName="CONTENTREPOS">
+            <column name="type"/>
+            <column name="location"/>
+            <column name="dateCreatedPublisher"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Packs_Status" tableName="Packs" schemaName="CONTENTREPOS">
+            <column name="status"/>
+            <column name="ID"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Packs_Type" tableName="Packs" schemaName="CONTENTREPOS">
+            <column name="type"/>
+            <column name="dateCreatedPublisher"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Repository" tableName="Log" schemaName="CONTENTREPOS">
+            <column name="repositoryID"/>
+        </createIndex>
+
+        <createIndex indexName="IX_RepositoryTrail" tableName="RepositoryTrail" schemaName="CONTENTREPOS">
+            <column name="repositoryID"/>
+        </createIndex>
+
+        <createIndex indexName="IX_RepositoryTrail_Ref" tableName="RepositoryTrail" schemaName="CONTENTREPOS">
+            <column name="status"/>
+            <column name="refID"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Repository_ContentHash" tableName="Repository" schemaName="CONTENTREPOS">
+            <column name="contentHash"/>
+            <column name="metaHash"/>
+            <column name="ID"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Repository_Document" tableName="Repository" schemaName="CONTENTREPOS">
+            <column name="documentID"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Repository_ExtID" tableName="Repository" schemaName="CONTENTREPOS">
+            <column name="extID"/>
+            <column name="dateCreatedPublisher"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Repository_Location" tableName="Repository" schemaName="CONTENTREPOS">
+            <column name="location"/>
+            <column name="dateCreatedPublisher"/>
+        </createIndex>
+
+        <createIndex indexName="IX_Repository_Title" tableName="Repository" schemaName="CONTENTREPOS">
+            <column name="title"/>
+            <column name="ID"/>
+        </createIndex>
+
+        <createIndex indexName="NonClusteredIndex-20160405-134929" tableName="Deliveries" schemaName="CONTENTREPOS">
+            <column name="reason"/>
+            <column name="ID"/>
+        </createIndex>
+
+        <addForeignKeyConstraint baseColumnNames="deliveryID" baseTableName="DeliveryEntries"
+            baseTableSchemaName="CONTENTREPOS" constraintName="DeliveryEntries_Deliveries_CTX_FK" deferrable="false"
+            initiallyDeferred="false" onDelete="CASCADE" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="Deliveries" referencedTableSchemaName="CONTENTREPOS"/>
+
+        <addForeignKeyConstraint baseColumnNames="packID" baseTableName="DeliveryEntries"
+            baseTableSchemaName="CONTENTREPOS" constraintName="DeliveryEntries_Packs_CTX_FK" deferrable="false"
+            initiallyDeferred="false" onDelete="CASCADE" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="Packs" referencedTableSchemaName="CONTENTREPOS"/>
+
+        <addForeignKeyConstraint baseColumnNames="deliveryID,packID" baseTableName="Executions"
+            baseTableSchemaName="CONTENTREPOS" constraintName="FK_Executions_DeliveryEntries" deferrable="false"
+            initiallyDeferred="false" onDelete="CASCADE" onUpdate="NO ACTION" referencedColumnNames="deliveryID,packID"
+            referencedTableName="DeliveryEntries" referencedTableSchemaName="CONTENTREPOS"/>
+
+        <addForeignKeyConstraint baseColumnNames="repositoryID" baseTableName="RepositoryTrail"
+            baseTableSchemaName="CONTENTREPOS" constraintName="FK_RepositoryTrail" deferrable="false"
+            initiallyDeferred="false" onDelete="CASCADE" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="Repository" referencedTableSchemaName="CONTENTREPOS"/>
+
+        <addForeignKeyConstraint baseColumnNames="packID" baseTableName="PackEntries" baseTableSchemaName="CONTENTREPOS"
+            constraintName="PackEntries_Packs_CTX_FK" deferrable="false" initiallyDeferred="false" onDelete="CASCADE"
+            onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="Packs"
+            referencedTableSchemaName="CONTENTREPOS"/>
+
+        <addForeignKeyConstraint baseColumnNames="repositoryID" baseTableName="PackEntries"
+            baseTableSchemaName="CONTENTREPOS" constraintName="PackEntries_Repository_CTX_FK" deferrable="false"
+            initiallyDeferred="false" onDelete="CASCADE" onUpdate="NO ACTION" referencedColumnNames="ID"
+            referencedTableName="Repository" referencedTableSchemaName="CONTENTREPOS"/>
+    </changeSet>
+
+</databaseChangeLog>

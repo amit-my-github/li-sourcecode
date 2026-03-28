@@ -1,0 +1,124 @@
+<databaseChangeLog 
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-14.0">
+        <tagDatabase tag="pre-frontend-release-14.0.2"/>
+    </changeSet>			
+	<changeSet id="create-table-BookshopBookPurchaseQuestionnaire" author="heta.sheth" context="frontend">
+		<preConditions onFail="MARK_RAN">		
+			<not>
+				<tableExists tableName="BookshopBookPurchaseQuestionnaire"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-11644</comment>
+		<createTable tableName="BookshopBookPurchaseQuestionnaire">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_BookshopBookPurchaseQuestionnaire"/>
+			</column>
+			<column name="UserId" type="${int}">
+				<constraints nullable="false" foreignKeyName="FK_BookshopBookPurchaseQuestionnaire_AppUser" references="AppUser(UserID)"/>
+			</column>
+			<column name="QuestionCode" type="varchar(50)">
+				<constraints nullable="false"/>
+			</column>	
+			<column name="Answer" type="nvarchar(200)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="ProductId" type="varchar(50)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="ProductName" type="nvarchar(2000)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Publisher" type="varchar(500)">
+				<constraints nullable="false"/>
+			</column>			
+			<column name="DateAdded" type="${datetime}" defaultValue="${current_date}">
+				<constraints nullable="false"/>
+			</column>			
+		</createTable>
+	</changeSet>
+	<changeSet id="add-column-FileName-LibraryCatalog" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="LibraryCatalog" columnName="FileName" />
+			</not>
+        </preConditions>
+		<comment>LEGI-11306</comment>
+        <addColumn tableName="LibraryCatalog">
+            <column name="FileName" type="varchar(500)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="LibraryCatalog" columnName="FileName"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-FileLocation-LibraryCatalog" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="LibraryCatalog" columnName="FileLocation" />
+			</not>
+        </preConditions>
+		<comment>LEGI-11306</comment>
+        <addColumn tableName="LibraryCatalog">
+            <column name="FileLocation" type="varchar(1000)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="LibraryCatalog" columnName="FileLocation"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-Timestamp-table-LibraryCatalog" author="yesha.shah" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="LibraryCatalog" columnName="Timestamp"/>
+			</not>			
+		</preConditions>
+		<comment>LEGI-11526</comment>
+        <addColumn tableName="LibraryCatalog">			
+			<column name="Timestamp" type="${datetime}">
+                <constraints nullable="true"/>
+            </column>	
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="LibraryCatalog" columnName="Timestamp"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-AddedBy-table-LibraryCatalog" author="yesha.shah" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="LibraryCatalog" columnName="AddedBy"/>
+			</not>			
+		</preConditions>
+		<comment>LEGI-11526</comment>
+        <addColumn tableName="LibraryCatalog">			
+			<column name="AddedBy" type="${int}">
+                <constraints nullable="true"/>
+            </column>	
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="LibraryCatalog" columnName="AddedBy"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="drop-column-DocumentBookmark-DocumentId" author="deval.dholariya" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="DocumentBookmark" columnName="DocumentId"/>
+        </preConditions>
+        <comment>LEGI-11673</comment>
+        <dropColumn tableName="DocumentBookmark" columnName="DocumentId"/>
+        <rollback/>
+	</changeSet>
+	<changeSet id="modifyDataType-CustomerSSODetail-UrlCode-Column-Type" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="CustomerSSODetail" columnName="UrlCode"/>
+        </preConditions>
+		<comment>LEGI-11728</comment>
+		<modifyDataType columnName="UrlCode" newDataType="varchar(30)" tableName="CustomerSSODetail"/>
+		<rollback/>
+	</changeSet>
+</databaseChangeLog>

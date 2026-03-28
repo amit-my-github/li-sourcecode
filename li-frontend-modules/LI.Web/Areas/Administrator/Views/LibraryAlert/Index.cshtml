@@ -1,0 +1,337 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.Resources
+@using LI.Web.Core.Extension
+@using Newtonsoft.Json
+@using LI.Web.Core.General
+
+@model LI.Web.Areas.Administrator.ViewModel.Digibieb.LibraryAlertListViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+<script type="text/javascript">
+  $("#top-navigation #menu-digibieb-shop-order").parent().addClass("active");
+</script>
+@section scripts
+{
+
+  @Scripts.Render(ScriptBundleConfig.PrintBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.AdminDigibiebShop</span></li>
+        <li class="c-primary"><span>@TextResources.AdministratorMenuDigibiebNotification</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.DigibiebShopSubmenu)
+    </div>
+    <div class="result-bar" style="display: none;" data-bind="visible:true">
+      <!--ko if: selectedAlerts().length > 0  -->
+      <div class="mso-area user-list-actions" id="mso-area">
+        <div class="mso-header">
+          <div class="mso-title">
+            <!--ko if: $root.selectedAlerts().length > 0 -->
+            <p><span data-bind="text: $root.selectedAlerts().length"></span> @TextResources.AdminLibraryAlertSelected</p>
+            <!-- /ko -->
+            <!--ko if: $root.selectedAlerts().length == 0 -->
+            <p>@TextResources.AdminLibraryNoAlertSelected</p>
+            <!-- /ko -->
+            <br />@TextResources.SearchResultOptionHelpText
+          </div>
+          <a class="popup-close" id="close-mso" href="javascript:void(0)" data-action="all" data-bind="event: { click: $root.select }">close</a>
+
+        </div>
+        <div class="mso-multi-selection">
+          <a href="javascript:void(0)" data-action="all" data-bind="event: { click: $root.select }" id="chk-all-actions" class="select-text"><span id="chk-all-actions-1" class="select-partial"></span>@TextResources.CheckBoxSelectAll</a>
+        </div>
+        <div class="la-mso-icon">
+          <a href="javascript:void(0)" data-action="all" data-bind="event: { click: $root.openDeleteLibraryAlertLightbox.bind($data) },css: $root.selectedAlerts().length === 0 ? 'remove-users-disable' : 'remove-alert'" title="@TextResources.Delete" aria-label="@TextResources.Delete">Remove</a>
+        </div>
+      </div>
+      <div class="clear"></div>
+      <!-- /ko -->
+    </div>
+
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+<section class="main-container" id="page-content">
+  <div class="preview-right company-list-block" id="book-result-list">
+    <div class="admin-wrapper" id="book-list-block">
+      <div class="admin-container">
+        <div class="left-small-block">
+          <div class="left-mob-display"></div>
+          <div class="black-fly"></div>
+          <div class="data-content">
+            <div>
+              <a href="javascript:void(0)" class="mobile-close-btn">close</a>
+              <!--ko if: $root.totalCount() > 0 -->
+              <ul style="padding-bottom: 10px">
+                <li>
+                  <span class="label" style="font-family: 'OpenSansBold', Arial, sans-serif; font-size: 16px; color: #000;">@TextResources.AdminDigibiebTotalLibraryAlert</span>
+                  <span class="item-count" style="font-family: 'OpenSansBold', Arial, sans-serif; font-size: 14px; color: #000;" data-bind="text: $root.totalCount()"></span>
+                  <div class="clear"></div>
+                </li>
+              </ul>
+              <!-- /ko -->
+            </div>
+          </div>
+        </div>
+        <div class="right-large-block">
+          @Html.ValidationSummary(null, new { @class = "validation-summary-valid validation-summary-errors-administrator" })
+          <div class="client-details-block">
+            <div class="search-client-block">
+              <!--search text box -->
+              <div class="search-block">
+                <div class="search-upper">
+                  <label>
+                    @TextResources.AdministratorMenuDigibiebNotification
+                  </label>
+                  <input type="text" class="searchinbox" id="book-search" data-bind="textInput: searchText,event: { keypress: $root.searchTextKeyPress }" />
+                  <button type="button" class="admin-search-button" data-bind="enable: $root.searchText() !== '', click: $root.filter.bind();"><span class="ic-search admin-search-button-icon"></span></button>
+                </div>
+              </div>
+            </div>
+            <div class="clear"></div>
+          </div>
+          <div class="accordion-block" id="book-list">
+            <div class="accordion-title active c-primary">
+              <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.AdminLibraryAlert</a>
+            </div>
+            <div class="accordion-container active">
+              <div class="pad-top20">
+                <div style="display: none; font-size: 14px" data-bind="visible:true" class="user-list-total-users float-left">
+                  <!--ko if:totalCount() > 1 -->
+                  <span data-bind="text: $root.totalCount() + ' ' + '@TextResources.AdminLibraryAlertMultipleResult'"></span>
+                  <!-- /ko -->
+                  <!--ko if:totalCount() == 1 -->
+                  <span data-bind="text: $root.totalCount() + ' ' + '@TextResources.AdminLibraryAlertSingleResult'"></span>
+                  <!-- /ko -->
+                </div>
+                <!--ko if:totalAlertCount() > totalCount()  -->
+                <div style="display: none;" data-bind="visible:true" id="show-all-users" class="user-list-total-users float-left">
+                  <img src="~/Content/Images/arrow-black.png" class="pad-left-20" alt="" />
+                  <a href="javascript:void(0)" data-bind="event: { click: $root.showAllAlerts.bind() }" class="search-link c-primary">@TextResources.AdminLibraryAlertDefaultSearch</a>
+                </div>
+                <!-- /ko -->
+              </div>
+              <div class="admin-list-tabledropdown float-right" style="margin: 0 !important">
+                <span>@TextResources.LibraryAlertSortedBy</span>
+                <label>
+                  <select id="user-list-sorting" data-bind="options: sortType, optionsText: 'Name', optionsValue: 'Value', value: selectedOption"></select>
+                </label>
+              </div>
+              <div class="clear"></div>
+              <div class="alert-list-container" style="float: left !important" id="result-list">
+                <div class="dummy-multi-selection-section"></div>
+                <!-- Column two start -->
+                <!--ko if:totalCount() > 0 -->
+                <div data-bind="foreach: libraryAlerts">
+                  <div class="search-item-outer">
+                    <div class="custom-checkbox">
+                      <p class="checkboxradio">
+                        <input type="checkbox" class="checkbox" data-action="single" data-bind="checked: isChecked,event: { click: $root.select }">
+                        <label></label>
+                      </p>
+                    </div>
+                    <div class="dummy-detail-loader"></div>
+                    <div class="search-item-inner">
+                      <h2>
+                        <a class="c-primary-link document-not-visited" target="_blank" data-bind="text: Name,event: { click: $root.alertExecution.bind() }" data-action="all" href="javascript:void(0)"></a>
+                      </h2>
+                      <div class="clear"></div>
+                      <p class="document-sub-title">
+                        <!--ko if: DateCreated != null && DateCreated != '' -->
+                        <span data-bind="text: getMomentShortDate(DateCreated)"></span>&nbsp;/&nbsp;
+                        <!-- /ko -->
+                        <span>@TextResources.AwarenessListLastEmail&nbsp;</span>
+                        <!--ko if: LastSendDate !== null -->
+                        <span data-bind="text: getMomentShortDate(LastSendDate)"></span>&nbsp;
+                        <!-- /ko -->
+                        <!--ko if: LastSendDate === null  -->
+                        <span data-bind="text:noalertsent"></span>
+                        <!-- /ko -->
+                      </p>
+                      <div class="clear"></div>
+                      <div class="tags-outer">
+                        <ul class="tags-inner-right">
+                          @if (!string.Equals(CompanyType.Alumni, SessionManager.CompanyType, StringComparison.OrdinalIgnoreCase))
+                          {
+                            <li><a data-bind="attr:{ href: 'javascript:void(0)'},click: $root.openLibraryAlertSharingAccessLightBox.bind($data), css: $data.IsSharedLibraryAlert ? 'ic-filled-users c-primary' : 'ic-users c-primary'" title="@TextResources.AlertPreviewLinkSharing" aria-label="@TextResources.AlertPreviewLinkSharing"></a></li>
+                          }
+                          <li><a data-bind="attr:{ href: 'javascript:void(0)'},click: $root.openEditLibraryAlertLightbox.bind($data)" class="ic-pencil  c-primary" title="@TextResources.AlertPreviewLinkChangeFeatures" aria-label="@TextResources.AlertPreviewLinkChangeFeatures"></a></li>
+                          <li><a data-action="single" data-bind="attr:{ href: 'javascript:void(0)'},click: $root.openDeleteLibraryAlertLightbox.bind($data)" class="ic-trash c-primary" title="@TextResources.Delete" aria-label="@TextResources.Delete"></a></li>
+                        </ul>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="clear"></div>
+                      <!-- Preview of alter start -->
+                      <!-- ko if:isDisplayPreview -->
+                      <div class="search-detail" data-bind="attr:{'id' : 'result_' + $index()}">
+                        <div class="display-document-detail">
+                          <div class="clear"></div>
+                          <!--ko if:$data.alertPreview().AlertInfo != null && $data.alertPreview().ShowAlertInfo == true -->
+                          <div class="detail-part">
+                            <h2>@TextResources.CustomFilterPreviewAdvancePreSelectionFilters</h2>
+                            <ul class="arrow-listing" data-bind="template: { foreach: $data.alertPreview().AlertInfo, as: 'info' }">
+                              <li data-bind="text: info"></li>
+                            </ul>
+                            <div class="clear"></div>
+                          </div>
+                          <!-- /ko -->
+                          <!--ko if: $data.alertPreview().ShowAllResults == true || $data.alertPreview().ShowNewResults == true || $data.alertPreview().ShowNewSinceLastAlertSent == true -->
+                          <div class="detail-part">
+                            <h2>@TextResources.AlertPreviewAlertOptions</h2>
+                            <ul class="arrow-listing">
+                              <!--ko if:$data.alertPreview().ShowAllResults == true -->
+                              <li> <a class="c-primary" data-bind="event: { click: $root.alertExecution.bind() }" target="_blank" data-action="all" href="javascript:void(0)">@TextResources.AlertPreviewLinkAllResults</a></li>
+                              <!-- /ko -->
+                              <!--ko if:$data.alertPreview().ShowNewResults == true -->
+                              <li><a class="c-primary" data-bind="event: { click: $root.alertExecution.bind() }" target="_blank" data-action="new" href="javascript:void(0)">@TextResources.AlertPreviewLinkNewResults</a></li>
+                              <!-- /ko -->
+                              <!--ko if:$data.alertPreview().ShowNewSinceLastAlertSent == true -->
+                              <li><a class="c-primary" data-bind="event: { click: $root.alertExecution.bind() }" target="_blank" data-action="newsincelastalertsent" href="javascript:void(0)">@TextResources.AlertPreviewLinkMostRecentSinceLastAlert</a></li>
+                              <!-- /ko -->
+                            </ul>
+                            <div class="clear"></div>
+                          </div>
+                          <!-- /ko -->
+                          <!--ko if:$data.alertPreview().Remarks != null && $data.alertPreview().Remarks.length > 0 -->
+                          <div class="detail-part">
+                            <p data-bind="text: $data.alertPreview().Remarks"></p>
+                          </div>
+                          <div class="clear"></div>
+                          <!-- /ko -->
+
+                          <div class="detail-part">
+                            <h2>@TextResources.Properties</h2>
+                            <ul class="arrow-listing">
+                              <!--ko if:$data.alertPreview().SharingType != null -->
+                              <li><span data-bind="text: $data.alertPreview().SharingType"></span>&nbsp;(@TextResources.Type)</li>
+                              <!-- /ko -->
+                              <!--ko if:$data.alertPreview().Sharing != null -->
+                              <li><span data-bind="text: $data.alertPreview().Sharing"></span></li>
+                              <!-- /ko -->
+                              <!--ko if:$data.alertPreview().Frequency != null -->
+                              <li><span data-bind="text: $data.alertPreview().Frequency"></span>&nbsp;(@TextResources.Frequency)</li>
+                              <!-- /ko -->
+                              <!--ko if:$data.alertPreview().TotalMailSent != null && $data.alertPreview().TotalMailSent != "0" -->
+                              <li><span data-bind="text: $data.alertPreview().TotalMailSent"></span>&nbsp;(@TextResources.AlertPreviewTotalMailSent)</li>
+                              <!-- /ko -->
+                            </ul>
+                          </div>
+                          <div class="clear"></div>
+
+                          <!--ko if:$data.alertPreview().SharedUsers != null && $data.alertPreview().SharedUsers != '' -->
+                          <div class="detail-part">
+                            <h2>@TextResources.SharedWith</h2>
+                            <ul class="arrow-listing">
+                              <li data-bind="text: $data.alertPreview().SharedUsers"></li>
+                            </ul>
+                            <div class="clear"></div>
+                          </div>
+                          <!-- /ko -->
+                          <div class="clear"></div>
+
+                          <!--ko if:alertPreview().SentAlertsInfo.length > 0 -->
+                          <div class="detail-part" id="sent-alert-list">
+                            <h2> @TextResources.AlertPreviewEmailTitle</h2>
+                            <ul class="arrow-listing multiple-row" data-bind="template: { foreach: $data.alertPreview().SentAlertsInfo, as: 'item' }">
+                              <li class="alert-email">
+                                <span><a target="_blank" data-bind="attr: { href: item.ReplayAlertUrl }, text : item.Info"></a> </span>
+                              </li>
+                            </ul>
+                            <div class="clear"></div>
+                            <!--ko if: $data.alertSentTotalCount() > 0 -->
+                            <div class="right-arrows">
+                              <!--ko if: $data.alertSentPageIndex() > 1 -->
+                              <a class="left c-primary" href="javascript:void(0)" data-bind="click: $parent.getPreviousSentAlterPreviewItem.bind($data)" title="@TextResources.Previous" aria-label="@TextResources.Previous">
+                                @TextResources.Previous
+                                <span class="ic-chevron-left-thick c-primary"></span>
+                              </a>
+                              <!-- /ko -->
+                              <!--ko if: $data.alertSentPageIndex() < ( $data.alertSentTotalCount() / 12 ) -->
+                              <a class="right c-primary" href="javascript:void(0)" data-bind="click: $parent.getNextSentAlterPreviewItem.bind($data)" title="@TextResources.Next" aria-label="@TextResources.Next">
+                                @TextResources.Next
+                                <span class="ic-chevron-right-thick c-primary"></span>
+                              </a>
+                              <!-- /ko -->
+                            </div>
+                            <!-- /ko -->
+                          </div>
+                          <div class="clear"></div>
+                          <!-- /ko -->
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+                      <!-- /ko -->
+                      <!-- Preview of alter End -->
+                      <div class="clear"></div>
+                    </div>
+                    <div class="view-more">
+                      <a data-bind="attr:{'href': 'javascript:void(0)','data-related' : 'result_' + $index(),'id': 'pr_' + $index() }, click: $parent.viewAlertPreview">
+                        <span class="mobile-view" data-bind='text:isDisplayPreview() ? "@TextResources.SearchResultDocPreviewClose" : "@TextResources.SearchResultMoreFeatures"'></span>
+                        <span class="arrow-icon">
+                          <em data-bind="visible: isDisplayPreview()" class="ic-chevron-up"></em>
+                          <em data-bind="visible: !isDisplayPreview()" class="ic-chevron-down"></em>
+                        </span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+                <!-- /ko -->
+                <!-- Column two end -->
+              </div>
+            </div>
+          </div>
+          <div class="clear"></div>
+          <!--ko if: $root.totalCount() > 0 -->
+          <div id="paging-area" class="noprint"></div>
+          <!-- /ko -->
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="dummyLoad" style="display: none;"></div>
+@Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+@Scripts.Render(ScriptBundleConfig.LibraryAlertListViewModelBundle)
+<script type="text/javascript">
+  var getLibraryAlertsUrl = '@Url.Action("LoadLibraryAlerts", "LibraryAlert")';
+  var deleteLibraryAlertLightBoxUrl = '@Url.Action("OpenLibraryAlertDeleteConfirmation", "LibraryAlert")';
+  var deleteLibraryAlertUrl = '@Url.Action("RemoveLibraryAlerts", "LibraryAlert")';
+  var editSaveAlertUrl = '@Url.Action("GetLibraryAlertInformation", "LibraryAlert")';
+  var getLibraryAlertPreviewUrl = '@Url.Action("GetLibraryAlertPreview", "LibraryAlert")';
+  var noAlertFound = '@TextResources.AwarenessListNoResultFound';
+  var lastSendDateInapplicable = "@TextResources.AlertPreviewInapplicable.ToLower()";
+  var alertExecutionUrl = '@Url.Action("Order", "Library")';
+  var libraryAlertsSentDetailsUrl = '@Url.Action("GetLibraryAlertsSentDetails", "LibraryAlert")';
+  var shareLibraryAlertAccessUrl = "@Url.Action("LoadShareAlertAccess", "Awareness", new { area = "" })";
+  var getLastViewIdUrl = "@Url.Action("GetLastViewId", "Awareness", new { area = "" })";
+  var selectedSortOption = '@Model.Sort';
+  $(function () {
+    libraryAlertsViewModel.init();
+    libraryAlertsViewModel.sortType.push({ Name: "@TextResources.Name", Value: "@AlertSortOrder.Name" });
+    libraryAlertsViewModel.sortType.push({ Name: "@TextResources.Date", Value: "@AlertSortOrder.DateDesc" });
+    window.ko.applyBindings(libraryAlertsViewModel);
+  });
+  function deleteLibraryAlert() {
+    libraryAlertsViewModel.deleteAlert();
+  }
+
+</script>
+

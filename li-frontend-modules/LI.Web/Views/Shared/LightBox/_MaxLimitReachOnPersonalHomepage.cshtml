@@ -1,0 +1,42 @@
+﻿@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@model LI.Web.ViewModel.MaxLimitReachOnPersonalHomepageViewModel
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.Resources
+@using (Html.BeginForm("", "", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  if (string.Equals(Model.WidgetType, WidgetType.Bronnen, StringComparison.OrdinalIgnoreCase))
+  {
+    @Html.LightBoxHeader(TextResources.AddSourceOnPersonalHomepageHeader, "ic-book-open popup-icon-add")
+  }
+  else if (string.Equals(Model.WidgetType, WidgetType.Dossier, StringComparison.OrdinalIgnoreCase))
+  {
+    @Html.LightBoxHeader(TextResources.AddDossierOnPersonalHomepageHeader, "ic-folder popup-icon-add")
+  }
+  else if (string.Equals(Model.WidgetType, WidgetType.Awareness, StringComparison.OrdinalIgnoreCase))
+  {
+    @Html.LightBoxHeader(TextResources.AddAwarenessOnPersonalHomepageHeader, "ic-bell popup-icon-add")
+  }
+  else if (string.Equals(Model.WidgetType, WidgetType.CustomFilter, StringComparison.OrdinalIgnoreCase))
+  {
+    @Html.LightBoxHeader(TextResources.AddCustomFilterOnPersonalHomepageHeader, "ic-funnel popup-icon-add")
+  }
+
+  <div class="popup-data popup-scroll" id="divMaxLimitReach">
+    <div>
+      @{
+        if (Model != null)
+        {
+          if (Model.FrontEndActionMessageViewModel != null)
+          {
+              @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+          }
+        }
+      }
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar" , @class ="message-bar" })
+      <div class="sub-message-bar">
+        @Html.DisplayFor(model => model.SubMessage)
+      </div>
+    </div>
+  </div>
+}

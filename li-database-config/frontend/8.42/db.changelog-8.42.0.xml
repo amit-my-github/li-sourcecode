@@ -1,0 +1,46 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+				  
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-8.42">
+        <tagDatabase tag="pre-frontend-release-8.42.0"/>
+    </changeSet>    
+	<changeSet id="alter-table-FallbackDetails" author="manish.solanki" context="frontend">
+		<comment>LI-6576</comment>
+		<addColumn tableName="FallbackDetails">
+			<column name="ActivationDate" type="${datetime}">
+				<constraints nullable="true"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="FallbackDetails" columnName="ActivationDate"/>
+		</rollback>
+	</changeSet>
+   	<changeSet id="insert-securityrole-ROLE_BACKEND_CM" author="poonam.vishwakarma" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM SecurityRole WHERE code='ROLE_BACKEND_CM'</sqlCheck>
+		</preConditions>
+		<comment>LI-6551</comment>
+		<insert tableName="SecurityRole">
+            <column name="Name" value="Back-end content administrator"/>
+            <column name="Code" value="ROLE_BACKEND_CM"/>
+            <column name="Description" value="Back-end administrator for content management"/>
+		</insert>
+        <rollback>
+            <delete tableName="SecurityRole">
+                <where>Code='ROLE_BACKEND_CM'</where>
+            </delete>
+        </rollback>
+	</changeSet>	
+	<changeSet id="update-customfilter-profiledata" author="bhavesh.gohel" context="frontend">
+		<comment>LI-7013</comment>
+		<update tableName="PreSelectionProfiles">
+        <column name="ProfileData"/>
+        <where>ProfileData like 'null'</where>
+		</update>
+	</changeSet>
+</databaseChangeLog>
+

@@ -1,0 +1,66 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.FeatureAccessSettingViewModel
+@using (Html.BeginForm("SaveFeatureAccess", "FeatureAccessSettings", null, FormMethod.Post, new { @id = "frmLightBoxFeatureAccess" }))
+{
+    @Html.LightBoxHeader(TextResources.AdminFeatureAccessEditHeaderText,"pop-icon-edit")
+    @Html.HiddenFor(model => model.Id)
+    @Html.HiddenFor(model => model.Code)
+    @Html.HiddenFor(model=>model.Name)
+    @Html.AntiForgeryToken()
+    <div id="divFeatureform" class="admin-wrapper">
+      <div class="admin-container">
+        <div class="single-block-ui">
+              <div class="form-row">
+                  <div class="form-data">
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.Name)</label>
+                      <label>@Model.Name</label>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.Code)</label>
+                      <label id="feature-id">@Model.Code</label>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.Enabled)</label>
+                      <p class="checkboxradio float-left">
+                        @Html.RadioButtonFor(model => model.Enabled, "true", new { id = "rb-yes", name = "enabled" })
+                        <label for="rb-yes">@TextResources.Yes</label>
+                      </p>
+                      <p class="checkboxradio float-left">
+                        @Html.RadioButtonFor(model => model.Enabled, "false", new { id = "rb-no", name = "enabled" })
+                        <label for="rb-no">@TextResources.No</label>
+                      </p>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.ActivateForAllUsers)</label>
+                      <p class="checkboxradio float-left">
+                        @Html.RadioButtonFor(model => model.ActivateForAllUsers, "true", new { id = "rb-activateforallusers-yes", name = "enabled" })
+                        <label for="rb-activateforallusers-yes">@TextResources.Yes</label>
+                      </p>
+                      <p class="checkboxradio float-left">
+                        @Html.RadioButtonFor(model => model.ActivateForAllUsers, "false", new { id = "rb-activateforallusers-no", name = "enabled" })
+                        <label for="rb-activateforallusers-no">@TextResources.No</label>
+                      </p>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.Remarks)</label>
+                      @Html.CustomTextAreaFor(model => model.Remarks, new {@class = "textbox" , @maxlength = "500" })
+                      <div class="clear"></div>
+                    </div>
+                  </div>
+                <div class="clear"></div>
+              </div>
+            <div class="admin-button-area">
+              <input type="button" id="btnBack" class="button margin-right-small bg-secondary c-secondary" value="@TextResources.Back" onclick="closeAllLightBox();"/>
+              <input type="button" id="btnSave" class="button margin-right-small bg-secondary c-secondary" value="@TextResources.Save" onclick="$('#frmLightBoxFeatureAccess').submit()"/>
+            </div>
+        </div>
+      </div>
+    </div>
+<div class="clear"></div>
+}

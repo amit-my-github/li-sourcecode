@@ -1,0 +1,22 @@
+---
+- hosts:
+    - tag_fe_cms_{{ lookup('env', 'BUILD_ENV') }}
+  tasks:
+    - name: "PACKER_WORDPRESS.YML | WAITING FOR CONNECTION"
+      wait_for_connection:
+        timeout: 300
+
+    # - name: "PACKER_WORDPRESS.YML | HARDENING"
+    #   include_role:
+    #     name: hardening
+    #   tags:
+    #     - always
+    #     - hardening
+
+    - name: "PACKER_WORDPRESS.YML | BASELINE"
+      include_role:
+        name: baseline
+      tags:
+        - always
+        - baseline
+

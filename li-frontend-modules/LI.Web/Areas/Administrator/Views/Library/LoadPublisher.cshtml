@@ -1,0 +1,251 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Areas.Administrator.ViewModel.Digibieb
+@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model DigibiebPublisherBooksProviderViewModel
+@{
+    Layout = LayoutPath.LayoutAdministrator;
+}
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.DigibiebPublisherBooklistViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.PrintBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.AdminDigibiebShop </span></li>
+        <li class="c-primary"><span>@TextResources.AdminDigibiebSubmenuPublisherAdminCustomerOrders</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+      <div class="page-navigation">
+          @Html.Partial(PartialViewPath.DigibiebShopSubmenu)
+      </div>
+      <div>
+          <ul>
+              <li>
+                  <div class="left-mob-display">
+                      <a href="javascript:void(0)"><span>Mobile Display</span></a>
+                  </div>
+              </li>
+          </ul>
+          <div class="clear"></div>
+      </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+<section class="main-container" id="page-content">
+  <div class="preview-right company-list-block" id="book-result-list">
+    <div class="admin-wrapper" id="book-list-block">
+      <div class="admin-container">
+        <div class="left-small-block">
+          <div class="black-fly"></div>
+          <div class="data-content">
+            <div>
+              <a href="javascript:void(0)" class="mobile-close-btn">close</a>
+
+              <!-- Block-1 -->
+              <!--ko if: $root.totalBooks() > 0 -->
+              <div class="data-block">
+                <div class="data-block-title">@TextResources.AdministratorDigibiebBook</div>
+                <ul>
+                  <li>
+                    <span class="label">@TextResources.TotalRecords</span>
+                    <span class="value" data-bind="text:$root.totalBooks()"></span>
+                  </li>
+                  <!--ko if: $root.nonBuyableBooks() > 0 -->
+                  <li>
+                    <a data-bind="click: $root.filter.bind($data,filterOption.nonbuyableBooks,nonBuyableBooks()) " href="javascript:void(0)" class="label c-primary-imp"><span class="label" data-bind="text:'@TextResources.AdminDigibiebLibraryConverter'"></span></a>
+                    <a data-bind="click: $root.filter.bind($data,filterOption.nonbuyableBooks,nonBuyableBooks()) " href="javascript:void(0)" class="c-primary-imp"><span class="value c-primary-imp" data-bind="text:formatNumber(nonBuyableBooks())"></span></a>
+                  </li>
+                  <!-- /ko -->
+                  <!--ko if: $root.buyableBooks() > 0 -->
+                  <li>
+                    <a data-bind="click: $root.filter.bind($data,filterOption.purchasedBooks,buyableBooks()) " href="javascript:void(0)" class="label c-primary-imp"><span class="label" data-bind="text:'@TextResources.AdminDigibiebPurchased'"></span></a>
+                    <a data-bind="click: $root.filter.bind($data,filterOption.purchasedBooks,buyableBooks()) " href="javascript:void(0)" class="c-primary-imp"><span class="value c-primary-imp" data-bind="text:formatNumber(buyableBooks())"></span></a>
+                  </li>
+                  <!-- /ko -->
+                  <!--ko if: $root.annualPackageBooks() > 0 -->
+                  <li>
+                    <a data-bind="click: $root.filter.bind($data,filterOption.annualPackageBooks,annualPackageBooks()) " href="javascript:void(0)" class="label c-primary-imp"><span class="label" data-bind="text:'@TextResources.AdminDigibiebYearPackage'"></span></a>
+                    <a data-bind="click: $root.filter.bind($data,filterOption.annualPackageBooks,annualPackageBooks()) " href="javascript:void(0)" class="c-primary-imp"><span class="value c-primary-imp" data-bind="text:formatNumber(annualPackageBooks())"></span></a>
+                  </li>
+                  <!-- /ko -->
+                  <!--ko if: $root.allInBooks() > 0 -->
+                  <li>
+                    <a data-bind="click: $root.filter.bind($data,filterOption.allInBooks,allInBooks()) " href="javascript:void(0)" class="label c-primary-imp"><span class="label">@TextResources.AdminDigibiebAllIn</span></a>
+                    <a data-bind="click: $root.filter.bind($data,filterOption.allInBooks,allInBooks()) " href="javascript:void(0)" class="c-primary-imp"><span class="value c-primary-imp" data-bind="text:formatNumber(allInBooks())"></span></a>
+                  </li>
+                  <!-- /ko -->
+                  <!--ko if: $root.collectionAccess() > 0 -->
+                  <li>
+                    <a data-bind="click: $root.filter.bind($data,filterOption.collectionAccess,collectionAccess()) " href="javascript:void(0)" class="label c-primary-imp"><span class="label">@TextResources.AdminDigibiebCollectionAccess</span></a>
+                    <a data-bind="click: $root.filter.bind($data,filterOption.collectionAccess,collectionAccess()) " href="javascript:void(0)" class="c-primary-imp"><span class="value c-primary-imp" data-bind="text:formatNumber(collectionAccess())"></span></a>
+                  </li>
+                  <!-- /ko -->
+                </ul>
+              </div>
+              <!-- /ko -->
+              <!--Block-2 -->
+              <!--ko if: $root.displayNavigationGroup().length > 0 && $root.totalBooks() > 0 || $root.displayNavigationGroup().length > 0 && !$root.isCompanySelected() -->
+              <div>
+                <div data-bind="foreach: displayNavigationGroup">
+                  <div class="data-block">
+                    <div class="data-block-title" data-bind="text: DisplayText"></div>
+                    <ul data-bind="foreach: NavigationItems" class="filter-list">
+                      <li class="negative-filter-block">
+                        <a href="javascript:void(0)">
+                          <span class="item-title" data-bind="text: DisplayText, attr: { href: 'javascript:void(0)','data-action': $parent.Field,'data-value': Value  }, click: $root.filter"></span>
+                          <span class="item-count" data-bind="if: Count > 0">
+                            <span class="item-count" data-bind="text: formatNumber(Count)"></span>
+                          </span>
+                        </a>
+                        <div class="clear"></div>
+                      </li>
+                    </ul>
+
+                    <!--ko if:DisplayMoreLink -->
+                    <a class="c-primary-imp" data-bind="click: $parent.navigationMoreItems" href="javascript:void(0)">@TextResources.MoreOptions</a>
+                    <div class="clear"></div>
+                    <!-- /ko -->
+                    <!--ko if:DisplayAllLink -->
+                    <a class="c-primary-imp" data-bind="click: $parent.navigationAllItems" href="javascript:void(0)">@TextResources.NavigationLinkAll</a>
+                    <div class="clear"></div>
+                    <!-- /ko -->
+                  </div>
+                </div>
+              </div>
+              <!-- /ko -->
+            </div>
+          </div>
+        </div>
+        <div class="right-large-block">
+          @Html.ValidationSummary(null, new { @class = "validation-summary-valid validation-summary-errors-administrator" })
+          <div id="actionMessage">
+            @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+            {
+                @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+            }
+          </div>
+          <!--ko if: $root.filterBreadcrumb().length > 0 -->
+          <div id="filterBreadcrumb" class="filterBreadcrumb">
+            <div id="filter-names" data-bind="foreach: filterBreadcrumb">
+              <div class="selected">
+                <span data-bind="text: Value"></span>
+                <a href="javascript:void(0)" data-bind="click: $root.removeFilter" class="delete-filter ic-cross"></a>
+              </div>
+            </div>
+          </div>
+          <div class="clear"></div>
+          <!-- /ko -->
+          <div class="client-details-block">
+            <div class="search-client-block">
+              <div id="div-company-name" class="data-block-title" style="margin-bottom: 15px">
+                <span class="red-label c-primary-imp" data-bind="text:$root.companyName()"></span>
+              </div>
+              <!--search text box -->
+              <div class="search-block">
+                  <div class="search-upper">
+                      <label>
+                          @TextResources.AdminDigibiebBooklistSearchBook
+                      </label>
+                      <input type="text" class="searchinbox" id="book-search" data-bind="textInput: searchText,event: { keypress: $root.searchTextKeyPress }" />
+                      <button type="button" class="admin-search-button" data-bind="enable: $root.searchText() !== '' , click: $root.filter.bind($data,filterOption.search,searchText);"><span class="ic-search admin-search-button-icon"></span></button>
+                  </div>
+              </div>
+            </div>
+            <div class="clear"></div>
+          </div>
+          <div class="accordion-block" id="book-list">
+            <div class="accordion-title active c-primary">
+              <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.AdminDigibiebBooklistInformation</a>
+            </div>
+            <div class="accordion-container active">
+              <!--ko if: $root.totalBooks() > 0 -->
+              <div class="book-list-total-users float-left">
+                <label data-bind="text: formatNumber($root.filterCount()) + ' ' + recordFoundMessage" data-bdd="total-book"></label>
+              </div>
+              <!-- /ko -->
+              <div class="clear"></div>
+              <!--ko if: $root.bookList().length > 0 -->
+              <div id="book-list-details">
+                <div class="margin-top-bottom-20">
+                  <form id="frmdigibiebAccessExport" action="@Url.Action("ExportPublisherBooks", "Library")" method="POST">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="CompanyId" name="CompanyId" data-bind="value: $root.selectedCompany()" />
+                    <input type="hidden" name="SearchText" data-bind="value:$root.searchText()">
+                    <!--ko if: $root.filterBreadcrumb() !== null && $root.filterBreadcrumb().length >0 -->
+                    <!-- ko foreach: filterBreadcrumb() -->
+                    <input type="hidden" data-bind="value: Type, attr: { name: 'NavigationFilters[' +$index()+ '].Type' }">
+                    <input type="hidden" data-bind="value: Value, attr: { name: 'NavigationFilters[' +$index()+ '].Value' }">
+                    <!-- /ko -->
+                    <!-- /ko -->
+                    <input type="submit" class="button bg-secondary c-secondary" style="margin-top: 20px; float: right" value="@TextResources.DigibiebExport" />
+                  </form>
+                  <div class="clear"></div>
+                </div>
+                <div class="clear"></div>
+                <div class="admin-list-table">
+                  <table class="table-normal">
+                    <thead>
+                      <tr id="book-list-headers">
+                        <th>@TextResources.AdminDigibiebTitle</th>
+                        <th>@TextResources.AdminDigibiebPrice &euro;</th>
+                        <th>@TextResources.AdminDigibiebLicense</th>
+                        <th>@TextResources.Customer</th>
+                      </tr>
+                    </thead>
+                    <tbody data-bind="foreach: bookList">
+                      <tr class="user-table-row">
+                        <td data-label="@TextResources.AdminDigibiebTitle" class="company-name-column"><span><a href="javascript:void(0)" data-bind="text: $root.bindTitle(Title,Source,CompanyName) ,click: $root.loadBookTransactionHistory"></a></span></td>
+                        <td data-label="@TextResources.AdminDigibiebPrice"><span data-bind="text: BookPrice"></span></td>
+                        <td data-label="@TextResources.AdminDigibiebLicense"><span data-bind="text: formatNumber(License)"></span></td>
+                        <td data-label="@TextResources.Customer"><span data-bind="text: CompanyName"></span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div id="paging-area" class="noprint"></div>
+              </div>
+              <!-- /ko -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+<div id="dummyLoad" style="display: none;"></div>
+<script type="text/javascript">
+  var getBookUrl = '@Url.Action("GetPublisherBooks", "Library")';
+  var recordFoundMessage = '@Html.Raw(TextResources.RecordsFoundMessage)';
+  var noBookFound = '@TextResources.AdminDigibiebBooklistNoBookFound';
+  var loadBookTransactionHistoryUrl = '@Url.Action("LoadBookTransactionHistoryForPublisher", "Library")';
+  var navigationMoreThreshold = parseInt('@ConfigurationParameter.NavigationMoreLinkThreshold');
+  var navigationAllThreshold = parseInt('@ConfigurationParameter.NavigationAllLinkThreshold');
+  var navigationIncreaseByLimit = parseInt('@ConfigurationParameter.NavigationIncreaseByLimit');
+  var multipleFilterValueSeparator = "@NavigationSeparator.MultipleFilterValueSeparator";
+  var fieldValueSeparator = "@NavigationSeparator.FieldValueSeparator";
+  var multipleFilterSeparator = "@NavigationSeparator.MultipleFilterSeparator";
+  var previousButton = '@TextResources.Previous';
+  var nextButton = '@TextResources.Next';
+  var companyFilterRequiredMessage = '@TextResources.AdminLibraryFilterCompanyRequiredMessage';
+  var companySelectRequiredMessage = '@TextResources.AdminLibrarySelectCompanyRequiredMessage';
+  var navigation = { "nonbuyableBooks": '@Html.Raw(TextResources.AdminDigibiebLibraryConverter)', "purchasedBooks": '@Html.Raw(TextResources.AdminDigibiebPurchased)', "search": '@TextResources.BreadcrumbSearchText', "annualPackageBooks": '@TextResources.AdminDigibiebYearPackage', "allInBooks": '@TextResources.AdminDigibiebAllIn', "collectionAccess": '@Html.Raw(@TextResources.AdminDigibiebCollectionAccess)' };
+</script>
+

@@ -1,0 +1,56 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Core.General
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.Models.CompanySubmenuData
+<nav>
+  <ul>
+    <li>@Html.ActionLink(TextResources.Overview, "Index", "Companies", null, new { @id = "submenu-overview", @class = "bg-primary-link" })</li>
+    @if (Model != null && Model.CompanyId.HasValue && Model.CompanyId.Value > 0)
+    {
+      if(SessionManager.UserRoles != null && !SessionManager.UserRoles.Contains(UserRole.SsoAdministrator, StringComparer.OrdinalIgnoreCase))
+      {
+        <li>@Html.ActionLink(TextResources.General, "Index", "Companies/" + Model.CompanyId, null, new {@id = "submenu-general", @class = "bg-primary-link"})</li>
+        <li>@Html.ActionLink(TextResources.AccessRights, "Index", "Companies/" + Model.CompanyId + "/AccessRight", null, new {@id = "submenu-accessrights", @class = "bg-primary-link"})</li>
+        <li>@Html.ActionLink(TextResources.CompanySubmenuContract, "Index", "Companies/" + Model.CompanyId + "/Contract", null, new {@id = "submenu-contract", @class = "bg-primary-link"})</li>
+        <li>@Html.ActionLink(TextResources.Sso, "Index", "Companies/" + Model.CompanyId + "/Sso", null, new {@id = "submenu-companysso", @class = "bg-primary-link"})</li>
+        <li>@Html.ActionLink(TextResources.AdministratorCompanyPublisherSsoSettingHeader, "Index", "Companies/" + Model.CompanyId + "/PublisherSsoSetting", null, new {@id = "submenu-publishersso", @class = "bg-primary-link"})</li>
+        <li>@Html.ActionLink(TextResources.CompanySubmenuPersonalHomepageTemplate, "Index", "Companies/" + Model.CompanyId + "/HomepageTemplate", null, new {@id = "submenu-phptemplate", @class = "bg-primary-link"})</li>
+        <li>@Html.ActionLink(TextResources.Knowhow, "Index", "Companies/" + Model.CompanyId + "/Knowhow", null, new {@id = "submenu-knowhow", @class = "bg-primary-link"})</li>
+        <li>@Html.ActionLink(TextResources.CompanySettingSubmenuExternalDossierApproval, "Index", "Companies/" + Model.CompanyId + "/ExternalDossierApproval", null, new {@id = "submenu-externalDossier", @class = "bg-primary-link"})</li>
+        <li>@Html.ActionLink(TextResources.Users, "Index", "Companies/" + Model.CompanyId + "/Users", null, new {@id = "submenu-users", @class = "bg-primary-link"})</li>
+      }
+      else
+      {
+          <li>@Html.ActionLink(TextResources.Sso, "Index", "Companies/" + Model.CompanyId + "/Sso", null, new { @id = "submenu-companysso", @class = "bg-primary-link" })</li>
+      }
+    }
+    else
+    {
+      if (Model != null && Model.IsCompanyDetailPage)
+      {
+      <li>@Html.ActionLink(TextResources.General, "Create", "Companies", null, new { @id = "submenu-general", @class = "bg-primary-link" })</li>
+      }
+      else
+      {
+      <li><a id="submenu-general" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.General</a></li>
+      }
+      <li><a id="submenu-accessrights" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.AccessRights</a></li>
+      <li><a id="submenu-contract" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.CompanySubmenuContract</a></li>
+      <li><a id="submenu-companysso" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.Sso</a></li>
+      <li><a id="submenu-phptemplate" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.CompanySubmenuPersonalHomepageTemplate</a></li>
+      <li><a id="submenu-knowhow" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.Knowhow</a></li>
+      <li><a id="submenu-externalDossier" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.CompanySettingSubmenuExternalDossierApproval</a></li>
+      if (Model != null && Model.CompanyId.HasValue)
+      {
+      <li>@Html.ActionLink(TextResources.Users, "Index", "Companies/" + Model.CompanyId + "/Users", null, new { @id = "submenu-users", @class = "bg-primary-link" })</li>
+      <li>@Html.ActionLink(TextResources.Sso, "Index", "Companies/" + Model.CompanyId + "/Sso", null, new { @id = "submenu-companysso", @class = "bg-primary-link" })</li>
+      <li>@Html.ActionLink(TextResources.AdministratorCompanyPublisherSsoSettingHeader, "Index", "Companies/" + Model.CompanyId + "/PublisherSsoSetting", null, new { @id = "submenu-publishersso", @class = "bg-primary-link" })</li>
+      }
+      else
+      {
+      <li><a id="submenu-users" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.Users</a></li>
+      }
+    }
+  </ul>
+</nav>
+<div class="clear"></div>

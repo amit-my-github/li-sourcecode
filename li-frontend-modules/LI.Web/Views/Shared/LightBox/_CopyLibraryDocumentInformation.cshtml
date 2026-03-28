@@ -1,0 +1,44 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.CopyLibraryDocumentInfoViewModel
+@Html.LightBoxHeader(TextResources.CopyLibraryDocumentInfoHeader, "popup-icon-copy")
+<div class="popup-data">
+  <div class="pad-top10">
+    <div class="popup-form-row">
+      <p class="normal-desc">@TextResources.CopyLibraryDocumentInfoDescription</p>
+    </div>
+    <div class="popup-form-row">
+      <p class="title">
+        @Html.LabelFor(model => model.Reference)
+      </p>
+      <div class="copydocinfo-textarea" id="reference">@Html.Raw(Model.Reference)</div>
+      <div class="clear"></div>
+    </div>
+    <div class="popup-form-row">
+      <p class="title">
+        @Html.LabelFor(model => model.SelectedText)
+      </p>
+      <div class="copydocinfo-textarea" id="selected-text">@Model.SelectedText</div>
+      <div class="clear"></div>
+    </div>
+    <button onclick="copyDocumentInfoToClipboard()" class="button bg-secondary c-secondary copy-btn-design">@TextResources.CopyLibraryDocumentInfoButton</button>
+  </div>
+</div>
+<br />
+<div class="clear"></div>
+
+<script type="text/javascript">
+  var copyLibraryDocumentInfoSuccessMessage = "@Html.Raw(TextResources.CopyLibraryDocumentInfoSuccessMessage)";
+  var copyLibraryDocumentInfoFailureMessage = "@Html.Raw(TextResources.CopyLibraryDocumentInfoFailureMessage)";
+  var copyTextNotSupportedMessage = "@TextResources.CopyTextNotSupportedMessage";
+  function copyDocumentInfoToClipboard() {
+    var referenceText = $("#reference").text();
+    var selectedText = $("#selected-text").text();
+    var clipboard = new copyToClipboard();
+    clipboard.setSuccessMessage(copyLibraryDocumentInfoSuccessMessage);
+    clipboard.setFailureMessage(copyLibraryDocumentInfoFailureMessage);
+    clipboard.setNotSupportedMessage(copyTextNotSupportedMessage);
+    clipboard.copyText(referenceText + "\n" + selectedText);
+    closeAllLightBox();
+  }
+</script>

@@ -1,0 +1,308 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet id="BEST-3248-PublicationTitles" author="Varduhi Karapetyan" failOnError="true" context="backend">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="PublicationTitles" schemaName="backend"/>
+            </not>
+        </preConditions>
+        <comment>Create PublicationTitles table in backend schema.</comment>
+        <createTable tableName="PublicationTitles" schemaName="backend">
+            <column name="ID" type="${id}" autoIncrement="true" startWith="29400">
+                <constraints primaryKey="true" primaryKeyName="PK_PublTitles"/>
+            </column>
+            <column name="PublisherID" type="${int}"/>
+            <column name="Name" type="nvarchar(150)"/>
+            <column name="Displaycode" type="nvarchar(150)"/>
+            <column name="SearchCode" type="varchar(150)"/>
+            <column name="Status" type="char(1)" defaultValue="Y">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IssueNumber" type="varchar(20)"/>
+            <column name="PublicationDate" type="${datetime}"/>
+            <column name="IsInCC" type="${bool}" defaultValueComputed="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsInPB" type="${bool}" defaultValueComputed="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AccessCode" type="varchar(50)"/>
+            <column name="InSourcePage" type="${bool}"/>
+            <column name="InBasicService" type="${bool}"/>
+            <column name="PublicationStart" type="varchar(10)"/>
+            <column name="PubAvailibilityLI" type="${longunicode}"/>
+            <column name="PubAvailibilityBS" type="${longunicode}"/>
+            <column name="PubDesc" type="${longunicode}"/>
+            <column name="PubOrderInfo" type="${longunicode}"/>
+            <column name="IsInNS" type="${bool}" defaultValueComputed="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PublicationEnd" type="varchar(10)"/>
+            <column name="IsinNsUitgave" type="${bool}" defaultValueComputed="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ManageContent" type="${bool}" defaultValueComputed="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FileNamePrefix" type="char(35)"/>
+            <column name="PubSpecFeatures" type="${longunicode}"/>
+            <column name="IsNaslagwerk" type="${bool}"/>
+            <column name="IsOverAllTitle" type="${bool}"/>
+            <column name="HasParts" type="${bool}"/>
+            <column name="PartOf" type="${id}"/>
+            <column name="ContentsURL" type="varchar(500)"/>
+            <column name="IsOptionalYearNo" type="${bool}"/>
+            <column name="MappingCode" type="varchar(150)"/>
+            <column name="URL_2" type="varchar(500)"/>
+            <column name="PublisherCode" type="varchar(1024)"/>
+            <column name="ThumbnailImageURL" type="varchar(150)"/>
+            <column name="IsDisplayOnCompanyPortal" type="${bool}" defaultValueComputed="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsSummaryDocuments" type="${bool}" defaultValueComputed="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsCheckAllIn" type="${bool}" defaultValueComputed="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsHiddenOnAccessRights" type="${bool}" defaultValueComputed="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="PublisherCode2" type="varchar(500)"/>
+            <column name="AccessCodeID" type="${smallid}"/>
+            <column name="dateCreated" type="${datetime}" defaultValueComputed="${current_date}"/>
+            <column name="lastmodified" type="${datetime}" defaultValueComputed="${current_date}"/>
+            <column name="NotIndexed" type="${bool}" defaultValueComputed="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IsScannedContent" type="${bool}"/>
+            <column name="ShowOnExplicitAccess" type="${bool}" defaultValueComputed="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ExternalCode" type="varchar(1024)"/>
+            <column name="AllowFallback" type="${bool}" defaultValueComputed="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ExcludeFromAllInSubscription" type="${bool}" defaultValueComputed="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Type" type="varchar(32)"/>
+            <column name="MonitorLimit" type="${int}" defaultValueNumeric="-1"/>
+            <column name="FeedURL" type="varchar(500)" defaultValue=""/>
+            <column name="PowerFilter" type="${bool}" defaultValueComputed="${bool_false}"/>
+            <column name="IsbnIssn" type="varchar(100)"/>
+            <column name="Embargo" type="datetime"/>
+            <column name="SuccessorID" type="${smallid}">
+                <constraints nullable="true"/>
+            </column>
+            <column name="SuccessorAddedDate" type="${date}">
+                <constraints nullable="true"/>
+            </column>
+            <column name="SortPrio" type="${int}">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="PubTitles_AccessCodeID" tableName="PublicationTitles" schemaName="backend">
+            <column name="AccessCodeID"/>
+        </createIndex>
+        <createIndex indexName="PubTitles_PartOf" tableName="PublicationTitles" schemaName="backend">
+            <column name="PartOf"/>
+        </createIndex>
+        <createIndex indexName="PubTitles_PublisherID" tableName="PublicationTitles" schemaName="backend">
+            <column name="PublisherID"/>
+        </createIndex>
+        <createIndex indexName="PubTitles_Displaycode" tableName="PublicationTitles" schemaName="backend">
+            <column name="Displaycode"/>
+        </createIndex>
+        <createIndex indexName="PubTitles_index_1" tableName="PublicationTitles" schemaName="backend">
+            <column name="ID"/>
+            <column name="IsOverAllTitle"/>
+            <column name="Status"/>
+            <column name="PartOf"/>
+            <column name="IsInPB"/>
+            <column name="PublisherID"/>
+            <column name="Name"/>
+            <column name="AccessCodeID"/>
+        </createIndex>
+        <createIndex indexName="PubTitles_index_2" tableName="PublicationTitles" schemaName="backend">
+            <column name="PublisherID"/>
+            <column name="AccessCodeID"/>
+            <column name="ID"/>
+            <column name="IsInPB"/>
+            <column name="Status"/>
+            <column name="IsOverAllTitle"/>
+            <column name="PartOf"/>
+            <column name="Name"/>
+        </createIndex>
+        <createIndex indexName="PubTitles_index_3" tableName="PublicationTitles" schemaName="backend">
+            <column name="IsOverAllTitle"/>
+            <column name="ID"/>
+            <column name="IsInPB"/>
+            <column name="AccessCodeID"/>
+            <column name="Status"/>
+            <column name="PublisherID"/>
+            <column name="PartOf"/>
+            <column name="Name"/>
+        </createIndex>
+        <createIndex indexName="PubTitles_index_4" tableName="PublicationTitles" schemaName="backend">
+            <column name="Name"/>
+            <column name="ID"/>
+            <column name="AccessCodeID"/>
+            <column name="Status"/>
+            <column name="IsOverAllTitle"/>
+            <column name="IsInPB"/>
+        </createIndex>
+        <createIndex indexName="PubTitles_index_5" tableName="PublicationTitles" schemaName="backend">
+            <column name="ID"/>
+            <column name="IsOverAllTitle"/>
+            <column name="Status"/>
+            <column name="PartOf"/>
+            <column name="IsInPB"/>
+            <column name="PublisherID"/>
+            <column name="AccessCodeID"/>
+            <column name="Name"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="BEST-3248-PublicationTitles-indexes" author="Varduhi Karapetyan" dbms="mssql" context="backend">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PublicationTitles" schemaName="backend"/>
+        </preConditions>
+        <sql>
+        				<![CDATA[
+            CREATE NONCLUSTERED INDEX [PublicationTitles_index_6] ON [backend].[PublicationTitles]
+                (
+                 [ID] ASC,
+                 [IsOverAllTitle] ASC,
+                 [Status] ASC,
+                 [partOf] ASC,
+                 [IsInPB] ASC,
+                 [publisherid] ASC,
+                 [AccessCodeID] ASC,
+                 [Name] ASC
+                    )
+                INCLUDE ([Displaycode], [IsNaslagwerk], [HasParts])
+            ]]>
+        </sql>
+
+        <sql>
+        				<![CDATA[
+            CREATE NONCLUSTERED INDEX [PublicationTitles_index_7] ON [backend].[PublicationTitles]
+                (
+                 [publisherid] ASC,
+                 [AccessCodeID] ASC,
+                 [ID] ASC,
+                 [IsInPB] ASC,
+                 [Status] ASC,
+                 [IsOverAllTitle] ASC,
+                 [partOf] ASC,
+                 [Name] ASC
+                    )
+                INCLUDE ([Displaycode], [IsNaslagwerk], [HasParts])
+            ]]>
+        </sql>
+
+        <sql>
+        				<![CDATA[
+            CREATE NONCLUSTERED INDEX [PublicationTitles_index_8] ON [backend].[PublicationTitles]
+                (
+                 [ID] ASC,
+                 [AccessCodeID] ASC,
+                 [Status] ASC,
+                 [IsOverAllTitle] ASC,
+                 [IsInPB] ASC,
+                 [Name] ASC
+                    )
+                INCLUDE ([Displaycode], [IsNaslagwerk], [HasParts])
+            ]]>
+        </sql>
+
+        <sql>
+        				<![CDATA[
+            CREATE NONCLUSTERED INDEX [PublicationTitles_index_9] ON [backend].[PublicationTitles]
+                (
+                 [IsOverAllTitle] ASC,
+                 [ID] ASC,
+                 [IsInPB] ASC,
+                 [AccessCodeID] ASC,
+                 [Status] ASC,
+                 [publisherid] ASC,
+                 [partOf] ASC,
+                 [Name] ASC
+                    )
+                INCLUDE ([Displaycode], [IsNaslagwerk], [HasParts])
+            ]]>
+        </sql>
+
+        <sql>
+            <![CDATA[
+            SET ANSI_NULLS ON
+            ]]>
+        </sql>
+
+        <sql>
+            <![CDATA[
+            SET QUOTED_IDENTIFIER ON
+            ]]>
+        </sql>
+
+        <sql>
+            <![CDATA[
+            CREATE TRIGGER [backend].[TRG_FreeTitleSiteMapping]
+                ON [backend].[PublicationTitles]
+                AFTER INSERT AS
+            BEGIN
+                DECLARE	@SiteID INT=0
+                SET @SiteID=(SELECT TOP 1 ID FROM SiteInformation WHERE IsDefault=1)
+                DECLARE @TitleID INT=0
+                DECLARE @AccessCodeId INT=0
+                DECLARE @IsFree BIT=0
+
+                DECLARE TitleSiteMapping CURSOR FOR
+                    SELECT ID,AccessCodeID FROM INSERTED
+                OPEN TitleSiteMapping
+                FETCH NEXT FROM TitleSiteMapping INTO @TitleID,@AccessCodeId
+                WHILE @@FETCH_STATUS = 0
+                    BEGIN
+                        SET @IsFree=(SELECT IsFree FROM AccessCodes WHERE AccessCodeID=@AccessCodeId)
+                        IF @IsFree=1 AND @TitleID>0 AND @SiteID>0
+                            BEGIN
+                                INSERT INTO PublicSourcesAccess (PubTitleID, SiteID) VALUES (@TitleID, @SiteID)
+                            END
+                        FETCH NEXT FROM TitleSiteMapping INTO @TitleID,@AccessCodeID
+                    END
+                CLOSE TitleSiteMapping
+                DEALLOCATE TitleSiteMapping
+            END
+            ]]>
+        </sql>
+
+        <sql>
+            <![CDATA[
+            ALTER TABLE [backend].[PublicationTitles] ENABLE TRIGGER [TRG_FreeTitleSiteMapping]
+            ]]>
+        </sql>
+
+        <sql>
+            <![CDATA[
+            CREATE TRIGGER [backend].[TRG_PublicationTitles_ExternalCode_InsertUpdate]
+                ON  [backend].[PublicationTitles]
+                FOR INSERT,UPDATE
+                AS
+            BEGIN
+                UPDATE PublicationTitles SET PublisherCode = Inserted.ExternalCode FROM Inserted INNER JOIN PublicationTitles ON Inserted.ID = PublicationTitles.ID
+            END
+            ]]>
+        </sql>
+
+        <sql>
+            <![CDATA[
+            ALTER TABLE [backend].[PublicationTitles] ENABLE TRIGGER [TRG_PublicationTitles_ExternalCode_InsertUpdate]
+            ]]>
+        </sql>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,61 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@Scripts.Render(ScriptBundleConfig.FileUploaderViewModelBundle)
+
+<form id="frmFileUploaderHandler" enctype="multipart/form-data" action="@Url.Action("FileUploadHandler", "Dossiers")" method="POST" accept-charset="UTF-8">
+    @Html.AntiForgeryToken()
+    <div class="popup-title bg-primary">
+        <p class="popup-heading">
+            <span class="file-upload ic-file-search"></span>
+            <span class="popup-icon-text">@TextResources.CitationExtraction</span>
+        </p>
+        <a href="javascript:closeAllLightBoxWithTour();" class="popup-close">close</a>
+        <div class="clear"></div>
+    </div>
+    <div class="popup-data">
+        <div id="actionMessages">
+            @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+            @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+        </div>
+        <div class="popup-form form-page">
+            <div class="popup-form-row">
+                <label>@TextResources.ReferenceCheckerText</label>
+            </div>
+            <div class="popup-form-row">
+                <input type="file" id="fileUpload" name="File" /> <br>
+                <div class="clear"></div>
+            </div>
+            <div class="popup-form-row">
+                <label>@TextResources.CitationExtractorFileSupported</label>
+                <div class="clear"></div>
+            </div>
+            <div class="popup-form-row">
+                <p class="checkboxradio">
+                    <input type="checkbox" id ="wantToCreateDossier" name="wantToCreateDossier" value="true" onchange ="checkOptionalDossierCreation()"/>
+                    <input type="hidden" name="wantToCreateDossier" value="false" />
+                    <label for="wantToCreateDossier" class="citation-optional-dossier">@TextResources.CitationExtractionOptionalDossierText</label>
+                </p>
+                <div class="clear"></div>
+            </div>
+            <div class="popup-form-row file-upload-dossier-name" id="fileUploadDossierName">
+                <input class="textbox" data-val="true" id="dossierName" maxlength= "@LI.Core.Database.Tables.Dossier.Name" name="DossierName" placeholder="@TextResources.NewDossier" type="text">
+                <div class="clear"></div>
+            </div>
+        </div>
+        <div class="popup-button form-page">
+            <input type="submit" id="import" class="button bg-secondary c-secondary button-digibieb-file" value="@TextResources.CitationExtractorUploadButton" />
+        </div>
+    </div>
+    <div class="clear"></div>
+    <div class="popup-form-row float-right powered-by-inview">
+        <span class="ic-powered-by-inview"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span><span class="path6"></span><span class="path7"></span></span>
+    </div>
+    <div class="clear"></div>
+</form>
+<script type="text/javascript">
+    emptyFile = "@TextResources.AdminDigibiebImportSelectFile";
+</script>
+<div id="dummyLoad" style="display: none;"></div>

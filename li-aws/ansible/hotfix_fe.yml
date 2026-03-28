@@ -1,0 +1,211 @@
+# DEPLOY
+- hosts:
+    - "tag_fe_www_{{ lookup('env', 'BUILD_ENV') }}"
+    - "tag_fe_app_{{ lookup('env', 'BUILD_ENV') }}"
+  gather_facts: false
+  tasks:
+    - name: "HOTFIX_FE.YML | DEREGISTER WWW FROM TG"
+      community.aws.elb_target:
+        target_group_name: TG-FE-WWW
+        target_id: "{{ instance_id }}"
+        state: absent
+        target_status: unused
+      when: "'WEB' in inventory_hostname"
+      delegate_to: localhost
+      tags:
+        - deregister_www_from_tg
+
+    - name: "HOTFIX_FE.YML | DEREGISTER APPSERVER FROM TGS"
+      community.aws.elb_target:
+        target_group_name: "{{ item }}"
+        target_id: "{{ instance_id }}"
+        state: absent
+        target_status: unused
+        target_status_timeout: 300
+      with_items:
+        - "TG-FE-APP-API-9100"
+        - "TG-FE-APP-SERVICES-9901"
+        - "TG-FE-APP-SERVICES-TCP-9900"
+      when: "'APP' in inventory_hostname and 'APP03' not in inventory_hostname"
+      delegate_to: localhost
+      tags:
+        - deregister_app_from_tg
+
+    - name: "HOTFIX_FE.YML | CONFIGURATION FILES"
+      block:
+        - name: "DEPLOY_FE.YML | GET DATETIME"
+          ansible.builtin.setup:
+            filter:
+              - "ansible_date_time"
+
+        - name: "HOTFIX_FE.YML | COPY CONFIG FILES"
+          ansible.windows.win_copy:
+            src: "{{ item.src }}"
+            dest: "{{ fe_install_drive }}:\\{{ fe_env }}\\FrontEnd\\{{ item.path | regex_replace('\\\/', '\\\\') }}"
+          with_filetree:
+            - "{{ fe_files_path }}"
+          when: item.state == 'file'
+          tags:
+            - copy_config_files
+
+        - name: "HOTFIX_FE.YML | TEMPLATE CONFIG FILES"
+          ansible.windows.win_template:
+            src: "{{ item.src }}"
+            dest: "{{ fe_install_drive }}:\\{{ fe_env }}\\FrontEnd\\{{ item.path | regex_replace('\\.j2$', '') | regex_replace('\\\/', '\\\\') }}"
+          with_filetree:
+            - "{{ fe_template_path }}"
+          when: item.state == 'file' and fe_template_path is defined
+          tags:
+            - template_config_files
+      tags:
+        - deploy_config_files
+
+    - name: "HOTFIX_FE.YML | HOTFIX FILE"
+      block:
+        - name: "HOTFIX_FE.YML | CHECK IF HOTFIX FILE IS DOWNLOADED"
+          win_stat:
+            path: "{{ fe_hotfix_upload_path }}/{{ fe_hotfix_file }}"
+          register: hotfix_file_downloaded
+          tags:
+            - hotfix_file
+
+        - name: "HOTFIX_FE.YML | HOTFIX FILE"
+          block:
+            - name: "HOTFIX_FE.YML | CREATE DOWNLOAD DIR"
+              win_file:
+                path: "{{ fe_hotfix_upload_path }}"
+                state: directory
+              check_mode: no
+
+            - name: "HOTFIX_FE.YML | DOWNLOAD {{ fe_hotfix_file }}"
+              win_get_url:
+                url: "{{ fe_hotfix_file_url }}/{{ fe_hotfix_file }}"
+                url_username: LI_Sentia_Deploy
+                url_password: "{{ lookup('aws_ssm', '/all/passwords/LI_Sentia_Deploy', region=aws_region) }}"
+                dest: "{{ fe_hotfix_upload_path }}/{{ fe_hotfix_file }}"
+                force: yes
+              when: not hotfix_file_downloaded.stat.exists
+              check_mode: no
+
+            - name: "OPS WINDOWS | STOP APP SERVICES"
+              ansible.windows.win_service:
+                name: "{{ item.name }}"
+                state: "{{ item.state }}"
+              with_items:
+                - { name: "LI WCF Host Service", state: "stopped" }
+                - { name: "LI_MQListenerService", state: "stopped" }
+                - { name: "LI_ApiHostService", state: "stopped" }
+              when: "'APP' in inventory_hostname"
+              tags:
+                - stop_app_services
+
+            - name: "DEPLOY_FE.YML | UNPACK ARCHIVE"
+              win_unzip:
+                src: "{{ fe_hotfix_upload_path }}/{{ fe_hotfix_file }}"
+                dest: "{{ fe_release_unpack_path }}"
+
+            - name: "OPS WINDOWS | START APP SERVICES"
+              ansible.windows.win_service:
+                name: "{{ item.name }}"
+                state: "{{ item.state }}"
+              with_items:
+                - { name: "LI WCF Host Service", state: "started" }
+                - { name: "LI_MQListenerService", state: "started" }
+                - { name: "LI_ApiHostService", state: "started" }
+              when: "'APP' in inventory_hostname"
+              tags:
+                - start_app_services
+
+      when: fe_hotfix_file is defined
+      tags:
+        - fe_hotfix
+
+    #  1009  ansible-playbook hotfix_fe.yml -e fe_hotfix_file="Hotfix_Release_13.0.4_16022022.zip" --tags=fe_hotfix,deregister_app_from_tg,register_app_to_tg --limit=*APP03
+    #  1010  ansible-playbook hotfix_fe.yml -e fe_hotfix_file="Hotfix_Release_13.0.4_16022022.zip" --tags=fe_hotfix,deregister_app_from_tg,register_app_to_tg --limit=*APP01
+    #  1011  ansible-playbook hotfix_fe.yml -e fe_hotfix_file="Hotfix_Release_13.0.4_16022022.zip" --tags=fe_hotfix,deregister_app_from_tg,register_app_to_tg --limit=*APP02
+
+    # https://files.legalintelligence.com/index.php/apps/files/ajax/download.php?dir=%2FFE-Releases%2FHotFix&files=Hotfix_Release_13.0.4_16022022.zip
+    # https://files.legalintelligence.com/remote.php/webdav/FE-Releases/Application/{{ fe_version_dir }}/{{ fe_version }}"
+
+    - name: "HOTFIX_FE.YML | RESTART APP SERVICES"
+      ansible.windows.win_service:
+        name: "{{ item.name }}"
+        state: "{{ item.state }}"
+      with_items:
+        - { name: "LI WCF Host Service", state: "restarted" }
+        - { name: "LI_MQListenerService", state: "restarted" }
+        - { name: "LI_ApiHostService", state: "restarted" }
+      when: "'APP' in inventory_hostname"
+      tags:
+        - restart_app_services
+
+    - name: "HOTFIX_FE.YML | REGISTER WWW TO TG"
+      community.aws.elb_target:
+        target_group_name: TG-FE-WWW
+        target_id: "{{ instance_id }}"
+        state: present
+        target_status: healthy
+      when: "'WEB' in inventory_hostname"
+      delegate_to: localhost
+      tags:
+        - register_www_to_tg
+
+    - name: "HOTFIX_FE.YML | REGISTER APPSERVER TO TG"
+      community.aws.elb_target:
+        target_group_name: "{{ item }}"
+        target_id: "{{ instance_id }}"
+        state: present
+        target_status: healthy
+        target_status_timeout: 300
+      when: "'APP' in inventory_hostname and 'APP03' not in inventory_hostname"
+      with_items:
+        - "TG-FE-APP-API-9100"
+        - "TG-FE-APP-SERVICES-9901"
+        - "TG-FE-APP-SERVICES-TCP-9900"
+      delegate_to: localhost
+      tags:
+        - register_app_to_tg
+
+#
+# IISRESET
+- hosts:
+    - "tag_fe_www_{{ lookup('env', 'BUILD_ENV') }}"
+  gather_facts: false
+  tasks:
+    - name: "HOTFIX_FE.YML | RESTART IIS SERVICES"
+      block:
+
+        - name: "HOTFIX_FE.YML | RESTART IIS SERVICES"
+          win_shell: iisreset /restart
+
+        - name: "HOTFIX_FE.YML | CHECK IIS SERVICES"
+          uri:
+            url: "http://{{ ansible_host }}:81/health/getstatus"
+            return_content: yes
+            status_code: 200
+          retries: 3
+          delay: 5
+          delegate_to: localhost
+
+      tags:
+        - iisreset
+#
+# NEW RELIC DEPLOYMENT MARKERS
+- hosts:
+    - tag_be_bastion_{{ lookup('env', 'BUILD_ENV') }}
+  tasks:
+    - name: "HOTFIX_FE.YML | UPDATE NEWRELIC DEPLOYMENT"
+      newrelic_deployment:
+        token: "{{ newrelic_api_token }}"
+        app_name: "{{ item }}"
+        user: "{{ build_user }}"
+        revision: "hotfix: {{ fe_version_dir }}|{{ fe_version }}"
+      with_items:
+        - "{{ aws_env | upper }} - FrontEnd - MVC (AWS)"
+        - "{{ aws_env | upper }} - IIS Services (AWS)"
+        - "{{ aws_env | upper }} - API (AWS)"
+        - "{{ aws_env | upper }} - Application Services (AWS)"
+      ignore_errors: true
+      when: create_newrelic_deployment is defined
+      tags:
+        - newrelic_deployment

@@ -1,0 +1,146 @@
+﻿@using System.Globalization
+@using System.Web.Optimization
+@using LI.Core.Common.Constants.AcademicBookshop
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.ViewModel.AcademicBookshop.CheckoutViewModel
+@{
+  Layout = LayoutPath.LayoutAfterLogOn;
+}
+
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+  @Scripts.Render(ScriptBundleConfig.CheckoutViewModelBundle)
+}
+@section header
+{
+  <article class="bookshop-submenu" id="top-content">
+    <div class="breadcrumb">
+      <ul>
+        <li><span>@TextResources.BookshopMainMenu</span></li>
+        <li><a class="breadcrumb-cart-link c-primary-link" href="@Url.Action("Index", "Cart")">@TextResources.BookshopSubmenuCart</a></li>
+        <li class="c-primary"><span>@TextResources.ConfirmOrderLabel</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.BookshopSubmenu)
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+<div id="actionMessage">
+  @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+  {
+    <div class="back-to-cart-button-section">
+      <div class="cart-invalid-product-message">@Model.FrontEndActionMessageViewModel.Message</div>
+      <input type="button" class="button bg-secondary c-secondary back-to-cart-button" value="@TextResources.BackToCartButton" onclick="window.location = '@Url.Action("Index", "Cart")'" />
+    </div>
+  }
+</div>
+<div class="validation-summary-valid validation-summary-valid validation-summary-errors-administrator margin-top-0" data-valmsg-summary="true">
+  <ul>
+    <li style="display: none"></li>
+  </ul>
+</div>
+<!--ko if: isEmptyCart() -->
+<div class="cart-shop-now-button-section" style="display: none;" data-bind="visible:true">
+  <div class="cart-empty-icon ic-cart-empty"></div>
+  <div class="cart-empty-message">@TextResources.EmptyBasketMessage</div>
+  <input type="button" class="button bg-secondary c-secondary cart-shop-now-button" value="@TextResources.BasketShopNowButton" onclick="window.location = '@Url.Action("Index", "Order")'" />
+</div>
+<!-- /ko -->
+<!--ko if: isShowRemoveInvalidProductMessage() -->
+<div class="back-to-cart-button-section" style="display: none;" data-bind="visible:true">
+  <div class="cart-empty-icon ic-cart-empty"></div>
+  <div class="cart-invalid-product-message">@TextResources.BasketRemoveInvalidProductMessage</div>
+  <input type="button" class="button bg-secondary c-secondary back-to-cart-button" value="@TextResources.BackToCartButton" onclick="window.location = '@Url.Action("Index", "Cart")'" />
+</div>
+<!-- /ko -->
+<section class="main-container" id="page-content">
+  <div class="bookshop-checkout-container">
+    <div class="bookshop-container">
+      <!--ko if: isShowBasket() -->
+      <div class="bookshop-payment-block" style="display: none;" data-bind="visible:true">
+        <div class="checkout-order-details">
+          <div class="bookshop-product-count bookshop-product-font-bold"><span data-bind="text: formatNumber(productCount())"></span> @TextResources.BasketProductCountMessage</div>
+          <!--ko if: discount() > 0 -->
+          <div class="checkout-order-detail-block">
+            <div class="bookshop-product-font-bold">@TextResources.Discount 
+              <a class="tooltip-discount">
+                <img alt="" class="discount-help-icon" onmouseover="showHover(this);" onmouseout="showNormal(this);" src="@Url.Content("~/Content/Images/help_icon.png")" />
+                <span>
+                  @TextResources.DiscountApplicableMessage
+                </span>
+              </a>
+            </div>
+            <div><span data-bind="text: orderCurrency" class="bookshop-product-font-bold"></span> <span data-bind="text: currencyFormat(discount())" class="bookshop-product-font-bold"></span></div>
+          </div>
+          <!-- /ko -->
+          <div class="checkout-order-detail-block">
+            <div class="bookshop-product-font-bold">@TextResources.OrderTotal</div>
+            <div><span data-bind="text: orderCurrency" class="bookshop-product-font-bold"></span> <span data-bind="text: currencyFormat(orderTotal())" class="bookshop-product-font-bold"></span> (@TextResources.IncludingTaxValue)</div>
+          </div>
+        </div>
+        <div class="checkout-bank-selection-dropdown">
+          <div class="form-select">
+            <label>
+              @Html.DropDownListFor(model => model.Bank, new SelectList(Model.Banks, "Code", "Name", Model.Bank))
+            </label>
+          </div>
+          <div class="clear"></div>
+          <div>
+            <div class="checkout-bank-selection-text">@TextResources.CheckoutPaymentMethodMessage</div>
+            <div class="checkout-terms-and-conditions-text">@Html.Raw(TextResources.CheckoutTermsAndConditionsMessage)</div>
+            <div class="user-consent-checkbox-block">
+              <p class="checkboxradio">
+                <input type="checkbox" id="user-consent" class="user-consent-checkbox" data-bind="checked: isUserConsent" />
+                <label class="user-consent-required"></label><label for="user-consent"><span>@TextResources.CheckoutUserConsentText</span></label>
+              </p>
+            </div>
+            <div>
+              <input type="button" id="confirm-order" class="button c-secondary" value="@TextResources.CheckoutConfirmOrderButton" data-bind="enable: isUserConsent, css: isUserConsent() ? 'bg-secondary' : 'bookshop-disable-button', click:$root.payOrder" />
+              <span id="bookshop-session-time-out"></span>
+              <div class="checkout-session-timeout-text">@TextResources.CheckoutSessionTimeoutMessage</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      @Html.Partial(PartialViewPath.BookshopBasketItems)
+      <!-- /ko -->
+    </div>
+  </div>
+</section>
+<div id="dummyLoad" style="display: none;"></div>
+<script type="text/javascript">
+  var shopNotAvailableMessage = '@string.Format(CultureInfo.InvariantCulture, "{0} ({1}:{2})", TextResources.ShopNotAvailableMessage, TextResources.Code, AcademicBookshopCode.ServiceNotAvailable)';
+  var getBasketUrl = '@Url.Action("GetBasket", "Checkout")';
+  var success = '@OperationStatus.Success';
+  var emptyBasket = '@OperationStatus.EmptyBasket';
+  var payOrderUrl = '@Url.Action("PayOrder", "Checkout")';
+  var invalidRequest = '@OperationStatus.InvalidRequest';
+  var sessionTimeoutMinute = '@IntershopActivity.SessionTimeoutAfterMinute';
+  var cartUrl = '@Url.Action("Index", "Cart")';
+  var sessionTimeout = '@OperationStatus.SessionTimeout';
+  var bankSelectionRequiredMessage = '@TextResources.BankSelectionRequiredMessage';
+  var invalidResponseMessage = '@string.Format(CultureInfo.InvariantCulture, "{0} ({1}:{2})", TextResources.InvalidResponseMessage, TextResources.Code, AcademicBookshopCode.InvalidResponse)';
+  var noUserConsent = '@OperationStatus.NoUserConsent';
+  var checkoutUserConsentRequiredMessage = '@TextResources.CheckoutUserConsentRequiredMessage';
+  var shopNotAvailable = '@OperationStatus.ServiceNotAvailable';
+  var frontEndActionMessage = "";
+  var frontEndActionMessageViewModel = '@Html.Raw(JsonConvert.SerializeObject(Model.FrontEndActionMessageViewModel).JavaScriptEscapeSingleQuote())';
+  if (frontEndActionMessageViewModel != 'null') {
+    frontEndActionMessageViewModel = JSON.parse(frontEndActionMessageViewModel);
+    var frontEndActionMessage = frontEndActionMessageViewModel.Message;
+  }
+</script>

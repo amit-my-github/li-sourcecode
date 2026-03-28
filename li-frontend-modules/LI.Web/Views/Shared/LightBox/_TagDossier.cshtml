@@ -1,0 +1,62 @@
+﻿@using LI.Web.Core.Extension
+@using LI.Web.ViewModel
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model TagDossierViewModel
+@using (Html.BeginForm("SaveTagDossier", "Dossiers", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+ @Html.LightBoxHeader(TextResources.ManageTags, "popup-icon-tag")
+<div class="popup-data" onkeypress="javascript:return fireDefaultButton(event, 'save-tag', false);">
+  <div id="action-message-bar" class="message-bar" style="display: none">
+    <img src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="" />
+    <span id="actionMessage"></span>
+  </div>
+  <div class="popup-form border-bottom-none">
+    <div class="popup-form-row">
+      <p>@Html.Label("", TextResources.DossierName, new { @class = "title" })</p>
+      @Html.DisplayFor(model => model.DossierName)
+    </div>
+    <div class="popup-form-row">
+      @Html.TextBoxFor(model => model.AddTags, new { @class = "textbox width315", placeholder = TextResources.TagLabelNewTag })
+      <div class="clear"></div>
+      <label class="float-left gray-normal-desc">@TextResources.TagLightBoxInfo</label>
+      @Html.HiddenFor(model => model.DossierId)
+      @Html.HiddenFor(model => model.Hash)
+    </div>
+    <div class="clear"></div>
+  </div>
+  <div class="popup-scroll-container">
+    @Html.AntiForgeryToken()
+    @foreach (var item in Model.TagItemsViewModels)
+    {
+      var modelitem = item;
+      <div class="tag-row">
+        <p class="tag-desc"><span class="tag">@Html.DisplayFor(model => modelitem.Name)</span></p>
+        <div class="tag-action">
+          <p class="checkboxradio checkboxradio-inline">@Html.CheckBoxFor(m => modelitem.IsSelected, new { @class = "checkbox", @id = modelitem.Id, @name = "chckbox" })<label></label></p>
+        </div>
+        <div class="clear"></div>
+      </div>
+    }
+  </div>
+  <div class="popup-button">
+    <input type="button" id="save-tag" class="button bg-secondary c-secondary" value="@TextResources.Save" onclick="tagDossier()" />
+  </div>
+</div>
+  <div class="clear"></div>
+}
+
+<script type="text/javascript">
+  var object = '@Html.Raw(JsonConvert.SerializeObject(Model.TagItemsViewModels).JavaScriptEscapeSingleQuote())';
+  var tagDossierPostUrl = '@Url.Action("SaveTagDossier","Dossiers")';
+  
+  $(document).ready(function () {
+    var objAddTags = $('#AddTags');
+    if (objAddTags.length > 0) {
+      setTimeout(function () { objAddTags.focus(); }, 500);
+    }
+  });
+</script>

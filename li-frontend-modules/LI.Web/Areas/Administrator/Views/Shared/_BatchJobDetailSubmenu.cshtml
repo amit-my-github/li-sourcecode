@@ -1,0 +1,16 @@
+﻿@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.BatchJobDetailViewModel
+<nav>
+  <ul>
+    <li>@Html.ActionLink(TextResources.Overview, "Index", "BatchJob", null, new { @id = "batchJob", @class = "bg-primary-link" })</li>
+    <li>@Html.ActionLink(TextResources.BatchJobRunHistoryTitle, "Index", "BatchJobDetail/" + Model.BatchJobId, null, new { @id = "submenu-batchJob", @class = "bg-primary-link" })</li>
+   @if(Model.IsShowConfigTab)
+   {
+     <li>@Html.ActionLink(TextResources.Configuration, "", "BatchJobDetail/" + Model.BatchJobId + "/Configuration", null, new {@id = "submenu-batch", @class = "bg-primary-link"})</li>
+   }
+   else
+   {
+     <li><a id="batchJob-config" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.Configuration</a></li>
+   }
+  </ul>
+</nav>

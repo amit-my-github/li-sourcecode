@@ -1,0 +1,38 @@
+﻿@using LI.Model.BusinessModel.SubSite
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.SiteSelectionViewModel
+@{
+  Layout = null;
+}
+@using (Html.BeginForm("SiteSelection", "Home", null, FormMethod.Post, new {@id = "frmLightBox"}))
+{
+  <div class="modal box-sizing">
+    <div class="modal-content animate-top modal-card-4 box-sizing">
+      <header class="container modal-red box-sizing">
+        <h2>@TextResources.SiteSelectionTitle</h2>
+      </header>
+      <div class="container mid-container box-sizing">
+        @Html.AntiForgeryToken()
+        @if (Model.PublicActionMessage != null)
+        {
+          @Html.Partial(PartialViewPath.ActionMessage, Model.PublicActionMessage)
+        }
+        <p>@TextResources.SiteSelectionAccessibleSitesText</p>
+        @foreach (var site in (List<SubSiteInformation>) (ViewBag.SubSites))
+        {
+          <label class="radio-container">
+            @Html.RadioButtonFor(m => m.SelectedSubSite, site.Code, new {@id = site.Code})<label for="@site.Code">@site.Name</label><span class="checkmark box-sizing"></span>
+          </label>
+        }
+
+        <button id="subsite-selection" class="form-button btn btn-red box-sizing btn-small item-right prevent_doubleclick_nopg" type="submit" value="@TextResources.Save">@TextResources.Save</button>
+        <div class="brand-logo">
+          <img alt="" src="@Url.Content(Html.GetThemeBasedImageUrl("logo.gif"))" class="brand-logo-img item-right"/>
+        </div>
+      </div>
+      @Html.HiddenFor(m => m.SubSiteSelectionJson)
+    </div>
+  </div>
+}

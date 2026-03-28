@@ -1,0 +1,332 @@
+﻿@using System.Globalization
+@using LI.Web.Areas.Administrator.ViewModel
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Core.Common.Constants
+@using LI.Core.Extensions
+@using LI.Web.Core.General
+@using LI.Web.Core.Resources
+
+@model AlertReportPreviewViewModel
+@{
+    Layout = null;
+
+    if (Model.SharingTypeId == SharingTypes.Company)
+    {
+      Model.SharedWith = new List<string>(new[] { TextResources.AlertOverviewReportPreviewCompanyAlerts });
+    }
+    if (!string.IsNullOrWhiteSpace(Model.Frequency))
+    {
+      Model.Frequency = Model.Frequency.Replace(Environment.NewLine, "<br/>");
+    }
+}
+@Html.LightBoxHeader(TextResources.AlertOverviewReportPreviewTitle, "popup-icon-add-alert")
+<div id="divSelection">
+  <div class="popup-data">
+    <div class="popup-form">
+      <div class="popup-form-row" id="alert-preview">
+        @{
+          if (Model.SharingType.Equals(SharingTypes.Private.ToString(CultureInfo.InvariantCulture)))
+          {
+            Model.SharingType = TextResources.SharingTypePrivateText;
+          }
+          else if (Model.SharingType.Equals(SharingTypes.Group.ToString(CultureInfo.InvariantCulture)))
+          {
+            Model.SharingType = TextResources.Group;
+          }
+          else if (Model.SharingType.Equals(SharingTypes.Company.ToString(CultureInfo.InvariantCulture)))
+          {
+            Model.SharingType = TextResources.Company;
+          }
+        }
+        <table>
+          @{
+              if (Model.ShowAlertId)
+              {
+                  <tr>
+                    <td>@TextResources.Id</td>
+                    <td>@Model.Id</td>
+                  </tr>
+              }
+          }
+          <tr>
+            <td>@TextResources.AlertName</td>
+            <td>@Model.AlertName</td>
+          </tr>
+        <tr>
+          <td>@TextResources.Date</td>
+          <td>@Model.Date</td>
+        </tr>
+        @if (!string.IsNullOrWhiteSpace(Model.DateModified))
+        {
+          <tr>
+            <td>@TextResources.AlertOverviewReportPreviewDateModified</td>
+            <td>@Model.DateModified</td>
+          </tr>
+        }
+          @{
+              if (!string.IsNullOrWhiteSpace(Model.SearchType))
+              {
+                  <tr>
+                    <td>@TextResources.SearchType</td>
+                    <td>@Model.SearchType</td>
+                  </tr>
+              }
+          }
+          @{
+              if (Model.AlertInfo != null && Model.AlertInfo.Any())
+              {
+               
+                if (Model.AlertInfo.ContainsKey(AlertSearchInformation.SearchFor) && Model.AlertInfo[AlertSearchInformation.SearchFor] != null && Model.AlertInfo[AlertSearchInformation.SearchFor].Any() && Model.IsLIAdmin)
+                {
+                  <tr>
+                    <td>@TextResources.AlertOverviewReportPreviewInfoSearchFor</td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td class="alert-searchinfo">@TextResources.SearchedOn</td>
+                    <td>
+                      @foreach (var source in Model.AlertInfo[AlertSearchInformation.SearchFor])
+                      {
+                          <pre class="pre-wrap">@source</pre><br />
+                      }
+                    </td>
+                  </tr>
+                  if (Model.AlertInfo.ContainsKey(AlertSearchInformation.SearchInTitles) && Model.AlertInfo[AlertSearchInformation.SearchInTitles] != null && Model.AlertInfo[AlertSearchInformation.SearchInTitles].Any())
+                  {
+                      <tr>
+                        <td class="alert-searchinfo">@TextResources.AlertOverviewReportPreviewInfoSearchInTitles</td>
+                        <td>
+                          @foreach (var source in Model.AlertInfo[AlertSearchInformation.SearchInTitles])
+                          {
+                              <pre class="pre-wrap">@source</pre><br />
+                          }
+                        </td>
+                      </tr>
+                  }
+                  if (Model.AlertInfo.ContainsKey(AlertSearchInformation.Author) && Model.AlertInfo[AlertSearchInformation.Author] != null && Model.AlertInfo[AlertSearchInformation.Author].Any())
+                  {
+                      <tr>
+                        <td class="alert-searchinfo">@TextResources.Author</td>
+                        <td>
+                          @foreach (var source in Model.AlertInfo[AlertSearchInformation.Author])
+                          {
+                              <pre class="pre-wrap">@source</pre><br />
+                          }
+                        </td>
+                      </tr>
+                  }
+                  if (Model.AlertInfo.ContainsKey(AlertSearchInformation.WithoutWords) && Model.AlertInfo[AlertSearchInformation.WithoutWords] != null && Model.AlertInfo[AlertSearchInformation.WithoutWords].Any())
+                  {
+                      <tr>
+                        <td class="alert-searchinfo">@TextResources.NotText</td>
+                        <td>
+                          @foreach (var source in Model.AlertInfo[AlertSearchInformation.WithoutWords])
+                          {
+                              <pre class="pre-wrap">@source</pre><br />
+                          }
+                        </td>
+                      </tr>
+                  }
+                }
+                if (Model.AlertInfo.ContainsKey(AlertSearchInformation.Sources) && Model.AlertInfo[AlertSearchInformation.Sources] != null && Model.AlertInfo[AlertSearchInformation.Sources].Any())
+                {
+                  <tr>
+                    <td>@TextResources.Sources</td>
+                    <td>
+                      @foreach (var source in Model.AlertInfo[AlertSearchInformation.Sources])
+                      {
+                          @source<br />
+                      }
+                      <br />
+                    </td>
+                  </tr>
+                }
+                else if (Model.AlertInfo.ContainsKey(AlertSearchInformation.Criteria) && Model.AlertInfo[AlertSearchInformation.Criteria] != null && Model.AlertInfo[AlertSearchInformation.Criteria].Any())
+                {
+                    <tr>
+                      <td>@TextResources.AlertOverviewReportPreviewCriteria</td>
+                      <td>
+                        @foreach (var criteria in Model.AlertInfo[AlertSearchInformation.Criteria])
+                        {
+                            @criteria<br />
+                        }
+                        <br />
+                      </td>
+                    </tr>
+                }
+                else if (Model.AlertInfo.ContainsKey(AlertSearchInformation.Dossier) && Model.AlertInfo[AlertSearchInformation.Dossier] != null && Model.AlertInfo[AlertSearchInformation.Dossier].Any())
+                {
+                    <tr>
+                      <td>@TextResources.Dossier</td>
+                      <td>
+                        @foreach (var dossier in Model.AlertInfo[AlertSearchInformation.Dossier])
+                        {
+                            @dossier<br />
+                        }
+                        <br />
+                      </td>
+                    </tr>
+                }
+              }
+          }
+          @{
+              if (Model.SearchFilters != null && Model.SearchFilters.Any())
+              {
+                  <tr>
+                    <td>
+                      @TextResources.Filters
+                    </td>
+                    <td>
+                      @foreach (var filter in Model.SearchFilters)
+                      {
+                          @filter<br />
+                      }
+                      <br />
+                    </td>
+                  </tr>
+              }
+          }
+          @{
+              if (Model.AdvanceFilters != null && Model.AdvanceFilters.Any() && Model.IsLIAdmin)
+              {
+                <tr>
+                  <td>
+                    @TextResources.SearchWithin
+                  </td>
+                  <td>
+                    @foreach (var filter in Model.AdvanceFilters)
+                    {
+                        <span>@Html.Raw(TextResources.ComprehensiveSearchBreadcrumbAllResultText)</span>
+                        <span> &nbsp; > &nbsp; </span>
+                        <span>@Html.Raw(filter)</span><br/>
+                    }
+                  </td>
+                </tr>
+              }
+          }
+          <tr>
+            <td>@TextResources.AlertOverviewReportPreviewOwner</td>
+            <td>@Model.Owner</td>
+          </tr>
+          <tr>
+            <td>@TextResources.AlertOverviewReportSharingType</td>
+            <td>
+              @Model.SharingType
+            </td>
+          </tr>
+          @{
+              if (Model.SharedWith != null && Model.SharedWith.Any())
+              {
+                var sharedWithCount = Model.SharedWith.Count;
+                Model.SharedWith = sharedWithCount > 5 ? Model.SharedWith.Take(5).ToList() : Model.SharedWith;
+                if (sharedWithCount > 5)
+                {
+                  Model.SharedWith.Add(TextResources.AlertOverviewReportPreviewFewMoreMessage);
+                }
+                <tr>
+                  <td>@TextResources.AlertOverviewReportPreviewSharedWith</td>
+                  <td>
+                    @foreach (var sharedUser in Model.SharedWith)
+                    {
+                        @sharedUser<br />
+                    }
+                    <br />
+                  </td>
+                </tr>
+              }
+          }
+          @{
+              if (Model.IsLIAdmin)
+              {
+                  <tr>
+                    <td>
+                      @Html.Label(TextResources.AlertOverviewReportPreviewNoAlertToOwner)
+                    </td>
+                    <td>
+                      @{
+                        if (Model.NoAlertToOwner)
+                        {
+                          @TextResources.No
+                        }
+                        else
+                        {
+                          @TextResources.Yes
+                        }
+                      }
+                    </td>
+                  </tr>
+              }
+          }
+          <tr>
+            <td>@TextResources.Frequency</td>
+            <td>@Html.Raw(Model.Frequency)</td>
+          </tr>
+          @{
+              if (!string.IsNullOrWhiteSpace(Model.LastEmail))
+              {
+                <tr>
+                  <td>@TextResources.AlertOverviewReportPreviewLastEmail</td>
+                  <td>@Model.LastEmail</td>
+                </tr>
+              }
+          }
+          @{
+              if (!string.IsNullOrWhiteSpace(Model.Total) && Model.Total != "0")
+              {
+                <tr>
+                  <td>@TextResources.Total</td>
+                  <td>@Model.Total</td>
+                </tr>
+              }
+          }
+          @{
+              if (!string.IsNullOrWhiteSpace(Model.MainNotes))
+              {
+                <tr>
+                  <td>@TextResources.AlertOverviewReportPreviewNotes</td>
+                  <td>@Model.MainNotes</td>
+                </tr>
+              }
+          }
+          @{
+              if (!string.IsNullOrWhiteSpace(Model.Tags) && Model.IsLIAdmin)
+              {
+                <tr>
+                  <td>@TextResources.AlertOverviewReportPreviewTags</td>
+                  <td>@Model.Tags</td>
+                </tr>
+              }
+          }
+          <tr>
+              <td>@TextResources.Site</td>
+              <td>@Model.Site</td>
+          </tr>
+        </table>
+      <div class="clear"></div>
+
+      @{
+          if (Model.SentAlertsInfo.HasItem() && Model.IsLIAdmin)
+          {
+              <div class="popup-form-row">
+                <p class="title">@string.Format(TextResources.AlertOverviewReportPreviewEmailTitle, Model.SentAlertsInfo.Count)</p>
+                @foreach (var item in Model.SentAlertsInfo)
+                {
+                  <p class="alert-email">
+                    <span> <a href="@item.ReplayAlertUrl" >@Model.Days.ElementAt((int)item.TimeSent.Value.DayOfWeek) @CultureManager.GetLongDateTime(item.TimeSent.Value) (@item.Count)</a> </span> 
+                  </p>
+                }
+              </div>
+              <div class="clear"></div>
+          }
+      }
+        @if (!Model.IsLIAdmin)
+        {
+            <br />
+            @Html.MessageBar(MessageType.Warning, TextResources.AlertOverviewReportPreviewHiddenSearchTermsMessage, new { @class = "message-bar" })
+        }
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+</div>

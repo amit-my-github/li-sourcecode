@@ -1,0 +1,40 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-12.7">
+        <tagDatabase tag="pre-frontend-release-12.7-cleanup"/>
+    </changeSet>	
+	<changeSet id="delete-improved-source-search-feature-access-from-featureuseraccess" author="manish.solanki" context="frontend">
+	<comment>LEGI-10209</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (Select ID from feature where code ='IMPROVED_SOURCE_PAGE_SEARCH')</where>
+		</delete>	
+	<rollback/>
+	</changeSet>	
+    <changeSet id="delete-improved-source-search-feature-access-from-featureroleaccess" author="manish.solanki" context="frontend">
+	<comment>LEGI-10209</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (Select ID from feature where code ='IMPROVED_SOURCE_PAGE_SEARCH')</where>
+		</delete>	
+	<rollback/>
+	</changeSet>
+	<changeSet id="delete-IMPROVED_SOURCE_PAGE_SEARCH-feature-flag" author="manish.solanki" context="frontend" dbms="mssql">
+        <comment>LEGI-10209</comment>
+		<delete tableName="Feature">
+			<where>Code='IMPROVED_SOURCE_PAGE_SEARCH'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="IMPROVED_SOURCE_PAGE_SEARCH"/>
+				<column name="Name" value="Improved source page search"/>
+				<column name="Remarks" value="This feature enables improved source page search"/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_false}"/>
+			</insert>
+        </rollback>
+    </changeSet> 	
+</databaseChangeLog>

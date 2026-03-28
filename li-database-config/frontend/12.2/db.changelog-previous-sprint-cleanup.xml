@@ -1,0 +1,70 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-12.2">
+        <tagDatabase tag="pre-frontend-release-12.2-cleanup"/>
+    </changeSet>	
+	<changeSet id="delete-SEARCH_RESPONSE_LOGGING-FeatureUserAccess" author="jaimin.patel" context="frontend" dbms="mssql">
+	<comment>LEGI-9799</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (Select ID from feature where code ='SEARCH_RESPONSE_LOGGING')</where>
+		</delete>	
+	<rollback/>
+	</changeSet>	
+    <changeSet id="delete-SEARCH_RESPONSE_LOGGING-FeatureRoleAccess" author="jaimin.patel" context="frontend" dbms="mssql">
+	<comment>LEGI-9799</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (Select ID from feature where code ='SEARCH_RESPONSE_LOGGING')</where>
+		</delete>	
+	<rollback/>
+	</changeSet>
+	<changeSet id="delete-SEARCH_RESPONSE_LOGGING-feature-flag" author="jaimin.patel" context="frontend" dbms="mssql">
+        <comment>LEGI-9799</comment>
+		<delete tableName="Feature">
+			<where>Code='SEARCH_RESPONSE_LOGGING'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="SEARCH_RESPONSE_LOGGING"/>
+				<column name="Name" value="Search response logging"/>
+				<column name="Remarks" value="Feature to log search response."/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_false}"/>
+			</insert>
+        </rollback>
+    </changeSet>
+	<changeSet id="delete-AS_PUB_FILTER_CHANGE-FeatureUserAccess" author="manish.solanki" context="frontend" dbms="mssql">
+		<comment>LEGI-7304</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (Select ID from feature where code ='AS_PUB_FILTER_CHANGE')</where>
+		</delete>	
+		<rollback/>
+	</changeSet>	
+    <changeSet id="delete-AS_PUB_FILTER_CHANGE-FeatureRoleAccess" author="manish.solanki" context="frontend" dbms="mssql">
+		<comment>LEGI-7304</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (Select ID from feature where code ='AS_PUB_FILTER_CHANGE')</where>
+		</delete>	
+		<rollback/>
+	</changeSet>
+	<changeSet id="delete-AS_PUB_FILTER_CHANGE-feature-flag" author="manish.solanki" context="frontend" dbms="mssql">
+        <comment>LEGI-7304</comment>
+		<delete tableName="Feature">
+			<where>Code='AS_PUB_FILTER_CHANGE'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="AS_PUB_FILTER_CHANGE"/>
+				<column name="Name" value="Alert selector publication date filter change"/>
+				<column name="Remarks" value="Alert selector publication date filter revised"/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_false}"/>
+			</insert>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

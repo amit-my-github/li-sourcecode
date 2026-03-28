@@ -1,0 +1,19 @@
+﻿@using System.Globalization
+@using LI.Web.Core.General
+@using LI.Web.Core.Resources
+<nav>
+    <ul id="menu-digibieb">
+        <li>@Html.ActionLink(@TextResources.BookshopSubmenuOrder, "Index", "Order", null, new { @id = "sub-menu-bookshop-order", @class = "bg-primary-link" })</li>
+        <li>@Html.ActionLink(@TextResources.BookshopSubmenuOverview, "Index", "OrderHistory", null, new { @id = "sub-menu-bookshop-overview", @class = "bg-primary-link" })</li>
+        <li>
+            <a href='@Url.Action("Index", "Cart"  ,null)' class="bg-primary-link" id="sub-menu-bookshop-cart">
+                @TextResources.BookshopSubmenuCart
+                @if (CommonFunction.GetBasketItemCount(false) > 0)
+                {
+                    <span class="font13 cart-items-count" id="cart-item-count">@string.Format(CultureInfo.InvariantCulture, "({0})", SessionManager.CartItemCount)</span>
+                }
+            </a>
+        </li>
+    </ul>
+</nav>
+<div class="clear"></div>

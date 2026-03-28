@@ -1,0 +1,91 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-8.21" context="frontend">
+        <tagDatabase tag="pre-frontend-release-8.21.1"/>
+    </changeSet>
+    <changeSet id="insert-event-191" author="harshad.rathod" context="frontend">
+        <comment>LI-5722</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="191"/>
+            <column name="Name" value="Document shared via twitter"/>
+            <column name="Description" value="Event log when document shared via twitter"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=191</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-192" author="harshad.rathod" context="frontend">
+        <comment>LI-5722</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="192"/>
+            <column name="Name" value="Document shared via linkedin"/>
+            <column name="Description" value="Event log when document shared via linkedin"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=192</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-193" author="harshad.rathod" context="frontend">
+        <comment>LI-5722</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="193"/>
+            <column name="Name" value="Document shared via facebook"/>
+            <column name="Description" value="Event log when document shared via facebook"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=193</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-194" author="harshad.rathod" context="frontend">
+        <comment>LI-5722</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="194"/>
+            <column name="Name" value="Document shared via yammer"/>
+            <column name="Description" value="Event log when document shared via yammer"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=194</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-195" author="harshad.rathod" context="frontend">
+        <comment>LI-5722</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="195"/>
+            <column name="Name" value="Document shared via email"/>
+            <column name="Description" value="Event log when document shared via email"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=195</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="alter-table-company" author="harshad.rathod" context="frontend">
+        <comment>LI-5880</comment>
+        <addColumn tableName="Company">
+            <column name="AllowPublicDocumentUrlGeneration" type="${bool}"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

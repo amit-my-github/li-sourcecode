@@ -1,0 +1,87 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Areas.Administrator.ViewModel
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model SearchAccessCodeResponseViewModel
+@{
+  Layout = null;
+}
+@using (Html.BeginForm("", "", null, FormMethod.Post, new { @id = "formLightBoxLibraryCatalogTopic" }))
+{
+  @Html.LightBoxHeader(TextResources.Add, "")
+  <div id="actionMessages">
+    @if (Model.FrontEndErrorActionMessageViewModel != null && Model.FrontEndErrorActionMessageViewModel.Message != null)
+    {
+      @Html.DisplayFor(model => model.FrontEndErrorActionMessageViewModel)
+    }
+    @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBarLightBox", @class = "message-bar" })
+  </div>
+  @Html.CustomAntiForgeryToken()
+  @Html.ValidationSummary(false, string.Empty)
+  <div id="add-access-container">
+    <div class="popup-data">
+      <div class="popup-form-row">
+        <div class="common-row"></div>
+        <input type="text" class="textbox" placeholder="@TextResources.SearchAccessCodeBySourcePlaceholder" id="add-code-search" onkeypress="javascript:searchAccessCodeKeyPress(event);" style="margin-right: 10px;" />
+        <button type="button" class="button bg-secondary c-secondary margin-right-small" onclick="searchAccessCode()">@TextResources.Search</button>
+        <!--ko if: AccessCodes() != null &&  AccessCodes().length > 0  -->
+        <div class="acc-inner-block"></div>
+        <div id="code-result-data">
+          <div class="cst-responsive table-company">
+            <table class="table-company-accesscodes table-normal">
+              <thead>
+                <tr>
+                  <th>@TextResources.Access</th>
+                  <th>@TextResources.Code</th>
+                  <th>@TextResources.Publisher</th>
+                  <th>@TextResources.Publication</th>
+                </tr>
+              </thead>
+              <tbody data-bind="foreach: AccessCodes">
+                <tr>
+                  <td class="cst-col-1" data-label="@TextResources.Access">
+                    <p class="smallcheckboxradio">
+                      <input type="checkbox" class="checkbox" id='access' data-bind="checked: HasAccess, attr: { id: 'ha_' + Id }" />
+                      <label></label>
+                    </p>
+                  </td>
+                  <td class="cst-col-1" data-bind="text: AccessCode " data-label="@TextResources.Code"></td>
+                  <td data-bind="text:Publisher " data-label="@TextResources.Publisher"></td>
+                  <td d data-label="@TextResources.Publication">
+                    <p data-bind="text: trimText(PublicationTitle), attr: { title: PublicationTitle }"></p>
+                    <ul class="chk-listing" data-bind="foreach: SubSites">
+                      <li>
+                        <p class="smallcheckboxradio">
+                          <input type="checkbox" class="checkbox" data-bind="checked: HasAccess, attr: { id: 's_' + SubSiteCode }" />
+                          <label data-bind="text: SubSiteCode"></label>
+                        </p>
+                      </li>
+                    </ul>
+                  </td>
+
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="popup-button float-right">
+            <input type="button" id="btnBack" class="button bg-secondary c-secondary margin-right-small" value="@TextResources.Back" onclick="closeAllLightBox();" />
+            <input type="button" id="btnSaveTopic" class="button bg-secondary c-secondary" value="@TextResources.Save" onclick="saveAccessCodes();" />
+          </div>
+        </div>
+        <!-- /ko -->
+      </div>
+    </div>
+    <div class="clear"></div>
+  </div>
+  <div class="clear"></div>
+}
+@Scripts.Render(ScriptBundleConfig.AddUserAccessRightViewModelBundle)
+<script type="text/javascript">
+  $(function () {
+    ko.applyBindings(userAccessVM, document.getElementById("add-access-container"));
+    $("#add-access-code-lightbox").css("max-width", "900px");
+    $("#add-access-code-lightbox").css("width", "900px");
+  });
+</script>

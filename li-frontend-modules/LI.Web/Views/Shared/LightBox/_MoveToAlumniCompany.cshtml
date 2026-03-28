@@ -1,0 +1,123 @@
+﻿@using LI.Core.Common.Constants.User
+@using LI.Core.Database.Tables
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.User.MoveToAlumniCompanyViewModel
+@using (Html.BeginForm("MoveToAlumniCompany", "UserProfile", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.AntiForgeryToken()
+  @Html.CustomAntiForgeryToken()
+  @Html.LightBoxHeader(TextResources.UserProfileMoveToAlumniCompany, "ic-move popup-icon-add")
+  <div class="popup-data" id="mta-container">
+    <div id="actionMessages">
+      <div id="cancelRequestActionMessage">
+        @{
+          if (Model.FrontEndActionMessageViewModel != null)
+          {
+            if (Model.FrontEndActionMessageViewModel.MessageType == MessageType.Success)
+            {
+              <script type="text/javascript">
+                closeAllLightBox();
+                window.location.reload();
+              </script>
+            }
+            else
+            {
+              @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+            }
+          }
+          if (Model.IsCancelRequest)
+          {
+            <div class="alumny-cancel-message">@Html.Raw(string.Format(TextResources.MoveToAlumniCompanyCancelMessage, "javascript:openCancelMoveToAlumniCompanyLightBox();"))</div>
+          }
+        }
+      </div>
+      @Html.ValidationSummary(false, string.Empty)
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+    @if (!Model.HideForm)
+    {
+      <div class="popup-form">
+        <div class="popup-form-row">
+          @Html.Raw(Model.ContentText)
+          <br />
+          <div class="clear"></div>
+        </div>
+        <div class="popup-form-row" style="margin-bottom:20px">
+          @Html.LabelFor(model => model.EmailAddress, new { @class = "form-caption" })
+          <div class="left-64-per">
+            @Html.TextBoxFor(model => model.EmailAddress, new { @type = "email", @class = "textbox", placeholder = TextResources.EmailAddress })
+            <div class="clear"></div>
+            <p>@TextResources.UsePersonalEmailAddress</p>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div class="popup-form-row">
+          @Html.LabelFor(model => model.WhenToMove, new { @class = "form-caption" })
+          <div class="left-64-per">
+            <p class="checkboxradio float-left">
+              @Html.RadioButtonFor(model => model.WhenToMove, MoveUserScheduleType.Now, new { id = "rb-move-now", name = "when-to-move" })
+              <label for="rb-move-now" style="width:auto;">@TextResources.Now</label>
+            </p>
+            <p class="checkboxradio float-left">
+              @Html.RadioButtonFor(model => model.WhenToMove, MoveUserScheduleType.Schedule, new { id = "rb-move-schedule", name = "when-to-move" })
+              <label for="rb-move-schedule" style="width:auto;">@TextResources.Schedule</label>
+            </p>
+          </div>
+          <div class="clear"></div>
+        </div>
+        @{var style = string.Equals(Model.WhenToMove, MoveUserScheduleType.Schedule, StringComparison.OrdinalIgnoreCase) ? "" : "display:none;";}
+        <div id="mta-schedule-row" class="popup-form-row" style="@style">
+          @Html.LabelFor(model => model.ScheduledOn, new { @class = "form-caption" })
+          @Html.TextBoxFor(model => model.ScheduledOn, new { @class = "textbox", placeholder = TextResources.DatePlaceholder, Id = "txtScheduledOn", maxlength = "10", style = "width:20%" })
+          <div class="clear"></div>
+        </div>
+        <div class="popup-form-row" style="margin-top:20px">
+          <label class="form-caption">@TextResources.FieldAndLevel</label>
+          <div class="left-64-per">
+            @Html.TextBoxFor(model => model.Field1, new { @class = "textbox", placeholder = TextResources.FieldExample1, maxlength = UserField.Field })
+            @Html.TextBoxFor(model => model.Level1, new { @class = "textbox", placeholder = TextResources.LevelExample1, maxlength = UserField.Level, style = "margin-top:10px" })
+            @Html.TextBoxFor(model => model.Field2, new { @class = "textbox", placeholder = TextResources.FieldExample2, maxlength = UserField.Field, style = "margin-top:20px" })
+            @Html.TextBoxFor(model => model.Level2, new { @class = "textbox", placeholder = TextResources.LevelExample2, maxlength = UserField.Level, style = "margin-top:10px" })
+            @Html.TextBoxFor(model => model.Field3, new { @class = "textbox", placeholder = TextResources.FieldExample3, maxlength = UserField.Field, style = "margin-top:20px" })
+            @Html.TextBoxFor(model => model.Level3, new { @class = "textbox", placeholder = TextResources.LevelExample1, maxlength = UserField.Level, style = "margin-top:10px" })
+          </div>
+          <div class="clear"></div>
+        </div>
+      </div>
+      <div class="popup-button">
+        <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.Save" />
+        <input type="button" class="button bg-secondary c-secondary" onclick="javascript:closeAllLightBox();" value="@TextResources.Close" />
+      </div>
+    }
+  </div>
+  <div class="clear"></div>
+}
+@if (!Model.HideForm)
+{
+  <script type="text/javascript">
+    $('#mta-container').on('focus', "#txtScheduledOn", function () {
+      $(this).attr("autocomplete", "off").datepicker({
+        changeMonth: true,
+        changeYear: true,
+        showButtonPanel: true,
+        showOtherMonths: true,
+        selectOtherMonths: true,
+        dateFormat: 'dd-mm-yy',
+        minDate: 1
+      });
+    });
+    $("#rb-move-schedule").change(function () {
+      if (this.checked) {
+        $('#mta-schedule-row').show();
+      }
+    });
+    $("#rb-move-now").change(function () {
+      if (this.checked) {
+        $('#mta-schedule-row').hide();
+        $('#txtScheduledOn').val('');
+      }
+    });
+  </script>
+}

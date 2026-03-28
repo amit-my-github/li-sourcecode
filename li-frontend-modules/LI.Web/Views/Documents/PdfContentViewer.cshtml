@@ -1,0 +1,237 @@
+﻿@using System.Globalization
+@using System.Web.Mvc.Html
+@using System.Web.Optimization
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.Extension
+@using LI.Core.Common.Constants;
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.ViewModel.Document.PdfContentViewerModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html class="pdf-content-html" lang="@CultureManager.GetCurrentTwoLetterIsoLanguageName()">
+<head>
+  <title>@SubSiteManager.GetSubSiteName()</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta http-equiv="x-rim-auto-match" content="none" />
+  <link rel="SHORTCUT ICON" href="@Url.Content(string.Format(CultureInfo.InvariantCulture, "~/Content/Images/{0}_fav.ico?v={1}", @SubSiteManager.GetSubSiteCode(), @AppSettingManager.ContentVersion))" />
+  @Styles.Render(CssBundleConfig.JqueryUiBundle)
+  <link href="" rel="stylesheet" type="text/css" />
+  @HtmlControlHelper.AddTheme()
+  @Scripts.Render(ScriptBundleConfig.JqueryBundle)
+  @Styles.Render(CssBundleConfig.IconBundle)
+  @Styles.Render(CssBundleConfig.ContentViewerBundle)
+  <script type="text/javascript">
+    var CKEDITOR_BASEPATH = "@Url.Content("~/Content/ckeditor/")";
+  </script>
+  @if (!Model.ShowMessage)
+  {
+    @Styles.Render(CssBundleConfig.ToastrBundle)
+    @Scripts.Render(ScriptBundleConfig.ToastrBundle)
+    @Scripts.Render(ScriptBundleConfig.ToastrBundleCustom)
+    @Scripts.Render(ScriptBundleConfig.PdfContentViewerBundle)
+    @Scripts.Render(ScriptBundleConfig.JqueryUiBundle)
+    @Scripts.Render(ScriptBundleConfig.SaveAnnotationInDossierNoteBundle)
+    @Scripts.Render(ScriptBundleConfig.SaveDocumentInDossierBundle)
+    @Scripts.Render(ScriptBundleConfig.CkEditorBundle)
+    @Scripts.Render(ScriptBundleConfig.CkEditorAdapterBundle)
+    @Scripts.Render(ScriptBundleConfig.ClipboardHelperBundle)
+  }
+  @Scripts.Render(ScriptBundleConfig.MomentBundle)
+  @Scripts.Render(ScriptBundleConfig.LightBoxBundle)
+  @Scripts.Render(ScriptBundleConfig.GlobalBundle)
+  @Scripts.Render(ScriptBundleConfig.ValidateBundle)
+<script>
+    var contentUrl = "@Url.Action("GetPartialFileContent", "Documents")";
+    var pdftronPassword = "@Html.Raw(Model.Password.JavaScriptEscapeDoubleQuote())";
+    var pageNumber = '@Model.PageNumber';
+    var documentId = '@Model.DocumentId';
+    var loader = "@Url.Content("~/Content/Images/loader30.gif")";
+    var bookStatus = '@Model.BookStatus';
+    var bookReadingLockMessageUrl = "@Url.Action("BookReadingLockMessage", "Documents")";
+    var updateBookReadingLockUrl = "@Url.Action("UpdateBookReadingLock", "Documents")";
+    var loadReleaseBookLockUrl = "@Url.Action("LoadReleaseBookLock", "Documents")";
+    var sourceOfBook = "@Html.Raw(Model.Source.JavaScriptEscapeDoubleQuote())";
+    var showMessage = '@Model.ShowMessage';
+    var terms = '@Html.Raw(JsonConvert.SerializeObject(Model.HighlightTerms).JavaScriptEscapeSingleQuote())';
+    var highlightTerms = '';
+    if (terms != 'null') {
+      highlightTerms = JSON.parse(terms);
+    }
+    var locked = "@BookStatus.Locked";
+    var noLicense = "@BookStatus.NoLicense";
+    var terminate = "@BookStatus.Terminate";
+    var digibiebPrintWaterMark = "@Html.Raw(TextResources.DigibiebPrintWatermark.Replace(CommonConstants.PrintDate, CultureManager.GetShortDate(DateTime.Now)).Replace(CommonConstants.UserName, Model.UserName).Replace(CommonConstants.CompanyName, Model.CompanyName))";
+    var contentVersion = "@AppSettingManager.ContentVersion";
+    var performScopedSearchUrl = "@Url.Action("PerformScopedSearch", "Documents")";
+    var getHighlightTermsUrl = "@Url.Action("GetHighlightTerms", "Documents")";
+    var searchText = '@Model.SearchText';
+    var scopedSearcherResult = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.ScopedSearcherResult).JavaScriptEscapeSingleQuote())');
+    var emptyHighlightText = "@Html.Raw(TextResources.ContentViewerBookEmptyHighlightText)";
+    var noPreviousHighlightText = "@Html.Raw(TextResources.ContentViewerBookNoPreviousHighlightText)";
+    var noNextHighlightText = "@Html.Raw(TextResources.ContentViewerBookNoNextHighlightText)";
+    var addRemoveDocumentBookmarkUrl = "@Url.Action("AddRemoveDocumentBookmark", "Documents")";
+    var editBookmarkUrl = "@Url.Action("LoadBookmark", "Documents")";
+    var editImagePath = "@Url.Content("~/Content/Images/edit-bookmark.png")";
+    var bookmarks = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.Bookmarks).JavaScriptEscapeSingleQuote())');
+    var showBookmarkPane = '@Model.ShowBookmarkPane';
+    var scopedSearchLILibrary = '@ScopedSearch.LILibrary';
+    var iSOLanguageCode = getLanguageCode("@CultureManager.GetCurrentTwoLetterIsoLanguageName()", "@CultureManager.GetCurrentUiCultureCode()");
+    var logUsage = "@Url.Action("LogUsage", "Documents")";
+    var noResultFound = "@Html.Raw(TextResources.NoResultFound)";
+    var resultText = "@Html.Raw(TextResources.ResultText)";
+    var resultsText = "@Html.Raw(TextResources.ResultsText)";
+    var noBookmarkFound = "@Html.Raw(TextResources.NoBookmarkFound)";
+    var bookmarkHeader = "@TextResources.BookmarkHeader";
+    var websiteBaseUrl = "@WebsiteUrlManager.WebsiteBaseAddress";
+    var documentChapters = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.DocumentChapterDetail).JavaScriptEscapeSingleQuote())');
+    var isAllowUserLevelAccessRight = "@Model.IsAllowUserLevelAccessRight";
+    var hidePrintOption = "@Model.HidePrintOption";
+    var saveDocumentAnnotation = "@Url.Action("SaveDocumentAnnotation", "Documents")";
+    var getDocumentAnnotation = "@Url.Action("GetDocumentAnnotation", "Documents")";
+    var saveDocumentAnnotationHighlightedText = "@Url.Action("Save", "DocumentAnnotationHighlightedText")";
+    var deleteDocumentAnnotationHighlightedText = "@Url.Action("Delete", "DocumentAnnotationHighlightedText")";
+    var sourceId = "@Model.SourceId";
+    var urlParameter = '@Model.UrlParameters';
+    var urlPrefixes = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.UrlPrefixes).JavaScriptEscapeSingleQuote())');
+    var dossierSelectionLightbox = '@Url.Action("SaveDocumentInDossier", "Dossiers")';
+    var dossierTypeDossier = '@DossierType.Dossier';
+    var dossierTypeCollection = '@DossierType.Collection';
+    var newDossierUrl = '@Url.Action("CreateNewDossierPost", "Dossiers")';
+    var isCallFromLibraryViewer = "True";
+    var createNoteUrl = "@Url.Action("LoadDossierNote", "DossierResults")";
+    var selectedAnnotation = "";
+    var selectedAnnotationPageNumber = 0;
+    var selectedAnnotationId = 0;
+    var saveDocumentAnnotationDossierNoteMappingUrl = "@Url.Action("SaveDocumentAnnotationDossierNoteMapping", "Documents")";
+    var getDocumentAnnotationDossierNoteDetailsUrl = "@Url.Action("GetDocumentAnnotationDossierNoteDetails", "Documents")";
+    var dossierNoteSavedSuccessMessage = "@TextResources.DossierNoteSavedSuccessMessage";
+    var openAnnotationPanel = '@Model.OpenAnnotationPanel';
+    var annotationId = '@Model.AnnotationId';
+    var deleteDocumentAnnotationDossierNoteMappingUrl = "@Url.Action("DeleteDocumentAnnotationDossierNoteMapping", "Documents")";
+    var copyDocumentInformationUrl = "@Url.Action("CopyDocumentInformation", "Documents")";
+    var bookMetadata = { BookTitle: "@Html.Raw(Model.TitleText.JavaScriptEscapeDoubleQuote())", Authors: "@Model.Authors", PublicationYear: "@Model.PublicationYear", Publisher: "@Model.Publisher" };
+    $(document).ready(function () {
+      $(document).bind("keyup keydown", function(e){
+        if ((e.ctrlKey || e.metaKey) && (e.key === "p" || e.charCode === 16 || e.charCode === 112 || e.keyCode === 80)) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          if (hidePrintOption === "False") {
+            window.webViewerUiInstance.print();
+          }
+        }
+      });
+    });
+</script>
+  @Html.AntiForgeryToken()
+  @Html.CustomAntiForgeryToken()
+</head>
+<body class="pdf-content-viewer-body">
+  <div id="pdf-content-viewer">
+    <header id="content-viewer-header" class="lb">
+      <div class="content-viewer-menu bg-primary">
+        <article class="top-bar3">
+          <div id="topbar">
+            <div class="col12" id="left-col">
+              @Html.MenuActionLink("", "Index", "PersonalHome", null, new { @class = string.Format(CultureInfo.InvariantCulture, "ic-{0}-icon-logo new-logo visible-logo", SubSiteManager.GetSubSiteCode()).ToLower() })
+            </div>
+            <div class="display-sourcename" title="@Model.TitleText">
+              @Model.TitleText
+            </div>
+            <div class="clear"></div>
+
+          </div>
+        </article>
+      </div>
+      <a class="content-viewer-sub-menu" href="javascript:void(0)"><img src="@Url.Content(CommonFunction.GetCommonImageRelativePath("top-menu-icon.png"))" alt="" data-action="show-hide-menu" /> </a>
+      <section class="content-viewer-sub-outer" id="content-viewer-sub-outer">
+        <nav class="content-viewer-sub-inner">
+          <ul class="content-viewer-sub-left">
+            <li id="toc"><a href="javascript:void(0)" data-action="toggle-toc" title="@TextResources.PdfContentViewerShowHideToc"><span class="ic-book-index" data-action="toggle-toc"></span><strong data-action="toggle-toc"></strong></a></li>
+          <li id="search">
+              @Html.TextBox(TextResources.Search, @Model.SearchText, new { @id = "txtSearch", @class = "text-box", placeholder = TextResources.Search })
+              <button type="button" data-action="search-result" class="search-button"><span data-action="search-result" class="ic-search search-image"></span><span data-action="search-result" class="hide-in-device search-button-text">@TextResources.Search</span></button>
+              <div class="clear"></div>
+          </li>
+            <li id="previous-highlight"><a href="javascript:void(0)" data-action="previous-highlight" title="@TextResources.ContentViewerBookPreviousHighlight"><span class="ic-chevron-up" data-action="previous-highlight"></span><strong data-action="previous-highlight">@TextResources.Previous</strong></a></li>
+            <li id="next-highlight"><a href="javascript:void(0)" data-action="next-highlight" title="@TextResources.ContentViewerBookNextHighlight"><span class="ic-chevron-down" data-action="next-highlight"></span><strong data-action="next-highlight">@TextResources.Next</strong></a></li>
+          </ul>
+          <ul class="content-viewer-sub-right">
+            <li><a class="padding-right" href="javascript:void(0)" data-action="previuos-page" title="@TextResources.PreviousPage"><span class="ic-arrow-up-circle" data-action="previuos-page"></span><strong data-action="previuos-page">@TextResources.Previous</strong></a></li>
+            <li><a href="javascript:void(0)" data-action="next-page" title="@TextResources.NextPage"><span class="ic-arrow-down-circle" data-action="next-page"></span><strong data-action="next-page">@TextResources.Next</strong></a></li>
+            <li><input id="page-number" type="text" class="input-textbox BoldFont" /></li>
+            <li><span class="slash">/ </span><span id="page-count" class="page-count BoldFont"></span></li>
+            <li><a class="padding-right" href="javascript:void(0)" data-action="zoom-in" title="@TextResources.ZoomIn"><span class="ic-zoom-in" data-action="zoom-in"></span><strong data-action="zoom-in">@TextResources.ZoomIn</strong></a></li>
+            <li><a class="padding-right" href="javascript:void(0)" data-action="zoom-out" title="@TextResources.ZoomOut"><span class="ic-zoom-out" data-action="zoom-out"></span><strong data-action="zoom-out">@TextResources.ZoomOut</strong></a></li>
+            @if (!Model.HidePrintOption)
+            {
+              <li><a class="padding-right" href="javascript:void(0)" data-action="open-print" title="@TextResources.Print"><span class="ic-print" data-action="open-print"></span><strong data-action="open-print">@TextResources.Print</strong></a></li>
+            }
+            <li><a class="padding-right" href="javascript:void(0)" data-action="bookmark-page" title="@TextResources.ContentViewerToggleBookmark"><span id="bookmark" class="ic-bookmark" data-action="bookmark-page"></span><strong data-action="bookmark-page">@TextResources.ContentViewerBookmark</strong></a></li>
+            @if (!Model.IsAllowUserLevelAccessRight)
+            {
+              <li><a class="padding-right" href="javascript:void(0)" data-action="release-book" title="@TextResources.BookReadingLockRelease"><span class="ic-unlock" data-action="release-book"></span><strong data-action="release-book">@TextResources.BookReadingLockRelease</strong></a></li>
+            }
+            <li><span class="ic-caution-filled error-message" data-action="error-message"></span></li>
+          </ul>
+          <div class="clear"></div>
+        </nav>
+      </section>
+    </header>
+    @if (Model.ShowMessage)
+    {
+        <div id="content-viewer-message" class="viewer-message-container">
+          <div class="msg-box-area">
+            <div class="msg-box-regular brdc-primary msg-box-regular-width">
+              <div class="Clear"></div>
+              <div class="msg-box-inner">
+                <div class="msg-box-icon">
+                  <img alt="" src="~/Content/Images/ico-cross.gif" />
+                </div>
+                <div class="msg-box-text-area">
+                  <div class="msg-box-title c-primary">@Model.FrontEndActionMessageViewModel.Message</div>
+                  <div class="Clear"></div>
+                </div>
+              </div>
+              <div class="Clear"></div>
+            </div>
+            <div class="msg-info-box msg-box-regular-width">
+              <span class="info-block">@TextResources.HelpdeskMessage</span><br />
+              <span>@TextResources.Timestamp: @CultureManager.GetLongDateTime(DateTime.Now)</span><br />
+              @if (!string.IsNullOrWhiteSpace(Model.FrontEndActionMessageViewModel.ErrorId))
+              {
+                  <span>@TextResources.ErrorId: @Model.FrontEndActionMessageViewModel.ErrorId</span>
+                  <br />   }
+              @if (Model.BrowserInformationViewModel != null)
+              {
+                  @Html.Partial(PartialViewPath.BrowserInformation, Model.BrowserInformationViewModel)
+              }
+            </div>
+          </div>
+          <div class="Clear"></div>
+        </div>
+    }
+    else
+    {
+        <div id='viewer'></div>
+        <div class="clear"></div>
+        <script type="text/javascript">
+          var logoImageName = "@Html.GetThemeBasedImageUrlWithoutBaseController("logo.svg").Replace("~", "")";
+        </script>
+    }
+  </div>
+  <div id="fade"></div>
+  <div id="fadeloader"></div>
+  <div id="loading-middle">
+    <img alt="" src="@Url.Content("~/Content/Images/loader30.gif")" />
+  </div>
+</body>
+</html>

@@ -1,0 +1,239 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Common.Constants.FeedbackCampaign
+@using LI.Core.Common.Constants.NpsDriverCode
+@using LI.Core.Common.RegularExpressions
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+
+@model LI.Web.ViewModel.NpsFeedbackViewModel
+
+@if (Model != null && !string.IsNullOrWhiteSpace(Model.TriggeredFrom))
+{
+  <script type="text/javascript">
+    $("#page-content").append('<div id="li-nps-feedback-container" class="nps-popup-container"></div>');
+    isNpsFeedbackCampaignsFeatureEnable = true;
+    var npsFeedbackCampaignStep = "@TextResources.NpsFeedbackCampaignStep";
+    var npsFeedbackCampaignUnlikeText = "@TextResources.NpsFeedbackCampaignUnlikeText";
+    var npsFeedbackCampaignLikeText = "@TextResources.NpsFeedbackCampaignLikeText";
+    var npsFeedbackCampaignSuggestionButtonText = "@TextResources.NpsFeedbackCampaignSuggestionButtonText";
+    var npsFeedbackCampaignSuggestion = "@TextResources.NpsFeedbackCampaignSuggestion";
+    var npsYes = "@TextResources.Yes";
+    var npsNo = "@TextResources.No";
+    var npsFeedbackCampaignContactInfo = "@TextResources.NpsFeedbackCampaignContactInfo";
+    var npsFeedbackCampaignContactInfoButtonText = "@TextResources.NpsFeedbackCampaignContactInfoButtonText";
+    var npsFeedbackCampaignSuccess = "@Html.Raw(TextResources.NpsFeedbackCampaignSuccess)";
+    var npsFeedbackCampaignSuccessButtonText = "@TextResources.NpsFeedbackCampaignSuccessButtonText";
+    var npsFeedbackCampaignPassiveText = "@TextResources.NpsFeedbackCampaignPassiveText";
+    var npsFeedbackCampaignDetractorText = "@TextResources.NpsFeedbackCampaignDetractorText";
+    var npsFeedbackCampaignPromoterText = "@TextResources.NpsFeedbackCampaignPromoterText";
+    var npsFeedbackActivation = "@TextResources.NpsFeedbackActivation";
+    var npsFeedbackHelp = "@TextResources.NpsFeedbackHelp";
+    var npsFeedbackProductExperience = "@TextResources.NpsFeedbackProductExperience";
+    var npsFeedbackActivationRegisterLogin = "@TextResources.NpsFeedbackActivationRegisterLogin";
+    var npsFeedbackActivationConfiguration = "@TextResources.NpsFeedbackActivationConfiguration";
+    var npsFeedbackActivationOthers = "@TextResources.NpsFeedbackActivationOthers";
+    var npsFeedbackHelpOnline = "@TextResources.NpsFeedbackHelpOnline";
+    var npsFeedbackHelpQuality = "@TextResources.NpsFeedbackHelpQuality";
+    var npsFeedbackHelpOthers = "@TextResources.NpsFeedbackHelpOthers";
+    var npsFeedbackProductExperienceEase = "@TextResources.NpsFeedbackProductExperienceEase";
+    var npsFeedbackProductExperienceDesign = "@TextResources.NpsFeedbackProductExperienceDesign";
+    var npsFeedbackProductExperienceSearch = "@TextResources.NpsFeedbackProductExperienceSearch";
+    var npsFeedbackProductExperienceRelevance = "@TextResources.NpsFeedbackProductExperienceRelevance";
+    var npsFeedbackProductExperienceSpeed = "@TextResources.NpsFeedbackProductExperienceSpeed";
+    var npsFeedbackProductExperienceReliability = "@TextResources.NpsFeedbackProductExperienceReliability";
+    var npsFeedbackProductExperienceResponsive = "@TextResources.NpsFeedbackProductExperienceResponsive";
+    var npsFeedbackProductExperienceContentQuality = "@TextResources.NpsFeedbackProductExperienceContentQuality";
+    var npsFeedbackProductExperienceConfiguration = "@TextResources.NpsFeedbackProductExperienceConfiguration";
+    var npsFeedbackProductExperienceDossierUsage = "@TextResources.NpsFeedbackProductExperienceDossierUsage";
+    var npsFeedbackProductExperienceAlertUsage = "@TextResources.NpsFeedbackProductExperienceAlertUsage";
+    var npsFeedbackProductExperienceSourceUsage = "@TextResources.NpsFeedbackProductExperienceSourceUsage";
+    var npsFeedbackProductExperienceAdvancedSearchUsage = "@TextResources.NpsFeedbackProductExperienceAdvancedSearchUsage";
+    var npsFeedbackProductExperienceOthers = "@TextResources.NpsFeedbackProductExperienceOthers";
+    var telephoneNumber = "@TextResources.TelephoneNumber";
+    var emailAddress = "@TextResources.EmailAddress";
+    var remarks = "@TextResources.NpsFeedbackRemarks";
+    var npsFeedbackOverallExperience  = "@TextResources.NpsFeedbackOverallExperience";
+    var npsFeedbackPromoterOverallExperienceBusiness  = "@TextResources.NpsFeedbackPromoterOverallExperienceBusiness";
+    var npsFeedbackPromoterOverallExperienceEfficiency  = "@TextResources.NpsFeedbackPromoterOverallExperienceEfficiency";
+    var npsFeedbackPromoterOverallExperienceUsage  = "@TextResources.NpsFeedbackPromoterOverallExperienceUsage";
+    var npsFeedbackPromoterOverallExperienceAlternatives  = "@TextResources.NpsFeedbackPromoterOverallExperienceAlternatives";
+    var npsFeedbackDetractorOverallExperienceBusiness  = "@TextResources.NpsFeedbackDetractorOverallExperienceBusiness";
+    var npsFeedbackDetractorOverallExperienceEfficiency  = "@TextResources.NpsFeedbackDetractorOverallExperienceEfficiency";
+    var npsFeedbackDetractorOverallExperienceUsage  = "@TextResources.NpsFeedbackDetractorOverallExperienceUsage";
+    var npsFeedbackDetractorOverallExperienceAlternatives  = "@TextResources.NpsFeedbackDetractorOverallExperienceAlternatives";
+    var npsFeedbackContent  = "@TextResources.NpsFeedbackContent";
+    var npsFeedbackPromoterContentReliability  = "@TextResources.NpsFeedbackPromoterContentReliability";
+    var npsFeedbackPromoterContentUpdated  = "@TextResources.NpsFeedbackPromoterContentUpdated";
+    var npsFeedbackPromoterContentComplete  = "@TextResources.NpsFeedbackPromoterContentComplete";
+    var npsFeedbackPromoterContentRelevant  = "@TextResources.NpsFeedbackPromoterContentRelevant";
+    var npsFeedbackDetractorContentReliability  = "@TextResources.NpsFeedbackDetractorContentReliability";
+    var npsFeedbackDetractorContentUpdated  = "@TextResources.NpsFeedbackDetractorContentUpdated";
+    var npsFeedbackDetractorContentComplete  = "@TextResources.NpsFeedbackDetractorContentComplete";
+    var npsFeedbackDetractorContentRelevant  = "@TextResources.NpsFeedbackDetractorContentRelevant";
+    var npsFeedbackProduct  = "@TextResources.NpsFeedbackProduct";
+    var npsFeedbackPromoterProductExpressive  = "@TextResources.NpsFeedbackPromoterProductExpressive";
+    var npsFeedbackPromoterProductNavigation  = "@TextResources.NpsFeedbackPromoterProductNavigation";
+    var npsFeedbackPromoterProductFilters  = "@TextResources.NpsFeedbackPromoterProductFilters";
+    var npsFeedbackPromoterProductDossiers  = "@TextResources.NpsFeedbackPromoterProductDossiers";
+    var npsFeedbackPromoterProductAlerts  = "@TextResources.NpsFeedbackPromoterProductAlerts";
+    var npsFeedbackPromoterProductSources  = "@TextResources.NpsFeedbackPromoterProductSources";
+    var npsFeedbackPromoterProductResponse  = "@TextResources.NpsFeedbackPromoterProductResponse";
+    var npsFeedbackPromoterProductStability  = "@TextResources.NpsFeedbackPromoterProductStability";
+    var npsFeedbackPromoterProductInnovative  = "@TextResources.NpsFeedbackPromoterProductInnovative";
+    var npsFeedbackDetractorProductExpressive  = "@TextResources.NpsFeedbackDetractorProductExpressive";
+    var npsFeedbackDetractorProductNavigation  = "@TextResources.NpsFeedbackDetractorProductNavigation";
+    var npsFeedbackDetractorProductFilters  = "@TextResources.NpsFeedbackDetractorProductFilters";
+    var npsFeedbackDetractorProductDossiers  = "@TextResources.NpsFeedbackDetractorProductDossiers";
+    var npsFeedbackDetractorProductAlerts  = "@TextResources.NpsFeedbackDetractorProductAlerts";
+    var npsFeedbackDetractorProductSources  = "@TextResources.NpsFeedbackDetractorProductSources";
+    var npsFeedbackDetractorProductResponse  = "@TextResources.NpsFeedbackDetractorProductResponse";
+    var npsFeedbackDetractorProductStability  = "@TextResources.NpsFeedbackDetractorProductStability";
+    var npsFeedbackDetractorProductInnovative  = "@TextResources.NpsFeedbackDetractorProductInnovative";
+    var npsFeedbackSupport  = "@TextResources.NpsFeedbackSupport";
+    var npsFeedbackPromoterSupportAccessible  = "@TextResources.NpsFeedbackPromoterSupportAccessible";
+    var npsFeedbackPromoterSupportService  = "@TextResources.NpsFeedbackPromoterSupportService";
+    var nsFeedbackPromoterSupportSolutions  = "@TextResources.NpsFeedbackPromoterSupportSolutions";
+    var npsFeedbackPromoterSupportGuidance  = "@TextResources.NpsFeedbackPromoterSupportGuidance";
+    var npsFeedbackDetractorSupportAccessible  = "@TextResources.NpsFeedbackDetractorSupportAccessible";
+    var npsFeedbackDetractorSupportService  = "@TextResources.NpsFeedbackDetractorSupportService";
+    var npsFeedbackDetractorSupportSolutions  = "@TextResources.NpsFeedbackDetractorSupportSolutions";
+    var npsFeedbackDetractorSupportGuidance  = "@TextResources.NpsFeedbackDetractorSupportGuidance";
+    var feedbackCampaignDisableNpsText = "@TextResources.FeedbackCampaignDisableNpsText";
+    var activation = "@FirstUsageType.Activation";
+    var activationRegisterLogin = "@FirstUsageType.ActivationRegisterLogin";
+    var activationConfiguration = "@FirstUsageType.ActivationConfiguration";
+    var activationOthers = "@FirstUsageType.ActivationOthers";
+    var help = "@FirstUsageType.Help";
+    var helpOnline = "@FirstUsageType.HelpOnline";
+    var helpQuality = "@FirstUsageType.HelpQuality";
+    var helpOthers = "@FirstUsageType.HelpOthers";
+    var productExperience = "@FirstUsageType.ProductExperience";
+    var productExperienceEase = "@FirstUsageType.ProductExperienceEase";
+    var productExperienceDesign = "@FirstUsageType.ProductExperienceDesign";
+    var productExperienceSearch = "@FirstUsageType.ProductExperienceSearch";
+    var productExperienceRelevance = "@FirstUsageType.ProductExperienceRelevance";
+    var productExperienceSpeed = "@FirstUsageType.ProductExperienceSpeed";
+    var productExperienceReliability = "@FirstUsageType.ProductExperienceReliability";
+    var productExperienceResponsive = "@FirstUsageType.ProductExperienceResponsive";
+    var productExperienceContentQuality = "@FirstUsageType.ProductExperienceContentQuality";
+    var productExperienceConfiguration = "@FirstUsageType.ProductExperienceConfiguration";
+    var productExperienceDossierUsage = "@FirstUsageType.ProductExperienceDossierUsage";
+    var productExperienceAlertUsage = "@FirstUsageType.ProductExperienceAlertUsage";
+    var productExperienceSourceUsage = "@FirstUsageType.ProductExperienceSourceUsage";
+    var productExperienceSearchUsage = "@FirstUsageType.ProductExperienceAdvanceSearchUsage";
+    var productExperienceOthers = "@FirstUsageType.ProductExperienceOthers";
+    var promoterOverallExperience = "@PromoterUserType.OverallExperience";
+    var promoterOverallExperienceBusiness = "@PromoterUserType.OverallExperienceBusiness";
+    var promoterOverallExperienceEfficiency = "@PromoterUserType.OverallExperienceEfficiency";
+    var promoterOverallExperienceUsage = "@PromoterUserType.OverallExperienceUsage";
+    var promoterOverallExperienceAlternatives = "@PromoterUserType.OverallExperienceAlternatives";
+    var promoterContent = "@PromoterUserType.Content";
+    var promoterContentReliability = "@PromoterUserType.ContentReliability";
+    var promoterContentUpdated = "@PromoterUserType.ContentUpdated";
+    var promoterContentComplete = "@PromoterUserType.ContentComplete";
+    var promoterContentRelevant = "@PromoterUserType.ContentRelevant";
+    var promoterProduct = "@PromoterUserType.Product";
+    var promoterProductExpressive = "@PromoterUserType.ProductExpressive";
+    var promoterProductNavigate = "@PromoterUserType.ProductNavigate";
+    var promoterProductFilters = "@PromoterUserType.ProductFilters";
+    var promoterProductDossiers = "@PromoterUserType.ProductDossiers";
+    var promoterProductAlerts = "@PromoterUserType.ProductAlerts";
+    var promoterProductSources = "@PromoterUserType.ProductSources";
+    var promoterProductResponse = "@PromoterUserType.ProductResponse";
+    var promoterProductStability = "@PromoterUserType.ProductStability";
+    var promoterProductInnovative = "@PromoterUserType.ProductInnovative";
+    var promoterSupport = "@PromoterUserType.Support";
+    var promoterSupportAccessible = "@PromoterUserType.SupportAccessible";
+    var promoterSupportService = "@PromoterUserType.SupportService";
+    var promoterSupportSolutions = "@PromoterUserType.SupportSolutions";
+    var promoterSupportGuidance = "@PromoterUserType.SupportGuidance";
+    var detractorOverallExperience = "@DetractorUserType.OverallExperience";
+    var detractorOverallExperienceBusiness = "@DetractorUserType.OverallExperienceBusiness";
+    var detractorOverallExperienceEfficiency = "@DetractorUserType.OverallExperienceEfficiency";
+    var detractorOverallExperienceUsage = "@DetractorUserType.OverallExperienceUsage";
+    var detractorOverallExperienceAlternatives = "@DetractorUserType.OverallExperienceAlternatives";
+    var detractorContent = "@DetractorUserType.Content";
+    var detractorContentReliability = "@DetractorUserType.ContentReliability";
+    var detractorContentUpdated = "@DetractorUserType.ContentUpdated";
+    var detractorContentComplete = "@DetractorUserType.ContentComplete";
+    var detractorContentRelevant = "@DetractorUserType.ContentRelevant";
+    var detractorProduct = "@DetractorUserType.Product";
+    var detractorProductExpressive = "@DetractorUserType.ProductExpressive";
+    var detractorProductNavigate = "@DetractorUserType.ProductNavigate";
+    var detractorProductFilters = "@DetractorUserType.ProductFilters";
+    var detractorProductDossiers = "@DetractorUserType.ProductDossiers";
+    var detractorProductAlerts = "@DetractorUserType.ProductAlerts";
+    var detractorProductSources = "@DetractorUserType.ProductSources";
+    var detractorProductResponse = "@DetractorUserType.ProductResponse";
+    var detractorProductStability = "@DetractorUserType.ProductStability";
+    var detractorProductInnovative = "@DetractorUserType.ProductInnovative";
+    var detractorSupport = "@DetractorUserType.Support";
+    var detractorSupportAccessible = "@DetractorUserType.SupportAccessible";
+    var detractorSupportService = "@DetractorUserType.SupportService";
+    var detractorSupportSolutions = "@DetractorUserType.SupportSolutions";
+    var detractorSupportGuidance = "@DetractorUserType.SupportGuidance";
+    var queryAssistantFeedbackCampaign = "@TextResources.QueryAssistantFeedbackCampaign";
+    var queryAssistantFeedbackCampaignComment = "@TextResources.QueryAssistantFeedbackCampaignComment";
+    var queryAssistantFeedbackCampaignOptionsText = "@TextResources.QueryAssistantFeedbackCampaignOptionsText";
+    var queryAssistantFeedbackTooSpecificText = "@TextResources.QueryAssistantFeedbackTooSpecificText";
+    var queryAssistantFeedbackNotSpecificEnoughText = "@TextResources.QueryAssistantFeedbackNotSpecificEnoughText";
+    var queryAssistantFeedbackExactlyRightText = "@TextResources.QueryAssistantFeedbackExactlyRightText";
+    var queryAssistantTooSpecificCode = "@QueryAssistantFeedbackCode.TooSpecific";
+    var queryAssistantExactlyRightCode = "@QueryAssistantFeedbackCode.ExactlyRight";
+    var queryAssistantNotSpecificCode = "@QueryAssistantFeedbackCode.NotSpecific";
+    var parallelPrecedentsCampaignScorePopupTitle = "@TextResources.ParallelPrecedentsCampaignScorePopupTitle";
+    var ParallelPrecedentsCampaignFeedbackPopupTitle = "@TextResources.ParallelPrecedentsCampaignFeedbackPopupTitle";
+  </script>
+
+  @Scripts.Render(ScriptBundleConfig.NpsFeedbackCampaignBundle)
+  @Scripts.Render(ScriptBundleConfig.NpsSurveyBundle)
+
+<script type="text/javascript">
+    window.npsFeedbackCampaignTriggeredUrl = '@Url.Action("LogForFeedbackCampaignTriggered", "Logging")';
+    window.isEligibleUnderUsageCriteriaUrl = '@Url.Action("IsEligibleUnderUsageCriteria", "Logging")';
+    window.triggeredFrom = "@Model.TriggeredFrom";
+    window.trackingId = "@Guid.NewGuid().ToString()";
+    window.currentFeedbackCampaignCode = "@(!string.IsNullOrWhiteSpace(Model.FeedbackCampaignCode))" === "True" ? "@Model.FeedbackCampaignCode" : "@FeedbackCampaignCode.NPS";
+    window.npsFeedbackCampaign = new $.NpsSurvey(null,
+      {
+        url: '@Url.Action("SaveNpsFeedback", "Search")',
+        triggeredFrom: window.triggeredFrom,
+        trackingId: window.trackingId,
+        isTriggeredManually: "@Model.IsTriggeredManually" === "True",
+        usageType: "@Model.UsageType.JavaScriptEscapeDoubleQuote().JavaScriptEscapeSingleQuote()",
+        emailAddress: "@SessionManager.UserEmailAddress",
+        telephoneNumber: "",
+        getTelephoneNumberUrl: '@Url.Action("GetTelephoneNumber", "Search")',
+        getUsageTypeUrl: '@Url.Action("GetUsageType", "Search")',
+        emailRegex: '@EmailAddressRegex.Email',
+        telephoneRegex: "@TelephoneRegex.Telephone.JavaScriptEscapeDoubleQuote()",
+        isNpsDisabled: false,
+        isNpsStored: "@Model.IsNpsStored" === "True",
+        feedbackCampaignCode: currentFeedbackCampaignCode
+      });
+
+    window.npsUsageCriteria = new $.FeedbackCampaignUsageCriteria({
+      hasNPSCampaignInitiated: true,
+      time: "@(Model.TriggeredFrom == NpsTriggerType.Search)" === "True" ? 120000 : 8000,
+      lightBoxId: "@(Model.TriggeredFrom == NpsTriggerType.Search)" === "False" ? "#frmLightBox" : null,
+      lightBoxClass: "@(Model.TriggeredFrom == NpsTriggerType.Search)" === "False" ? ".popup-title" : null,
+      isTriggeredManually: "@Model.IsTriggeredManually" === "True",
+      isNpsStored: "@Model.IsNpsStored" === "True"
+    });
+</script>
+
+  if (Model.TriggeredFrom != NpsTriggerType.Search)
+  {
+    <script type="text/javascript">
+      $(function () {
+        $("body").on("click", function (e) {
+          if (window.npsUsageCriteria != null) {
+            window.npsUsageCriteria.updateTime();
+          }
+        });
+      });
+    </script>
+  }
+}

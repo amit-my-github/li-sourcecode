@@ -1,0 +1,143 @@
+﻿@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+
+<script type="text/javascript">
+  $(document).ready(function () {
+    ko.applyBindings(printResultVM, document.getElementById('divPrintResults'));
+  });
+</script>
+
+@Html.LightBoxHeader(TextResources.Print, "popup-icon-print")
+<div class="popup-data" id="divPrintResults">
+    <input type="button" class="print-button bg-secondary c-secondary" value="@TextResources.Print" title="@TextResources.Print" onclick="printDocument()" />
+    <div id="printDoc">
+        <div class="print-summary">
+            <!-- ko if: printResultVM.CallerType == '@CommonConstants.ItemTypeSearch' -->
+            <span>@TextResources.SearchResultPrintSummary.Replace(ResourcePlaceholderKey.SiteName, SubSiteManager.GetSubSiteName())</span>
+            <!-- /ko -->
+            <!-- ko if: printResultVM.CallerType == '@CommonConstants.ItemTypeDossier'  -->
+            <span>@TextResources.DossierResultPrintSummary.Replace(ResourcePlaceholderKey.SiteName, SubSiteManager.GetSubSiteName())</span>
+            <!-- /ko -->
+            <!-- ko if: printResultVM.CallerType == '@CommonConstants.ItemTypeCollection' -->
+            <span>@TextResources.DossierCollectionResultPrintSummary.Replace(ResourcePlaceholderKey.SiteName, SubSiteManager.GetSubSiteName())</span>
+            <!-- /ko -->
+        </div>
+        <div class="print-darkgray-bg">
+            <div class="print-option">
+                <!-- ko ifnot: printResultVM.SearchType == '@SearchType.ParliamentHistorySearch'  -->
+                <!-- ko ifnot: printResultVM.SearchType == '@SearchType.SourcesSearch'  -->
+                <div>
+                    <!-- ko if: printResultVM.CallerType == '@CommonConstants.ItemTypeSearch' -->
+                    <span class="print-option-label">@TextResources.SearchedOn </span>
+                    <!-- /ko -->
+                    <!-- ko if: printResultVM.CallerType == '@CommonConstants.ItemTypeDossier'  -->
+                    <span class="print-option-label">@TextResources.Dossier</span>
+                    <!-- /ko -->
+                    <!-- ko if:  printResultVM.CallerType == '@CommonConstants.ItemTypeCollection' -->
+                    <span class="print-option-label">@TextResources.DossierResultPrintCollectionName</span>
+                    <!-- /ko -->
+                    <span class="print-option-text" data-bind="text: printResultVM.SearchText"></span>
+                </div>
+                <!-- /ko -->
+                <div>
+                    <!-- ko if: printResultVM.CallerType == '@CommonConstants.ItemTypeSearch' -->
+                    <span class="print-option-label">@TextResources.PrintSearchDate </span>
+                    <!-- /ko -->
+                    <!-- ko if: printResultVM.CallerType == '@CommonConstants.ItemTypeDossier' -->
+                    <span class="print-option-label">@TextResources.PrintDossierDate </span>
+                    <!-- /ko -->
+                    <!-- ko if: printResultVM.CallerType == '@CommonConstants.ItemTypeCollection' -->
+                    <span class="print-option-label">@TextResources.PrintCollectionDate </span>
+                    <!-- /ko -->
+                  <span class="print-option-text" data-bind="text: printResultVM.SearchDate"></span>
+                </div>
+                <!-- /ko -->
+                <!-- ko if: printResultVM.SearchType == '@SearchType.ParliamentHistorySearch'  -->
+                <div><span class="print-option-label-doctitle" >@TextResources.PrintDocumentTitle</span>&nbsp;<span class="print-option-text" data-bind="text: printResultVM.SearchText"></span></div>
+                <div><span class="print-option-label-doctitle">@TextResources.PrintSearchDate</span>&nbsp;<span class="print-option-text" data-bind="text: printResultVM.SearchDate" ></span></div>
+                <!-- /ko -->
+            </div>
+        </div>
+        <div class="print-countarea">
+            <!-- ko if: printResultVM.CallerType == '@CommonConstants.ItemTypeSearch' -->
+            
+            <!-- ko if: printResultVM.SearchType == '@SearchType.ParliamentHistorySearch'  -->
+            <!-- ko if: printResultVM.TotalCount > 1  -->
+            <span class="print-record-totalcount c-primary" data-bind=" text: formattedTotalCount()  + '&nbsp;@TextResources.SearchResultPrintTotalReferenceCountPlural' " ></span>
+            <!-- /ko -->
+            <!-- ko if: printResultVM.TotalCount == 1  -->
+            <span class="print-record-totalcount c-primary" data-bind=" text: formattedTotalCount() + '&nbsp;@TextResources.SearchResultPrintTotalReferenceCountSingular' " ></span>
+            <!-- /ko -->
+            <!-- /ko -->
+
+            <!-- ko ifnot: printResultVM.SearchType == '@SearchType.ParliamentHistorySearch'  -->
+            <!-- ko if: printResultVM.TotalCount > 1  -->
+            <span class="print-record-totalcount c-primary" data-bind=" text: formattedTotalCount()  + '&nbsp;@TextResources.SearchResultPrintTotalCountPlural' " ></span>
+            <!-- /ko -->
+            <!-- ko if: printResultVM.TotalCount == 1  -->
+            <span class="print-record-totalcount c-primary" data-bind=" text: formattedTotalCount() + '&nbsp;@TextResources.SearchResultPrintTotalCountSingular' " ></span>
+            <!-- /ko -->
+            <!-- /ko -->
+            <!-- /ko -->
+
+            <!-- ko if: printResultVM.CallerType == '@CommonConstants.ItemTypeDossier' -->
+            <!-- ko if: printResultVM.TotalCount > 1  -->
+            <span class="print-record-totalcount c-primary" data-bind=" text: formattedTotalCount()  + '&nbsp;@TextResources.DossierResultPrintTotalCountPlural' " ></span>
+            <!-- /ko -->
+            <!-- ko if: printResultVM.TotalCount == 1  -->
+            <span class="print-record-totalcount c-primary" data-bind=" text: formattedTotalCount() + '&nbsp;@TextResources.DossierResultPrintTotalCountSingular' " ></span>
+            <!-- /ko -->
+            <!-- /ko -->
+            
+            <!-- ko if: printResultVM.CallerType == '@CommonConstants.ItemTypeCollection' -->
+            <!-- ko if: printResultVM.TotalCount > 1  -->
+            <span class="print-record-totalcount c-primary" data-bind=" text: formattedTotalCount()  + '&nbsp;@TextResources.DossierResultPrintCollectionTotalCountPlural' " ></span>
+            <!-- /ko -->
+            <!-- ko if: printResultVM.TotalCount == 1  -->
+            <span class="print-record-totalcount c-primary" data-bind=" text: formattedTotalCount() + '&nbsp;@TextResources.DossierResultPrintCollectionTotalCountSingular' " ></span>
+            <!-- /ko -->
+            <!-- /ko -->
+            
+            <!-- ko if: printResultVM.PrintResultDocuments().length > 1  -->
+            <span class="print-record-selectedcount" data-bind=" text: '(' + printResultVM.PrintResultDocuments().length  + '&nbsp;@TextResources.SearchResultPrintSelectedCountPlural' + ')' " ></span>
+            <!-- /ko -->
+            <!-- ko if: printResultVM.PrintResultDocuments().length == 1  -->
+            <span class="print-record-selectedcount" data-bind=" text: '(' + printResultVM.PrintResultDocuments().length + '&nbsp;@TextResources.SearchResultPrintSelectedCountSingular' + ')'" ></span>
+            <!-- /ko -->
+        </div>
+      <div class="print-data-content" data-bind="foreach: printResultVM.PrintResultDocuments">
+        <div class="print-result">
+          <!--ko if: $data.DisplayTitle -->
+          <div class="title" data-bind=" text: DisplayTitle"></div>
+          <!-- /ko -->
+          <!--ko ifnot: $data.DisplayTitle -->
+          <div class="title" data-bind=" text: Title"></div>
+          <!-- /ko -->
+          <!--ko if: $data.DisplaySubtitle -->
+          <div data-bind=" text: DisplaySubtitle"></div>
+          <!-- /ko -->
+          <!--ko ifnot: $data.DisplaySubtitle -->
+          <div data-bind=" text: Subtitle"></div>
+          <!-- /ko -->
+          <!-- ko if: typeof DossierSearchInformation !== 'undefined' && DossierSearchInformation != null && DossierSearchInformation.AttachedNotes != null && DossierSearchInformation.AttachedNotes.length > 0 -->
+          <div data-bind="foreach: DossierSearchInformation.AttachedNotes">
+            <div class="print-attached-note">
+              <div class="note-icon">
+                <img class="noteimage" alt="" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("note-print.png"))"/>
+              </div>
+              <div class="note-data">
+                <div class="title" data-bind="text: Title"></div>
+                <div data-bind="text: Subtitle"></div>
+              </div>
+            </div>
+          </div>
+          <!-- /ko -->
+        </div>
+      </div>
+    </div>
+    <div class="print-emptyarea"></div>
+</div>
+<div class="clear"></div>
+

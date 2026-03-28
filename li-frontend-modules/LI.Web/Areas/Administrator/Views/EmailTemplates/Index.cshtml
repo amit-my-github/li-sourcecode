@@ -1,0 +1,115 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.EmailTemplateViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("#top-navigation .settings").parent().addClass("active");
+        $(".page-navigation #submenu-overview").parent().addClass("active");
+        emailTemplateListVM.viewEmailTemplate();
+        $("#show-all-templates").hide();
+    });
+  var getEmailTemplateListUrl = "@Url.Action("GetEmailTemplates", "EmailTemplates")";
+  var noEmailTemplateFound = '@TextResources.AdminEmailTemplateNotFound';
+  var emailTemplateUrl = "@Url.Action("Index", "EmailTemplates")";
+</script>
+
+@section scripts
+{ 
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.EmailTemplateListViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Settings</span></li>
+        <li class="c-primary"><span>@TextResources.Overview</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.AntiForgeryToken()
+<section class="main-container content-auto" id="page-content">
+  <div class="admin-wrapper">
+    <div id="divEmailTemplate" class="admin-container">
+      <div class="single-block-ui">
+        <div data-valmsg-summary="true" class="validation-summary-valid validation-summary-errors-administrator">
+          <ul></ul>
+        </div>
+        <div class="accordion-block" id="divEmailTemplateList">
+          <div class="accordion-title active c-primary">
+              <a class="c-primary c-primary-link" href="#">@TextResources.AdminEmailTemplatePageTitle </a>
+          </div>
+          <div class="accordion-container active">
+            <div class="half-width">
+              <div class="common-form-row">
+                <div class="form-data-row">
+                  <label class="form-caption">
+                    @TextResources.EmailTemplateListSearchText
+                  </label>
+                  <div class="form-select">
+                    <input type="text" class="searchinbox" id="template-search" onkeypress="javscript:searchTextTemplateListKeyPress(event);" />
+                    <button type="button" class="admin-search-button" onclick="searchTemplate()"><span class="ic-search admin-search-button-icon"></span></button>
+                    <div class="clear"></div>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+              </div>
+            </div>
+            <div class="half-width">
+              <div class="common-form-row">
+                <div class="form-data-row">
+                  <label class="form-caption">@TextResources.Language</label>
+                  <div class="form-select">
+                    <label>
+                      @Html.DropDownListFor(model => model.CultureCode, new SelectList(Model.Languages, "CultureCode", "Name"), new { Onchange = "return changeEmailTemplateCriteria();" })
+                    </label>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+              </div>
+            </div>
+            <div id="show-all-templates" class="float-left" style="width: 100%">
+              <img src="~/Content/Images/arrow-black.png" class="pad-left-20" alt="Back Arrow" />
+              <a href="javascript:loadDefaultTemplates()" class="search-link c-primary">@TextResources.EmailTemplateListShowAllResultText</a>
+            </div>
+            <div class="admin-list-table">
+              <table class="table-normal">
+                <thead>
+                  <tr>
+                    <th>@TextResources.Name</th>
+                    <th>@TextResources.Subject</th>
+                    <th>@TextResources.Description</th>
+                    <th>@TextResources.CultureCode</th>
+                  </tr>
+                </thead>
+                <tbody data-bind="foreach: emailTemplateTextList">
+                  <tr>
+                    <td class="company-name-column" data-label="@TextResources.Name"><a data-bind="text: Name, attr: { href: emailTemplateUrl + '/' + $data.Id }"></a></td>
+                    <td data-label="@TextResources.Subject"><span data-bind="text: Subject"></span></td>
+                    <td data-label="@TextResources.Description"><span data-bind="text: Description"></span></td>
+                    <td data-label="@TextResources.CultureCode"><span data-bind="text: CultureCode"></span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="paging-area" class="noprint"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="dummyLoad" style="display: none;"></div>

@@ -1,0 +1,40 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">	  
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-8.49">
+        <tagDatabase tag="pre-frontend-release-8.49.0"/>
+    </changeSet>
+	<changeSet id="delete-nsp-feature-flag-FeatureRoleAccess" author="jaimin.patel" context="frontend" dbms="mssql">
+        <comment>LEGI-6965</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='NSP')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-nsp-feature-flag-FeatureUserAccess" author="jaimin.patel" context="frontend" dbms="mssql">
+        <comment>LEGI-6965</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='NSP')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-nsp-feature-flag" author="jaimin.patel" context="frontend" dbms="mssql">
+        <comment>LEGI-6965</comment>
+		<delete tableName="Feature">
+			<where>Code='NSP'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="NSP"/>
+				<column name="Name" value="New search page (NSP)"/>
+				<column name="Remarks" value="Feature for New search page"/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_true}"/>
+			</insert>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>  

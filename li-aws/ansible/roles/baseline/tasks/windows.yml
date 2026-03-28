@@ -1,0 +1,58 @@
+---
+#
+# file: roles/baseline/windows.yml
+- name: "BASELINE WINDOWS | INCLUDE WINDOWS DEFAULTS"
+  include_vars:
+    file: defaults/windows.yml
+
+- name: "BASELINE WINDOWS | CREATE DIRECTORIES"
+  win_file:
+    path: "{{ item.path }}"
+    state: directory
+  with_items:
+    - "{{ baseline_windows_directories + baseline_windows_instance_directories | default ([]) }}"
+
+- name: "BASELINE WINDOWS | TEMPLATE CONFIG FILES"
+  ansible.windows.win_template:
+    dest: "{{ item.dest }}"
+    src: "{{ item.src }}"
+  with_items:
+    - "{{ baseline_windows_templates + baseline_windows_template_files | default ([]) }}"
+  tags:
+    - baseline_file_templates
+
+- name: "BASELINE WINDOWS | INSTALL PROGRAMS"
+  win_chocolatey:
+    name: "{{ item.name }}"
+    state: "{{ item.state }}"
+    package_params: "{{ item.package_params }}"
+  with_items:
+    - "{{ win_chocolatey_packages }}"
+  when: win_chocolatey_packages is defined
+  register: win_chocolatey_results
+  tags:
+    - install_windows_applications
+
+- name: "BASELINE WINDOWS | SET EC2LAUNCH TO RUN EVERY BOOT"
+  win_shell: 'C:\ProgramData\Amazon\EC2-Windows\Launch\Scripts\InitializeInstance.ps1 -SchedulePerBoot'
+
+- name: "BASELINE WINDOWS | CLEAN-UP"
+  win_file:
+    path: "{{ item }}"
+    state: absent
+  with_items:
+    - "{{ windows_files_clean_up }}"
+  tags:
+    - windows_files_clean_up
+
+- name: "BASELINE WINDOWS | NTLMv2 FIX"
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+    name: LMCompatibilityLevel
+    data: 5
+    type: dword
+  register:
+    ntlm2
+  notify: windows_reboot
+  tags:
+  - ntlm_fix

@@ -1,0 +1,26 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">	  
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-8.44">
+        <tagDatabase tag="pre-frontend-release-8.44.1"/>
+    </changeSet>
+	<changeSet id="insert-feature-nsp" author="manish.solanki" context="frontend">
+        <comment>LI-7123</comment>
+        <insert tableName="Feature">
+            <column name="Code" value="NSP_NEW_DESIGN"/> 
+            <column name="Name" value="New search page - New design"/>
+            <column name="Remarks" value="Feature for new search page with new design"/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+        </insert>
+        <rollback>
+            <delete tableName="Feature">
+                <where>Code='NSP_NEW_DESIGN'</where>
+            </delete>
+        </rollback>
+    </changeSet>	
+</databaseChangeLog>  

@@ -1,0 +1,54 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.15">
+        <tagDatabase tag="pre-frontend-release-10.15.1"/>
+    </changeSet>    
+	<changeSet id="add-column-EnableNpsDashboard-table-Company" author="bhavesh.sadhu" context="frontend">
+        <comment>LEGI-8818</comment>
+        <addColumn tableName="Company">
+            <column name="EnableNpsDashboard" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="EnableNpsDashboard"/>
+		</rollback>
+    </changeSet>	
+    <changeSet id="add-column-Company-BillingMethod" author="pankti.dave" context="frontend">
+       <comment>LEGI-8595</comment>
+       <addColumn tableName="Company">
+            <column name="BillingMethod" type="varchar(8)" >
+				<constraints nullable="true"/>
+			</column>
+       </addColumn>
+	   <rollback>
+            <dropColumn tableName="Company" columnName="BillingMethod"/>
+       </rollback>
+    </changeSet>
+	<changeSet id="add-column-Company-MetadataDeliveryFormat" author="pankti.dave" context="frontend">
+       <comment>LEGI-8595</comment>
+       <addColumn tableName="Company">
+            <column name="MetadataDeliveryFormat" type="varchar(5)" >
+				<constraints nullable="true"/>
+			</column>
+       </addColumn>
+	   <rollback>
+            <dropColumn tableName="Company" columnName="MetadataDeliveryFormat"/>
+       </rollback>
+    </changeSet>
+	<changeSet id="add-column-Company-BillingEmailAddress" author="pankti.dave" context="frontend">
+       <comment>LEGI-8595</comment>
+       <addColumn tableName="Company">
+            <column name="BillingEmailAddress" type="varchar(100)">
+				<constraints nullable="true"/>
+			</column>
+       </addColumn>
+	   <rollback>
+            <dropColumn tableName="Company" columnName="BillingEmailAddress"/>
+       </rollback>
+     </changeSet>
+</databaseChangeLog>

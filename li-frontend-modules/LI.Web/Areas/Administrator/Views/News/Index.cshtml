@@ -1,0 +1,153 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.NewsViewModel
+@{
+    Layout = LayoutPath.LayoutAdministrator;
+}
+@if (UserRoleManagement.IsAccessible(new List<string> { UserRole.CompanyAdministrator }))
+{
+    <script type="text/javascript">
+       $("#top-navigation .news").parent().addClass("active");
+    </script>
+}
+else
+{
+    <script type="text/javascript">
+       $("#top-navigation .settings").parent().addClass("active");
+    </script>
+}
+<script type="text/javascript">
+    $(document).ready(function() {
+        $(".page-navigation #submenu-overview").parent().addClass("active bg-primary-active");
+        newsListVM.viewNews();
+    });
+    var deleteNewsUrl = '@Url.Action("LoadDeleteLightBox", "News")';
+    var AddNewsUrl = "@Url.Action("Create", "News")";
+    var noNewsFound = '@TextResources.AdminNewsNotFound';
+    var newsListUrl = "@Url.Action("Index", "News")";
+</script>
+
+@section scripts
+{
+    @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+    @Scripts.Render(ScriptBundleConfig.NewsListViewModelBundle)
+    @Scripts.Render(ScriptBundleConfig.HistoryBundle)
+    @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+    @Scripts.Render(ScriptBundleConfig.PagingBundle)
+}
+@section header
+{
+    <article class="top-bar2" id="top-content">
+        <div class="breadcrumb c-primary">
+            <ul>
+                @if (UserRoleManagement.IsAccessible(new List<string> { UserRole.CompanyAdministrator }))
+                {
+                    <li><span>@TextResources.AdministratorNewsMenuSetting</span></li>
+                    <li class="c-primary"><span>@TextResources.AdminCompanyNewsTextSubmenuOverview</span></li>
+                }
+                else
+                {
+                    <li><span>@TextResources.Settings</span></li>
+                    <li class="c-primary"><span>@TextResources.AdminNewsTextSubmenuOverview</span></li>
+                }
+            </ul>
+            <div class="clear"></div>
+        </div>
+    </article>
+}
+@section headerbottom
+{
+    <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+<section class="main-container content-auto" id="page-content">
+    <div class="admin-wrapper">
+        <div id="divNewsList" class="admin-container">
+            <div class="single-block-ui" id="result-list">
+                <div data-valmsg-summary="true" class="validation-summary-valid validation-summary-errors-administrator">
+                    <ul></ul>
+                </div>
+                <div class="client-details-block">
+                    @if (UserRoleManagement.IsAccessible(new List<string> { UserRole.CompanyAdministrator }))
+                    {
+                        <div class="add-client-block">
+                            <span>@Model.CompanyName</span>
+                        </div>
+                    }
+                    <div class="add-client-block add-news">
+                        <span>@TextResources.AdminNewsTextListAddNewsText</span>
+                        <span><a class="redBtn add-link bg-secondary c-secondary" href="@Url.Action("Create", "News")">@TextResources.AddText</a></span>
+                    </div>
+                </div>
+                <div class="accordion-block" id="divNewsItemList">
+                    <div class="accordion-title active c-primary">
+                        <a class="c-primary c-primary-link" href="#">@TextResources.AdminNewsPageTitle</a>
+                    </div>
+                    <div class="accordion-container active">
+                        <!-- ko if: totalResult() > 0 -->
+                        @if (!UserRoleManagement.IsAccessible(new List<string> { UserRole.CompanyAdministrator }))
+                        {
+                            <div class="form-data-row">
+                                <label class="form-caption">@Html.LabelFor(model => model.SubSiteId)</label>
+                                <div class="form-select">
+                                    <label>
+                                        @Html.DropDownListFor(model => model.SubSiteId, new SelectList(Model.SubSiteInformation, "Id", "Name", Model.SubSiteId), new { Onchange = "return subSiteInformationChange();" })
+                                    </label>
+                                </div>
+                                <div class="clear"></div>
+                            </div>
+                        }
+                        <div class="admin-list-table">
+                            <table class="table-normal">
+                                <thead>
+                                    <tr>
+                                        <th>@TextResources.News</th>
+                                        <th>@TextResources.AdminNewsDateAdded</th>
+                                        @if (UserRoleManagement.IsAccessible(new List<string> { UserRole.CompanyAdministrator }))
+                                        {
+                                            <th>@TextResources.AdminNewsCreatedBy</th>
+                                            <th>@TextResources.AdminNewsStatus</th>
+                                        }
+                                        else
+                                        {
+                                            <th>@TextResources.Type</th>
+                                        }
+                                        <th>@TextResources.Status</th>
+                                        <th>@TextResources.Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody data-bind="foreach: newslist">
+                                    <tr data-bind="">
+                                        <td class="company-name-column" data-label="@TextResources.News"><a data-bind="text: Header, attr: { href: newsListUrl + '/' + $data.Id }"></a></td>
+                                        <td data-label="@TextResources.AdminNewsDateAdded"><span data-bind="text: getMomentShortDate(DateAdded)"></span></td>
+                                        @if (UserRoleManagement.IsAccessible(new List<string> { UserRole.CompanyAdministrator }))
+                                        {
+                                            <td data-label="@TextResources.AdminNewsCreatedBy"><span data-bind="text: CreatedBy"></span></td>
+                                            <td data-label="@TextResources.AdminNewsStatus"><span data-bind="text: IsEnable ? '@TextResources.Yes' : '@TextResources.No'"></span></td>
+                                        }
+                                        else
+                                        {
+                                            <td data-label="@TextResources.Type"><span data-bind="text: Category"></span></td>
+                                        }
+                                        <td data-label="@TextResources.Status"><span data-bind="text: IsExpired ? '@TextResources.AdminNewsStatusExpired' : '@TextResources.AdminNewsStatusNotExpired'"></span></td>
+                                        <td data-label="@TextResources.Delete">
+                                            <a data-bind="click: $parent.deleteNews.bind($data)" title="@TextResources.Delete" href="javascript:void(0)" class="delete-icon"></a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="paging-area" class="noprint"></div>
+                        <!-- /ko -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<div id="dummyLoad" style="display: none;"></div>

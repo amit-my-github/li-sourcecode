@@ -1,0 +1,108 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.EmailPlaceholdersViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("#top-navigation .settings").parent().addClass("active");
+        $(".page-navigation #submenu-overview").parent().addClass("active");
+        emailplaceholderListVM.viewEmailPlaceholder();
+    });
+  var getEmailPlaceholderListUrl = "@Url.Action("GetEmailPlaceholders", "EmailPlaceholders")";
+  var noEmailPlaceholderFound = '@TextResources.AdminEmailPlaceholderNotFound';
+  var emailPlaceholderUrl = "@Url.Action("Index", "EmailPlaceholders")";
+</script>
+
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.EmailPlaceholderListViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Settings</span></li>
+        <li class="c-primary"><span>@TextResources.Overview</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.AntiForgeryToken()
+@Html.CustomAntiForgeryToken()
+<section class="main-container content-auto" id="page-content">
+  <div class="admin-wrapper">
+    <div id="divEmailPlaceholder" class="admin-container">
+      <div class="single-block-ui">
+        <div data-valmsg-summary="true" class="validation-summary-valid validation-summary-errors-administrator">
+          <ul></ul>
+        </div>
+        <div class="accordion-block" id="divEmailPlaceholderList">
+          <div class="accordion-title active c-primary">
+             <a class="c-primary c-primary-link" href="#">@TextResources.AdminEmailPlaceholderPageTitle </a>
+          </div>
+          <div class="accordion-container active">
+            <div class="half-width">
+              <div class="common-form-row">
+                <div class="form-data-row">
+                  <label class="form-caption">@TextResources.Language</label>
+                  <div class="form-select">
+                    <label>
+                       @Html.DropDownListFor(model => model.CultureCode, new SelectList(Model.Languages, "CultureCode", "Name"), new { Onchange = "return changeEmailPlaceholderCriteria();" })
+                    </label>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+              </div>
+            </div>
+            <div class="half-width">
+              <div class="common-form-row">
+                <div class="form-data-row">
+                  <label class="form-caption">@Html.LabelFor(model => model.Site)</label>
+                  <div class="form-select">
+                    <label>
+                      @Html.DropDownListFor(model => model.SubSiteId, new SelectList(Model.SubSiteInformation, "Id", "Name", Model.SubSiteId), new { Onchange = "return subSiteInformationChange();" })
+                    </label>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+              </div>
+            </div>
+            <div class="admin-list-table">
+              <table class="table-normal">
+                <thead>
+                  <tr>
+                    <th>@TextResources.Name</th>
+                    <th>@TextResources.Description</th>
+                    <th>@TextResources.CultureCode</th>
+                  </tr>
+                </thead>
+                <tbody data-bind="foreach: emailPlaceholderTextList">
+                  <tr>
+                    <td class="company-name-column" data-label="@TextResources.Name"><a data-bind="text: Name, attr: { href: emailPlaceholderUrl + '/' + $data.Id }"></a></td>
+                    <td data-label="@TextResources.Description"><span data-bind="text: Description"></span></td>
+                    <td data-label="@TextResources.CultureCode"><span data-bind="text: CultureCode"></span></td>
+                  </tr>
+                </tbody>
+              </table>
+              </div>
+              <div id="paging-area" class="noprint"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="dummyLoad" style="display: none;"></div>

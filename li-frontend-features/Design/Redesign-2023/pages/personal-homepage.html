@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Legal Intelligence - Dashboard">
+  <title>LI - Dashboard</title>
+  <link href="../images/favicon.png" rel="icon" type="image/x-icon">
+  <link rel="stylesheet" href="../css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/custom.min.css">
+  <link rel="stylesheet" href="../lib/bootstrap-icons/bootstrap-icons.css">
+  <link rel="stylesheet" href="../lib/icomoon/icon.css">
+</head>
+
+<body data-bs-theme="light">
+
+  <header class="sticky-top bg-white border-bottom border-2 border-secondary header-dashboard">
+    <div class="container-fluid">
+      <nav class="navbar navbar-expand-xl text-secondary row" aria-label="Navbar">
+
+        <div class="d-flex align-items-center col-auto col-md-auto col-lg-3 order-xl-1 order-xxl-1 mb-lg-0">
+          <h1 class="m-0 p-0">
+          <a href="login.html" aria-labelledby="company-logo" tabindex="0" class="navbar-brand ml-xm64 me-md-0 mt-0 mb-0 d-flex text-decoration-none">
+            <span id="company-logo" class="visually-hidden m-0 p-0">Homepage</span>
+            <img src="../images/brand/legalintelligence-logo-sm.svg" height="23" class="logo-sm d-block d-lg-none"
+              alt="Legal Intelligence">
+            <img src="../images/brand/legalintelligence-logo.svg" height="23" class="logo-lg d-none d-lg-block"
+              alt="Legal Intelligence">
+          </a>
+        </h1>
+        
+        </div>
+        <div class="order-2 order-lg-2 order-xl-2 col col-md-7 col-lg-5">
+          <div class="input-group search-box">            
+            <span id="search-label" class="visually-hidden">Search</span>
+            <input type="text" class="form-control" id="autocomplete-inputbox" placeholder="Zoeken" aria-labelledby="search-label">
+            <button class="btn fs-5" type="button" aria-labelledby="search-label"><i class="bi bi-search"></i></button>
+          </div>
+        </div>
+        <div
+          class="text-end order-3 order-lg-3 order-xl-3 d-flex align-items-center col-auto col-md-auto col-lg-4 justify-content-end">
+          <ul class="navbar-nav ms-auto mb-xl-0 flex-row d-none d-md-flex">
+
+            <li class="nav-item position-relative ">
+              <a class="nav-link me-2 p-0 support-link" data-bs-toggle="offcanvas" href="#support"
+                role="button" aria-controls="support" aria-label="Support">
+                <em class="bi bi-question-circle fs-5 align-middle"></em>
+                <span class="badge top-right ">9<span class="visually-hidden"> Niet bezocht</span>
+                </span></a>
+            </li>
+
+            <li class="nav-item position-relative ms-3">
+              <a class="nav-link me-2 p-0" aria-labelledby="basket-desription" href="#" role="button">
+                <em class="bi bi-cart3 fs-5 align-middle"></em>
+                <span id="basket-desription"><span class="badge top-right">1<span class="visually-hidden"> Artikelen in winkelwagentje.</span></span>
+                </span>
+              </a>
+            </li>
+            <li class="nav-item dropdown ms-3 custom-toggle">
+              <a class="nav-link p-0 align-items-center" href="#" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Gebruikers instelling">
+                <i class="bi bi-person fs-4 me-1 align-middle"></i> <span class="text-truncate d-inline-block align-middle">Marco</span> <i class="bi bi-chevron-down ms-1 arrow"></i>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end p-0 md-fixed overflow-y-hidden">
+                <li><a class="dropdown-item" href="#">Public Intelligence</a></li>
+                <li><a class="dropdown-item" href="#">Tax Intelligence</a></li>
+                <li><a class="dropdown-item" href="#">Instellingen</a></li>
+                <li><a class="dropdown-item" href="#">Administrator</a></li>
+                <li><a class="dropdown-item" href="#">Mijn bestellingen</a></li>
+                <li><a class="dropdown-item" href="#">Afmelden</a></li>
+              </ul>
+            </li>
+          </ul>
+
+          <button class="navbar-toggler btn btn-link btn-sm ms-1 ms-md-3 d-block d-md-none" type="button"
+            data-bs-toggle="offcanvas" data-bs-target="#left-menu" aria-controls="left-menu" aria-expanded="false"
+            aria-label="Toggle navigation">
+            <span class="bi bi-list text-secondary fs-5 toggle-y"></span>
+            <span class="bi bi-x-lg text-secondary fs-5 toggle-n"></span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="left-menu offcanvas offcanvas-end" tabindex="-1" id="left-menu" data-bs-scroll="true"
+    data-bs-backdrop="true">
+    <div class="p-3 pb-0 d-flex d-md-none align-items-center">
+      <button type="button" class="btn-close ms-auto" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="main-menu">
+      <ul class="nav nav-pills flex-column">
+        <li class="">
+          <a href="#" class="nav-link active" aria-labelledby="menu-home" aria-current="location">
+            <i class="bi bi-house-door fs-5"></i> <span id="menu-home">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" aria-labelledby="menu-dossiers">
+            <i class="bi bi-folder2 fs-5"></i> <span id="menu-dossiers">Dossiers</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" aria-labelledby="menu-alert">
+            <i class="bi bi-bell fs-5"></i><span id="menu-alert">Attenderingen</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" aria-labelledby="menu-query-assistant">
+            <i class="icon ic-ai-search-beta fs-4"></i>
+            <span id="menu-query-assistant">Zoekvraag Assistent</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" aria-labelledby="menu-library-catalog">
+            <i class="icon ic-library fs-5"></i>
+            <span id="menu-library-catalog">Catalogus</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" aria-labelledby="menu-source">
+            <i class="bi bi-book fs-5"></i> <span id="menu-source">Bronnen</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" aria-labelledby="menu-advance-search">
+            <i class="bi bi-zoom-in fs-5"></i> <span id="menu-advance-search">Uitgebreid</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" aria-labelledby="menu-academic-bookshop">
+            <i class="bi bi-shop fs-5"></i> <span id="menu-academic-bookshop">Academic eBookshop</span>
+          </a>
+        </li>
+
+        <li>
+          <a href="#" class="nav-link sub-btn on-sm-expand" aria-labelledby="menu-main-menu">
+            <i class="bi bi-info-circle fs-5"></i> <span id="menu-main-menu">Main Menu</span>
+            <i class="bi bi-chevron-right sm-arrow mt-1"></i>
+            <i class="bi bi-chevron-down dropdown fs-5 ms-auto"></i>
+          </a>
+          <ul class="sub-menu">
+            <li>
+              <a class="nav-link sub-btn" href="#" aria-labelledby="menu-submenu-one">
+                <i class="bi bi-info-circle fs-5"></i> <span id="menu-submenu-one">Sub Menu-1</span>
+                <i class="bi bi-chevron-down dropdown fs-5 ms-auto"></i></a>
+              <ul class="sub-menu">
+                <li><a class="nav-link" href="#" aria-labelledby="menu-submenu-item-1"><i class="bi bi-info-circle fs-5"></i><span id="menu-submenu-item-1">Sub Menu-1-1</span></a></li>
+                <li><a class="nav-link" href="#" aria-labelledby="menu-submenu-item-2"><i class="bi bi-info-circle fs-5"></i><span id="menu-submenu-item-2">Sub Menu-1-2</span></a></li>
+                <li><a class="nav-link" href="#" aria-labelledby="menu-submenu-item-3"><i class="bi bi-info-circle fs-5"></i><span id="menu-submenu-item-3">Sub Menu-1-3</span></a></li>
+              </ul>
+            </li>
+            <li><a class="nav-link" href="#"><i class="bi bi-info-circle fs-5"></i><span>Sub Menu-2</span></a></li>
+            <li><a class="nav-link" href="#"><i class="bi bi-info-circle fs-5"></i><span>Sub Menu-3</span></a></li>
+          </ul>
+        </li>
+        <li class="d-block d-md-none">
+          <a class="nav-link" aria-label="Artikelen in winkelwagentje." aria-current="page" href="#"
+            title="Winkelwagentje">
+            <i class="bi bi-cart3 fs-5"></i>
+            <span class="badge top-right">1<span class="visually-hidden">Artikelen in winkelwagentje</span></span>
+            <span>Winkelwagentje</span>
+          </a>
+        </li>
+        <li>
+          <hr class="m-1">
+        </li>
+        <li>
+          <a href="#" class="nav-link" title="Klanten">
+            <i class="bi bi-building fs-5"></i> <span>Klanten</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" title="Gebruikers">
+            <i class="bi bi-people fs-5"></i> <span>Gebruikers</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" title="Rapporten">
+            <i class="bi bi-clipboard-data fs-5"></i> <span>Rapporten</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" onclick="switchColumnView()" class="nav-link" title="Instellingen">
+            <i class="bi bi-gear fs-5"></i> <span>Instellingen</span>
+          </a>
+        </li>
+        <li class="d-block d-md-none">
+          <hr class="m-1">
+        </li>
+        <li class="d-block d-md-none">
+          <a class="nav-link support-link" aria-label="Not visited items" aria-current="page" data-bs-toggle="offcanvas"
+            href="#support" role="button" aria-controls="support" title="Support">
+            <i class="bi bi-question-circle fs-5"></i>
+            <span class="badge top-right">9<span class="visually-hidden">Not visited</span></span>
+            <span>Support</span>
+          </a>
+        </li>
+        <li class="d-block d-md-none">
+          <a class="nav-link" aria-current="page" data-bs-toggle="offcanvas" href="#user-account" role="button"
+            aria-controls="user-account" title="Account">
+            <i class="bi bi-person fs-5"></i><span>Account</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="menu-open bg-light">
+      <button class="btn back-arrow" type="button" data-bs-toggle="offcanvas" data-bs-target="#left-menu" aria-controls="left-menu" aria-expanded="false"
+      aria-label="Toggle navigation">
+        <i class="bi bi-chevron-double-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <section class="main-wrapper p-3 p-lg-3">
+
+    <div id="create-password" class="row row-cols-1 justify-content-center">
+      <div class="col col-lg-3 d-none d-lg-flex"></div>
+      <div class="col col-lg-5">
+        <div class="card rounded-0 mb-4">
+          <div class="card-header bg-white border-0 d-flex align-items-center">
+            <i class="bi bi-pencil fs-5"></i>
+            <h2 class="mb-0 ms-3 font-m">Wachtoord aanmaken</h2>
+            <div class="btn-group dropend ms-auto">
+              <button type="button" onclick="closeCreatePassword()" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Dichtbij">
+                <i class="bi bi-x-lg fs-5"></i>
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <p>In quo voluptas nulla pariatur? at magnum periculum adiit in quo ignorare vos arbitrer, sed ut aut
+              perferendis doloribus asperiores repellat hanc ego cum soluta nobis est eligendi optio, cumque nihil ut et
+              dolorem? sunt autem nusquam hoc tenebo, si mihi probabis ea, quae ab.</p>
+            <div class="d-flex">
+              <a href="#modal-create-new-password" data-bs-toggle="modal" class="btn btn-primary btn-lg ms-auto">Wachtwoord aanmaken</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col col-lg-4 d-lg-flex"></div>
+    </div>
+
+    <div id="user-widgets" class="row row-cols-1 row-cols-md-3">      
+      <div class="col">
+
+        <div class="card rounded-0 mb-4">
+          <div class="card-header bg-white border-0 d-flex align-items-center">
+            <i class="bi bi-search fs-5"></i>
+            <h2 class="mb-0 ms-3 font-m">Laatste zoekopdrachten</h2>
+            <div class="btn-group dropend ms-auto">
+              <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" data-bs-toggle="dropdown"
+                aria-expanded="false" title="Meer opties">
+                <i class="bi bi-three-dots fs-5"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end p-0">
+                <li>
+                  <a class="dropdown-item" href="#configure-widget-position" title="Verplaats widget" data-bs-toggle="modal">
+                    <i class="bi bi-arrows-move fs-5 align-middle me-2"></i>
+                    Verplaats widget
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#" title="Verberg widget">
+                    <i class="bi bi-x-lg fs-5 align-middle me-2"></i>
+                    Verberg widget
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="accordion accordion-flush rounded-0" id="accordion-recent-search">
+
+              <div class="accordion-item py-2 ">
+                
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button" 
+                      data-bs-toggle="collapse" data-bs-target="#collapse-one" aria-expanded="false"
+                      aria-controls="collapse-one" aria-labelledby="accordion-recent-search-1" >
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span>
+                    <a href="#" id="accordion-recent-search-1" class="link-dark">8-4-2023 - Besluit vrijstelling voor fietsen met trapondersteuning van aansprakelijkheidsverzekering motorrijtuigen </a>
+                  </span>
+                </div>
+                <div id="collapse-one" class="accordion-collapse collapse" data-bs-parent="#accordion-recent-search">
+                  <div class="accordion-body py-2">
+                    <p class="mb-0">
+                      <a class="btn-link" title="Maak hier een attendering van" href="#"><i class="bi bi-bell fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#collapse-two" aria-expanded="false" aria-labelledby="accordion-recent-search-2"
+                      aria-controls="collapse-two">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span><a href="#" id="accordion-recent-search-2" class="link-dark">8-3-2023 - Wet inkomstenbelasting 2001 - Artikel 3.20a - Bijtelling privégebruik fiets</a></span>
+                </div>
+                <div id="collapse-two" class="accordion-collapse collapse" data-bs-parent="#accordion-example">
+                  <div class="accordion-body py-2">
+                    <p class="mb-0">
+                      <a class="btn-link" title="Maak hier een attendering van" href="#"><i class="bi bi-bell fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item py-2">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#collapse-three" aria-expanded="false" aria-labelledby="accordion-recent-search-3"
+                      aria-controls="collapse-three">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span>
+                    <a href="#" id="accordion-recent-search-3" class="link-dark">8-2-2023 - Articles of Agreement of the International Monetary Fund</a>
+                  </span>
+                </div>
+                <div id="collapse-three" class="accordion-collapse collapse" data-bs-parent="#accordion-example">
+                  <div class="accordion-body py-2">
+                    <p class="mb-0">
+                      <a class="btn-link" title="Maak hier een attendering van" href="#"><i class="bi bi-bell fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item py-2">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#collapse-four" aria-expanded="false" aria-labelledby="accordion-recent-search-4" 
+                      aria-controls="collapse-four">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span><a href="#" id="accordion-recent-search-4" class="link-dark">8-1-2023 - President hoge raad</a></span>
+                </div>
+                <div id="collapse-four" class="accordion-collapse collapse" data-bs-parent="#accordion-example">
+                  <div class="accordion-body py-2">
+                    <p class="mb-0">
+                      <a class="btn-link" title="Maak hier een attendering van" href="#"><i class="bi bi-bell fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item py-2">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#collapse-five" aria-expanded="false" aria-labelledby="accordion-recent-search-5"
+                      aria-controls="collapse-five">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span><a href="#" id="accordion-recent-search-5" class="link-dark">8-1-2023 - Rechtspraak</a></span>
+                </div>
+                <div id="collapse-five" class="accordion-collapse collapse" data-bs-parent="#accordion-example">
+                  <div class="accordion-body py-2">
+                    <p class="mb-0">
+                      <a class="btn-link" title="Maak hier een attendering van" href="#"><i class="bi bi-bell fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="card rounded-0 mb-4">
+          <div class="card-header bg-white border-0 d-flex align-items-center">
+            <i class="bi bi-bell fs-5"></i>
+            <h2 class="mb-0 ms-3 font-m">Attenderingen</h2>
+            <div class="btn-group dropend ms-auto">
+              <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" data-bs-toggle="dropdown"
+                aria-expanded="false" title="Meer opties">
+                <i class="bi bi-three-dots fs-5"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end p-0">
+                <li>
+                  <a class="dropdown-item" href="#modal-alert" data-bs-toggle="modal">
+                    <i class="bi bi-plus-lg fs-5 align-middle me-2"></i>
+                    Voeg attendering toe
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#configure-widget-position" title="Verplaats widget" data-bs-toggle="modal">
+                    <i class="bi bi-arrows-move fs-5 align-middle me-2"></i>
+                    Verplaats widget
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#">
+                    <i class="bi bi-x-lg fs-5 align-middle me-2"></i>
+                    Verberg widget
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+          </div>
+          <div class="card-body p-0">
+            <div class="accordion accordion-flush rounded-0" id="accordion-notification">
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#notification-one" aria-expanded="true"
+                      aria-controls="collapse-one">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span><a href="#" class="link-dark">New Wolters Kluwers Sources</a> <a href="#"
+                      class="btn-link d-block">50 nieuw, sinds 5-3-2023 12:55:19</a></span>
+                  <div class="ms-auto pe-4">
+                    <div class="spinner-border text-gray-300 spinner-border-sm me-1" role="status">
+                      <span class="visually-hidden">Loading...</span>
+                    </div>
+                  </div>
+                </div>
+                <div id="notification-one" class="accordion-collapse collapse" data-bs-parent="#accordion-notification">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li>Bron en catalogus (Zoektype)</li>
+                      <li>Prive (Delen)</li>
+                      <li>Dagelijks (Frequentie)</li>
+                      <li>4-8-2023 (Laatste e-mail)</li>
+                    </ul>
+                    <p class="mb-0">
+                      <a class="btn-link" href="#" title="Verwijderen van persoonlijke pagina"><i class="bi-pin-angle fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#awareness-two" aria-expanded="false"
+                      aria-controls="collapse-two">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span><a href="#" class="link-dark">Articles of Agreement of the International Monetary Fund</a> <a
+                      href="#" class="btn-link d-block">4 nieuw, sinds 5-1-2023 19:55:19</a></span>
+                  <div class="ms-auto pe-4">
+                    <div class="spinner-border text-gray-300 spinner-border-sm me-1" role="status">
+                      <span class="visually-hidden">Loading...</span>
+                    </div>
+                  </div>
+                </div>
+                <div id="awareness-two" class="accordion-collapse collapse" data-bs-parent="#accordion-notification">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li>Eenvoudig (Zoektype)</li>
+                      <li>Articles of Agreement of the International Monetary Fund (Gezocht op)</li>
+                      <li>Prive (Delen)</li>
+                      <li>Dagelijks (Frequentie)</li>
+                      <li>4-8-2023 (Laatste e-mail)</li>
+                    </ul>
+                    <p class="mb-0">
+                      <a class="btn-link" href="#" title="Verwijderen van persoonlijke pagina"><i class="bi-pin-angle fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="px-3">
+                <span class="text-muted py-2 d-block">Laatst bezocht</span>
+              </div>
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#notification-two" aria-expanded="false"
+                      aria-controls="collapse-two">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span>
+                    <a href="#" class="link-dark">Onrechtmatige daad </a>
+                    <a href="#" class="btn-link d-block">14 nieuw, sinds 5-1-2023 16:15:19</a>
+                  </span>
+                  <div class="ms-auto pe-4">
+                    <div class="spinner-border text-gray-300 spinner-border-sm me-1" role="status">
+                      <span class="visually-hidden">Loading...</span>
+                    </div>
+                  </div>
+                </div>
+                <div id="notification-two" class="accordion-collapse collapse" data-bs-parent="#accordion-notification">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li>Eenvoudig (Zoektype)</li>
+                      <li>Onrechtmatige daad (Gezocht op)</li>
+                      <li>Prive (Delen)</li>
+                      <li>Dagelijks (Frequentie)</li>
+                      <li>4-8-2023 (Laatste e-mail)</li>
+                    </ul>
+                    <p class="mb-0">
+                      <a class="btn-link" href="#" title="Voeg toe aan persoonlijke pagina"><i class="bi-pin fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="card rounded-0 mb-4">
+          <div class="card-header bg-white border-0 d-flex align-items-center">
+            <i class="bi bi-rss fs-5"></i>
+            <h2 class="mb-0 ms-3 font-m">RSS Feeds</h2>
+            <div class="btn-group dropend ms-auto">
+              <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" data-bs-toggle="dropdown"
+                aria-expanded="false" title="Meer opties">
+                <i class="bi bi-three-dots fs-5"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end p-0">
+                <li>
+                  <a class="dropdown-item" href="#modal-rss-feed" data-bs-toggle="modal">
+                    <i class="bi bi-plus-lg fs-5 align-middle me-2"></i>
+                    Voeg RSS feed toe
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#configure-widget-position" title="Verplaats widget" data-bs-toggle="modal">
+                    <i class="bi bi-arrows-move fs-5 align-middle me-2"></i>
+                    Verplaats widget
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#">
+                    <i class="bi bi-x-lg fs-5 align-middle me-2"></i>
+                    Verberg widget
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="card-body  p-0">
+            <div class="p-3">
+              <span class="text-muted">
+                <i class="bi bi-exclamation-triangle fs-5 me-2 pe-1"></i> Er is nog geen RSS feed toegevoegd
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="col">
+        <div class="card rounded-0 mb-4">
+          <div class="card-header bg-white border-0 d-flex align-items-center">
+            <i class="bi bi-megaphone fs-5"></i>
+            <h2 class="mb-0 ms-3 font-m">Mededelingen</h2>
+            <div class="btn-group dropend ms-auto">
+              <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" data-bs-toggle="dropdown"
+                aria-expanded="false" title="Meer opties">
+                <i class="bi bi-three-dots fs-5"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end p-0">
+                <li>
+                  <a class="dropdown-item" href="#configure-widget-position" title="Verplaats widget" data-bs-toggle="modal">
+                    <i class="bi bi-arrows-move fs-5 align-middle me-2"></i>
+                    Verplaats widget
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#">
+                    <i class="bi bi-x-lg fs-5 align-middle me-2"></i>
+                    Verberg widget
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+          </div>
+          <div class="card-body  p-0">
+            <div class="accordion accordion-flush rounded-0" id="accordion-mededelingen">
+              <div class="accordion-item py-2 pe-3">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#mededelingen-one" aria-expanded="false"
+                      aria-controls="mededelingen-one">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span><a href="#" class="link-dark">19-4-2022 - Release update: nieuwsbrieven, attendereingen en meer
+                    </a><a href="#" class="btn-link text-nowrap">Release info</a> </span>
+                </div>
+                <div id="mededelingen-one" class="accordion-collapse collapse" data-bs-parent="#accordion-mededelingen">
+                  <div class="accordion-body py-2 news-descriptions">
+                    <strong>Vanaf vandaag is de nieuwe rapportage module beschikbaar voor gebruikers met de admin
+                      rol.</strong> Je kunt deze module vinden in het menu door naar de admin te navigeren zoals
+                    gebruikelijk of via deze <a href="https://www.legalintelligence.com/administrator/users">link</a>.
+                    In het menu onder de Rapporten-knop zie je vervolgens de opties 'Klassieke rapporten' en 'Nieuwe
+                    rapporten'.<br>
+                    <br>
+                    Op de pagina voor de klassieke rapporten kun je alle oude en bekende rapportages terugvinden. Daar
+                    is niets aangepast. Onder de nieuwe rapporten kun je rapportages terugvinden over het zoeken
+                    (voorheen applicatiegebruik in de klassieke rapporten), brongebruik, informatie over Wolters Kluwer
+                    collecties en ook een volledig productenoverzicht. Deze laatste twee rapportages zijn compleet
+                    nieuw.<br>
+                    <br>
+                    De nieuwe Wolters Kluwer collectie rapportage geeft je inzicht tot welke Wolters Kluwer publicaties
+                    je toegang hebt en tot welke collecties deze vallen. Het volledige productenoverzicht geeft je een
+                    overzicht van alle producten van alle uitgevers waar je binnen LI toegang tot hebt.<br>
+                    <br>
+                    <em>Release update:</em>
+                    <ul class="ps-3 mb-2">
+                      <li>Nieuwsbrieven</li>
+                      <li>Attendereingen</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div class="accordion-item py-2 pe-3">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#mededelingen-two" aria-expanded="false"
+                      aria-controls="mededelingen-two">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span>
+                    <a href="#" class="link-dark">4-5-2023 - Nieuw in LI: Je boekenplanken als filters</a>
+                    <a href="#" class="btn-link text-nowrap">Release info</a>
+                  </span>
+                </div>
+
+                <div id="mededelingen-two" class="accordion-collapse collapse" data-bs-parent="#accordion-mededelingen">
+                  <div class="accordion-body py-2 news-descriptions">
+                    <strong>This is the second item's accordion body.</strong> It is hidden by default, until the
+                    collapse plugin adds the appropriate classes that we use to style each element. These classes
+                    control the overall appearance, as well as the showing and hiding via CSS transitions.
+                  </div>
+                </div>
+              </div>
+              <div class="accordion-item py-2 pe-3">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#mededelingen-three" aria-expanded="false"
+                      aria-controls="mededelingen-three">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span><a href="#" class="link-dark">9-2-2023 - Maak nu notities en markeringen in LI Library
+                      Viewer</a> <a href="#" class="btn-link text-nowrap">Release info</a></span>
+                </div>
+
+                <div id="mededelingen-three" class="accordion-collapse collapse"
+                  data-bs-parent="#accordion-mededelingen">
+                  <div class="accordion-body py-2 news-descriptions">
+                    Nieuw in de LI Library Viewer waarmee boeken ontsloten worden in Legal Intelligence is het kunnen
+                    maken van notities en markeringen. Binnen de intuïtieve viewer voor boeken in LI maak je naast
+                    bladwijzers nu ook notities en markeringen. Selecteer simpelweg een stuk tekst en markeer het direct
+                    met een gekozen kleur of voeg een notitie toe. Jouw markeringen en opgeslagen notities verschijnen
+                    naast de inhoudsopgave waar ook zoekresultaten terug te vinden zijn zodat alles eenvoudig zichtbaar
+                    is.
+                    <br>
+                    <br>
+                    Wil je zien hoe het werkt, bekijk dan deze korte video: <a
+                      href="https://www.youtube.com/watch?v=do8BYy5yvZY">https://www.youtube.com/watch?v=do8BYy5yvZY</a><br>
+                    <br>
+                    Ook kun je meer informatie in het Helpcentrum vinden hier: <a
+                      href="https://www.legalintelligence.com/helpcenter/topics/13/subtopics/388/steps">https://www.legalintelligence.com/helpcenter/topics/13/subtopics/388/steps</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card rounded-0 mb-4">
+          <div class="card-header bg-white border-0 d-flex align-items-center">
+            <i class="bi bi-folder2 fs-5"></i>
+            <h2 class="mb-0 ms-3 font-m">Documenten</h2>
+            <div class="btn-group dropend ms-auto">
+              <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" data-bs-toggle="dropdown"
+                aria-expanded="false" title="Meer opties">
+                <i class="bi bi-three-dots fs-5"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end p-0">
+                <li>
+                  <a class="dropdown-item" href="#modal-dossier" data-bs-toggle="modal">
+                    <i class="bi bi-plus-lg fs-5 align-middle me-2"></i>
+                    Voeg documenten toe
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#configure-widget-position" title="Verplaats widget" data-bs-toggle="modal">
+                    <i class="bi bi-arrows-move fs-5 align-middle me-2"></i>
+                    Verplaats widget
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#">
+                    <i class="bi bi-x-lg fs-5 align-middle me-2"></i>
+                    Verberg widget
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+          </div>
+          <div class="card-body p-0">
+            <div class="accordion accordion-flush rounded-0" id="accordion-documenten">
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#documenten-one" aria-expanded="false"
+                      aria-controls="documenten-one">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span>
+                    <a href="#" class="link-dark">President hoge raad Dossier</a> 
+                    <a href="#" class="btn-link d-block">30 nieuw, sinds 5-5-2023 20:55:19</a>
+                  </span>
+                </div>
+                <div id="documenten-one" class="accordion-collapse collapse" data-bs-parent="#accordion-documenten">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li>19-8-2020 (Datum aangemaakt)</li>
+                      <li>26-3-2021 (Datum laatste wijziging)</li>
+                      <li>Niet gedeeld (Delen)</li>
+                      <li>Prive (Dossier type)</li>
+                    </ul>
+                    <p class="mb-0">
+                      <a class="btn-link" href="#" title="Verwijderen van persoonlijke pagina"><i class="bi-pin-angle fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#documenten-two" aria-expanded="false"
+                      aria-controls="documenten-two">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span>
+                    <a href="#" class="link-dark">Rechtspraak Dossier </a>
+                  </span>
+                </div>
+                <div id="documenten-two" class="accordion-collapse collapse" data-bs-parent="#accordion-documenten">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li>3-5-2023 (Datum aangemaakt)</li>
+                      <li>3-5-2023 (Datum laatste wijziging)</li>
+                      <li>Gedeeld door mij (Delen)</li>
+                      <li>Groep (Dossier type)</li>
+                    </ul>
+                    <p class="mb-0">
+                      <a class="btn-link" href="#" title="Verwijderen van persoonlijke pagina"><i class="bi-pin-angle fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="px-3">
+                <span class="text-muted py-2 d-block">Laatst bezocht</span>
+              </div>
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#documenten-three" aria-expanded="false"
+                      aria-controls="documenten-three">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span>
+                    <a href="#" class="link-dark">Articles of Agreement of the International Monetary Fund</a>
+                  </span>
+                </div>
+                <div id="documenten-three" class="accordion-collapse collapse" data-bs-parent="#accordion-documenten">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li>13-4-2023 (Datum aangemaakt)</li>
+                      <li>13-4-2023 (Datum laatste wijziging)</li>
+                      <li>Gedeeld door mij (Delen)</li>
+                      <li>Groep (Dossier type)</li>
+                    </ul>
+                    <p class="mb-0">
+                      <a class="btn-link" href="#" title="Voeg toe aan persoonlijke pagina"><i class="bi-pin fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+        <div class="card rounded-0 mb-4">
+          <div class="card-header bg-white border-0 d-flex align-items-center">
+            <i class="bi bi-filter fs-5"></i>
+            <h2 class="mb-0 ms-3 font-m">Persoonlijke filters</h2>
+            <div class="btn-group dropend ms-auto">
+              <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" data-bs-toggle="dropdown" aria-expanded="false" title="Meer opties">
+                <i class="bi bi-three-dots fs-5"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end p-0">
+                <li>
+                  <a class="dropdown-item" href="#modal-personal-filter" data-bs-toggle="modal">
+                    <i class="bi bi-plus-lg fs-5 align-middle me-2"></i>
+                    Voeg persoonlijke filter toe
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#configure-widget-position" title="Verplaats widget" data-bs-toggle="modal">
+                    <i class="bi bi-arrows-move fs-5 align-middle me-2"></i>
+                    Verplaats widget
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#">
+                    <i class="bi bi-x-lg fs-5 align-middle me-2"></i>
+                    Verberg widget
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+          </div>
+          <div class="card-body  p-0">
+            <div class="accordion accordion-flush rounded-0" id="accordion-filters">
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#filters-one" aria-expanded="false"
+                      aria-controls="filters-one">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span><a href="#" class="link-dark">Brandweer - Boeken</a></span>
+                </div>
+                <div id="filters-one" class="accordion-collapse collapse" data-bs-parent="#accordion-filters">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li>50 jaar Van der Heijden Instituut (1966 - 2016) (Filters)</li>
+                      <li>9789054540878 - 1e druk, 2000 (Filters)</li>
+                      <li>LI Bibliotheekcatalogus, Naslagwerken > Ars Aequi Jurisprudentie (Filters)</li>
+                      <li>Brandweer, Boeken (Filters)</li>
+                      <li>Belasting Almanak 2014 (Filters)</li>
+                      <li>Niet gedeeld (Delen)</li>
+                      <li>Prive (Type)</li>
+                    </ul>
+                    <p class="mb-0">
+                      <a class="btn-link" href="#" title="Verwijderen van persoonlijke pagina"><i class="bi-pin-angle fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="px-3">
+                <span class="text-muted py-2 d-block">Laatst bezocht</span>
+              </div>
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#filters-two" aria-expanded="false"
+                      aria-controls="filters-two">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span><a href="#" class="link-dark">Wolters Kluwer - Nieuwsbrieven</a></span>
+                </div>
+                <div id="filters-two" class="accordion-collapse collapse" data-bs-parent="#accordion-filters">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li>Wolters Kluwer, Nieuwsbrieven (Filters)</li>
+                      <li>Gedeeld (Delen)</li>
+                      <li>Groep (Type)</li>
+                    </ul>
+                    <p class="mb-0">
+                      <a class="btn-link" href="#" title="Voeg toe aan persoonlijke pagina"><i class="bi-pin fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card rounded-0 mb-4">
+          <div class="card-header bg-white border-0 d-flex align-items-center">
+            <i class="bi bi-book fs-5"></i>
+            <h2 class="mb-0 ms-3 font-m">Bronnen</h2>
+            <div class="btn-group dropend ms-auto">
+              <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" data-bs-toggle="dropdown"
+                aria-expanded="false" title="Meer opties">
+                <i class="bi bi-three-dots fs-5"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end p-0">
+                <li>
+                  <a class="dropdown-item" href="#modal-source" data-bs-toggle="modal">
+                    <i class="bi bi-plus-lg fs-5 align-middle me-2"></i>
+                    Voeg bron toe
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#configure-widget-position" title="Verplaats widget" data-bs-toggle="modal">
+                    <i class="bi bi-arrows-move fs-5 align-middle me-2"></i>
+                    Verplaats widget
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#">
+                    <i class="bi bi-x-lg fs-5 align-middle me-2"></i>
+                    Verberg widget
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="card-body  p-0">
+            <div class="accordion accordion-flush rounded-0" id="accordion-bronnen">
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#bronnen-one" aria-expanded="false"
+                      aria-controls="bronnen-one">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span>
+                    <a href="#" class="link-dark">25 jaar Awb in eenheid en verscheidenheid </a>
+                    <a href="#" class="btn-link text-nowrap">(150 nieuw)</a>
+                  </span>
+                </div>
+                <div id="bronnen-one" class="accordion-collapse collapse" data-bs-parent="#bronnen-example">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li>Wolters Kluwer (Uitgeverij)</li>
+                      <li>Boeken (Brontype)</li>
+                    </ul>
+                    <p class="mb-0">Wolters Kluwer Bronnen: <strong>(Brontype)</strong></p>
+                    <p class="mb-0">
+                      <a class="btn-link" href="#" title="Verwijderen van persoonlijke pagina"><i class="bi-pin-angle fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#bronnen-two" aria-expanded="false"
+                      aria-controls="bronnen-two">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span><a href="#" class="link-dark">Erasmus Law Review (ELR)</a></span>
+                </div>
+                <div id="bronnen-two" class="accordion-collapse collapse" data-bs-parent="#bronnen-example">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li>BJu (Uitgeverij)</li>
+                      <li>Tijdschriften (Brontype)</li>
+                      <li> The Erasmus Law Review seeks to foster independent critical scholarship as relevant to the
+                        discipline of law. The Erasmus Law Review commissions articles around specific themes, although
+                        calls for papers on specific topics might be issued occasionally and will be published on this
+                        website. All prospective articles are submitted to double-blind peer review (two reviews per
+                        article), and final publication is dependent on the outcome of these reviews. The Board of
+                        Editors encourages the submission of legally relevant manuscripts by legal scholars and
+                        practitioners as well as those versed in other disciplines relevant to law, such as criminology,
+                        sociology, political science and economics. (Beschrijving)</li>
+                      <li>Algemeen (Rechtsgebieden)</li>
+                    </ul>
+                    <p class="mb-0">
+                      <a class="btn-link" href="#" title="Verwijderen van persoonlijke pagina"><i class="bi-pin-angle fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#bronnen-three" aria-expanded="false"
+                      aria-controls="bronnen-three">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span><a href="#" class="link-dark">Nederlandse Jurisprudentie (NJ)</a></span>
+                </div>
+
+                <div id="bronnen-three" class="accordion-collapse collapse" data-bs-parent="#bronnen-example">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li>Wolters Kluwer (Uitgeverij)</li>
+                      <li>Tijdschriften (Brontype)</li>
+                      <li>De NJ publiceert wekelijks in tijdschriftvorm en on line beslissingen van de burgerlijke en
+                        strafrechter (ook internationaal). Op een inleidende kop volgt de letterlijke tekst van de
+                        uitspraak. Voorafgaand aan beslissingen van de Hoge Raad zijn de conclusies van het parket bij
+                        de Hoge Raad opgenomen. Onafhankelijke specialisten becommentariëren de belangrijkste
+                        uitspraken. (Beschrijving)</li>
+                      <li>Algemeen (Rechtsgebieden)</li>
+                    </ul>
+                    <p class="mb-0">
+                      <a class="btn-link" href="#" title="Verwijderen van persoonlijke pagina"><i class="bi-pin-angle fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="px-3">
+                <span class="text-muted py-2 d-block">Laatst bezocht</span>
+              </div>
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#bronnen-four" aria-expanded="false"
+                      aria-controls="bronnen-four">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span><a href="#" class="link-dark">Rechtspraak van de Week (RVDW)</a></span>
+                </div>
+
+                <div id="bronnen-four" class="accordion-collapse collapse" data-bs-parent="#bronnen-example">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li>Wolters Kluwer (Uitgeverij)</li>
+                      <li>Tijdschriften (Brontype)</li>
+                      <li>Rechtspraak van de Week is een complementaire voorpublicatie van de Nederlandse Jurisprudentie
+                        (NJ) en bevat alle uitspraken van de civiele kamer van de Hoge Raad en een selectie van die van
+                        de strafkamer alsmede een selectie van uitspraken van het Europees Hof voor de Rechten van de
+                        Mens, het Hof van Justitie van de EG en het Benelux Gerechtshof. (Beschrijving)</li>
+                      <li>Algemeen (Rechtsgebieden)</li>
+                    </ul>
+                    <p class="mb-0">
+                      <a class="btn-link" href="#" title="Voeg toe aan persoonlijke pagina"><i class="bi-pin fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#bronnen-five" aria-expanded="false"
+                      aria-controls="bronnen-five">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span><a href="#" class="link-dark">Data Juridica (DJ)</a></span>
+                </div>
+                <div id="bronnen-five" class="accordion-collapse collapse" data-bs-parent="#bronnen-example">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li>Wolters Kluwer (Uitgeverij)</li>
+                      <li>Tijdschriften (Brontype)</li>
+                      <li>Data Juridica bevat verwijzingen naar artikelen uit Nederlandse juridische tijdschriften en
+                        verzamelbundels. Beschrijvingen vanaf 1972. (Beschrijving)</li>
+                      <li>Algemeen (Rechtsgebieden)</li>
+                    </ul>
+                    <p class="mb-0">
+                      <a class="btn-link" href="#" title="Voeg toe aan persoonlijke pagina"><i class="bi-pin fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="card rounded-0 mb-4">
+          <div class="card-header bg-white border-0 d-flex align-items-center">
+            <i class="bi bi-collection fs-5"></i>
+            <h2 class="mb-0 ms-3 font-m">Interne content</h2>
+            <div class="btn-group dropend ms-auto">
+              <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" data-bs-toggle="dropdown"
+                aria-expanded="false" title="Meer opties">
+                <i class="bi bi-three-dots fs-5"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end p-0">
+                <li>
+                  <a class="dropdown-item" href="#modal-internal-content" data-bs-toggle="modal">
+                    <i class="bi bi-plus-lg fs-5 align-middle me-2"></i>
+                    Voeg interne content toe
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#configure-widget-position" title="Verplaats widget" data-bs-toggle="modal">
+                    <i class="bi bi-arrows-move fs-5 align-middle me-2"></i>
+                    Verplaats widget
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#">
+                    <i class="bi bi-x-lg fs-5 align-middle me-2"></i>
+                    Verberg widget
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="card-body p-0">
+
+            <div class="px-3">
+              <p class="mb-2"><a href="#" class="link-dark">Bestanden</a></p>
+            </div>
+            <div class="accordion accordion-flush rounded-0" id="accordion-internal">
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#internal-one" aria-expanded="false"
+                      aria-controls="links-one">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span>
+                    <a href="#" class="link-dark">Microsoft</a>
+                  </span>
+                </div>
+                <div id="internal-one" class="accordion-collapse collapse" data-bs-parent="#accordion-internal">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li>4 Documenten</li>
+                    </ul>
+                    <p class="mb-0">
+                      <a class="btn-link" title="Verwijderen" href="#"><i class="bi-trash fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#internal-two" aria-expanded="false"
+                      aria-controls="links-two">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span>
+                    <a href="#" class="link-dark">Microsoft C# Version</a>
+                  </span>
+                </div>
+                <div id="internal-two" class="accordion-collapse collapse" data-bs-parent="#accordion-internal">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li>2 Documenten</li>
+                    </ul>
+                    <p class="mb-0">
+                      <a class="btn-link" title="Verwijderen" href="#"><i class="bi-trash fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#internal-three" aria-expanded="false"
+                      aria-controls="links-three">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span>
+                    <a href="#" class="link-dark">QA</a>
+                  </span>
+                </div>
+                <div id="internal-three" class="accordion-collapse collapse" data-bs-parent="#accordion-internal">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li>Geen documenten</li>
+                    </ul>
+                    <p class="mb-0">
+                      <a class="btn-link" title="Verwijderen" href="#"><i class="bi-trash fs-5"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+            <div class="px-3 pt-2">
+              <p class="mb-2"><a href="#" class="link-dark">Bibliotheek Catalogus MS Company</a></p>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="card rounded-0 mb-0">
+          <div class="card-header bg-white border-0 d-flex align-items-center">
+            <i class="bi bi-globe fs-5"></i>
+            <h2 class="mb-0 ms-3 font-m">Persoonlijke links</h2>
+            <div class="btn-group dropend ms-auto">
+              <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" data-bs-toggle="dropdown"
+                aria-expanded="false" title="Meer opties">
+                <i class="bi bi-three-dots fs-5"></i>
+              </button>
+              <ul class="dropdown-menu transform-x p-0">
+                <li>
+                  <a class="dropdown-item" href="#modal-personal-links" data-bs-toggle="modal">
+                    <i class="bi bi-plus-lg fs-5 align-middle me-2"></i>
+                    Voeg persoonlijke link toe
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#configure-widget-position" title="Verplaats widget" data-bs-toggle="modal">
+                    <i class="bi bi-arrows-move fs-5 align-middle me-2"></i>
+                    Verplaats widget
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#">
+                    <i class="bi bi-x-lg fs-5 align-middle me-2"></i>
+                    Verberg widget
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+          </div>
+          <div class="card-body p-0">
+            <div class="accordion accordion-flush rounded-0" id="accordion-links">
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#links-one" aria-expanded="false"
+                      aria-controls="links-one">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span>
+                    <a href="#" class="link-dark">Rechtspraak</a>
+                  </span>
+                </div>
+                <div id="links-one" class="accordion-collapse collapse" data-bs-parent="#accordion-links">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li><a target="_blank" href="https://www.rechtspraak.nl/">https://www.rechtspraak.nl/</a></li>
+                    </ul>
+                    <p class="mb-0">
+                      <a class="btn-link" title="Wijzig eigenschappen" href="#"><i class="bi-pencil fs-5"></i></a>
+                      <a class="btn-link" title="Verwijderen" href="#"><i class="bi-trash fs-5 ms-2"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#links-two" aria-expanded="false"
+                      aria-controls="links-two">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span>
+                    <a href="#" class="link-dark">Navigator</a>
+                  </span>
+                </div>
+                <div id="links-two" class="accordion-collapse collapse" data-bs-parent="#accordion-links">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li><a target="_blank"
+                          href="https://www.wolterskluwer.com/nl-nl/solutions/navigator">https://www.wolterskluwer.com/nl-nl/solutions/navigator</a>
+                      </li>
+                    </ul>
+                    <p class="mb-0">
+                      <a class="btn-link" title="Wijzig eigenschappen" href="#"><i class="bi-pencil fs-5"></i></a>
+                      <a class="btn-link" title="Verwijderen" href="#"><i class="bi-trash fs-5 ms-2"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item py-2 ">
+                <div class="accordion-header d-flex">
+                  <span class="w50">
+                    <button class="collapsed btn btn-light border-0 rounded-5 accordion-icon" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#links-three" aria-expanded="false"
+                      aria-controls="links-three">
+                      <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                    </button>
+                  </span>
+                  <span>
+                    <a href="#" class="link-dark">InView - Legal</a>
+                  </span>
+                </div>
+                <div id="links-three" class="accordion-collapse collapse" data-bs-parent="#accordion-links">
+                  <div class="accordion-body py-2">
+                    <ul class="ps-3 mb-2">
+                      <li><a target="_blank"
+                          href="https://www.wolterskluwer.com/nl-nl/solutions/inview/inview-legal/">https://www.wolterskluwer.com/nl-nl/solutions/inview/inview-legal/</a>
+                      </li>
+                    </ul>
+                    <p class="mb-0">
+                      <a class="btn-link" title="Wijzig eigenschappen" href="#"><i class="bi-pencil fs-5"></i></a>
+                      <a class="btn-link" title="Verwijderen" href="#"><i class="bi-trash fs-5 ms-2"></i></a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <div class="offcanvas offcanvas-end support-block" tabindex="-1" id="support" data-bs-scroll="true"
+    data-bs-backdrop="true" aria-labelledby="offcanvas-right-support">
+    <div class="support-header p-3 d-flex align-items-center">
+      <h5 class="offcanvas-title" id="offcanvas-right-support">Support</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="support-body scroll-body">
+      <div class="p-3 px-2 border-top">
+        <h5 class="mt-2 px-2">Helpcentrum</h5>
+        <ul class="nav nav-pills flex-column">
+          <li><a href="#" class="nav-link text-dark "><i class="bi bi-house-door fs-5"></i>Persoonlijke Homepagina</a>
+          </li>
+          <li><a href="#" class="nav-link text-dark"><i class="bi bi-folder2 fs-5"></i>Dossiers</a></li>
+          <li><a href="#" class="nav-link text-dark"><i class="bi bi-bell fs-5"></i>Attenderingen</a></li>
+          <li><a href="#" class="nav-link last">Bekijk alle onderwerpen</a></li>
+        </ul>
+      </div>
+      <div class="p-3 px-2 border-top">
+        <h5 class="mt-2 px-2">Website tours</h5>
+        <ul class="nav nav-pills flex-column">
+          <li><a href="#" class="nav-link text-dark "><i class="bi bi-info-circle fs-5"></i>Basic</a></li>
+          <li><a href="#" class="nav-link text-dark"><i class="bi bi-bell fs-5"></i><span
+                class="text-secondary pe-1">Nieuw: </span>Bronnenattendering</a></li>
+          <li><a href="#" class="nav-link text-dark"><i class="bi bi-search fs-5"></i><span
+                class="text-secondary pe-1">Nieuw: </span>Transponeringstabel</a></li>
+          <li><a href="#" class="nav-link last">Bekijk alle onderwerpen</a></li>
+        </ul>
+      </div>
+      <div class="p-3 px-2 border-top">
+        <h5 class="mt-2 px-2">Contact</h5>
+        <ul class="nav nav-pills flex-column">
+          <li><a href="#" class="nav-link text-dark "><i class="bi bi-chat-left fs-5"></i>Contactformulier</a></li>
+          <li><a href="mailto:info@legalintelligence.com" class="nav-link text-dark "><i
+                class="bi bi-envelope fs-5"></i>info@legalintelligence.com</a> </li>
+          <li><a href="tel:0172–883600" class="nav-link text-dark"><i class="bi bi-telephone fs-5"></i>0172 - 88 36
+              00</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="support-arrow bg-light px-3 py-2">
+      <button type="button" class="btn close-arrow" data-bs-dismiss="offcanvas" aria-label="Close">
+        <i class="bi bi-chevron-double-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="offcanvas offcanvas-end support-block" tabindex="-1" id="user-account" data-bs-scroll="true"
+    data-bs-backdrop="true" aria-labelledby="offcanvas-right-user-account">
+    <div class="support-header p-3 d-flex align-items-center justify-content-start border-bottom">
+      <a class="btn-link me-2" href="#" aria-label="Close" title="Collapse menu" data-bs-toggle="offcanvas"
+        data-bs-target="#left-menu" aria-controls="left-menu" aria-expanded="false">
+        <i class="bi bi-arrow-left fs-5"></i>
+      </a>
+      <h5 class="offcanvas-title" id="offcanvas-right-user-account">Terug</h5>
+      <button type="button" class="btn-close ms-auto" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="support-body scroll-body">
+      <div class="p-3 px-2">
+        <h5 class="px-2">Account</h5>
+        <ul class="nav nav-pills flex-column">
+          <li><a href="#" class="nav-link text-dark "><i class="bi bi-chevron-right fs-5"></i>Public intelligence</a>
+          </li>
+          <li><a href="#" class="nav-link text-dark"><i class="bi bi-chevron-right fs-5"></i>Tax intelligence</a></li>
+          <li><a href="#" class="nav-link text-dark"><i class="bi bi-gear fs-5"></i>Instellingen</a></li>
+          <li><a href="#" class="nav-link text-dark"><i class="bi bi-file-earmark-richtext fs-5"></i>Mijn bestellingen</a></li>
+          <li><a href="#" class="nav-link text-dark"><i class="bi bi-person-gear fs-5"></i>Administrator</a></li>
+          <li><a href="#" class="nav-link text-dark"><i class="bi bi-box-arrow-right fs-5"></i>Afmelden</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="support-arrow bg-light px-3 py-2">
+      <button type="button" class="btn close-arrow" data-bs-dismiss="offcanvas" aria-label="Close">
+        <i class="bi bi-chevron-double-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: Configure widgets -->
+  <div class="modal fade" id="configure-widget-position" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="configure-widget-position-label">
+    <div class="modal-dialog  modal-dialog-centered modal-xl modal-fullscreen-md-down">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="configure-widget-position-label"><i class="bi bi-arrows-move me-2"></i> Configureer widgets</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <p>Klik bijvoorbeeld op het blokje van Dossiers om het te activeren. Vervolgens zijn de pijlen te gebruiken om een item naar links/rechts of naar boven/beneden te verplaatsen.</p>
+          <div class="row  g-4">
+            <div class="col">
+              <div class="card h-100 border-0 rounded-0">
+                <div class="card-body drag-box">
+                  <div class="card rounded-0 py-0 movement-list">
+                    <div class="card-header bg-white border-0 d-flex align-items-center py-0">
+                      <i class="bi bi-search fs-5" aria-labelledby="recent-search"></i>
+                      <h6 class="mb-0 ms-3" id="recent-search">Laatste zoekopdrachten</h6>
+                      <div class="btn-group dropend ms-auto">
+                        <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Move below">
+                          <i class="bi bi-chevron-down fs-5"></i>
+                        </button>
+                        <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Move up">
+                          <i class="bi bi-chevron-up fs-5"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="card rounded-0 py-0 movement-list">
+                    <div class="card-header bg-white border-0 d-flex align-items-center py-0">
+                      <i class="bi bi-bell fs-5"></i>
+                      <h6 class="mb-0 ms-3">Attenderingen</h6>
+                      <div class="btn-group dropend ms-auto">
+                        <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Move below">
+                          <i class="bi bi-chevron-down fs-5"></i>
+                        </button>
+                        <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Move up">
+                          <i class="bi bi-chevron-up fs-5"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="card rounded-0 py-0 movement-list">
+                    <div class="card-header bg-white border-0 d-flex align-items-center py-0">
+                      <i class="bi bi-rss fs-5"></i>
+                      <h6 class="mb-0 ms-3">RSS Feeds</h6>
+                      <div class="btn-group dropend ms-auto">
+                        <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Move below">
+                          <i class="bi bi-chevron-down fs-5"></i>
+                        </button>
+                        <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Move up">
+                          <i class="bi bi-chevron-up fs-5"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-auto d-flex flex-column justify-content-center align-items-center px-1">
+              <a href="#" class="btn-link" aria-label="Previous"><i class="bi bi-arrow-left-circle-fill fs-3"></i></a>
+              <a href="#" class="btn-link" aria-label="Next"><i class="bi bi-arrow-right-circle-fill fs-3"></i></a>
+            </div>
+            <div class="col">
+              <div class="card h-100 border-0 rounded-0">
+                <div class="card-body drag-box">
+                  <div class="card rounded-0 py-0 movement-list">
+                    <div class="card-header bg-white border-0 d-flex align-items-center py-0">
+                      <i class="bi bi-megaphone fs-5"></i>
+                      <h6 class="mb-0 ms-3">Mededelingen</h6>
+                      <div class="btn-group dropend ms-auto">
+                        <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Move below">
+                          <i class="bi bi-chevron-down fs-5"></i>
+                        </button>
+                        <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Move up">
+                          <i class="bi bi-chevron-up fs-5"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="card rounded-0 py-0 movement-list">
+                    <div class="card-header bg-white border-0 d-flex align-items-center py-0">
+                      <i class="bi bi-folder2 fs-5"></i>
+                      <h6 class="mb-0 ms-3">Documenten</h6>
+                      <div class="btn-group dropend ms-auto">
+                        <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Move below">
+                          <i class="bi bi-chevron-down fs-5"></i>
+                        </button>
+                        <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Move up">
+                          <i class="bi bi-chevron-up fs-5"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="card rounded-0 py-0 movement-list">
+                    <div class="card-header bg-white border-0 d-flex align-items-center py-0">
+                      <i class="bi bi-filter fs-5"></i>
+                      <h6 class="mb-0 ms-3">Persoonlijke filters</h6>
+                      <div class="btn-group dropend ms-auto">
+                        <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Move below">
+                          <i class="bi bi-chevron-down fs-5"></i>
+                        </button>
+                        <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Move up">
+                          <i class="bi bi-chevron-up fs-5"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-auto d-flex flex-column justify-content-center align-items-center px-1">
+              <a href="#" class="btn-link" aria-label="Previous"><i class="bi bi-arrow-left-circle-fill fs-3"></i></a>
+              <a href="#" class="btn-link" aria-label="Next"><i class="bi bi-arrow-right-circle-fill fs-3"></i></a>
+            </div>
+            <div class="col">
+              <div class="card h-100 border-0 rounded-0">
+                <div class="card-body drag-box">
+                  <div class="card rounded-0 py-0 movement-list">
+                    <div class="card-header bg-white border-0 d-flex align-items-center py-0">
+                      <i class="bi bi-book fs-5"></i>
+                      <h6 class="mb-0 ms-3">Bronnen</h6>
+                      <div class="btn-group dropend ms-auto">
+                        <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Move below">
+                          <i class="bi bi-chevron-down fs-5"></i>
+                        </button>
+                        <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Move up">
+                          <i class="bi bi-chevron-up fs-5"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="card rounded-0 py-0 movement-list">
+                    <div class="card-header bg-white border-0 d-flex align-items-center py-0">
+                      <i class="bi bi-collection fs-5"></i>
+                      <h6 class="mb-0 ms-3">Interne content</h6>
+                      <div class="btn-group dropend ms-auto">
+                        <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Move below">
+                          <i class="bi bi-chevron-down fs-5"></i>
+                        </button>
+                        <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Move up">
+                          <i class="bi bi-chevron-up fs-5"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="card rounded-0 py-0 movement-list">
+                    <div class="card-header bg-white border-0 d-flex align-items-center py-0">
+                      <i class="bi bi-globe fs-5"></i>
+                      <h6 class="mb-0 ms-3">Persoonlijke links</h6>
+                      <div class="btn-group dropend ms-auto">
+                        <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Move below">
+                          <i class="bi bi-chevron-down fs-5"></i>
+                        </button>
+                        <button type="button" class="btn btn-light border-0 rounded-5 btn-sm" aria-label="Move up">
+                          <i class="bi bi-chevron-up fs-5"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Sluiten</button>
+          <button type="button" class="btn btn-primary">Opslaan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Create a new password -->
+  <div class="modal fade" id="modal-create-new-password" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="create-new-password-label">
+    <div class="modal-dialog  modal-dialog-centered modal-fullscreen-md-down">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="create-new-password-label"><i class="bi bi-pencil me-2"></i>Wachtoord aanmaken
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>Geef een wachtwoord op om daarmee buiten uw lokale netwerk te kunnen inloggen. Uw gebruikersnaam is gelijk aan uw e-mailadres.</p>
+          <div class="row g-4">
+            <div class="col-12">
+              <div class="mb-3">
+                <p class="form-label">E-mailadres</p>                
+                <div class="col-auto ps-0">
+                  <span>ruud.koorevaar@legalintelligence.com</span>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="new-password" class="form-label">Nieuw wachtwoord</label>
+                <input type="password" class="form-control" id="new-password">
+              </div>
+              <div class="mb-3">
+                <label for="confirm-password" class="form-label">Bevestig wachtwoord</label>
+                <input type="password" class="form-control" id="confirm-password">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Wachtwoord aanmaken</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Dossiers -->
+  <div class="modal fade" id="modal-dossier" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="add-dossier">
+    <div class="modal-dialog  modal-dialog-centered modal-fullscreen-md-down">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="add-dossier"><i class="bi bi-folder2 me-2"></i>Dossier toevoegen</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body mb-2 p-0 popup-list-accordion">
+          <ul class="list-group list-group-flush accordion-flush">
+            <li class="list-group-item">
+              <div><a href="#" class="btn-link pl-35">Wetten Dossier</a></div>
+            </li>
+            <li class="list-group-item">
+              <div><a href="#" class="btn-link pl-35">Internal Dossier</a></div>
+            </li>
+            <li class="list-group-item">
+              <div class="d-flex">
+                <span class="w35">
+                  <button class="collapsed btn btn-light rounded-5 accordion-icon border-0"
+                    type="button" data-bs-toggle="collapse" data-bs-target="#expand-first" aria-expanded="false"
+                    aria-controls="expand-first" aria-label="expand/collapse">
+                    <em class="bi bi-chevron-right arrow"></em>
+                  </button>
+                </span>
+                <a href="#" class="btn-link">Officiële publicaties Dossier</a>
+                <span class="text-muted ms-auto">Openbaar</span>
+              </div>
+              <ul id="expand-first" class="list-group list-group-flush accordion-body pl-35 accordion-collapse collapse" data-bs-parent="#accordion-popup">
+                <li class="list-group-item px-0">
+                  <a href="#" class="btn-link pl-35">Agenda's Eerste en Tweede Kamer</a>
+                </li>
+                <li class="list-group-item px-0">
+                  <a href="#" class="btn-link pl-35">Handelingen</a>
+                </li>
+                <li class="list-group-item px-0">
+                  <div class="d-flex">
+                    <span class="w35">
+                      <button class="collapsed btn btn-light rounded-5 accordion-icon border-0"
+                        type="button" data-bs-toggle="collapse" data-bs-target="#expand-second" aria-expanded="false"
+                        aria-controls="expand-second" aria-label="expand/collapse">
+                        <em class="bi bi-chevron-right arrow"></em>
+                      </button>
+                    </span>
+                    <a href="#" class="btn-link">Kamerstukken</a>
+                  </div>
+                  <ul id="expand-second" class="list-group list-group-flush accordion-body pl-35 accordion-collapse collapse" data-bs-parent="#accordion-popup">
+                    <li class="list-group-item pl-35">
+                      <a href="#" class="btn-link">Advies en nader rapport</a>
+                    </li>
+                    <li class="list-group-item pl-35">
+                      <a href="#" class="btn-link">Amendement</a>
+                    </li>
+                    <li class="list-group-item pl-35">
+                      <a href="#" class="btn-link">Begroting</a>
+                    </li>
+                    <li class="list-group-item pl-35">
+                      <a href="#" class="btn-link">Bijlage</a>
+                    </li>
+                    <li class="list-group-item pl-35">
+                      <a href="#" class="btn-link">Brief</a>
+                    </li>
+                  </ul>
+                </li>
+                <li class="list-group-item px-0">
+                  <a href="#" class="btn-link pl-35">Kamervragen</a>
+                </li>
+                <li class="list-group-item px-0 pl-35">
+                  <a href="#" class="btn-link">Niet-dossierstukken</a>
+                </li>
+              </ul>
+            </li>
+            <li class="list-group-item">
+              <div class="d-flex">
+                <a href="#" class="btn-link pl-35">Toezichthouders Dossier</a>
+                <span class="text-muted ms-auto">Openbaar</span>
+              </div>
+            </li>
+            <li class="list-group-item">
+              <div><a href="#" class="btn-link pl-35">Alternatieve geschiloplossing</a></div>
+            </li>             
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Internal contents-->
+  <div class="modal fade" id="modal-internal-content" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="internal-content">
+    <div class="modal-dialog modal-dialog-centered modal-fullscreen-md-down">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="internal-content"><i class="bi bi-collection me-2"></i>Interne Content</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body mb-2 p-0 popup-list-accordion">
+          <ul class="list-group list-group-flush accordion-flush">
+            <li class="list-group-item ps-1">
+              <div class="d-flex">
+                <span class="w50"><button class="collapsed btn btn-light border-0 rounded-5 accordion-icon"
+                    type="button" data-bs-toggle="collapse" data-bs-target="#expand-internal-content-one" aria-expanded="false"
+                    aria-controls="expand-internal-content-one">
+                    <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                  </button>
+                </span>
+                <a href="#" class="btn-link fw-bold">Bestanden</a>                
+              </div>             
+              <ul id="expand-internal-content-one" class="list-group list-group-flush accordion-body accordion-collapse collapse" data-bs-parent="#accordion-popup">                                 
+                <li class="list-group-item px-0">
+                  <a href="#" class="btn-link">Tijdschriften</a>
+                </li>
+                <li class="list-group-item px-0">
+                  <a href="#" class="btn-link">Onderwerpen</a>
+                </li>
+                <li class="list-group-item px-0">
+                  <a href="#" class="btn-link">Overheidspublicaties</a>
+                </li>
+                <li class="list-group-item px-0">
+                  <a href="#" class="btn-link">Naslagwerken</a>
+                </li>
+              </ul>
+            </li>             
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Personal links-->
+  <div class="modal fade" id="modal-personal-links" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="personal-links">
+    <div class="modal-dialog  modal-dialog-centered modal-fullscreen-md-down">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="personal-links"><i class="bi bi-globe me-2"></i>Voeg persoonlijke link toe</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-4">
+            <div class="col-12">
+              <div class="mb-2">
+                <label for="personal-link-name" class="form-label">Naam</label>
+                <input type="email" class="form-control" id="personal-link-name">
+              </div>
+              <div class="mb-2">
+                <label for="personal-link-url" class="form-label">URL van de persoonlijke link</label>
+                <input type="text" class="form-control" id="personal-link-url">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary">Toevoegen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Modal: RSS feeds-->
+  <div class="modal fade" id="modal-rss-feed" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="rss-feed">
+    <div class="modal-dialog  modal-dialog-centered modal-fullscreen-md-down">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="rss-feed"><i class="bi bi-rss fs-5 me-2"></i>RSS feeds toevoegen</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-4">
+            <div class="col-12">
+              <div class="mb-2">
+                <label for="feed-name" class="form-label">Naam</label>
+                <input type="email" class="form-control" id="feed-name">
+              </div>
+              <div class="mb-2">
+                <label for="feed-url" class="form-label">Vul het adres in van de RSS-feed</label>
+                <input type="text" class="form-control" id="feed-url">
+              </div>
+              <div class="mb-2">
+                <label for="maximum-feeds" class="form-label">Aantal berichten op persoonlijke pagina</label>
+                <select class="form-select w-25" id="maximum-feeds">
+                  <option value="5" selected >5</option>
+                  <option value="10">10</option>
+                  <option value="15">15</option>
+                  <option value="20">20</option>
+                  <option value="25">25</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary">Toevoegen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Alerts-->
+  <div class="modal fade" id="modal-alert" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="alert-modal-title">
+    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-fullscreen-md-down">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="alert-modal-title"><i class="bi bi-bell fs-5 me-2"></i>Attendering Toevoegen</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body mb-2 p-0 popup-list-accordion">
+          <div class="list-group list-group-flush accordion-flush">
+                <div class="list-group-item">
+                  <div class="d-flex w-100 justify-content-between">
+                <h6 class="mb-1"><a class="btn-link" href="#">NJ</a></h6>                    
+                  </div>
+                  <p class="mb-0">Nederlandse Jurisprudentie (Bronnen)</p>
+                </div>
+                <div class="list-group-item">
+                  <div class="d-flex w-100 justify-content-between">
+                <h6 class="mb-1"><a class="btn-link" href="#">Alle documenten</a></h6>                    
+                  </div>
+                  <p class="mb-0">* (Gezocht op)</p>
+                </div>
+                <div class="list-group-item">
+                  <div class="d-flex w-100 justify-content-between">
+                <h6 class="mb-1"><a class="btn-link" href="#">Recht</a></h6>                    
+                  </div>
+                  <p class="mb-0">rechts (Gezocht op)</p>
+                  <p class="mb-0">Legal Intelligence > Nederland/Rechtspraak > Tijdschriften (Filters)</p>
+                </div>
+                <div class="list-group-item">
+                  <div class="d-flex w-100 justify-content-between">
+                <h6 class="mb-1"><a class="btn-link" href="#">Sources</a></h6>
+                  </div>
+                  <p class="mb-0">Rechtspraak.nl, Overheid.nl, Tuchtrecht.nl, Onderwijs Totaal, Rechtspraak.nl .. (Bronnen)</p>
+                </div>
+                <div class="list-group-item">
+                  <div class="d-flex w-100 justify-content-between">
+                <h6 class="mb-1"><a class="btn-link" href="#">New WK documenten</a></h6>                    
+                  </div>
+                  <p class="mb-0">Legal Intelligence > Wolters Kluwer(Filters)
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>        
+      </div>
+
+  <!-- Modal: Personal filters -->
+  <div class="modal fade" id="modal-personal-filter" data-bs-backdrop="static" data-bs-keyboard="false"
+    aria-labelledby="personal-filter">
+    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-fullscreen-md-down">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="personal-filter"><i class="bi bi-filter fs-5 me-2"></i>Voeg persoonlijke filter toe</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body mb-2 p-0 popup-list-accordion">
+          <div class="list-group list-group-flush accordion-flush">
+                <div class="list-group-item">
+                  <div class="d-flex w-100 justify-content-between">
+                <h6 class="mb-1"><a class="btn-link" href="#">Alle Europa/Rechtspraak </a></h6>
+                  </div>
+                  <p class="mb-0">Europa/Rechtspraak, Niet geannoteerd</p>
+                </div>
+                <div class="list-group-item">
+                  <div class="d-flex w-100 justify-content-between">
+                <h6 class="mb-1"><a class="btn-link" href="#">Alle Nederland/Rechtspraak</a></h6>
+                  </div>
+                  <p class="mb-0">Nederland/Rechtspraak</p>
+                </div>
+                <div class="list-group-item">
+                  <div class="d-flex w-100 justify-content-between">
+                <h6 class="mb-1"><a class="btn-link" href="#">Alle Internationaal</a></h6>
+                  </div>
+                  <p class="mb-0">Internationaal/Overig</p>
+                </div>
+                <div class="list-group-item">
+                  <div class="d-flex w-100 justify-content-between">
+                <h6 class="mb-1"><a class="btn-link" href="#">Kabel fiets filter</a></h6>
+                  </div>
+                  <p class="mb-0">Zoektekst: kabel fiets*(met opties)</p>
+                </div>
+                <div class="list-group-item">
+                  <div class="d-flex w-100 justify-content-between">
+                <h6 class="mb-1"><a class="btn-link" href="#">Alle Officiële publicaties</a></h6>
+                  </div>
+                  <p class="mb-0">Nederland/Officiële publicaties</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>        
+      </div>
+
+  <!-- Modal: Source -->
+  <div class="modal fade" id="modal-source" data-bs-backdrop="static" data-bs-keyboard="false"
+    aria-labelledby="source-modal">
+    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-fullscreen-md-down">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="source-modal"><i class="bi bi-book fs-5 me-2"></i>Bron toevoegen</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body popup-list-accordion">
+          <div class="row g-4">
+            <div class="col-12">
+              <div class="input-group">
+                <input type="text" class="form-control" aria-autocomplete="both" id="source-name" placeholder="Zoeken" aria-label="Search">
+                <button class="btn btn-primary search-icon" type="button" aria-label="Search"><i class="bi bi-search"></i></button>
+              </div>
+              <ul class="list-group list-group-flush accordion-flush mt-2" id="back-to-main">
+                <li class="list-group-item border-0 px-0"><a href="#" class="btn-link on-click-rechtsgebied"><em class="bi bi-arrow-right me-1"></em>Filteren op rechtsgebied</a>
+                </li>
+                <li class="list-group-item border-0 px-0"><a href="#" class="btn-link on-click-uitgever"><em class="bi bi-arrow-right me-1"></em>Filteren op uitgever</a>
+                </li>
+                <li class="list-group-item border-0 px-0"><a href="#" class="btn-link on-click-brontype"><em class="bi bi-arrow-right me-1"></em>Filteren op brontype</a>
+                </li>
+                <li class="list-group-item border-0 px-0"><a href="#" class="btn-link on-click-naslagwerken"><em class="bi bi-arrow-right me-1"></em>Naslagwerken bekijken</a>
+                </li>
+              </ul>
+
+              <!-- On click Search  -->
+              <div id="search-result">
+                <ul class="list-group list-group-flush accordion-flush mt-2">
+                  <li class="list-group-item border-0 px-0"><a href="#" class="btn-link back-to-search"><em class="bi bi-arrow-left me-1"></em>Terug naar overzlcht</a>
+                  </li>
+                </ul>
+                <ul class="list-unstyled list-group">
+                  <li class="list-group-item"><a href="#" class="btn-link">Nederlandse Jurisprudentie (NJ)</a></li>
+                  <li class="list-group-item"><a href="#" class="btn-link">Nederlandse Jurisprudentie Onteigeningszaken (NJO)</a></li>
+                  <li class="list-group-item"><a href="#" class="btn-link">NJ Feitenrechtspraak (NJF)</a></li>
+                  <li class="list-group-item"><a href="#" class="btn-link">NJ Feitenrechtspraak Strafzaken (NJFS)</a></li>
+                  <li class="list-group-item"><a href="#" class="btn-link">NJ Kort (NJK)</a></li>
+                  <li class="list-group-item"><a href="#" class="btn-link">Rechtspraak van de Week (RVDW)</a></li>
+                </ul>
+              </div>
+
+              <!-- On Click rechtsgebied  -->
+              <div id="rechtsgebied-result" class="popup-list-accordion">
+                <ul class="list-group list-group-flush accordion-flush mt-2">
+                  <li class="list-group-item border-0 px-0"><a href="#" class="btn-link back-to-search"><em class="bi bi-arrow-left me-1"></em>Terug naar overzlcht</a>
+                  </li>
+                </ul>
+                <ul class="list-group list-group-flush accordion-flush">
+                  <li class="list-group-item ps-1">
+                    <div class="d-flex">
+                      <span class="w50"><button class="collapsed btn btn-light border-0 rounded-5 accordion-icon"
+                          type="button" data-bs-toggle="collapse" data-bs-target="#rechtsgebied-links-one" aria-expanded="false"
+                          aria-controls="rechtsgebied-links-one">
+                          <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                        </button>
+                      </span>
+                      <a href="#" class="btn-link fw-bold">Algemeen</a>  
+                    </div>                   
+                    <ul id="rechtsgebied-links-one" class="list-group list-group-flush accordion-body accordion-collapse collapse" data-bs-parent="#accordion-rechtsgebied">
+                      <li class="list-group-item px-0 ">
+                        <a href="#" class="btn-link">Advocatenblad</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Advocatenblad Archief (rijksweb)</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Aeronautical Public Correspondence by Satellite (9789077596104 - 1e druk, 2006)</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Ars Aequi KwartaalSignaal (AAK)</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Blog - Dirkzwager</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Blog - Legaltree</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Blog - Maverick Advocaten</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Caribisch Juristenblad (CJB)</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Casuïstiek jaarrekeninglezen (9789462905269 - 3e druk, 2018)</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Centraal Bureau voor de Statistiek</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">De cypressen van Daphne (9789089749277 - 1e druk, 2014)</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">De economische analyse van het recht (9789054549895 - 1e druk, 2008)</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">De Gouden Rugzak (9789089748546 - 1e druk, 2013)</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">De Hoge Raad in 2025 (9789089743947 - 1e druk, 2011)</a>
+                      </li>
+                    </ul>
+                  </li>
+                  <li class="list-group-item ps-1">
+                    <div class="d-flex">
+                      <span class="w50"><button class="collapsed btn btn-light border-0 rounded-5 accordion-icon"
+                          type="button" data-bs-toggle="collapse" data-bs-target="#rechtsgebied-links-two" aria-expanded="false"
+                          aria-controls="rechtsgebied-links-two">
+                          <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                        </button>
+                      </span>
+                      <a href="#" class="btn-link fw-bold">Bouwrecht</a>  
+                    </div>                   
+                    <ul id="rechtsgebied-links-two" class="list-group list-group-flush accordion-body accordion-collapse collapse" data-bs-parent="#accordion-rechtsgebied">
+                      <li class="list-group-item px-0 ">
+                        <a href="#" class="btn-link">40 jaar Instituut voor Bouwrecht</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">A Practical Guide to Dutch Building Contracts (4th edition)</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Aanbestedingsrecht deel 16 - druk: 6 - 2010</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Aansprakelijkheid bij leidingschades</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Aansprakelijkheid voor gebreken in de keten van het bouwen</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Actualiteiten Bouwrecht</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Afspraken van belang</a>
+                      </li>
+                    </ul>
+                  </li>  
+                  <li class="list-group-item ps-1">
+                    <div class="d-flex">
+                      <span class="w50"><button class="collapsed btn btn-light border-0 rounded-5 accordion-icon"
+                          type="button" data-bs-toggle="collapse" data-bs-target="#rechtsgebied-links-three" aria-expanded="false"
+                          aria-controls="rechtsgebied-links-three">
+                          <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                        </button>
+                      </span>
+                      <a href="#" class="btn-link fw-bold">Grondrechten</a>  
+                    </div>                   
+                    <ul id="rechtsgebied-links-three" class="list-group list-group-flush accordion-body accordion-collapse collapse" data-bs-parent="#accordion-rechtsgebied">
+                      <li class="list-group-item px-0 ">
+                        <a href="#" class="btn-link">Artikel 6 EVRM en de civiele procedure</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Autoriteit Persoonsgegevens</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">East European Yearbook on Human Rights (EEYHR)</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Eur. Human Rights Cases - archief (EHRC)</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Europees Hof voor de Rechten van de Mens (EHRM)</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">EVRM - Algemene beginselen</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Jurisprudentie Handvest Grondrechten van de EU (JHG)</a>
+                      </li>
+                    </ul>
+                  </li>                   
+                </ul>
+              </div>  
+                                           
+              <!-- On Click uitgever  -->
+              <div id="uitgever-result" class="popup-list-accordion">
+                <ul class="list-group list-group-flush accordion-flush mt-2">
+                  <li class="list-group-item border-0 px-0"><a href="#" class="btn-link back-to-search"><em class="bi bi-arrow-left me-1"></em>Terug naar overzlcht</a>
+                  </li>
+                </ul>
+                <ul class="list-group list-group-flush accordion-flush">
+                  <li class="list-group-item ps-1">
+                    <div class="d-flex">
+                      <span class="w50"><button class="collapsed btn btn-light border-0 rounded-5 accordion-icon"
+                          type="button" data-bs-toggle="collapse" data-bs-target="#uitgever-links-one" aria-expanded="false"
+                          aria-controls="uitgever-links-one">
+                          <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                        </button>
+                      </span>
+                      <a href="#" class="hyper-link nav-link fw-bold">Ars Aequi</a>  
+                    </div>                   
+                    <ul id="uitgever-links-one" class="list-group list-group-flush accordion-body accordion-collapse collapse" data-bs-parent="#accordion-uitgever">
+                      <li class="list-group-item px-0 ">
+                        <a href="#" class="btn-link">Ars Aequi KwartaalSignaal (AAK)</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Ars Aequi Maandblad - Boekbesprekingen</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Ars Aequi Maandblad (AA)</a>
+                      </li>                                            
+                    </ul>
+                  </li>
+                  <li class="list-group-item ps-1">
+                    <div class="d-flex">
+                      <span class="w50"><button class="collapsed btn btn-light border-0 rounded-5 accordion-icon"
+                          type="button" data-bs-toggle="collapse" data-bs-target="#uitgever-links-two" aria-expanded="false"
+                          aria-controls="uitgever-links-two">
+                          <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                        </button>
+                      </span>
+                      <a href="#" class="hyper-link nav-link fw-bold">Berghauser Pont</a>  
+                    </div>
+                    <ul id="uitgever-links-two" class="list-group list-group-flush accordion-body accordion-collapse collapse" data-bs-parent="#accordion-uitgever">
+                      <li class="list-group-item px-0 ">
+                        <a href="#" class="btn-link">Aan welke eisen moet een verslag doen? (Omgevingsweb - Aan welke eisen moet een verslag doen?)</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Begrijpelijk schrijven (Omgevingsweb - Begrijpelijk schrijven)</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Bijlage 1: voorbeeldverslagen (Omgevingsweb - Bijlage 1: voorbeeldverslagen)</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Bijlage 2: Wetsartikelen (Omgevingsweb - Bijlage 2: Wetsartikelen)</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Handboek Bodem in de Omgevingswet</a>
+                      </li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- On Click brontype  -->
+              <div id="brontype-result" class="popup-list-accordion">
+                <ul class="list-group list-group-flush accordion-flush mt-2">
+                  <li class="list-group-item border-0 px-0"><a href="#" class="btn-link back-to-search"><em class="bi bi-arrow-left me-1"></em>Terug naar overzlcht</a>
+                  </li>
+                </ul>
+                <ul class="list-group list-group-flush accordion-flush">
+                  <li class="list-group-item ps-1">
+                    <div class="d-flex">
+                      <span class="w50"><button class="collapsed btn btn-light border-0 rounded-5 accordion-icon"
+                          type="button" data-bs-toggle="collapse" data-bs-target="#brontype-links-one" aria-expanded="false"
+                          aria-controls="brontype-links-one">
+                          <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                        </button>
+                      </span>
+                      <a href="#" class="hyper-link nav-link fw-bold">Tijdschriften</a>  
+                    </div>                   
+                    <ul id="brontype-links-one" class="list-group list-group-flush accordion-body accordion-collapse collapse" data-bs-parent="#accordion-brontype">
+                      <li class="list-group-item px-0 ">
+                        <a href="#" class="btn-link">Aansprakelijkheid en Verzekering Archief (PDF) (Aansprakelijkheid en Verzekering Archief (PDF))</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Aansprakelijkheid, Verzekering & Schade (AV&S)</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">AB Rechtspraak Bestuursrecht</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">ABkort</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Academie voor Arbeidsrecht (ARBAC)</a>
+                      </li>
+                    </ul>
+                  </li>
+                  <li class="list-group-item ps-1">
+                    <div class="d-flex">
+                      <span class="w50"><button class="collapsed btn btn-light border-0 rounded-5 accordion-icon"
+                          type="button" data-bs-toggle="collapse" data-bs-target="#brontype-links-two" aria-expanded="false"
+                          aria-controls="brontype-links-two">
+                          <em class="bi bi-chevron-right arrow"></em> <span class="visually-hidden">collapse panel</span>
+                        </button>
+                      </span>
+                      <a href="#" class="hyper-link nav-link fw-bold">Onderwerpen</a>  
+                    </div>                   
+                    <ul id="brontype-links-two" class="list-group list-group-flush accordion-body accordion-collapse collapse" data-bs-parent="#accordion-brontype">
+                      <li class="list-group-item px-0 ">
+                        <a href="#" class="btn-link">InView Arbeidsrecht</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Practice Notes - Arbeidsrecht</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Practice Notes - Huurrecht</a>
+                      </li>
+                      <li class="list-group-item px-0">
+                        <a href="#" class="btn-link">Practice Notes - Privacyrecht</a>
+                      </li>
+                    </ul>
+                  </li>                   
+                </ul>
+              </div>
+             
+              <!-- On Click Naslagwerken bekijken  -->
+              <div id="naslagwerken-result">
+                <ul class="list-group list-group-flush accordion-flush mt-2">
+                  <li class="list-group-item border-0 px-0"><a href="#" class="btn-link back-to-search"><em class="bi bi-arrow-left me-1"></em>Terug naar overzlcht</a>
+                  </li>
+                </ul>
+                <ul class="list-unstyled list-group">
+                  <li class="list-group-item"><a href="#" class="btn-link">Lorem ipsum dolor sit amet consectetur adipisicing elit.</a></li>
+                  <li class="list-group-item"><a href="#" class="btn-link">Lorem ipsum dolor sit amet consectetur adipisicing elit.</a></li>
+                  <li class="list-group-item"><a href="#" class="btn-link">Lorem ipsum dolor sit amet consectetur adipisicing elit.</a></li>
+                  <li class="list-group-item"><a href="#" class="btn-link">Lorem ipsum dolor sit amet consectetur adipisicing elit.</a></li>
+                  <li class="list-group-item"><a href="#" class="btn-link">Lorem ipsum dolor sit amet consectetur adipisicing elit.</a></li>
+                  <li class="list-group-item"><a href="#" class="btn-link">Lorem ipsum dolor sit amet consectetur adipisicing elit.</a></li>
+                  <li class="list-group-item"><a href="#" class="btn-link">Lorem ipsum dolor sit amet consectetur adipisicing elit.</a></li>
+                  <li class="list-group-item"><a href="#" class="btn-link">Lorem ipsum dolor sit amet consectetur adipisicing elit.</a></li>
+                  <li class="list-group-item"><a href="#" class="btn-link">Lorem ipsum dolor sit amet consectetur adipisicing elit.</a></li>
+                  <li class="list-group-item"><a href="#" class="btn-link">Lorem ipsum dolor sit amet consectetur adipisicing elit.</a></li>
+                  <li class="list-group-item"><a href="#" class="btn-link">Lorem ipsum dolor sit amet consectetur adipisicing elit.</a></li>
+                </ul>
+              </div>
+              
+            </div>
+          </div>
+        </div>        
+      </div>
+    </div>
+  </div>
+
+  <script src="../lib/jquery/jquery.min.js"></script>
+  <script src='../lib/bootstrap/dist/js/bootstrap.bundle.min.js'></script>
+  <script src="../lib/jquery/jquery-validation/jquery.validate.min.js"></script>
+  <script src="../lib/jquery/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script>  
+  <script src="../lib/autocomplete/jquery.autocomplete.js"></script>
+  <script src="../lib/autocomplete/autocomplete-data.js"></script>  
+  <script src="../js/common.js"></script>  
+  <script src="../js/navigation-menu.js"></script>
+  <script src="../js/personal-homepage.js"></script>    
+</body>
+
+</html>

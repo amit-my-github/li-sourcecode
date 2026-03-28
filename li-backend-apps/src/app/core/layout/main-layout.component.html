@@ -1,0 +1,71 @@
+<section class="main-page">
+  <app-header></app-header>
+      <spine-container
+        (userRequest)="onRequest($event)"
+        [isOpen]="this.isOpen"
+        [enableHoverOpen]="true"
+        [width]="this.spineWidth"
+        (openBegin)="onOpenBegin()"
+        (openEnd)="onOpenEnd()"
+        (closeBegin)="onCloseBegin()"
+        (closeEnd)="onCloseEnd()"
+        [widthControlMode]="'uncontrolled'"
+        [isClassicStyle]="this.isClassicStyle"
+      >
+        <spine-menu [stage]="this.stage" *spineContainerAside>
+          <spine-menu-item *ngFor="let item of items; let i = index">
+            <spine-menu-item-link
+              (linkClick)="selectItem(item)"
+              [isSelected]="item.id === this.selectedItem"
+              [href]="item.href || ''"
+              [tooltip]="this.getTooltip(item)"
+            >
+              <iconsvg [size]="22" [name]="item.icon" [isFill]="this.isFill(item)">
+              </iconsvg>
+              <span>{{ item.text }}</span>
+            </spine-menu-item-link>
+            <spine-menu-expand-button
+              (buttonClick)="expandItem(item.id)"
+              [isExpanded]="this.expandedItems.includes(item.id)"
+              *ngIf="item.children"
+            >
+            </spine-menu-expand-button>
+            <spine-menu-children *ngIf="this.expandedItems.includes(item.id)">
+              <spine-menu-child *ngFor="let child of item.children; let i = index">
+                <spine-menu-child-link
+                  (linkClick)="selectItem(child)"
+                  [href]="item.href || ''"
+                  [isSelected]="child.id === this.selectedItem"
+                  [tooltip]="this.getTooltip(child)"
+                  [hasChildren]="!!child.children"
+                  >{{ child.text }}</spine-menu-child-link
+                >
+                <spine-menu-expand-button
+                  (buttonClick)="expandItem(child.id)"
+                  [isExpanded]="this.expandedItems.includes(child.id)"
+                  *ngIf="child.children"
+                >
+                </spine-menu-expand-button>
+                <spine-menu-children *ngIf="this.expandedItems.includes(child.id)">
+                  <spine-menu-child *ngFor="let grandchild of child.children; let i = index">
+                    <spine-menu-child-link
+                      (linkClick)="selectItem(grandchild)"
+                      [isSelected]="grandchild.id === this.selectedItem"
+                      [href]="grandchild.href || ''"                      
+                      [tooltip]="this.getTooltip(grandchild)"
+                      >{{ grandchild.text }}</spine-menu-child-link
+                    >
+                  </spine-menu-child>
+                </spine-menu-children>
+              </spine-menu-child>
+            </spine-menu-children>
+          </spine-menu-item>
+        </spine-menu>
+        <div *spineContainerMain>
+          <router-outlet></router-outlet>
+          <footer class="mt-auto bg-light">
+            <app-footer></app-footer>
+          </footer>
+        </div>
+      </spine-container>
+</section>

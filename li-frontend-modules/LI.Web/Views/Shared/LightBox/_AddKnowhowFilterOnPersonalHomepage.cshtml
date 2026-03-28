@@ -1,0 +1,75 @@
+﻿@using LI.Web.Core.Configuration
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.General.WebEnums;
+@using LI.Web.Core.Optimization
+@using System.Web.Optimization
+@using LI.Web.Core.Resources
+@{
+    Layout = null;
+}
+@Scripts.Render(ScriptBundleConfig.AddKnowhowFilterViewModelBundle)
+<script type="text/javascript">
+  var getKnowhowFiltersUrl = "@Url.Action("GetKnowhowFilters", "PersonalHome")";
+  maximumChildNode = parseInt("@ConfigurationParameter.MaxKnowhowFilterChildNodes");
+  var noKnowhowRecordFound = "@TextResources.NoRecords";
+  $(document).ready(function () {
+    knowhowFilterViewModel.getKnowhowFilters();
+    ko.applyBindings(knowhowFilterViewModel, document.getElementById("div-add-knowhow-filter-on-php"));
+  });
+</script>
+@using (Html.BeginForm("", "", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.PersonalHomepageHeaderKnowhow, "ic-drawer popup-icon-add-knowhow-filter")
+  @Html.AntiForgeryToken()
+  <div class="popup-data popup-scroll popup-knowhow" id="div-add-knowhow-filter-on-php">
+    <div>
+      @Html.ValidationSummary(false, string.Empty)
+      @Html.MessageBar(MessageType.Error, "", new {@style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar"})
+    </div>
+    <ul id="knowhow-list" class="pop-list" style="display: none;">
+      <li>
+        <!--ko if: filters() != null && filters().length > 0 -->
+        <div data-bind="foreach: filters">
+          <ul class="knowhow-filter-drilldown" data-bind="foreach: NavigationItems">
+            <li data-bind="template: { name: 'expand-facet-template', foreach: $data , as: 'displayNavigation' }"></li>
+          </ul>
+        </div>
+        <!-- /ko -->
+      </li>
+    </ul>
+  </div>
+}
+<script id="expand-facet-template" type="text/html">
+  <!--ko if:HasFacets-->
+  <!--ko ifnot:IsSearching-->
+  <!--ko ifnot:IsShowChild-->
+  <!--ko if:IsAllowExpansion -->
+  <a class="ic-chevron-right-thick knowhow-arrow c-primary-imp" data-bind="attr: {id: 'c_' + $index() }, click: $root.expandFilter.bind($data)"></a>
+  <!-- /ko -->
+  <!-- /ko -->
+  <!--ko if:IsShowChild-->
+  <a class="expand" href="javascript:void(0)" data-bind="click:$root.collapseFilter.bind($data)"><span class="ic-chevron-up-thick knowhow-arrow c-primary-imp"></span> </a>
+  <!-- /ko -->
+  <!-- /ko -->
+  <!--ko if:IsSearching-->
+  <a class="expand" href="javascript:void(0)"><span class="facet-loader"></span></a>
+  <!-- /ko -->
+  <!-- /ko -->
+  <!--ko ifnot:HasFacets-->
+  <a class="expand no-data" href="javascript:void(0)"><span class="disable-facet"></span></a>
+  <!-- /ko -->
+  <!--ko if:IsChildNode-->
+  <span href="javascript:void(0)" class="knowhow-title add-title c-primary-imp" data-bind="text: $data.DisplayText, attr: { 'id': Id ,'href': 'javascript:void(0)' }, click: $root.addFilter.bind($data)"></span>
+  <!-- /ko -->
+  <!--ko ifnot:IsChildNode-->
+  <span href="javascript:void(0)" class="knowhow-title c-primary-imp" data-bind="text: $data.DisplayText, attr: { 'id': Id ,'href': 'javascript:void(0)' }"></span>
+  <!-- /ko -->
+  <div class="clear"></div>
+  <!--ko if:IsShowChild -->
+  <ul class="child" data-bind="foreach: ChildFilters()">
+    <li>
+      <div data-bind="template: { name: 'expand-facet-template', foreach: $data.NavigationItems , as: 'displayChildNavigation' }"></div>
+    </li>
+  </ul>
+  <!--/ko-->
+</script>

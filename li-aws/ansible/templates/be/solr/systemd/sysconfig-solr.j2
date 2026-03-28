@@ -1,0 +1,36 @@
+#
+# SOLR
+SOLR_DATA_HOME="{{ solr_data_dir }}"
+SOLR_HOME="{{ solr_home }}"
+SOLR_HOST="{{ tags.li_hostname }}.int.{{ aws_env }}"
+SOLR_LOGS_DIR="{{ solr_log_dir }}"
+SOLR_MODE="solrcloud"
+SOLR_OPTS=" \
+-Dsolr.disable.shardsWhitelist={{ disable_shardsWhitelist }} \
+-Djute.maxbuffer={{ solr_jute_maxbuffer }} \
+-Dsolr.languageDir={{ solr_languageDir }} \
+-Detiketta.server.master={{ etiketta_server_master }} \
+-Dsolr.dns.prevent.reverse.lookup={{ solr_prevent_reverse_lookup }} \
+-Detiketta.properties={{ etiketta_properties }} \
+-Dsolr.max.booleanClauses={{ solr_max_booleanClauses }} \
+-Dsolr.cloud.client.stallTime={{ solr_cloud_client_stallTime }} \
+-Dlog4j2.formatMsgNoLookups=true \
+-DzkClientTimeout={{ zkClientTimeout }} \
+-DdistribUpdateSoTimeout={{ distribUpdateSoTimeout }} \
+-DdistribUpdateConnTimeout={{ distribUpdateConnTimeout }} \
+{% if newrelic_java_agent != '' %}
+{{ newrelic_java_agent }} \
+{% endif %}
+"
+SOLR_PID_DIR="{{ solr_home }}"
+SOLR_JAVA_MEM="-Xms{{ solr_xms }} -Xmx{{ solr_xmx }}"
+#
+# ZOOKEEPER
+{% set zkhosts = [] %}
+{%- for zkhost in range(1, zk_node_count + 1) %}
+{{ zkhosts.append("li-zk-" ~ build_env ~ "0" ~ loop.index ~ ".int." ~ aws_env) }}
+{%- endfor %}
+ZK_HOST={{ zkhosts|join(',') }}
+#
+# LOG4J2
+LOG4J_PROPS="{{ solr_home }}/log4j2.xml"

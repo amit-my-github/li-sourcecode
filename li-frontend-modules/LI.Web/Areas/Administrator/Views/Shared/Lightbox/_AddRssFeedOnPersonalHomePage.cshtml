@@ -1,0 +1,94 @@
+﻿@using System.Globalization
+@using LI.Web.Core.HtmlHelpers
+@using LI.Core.Common.Constants
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.AddRssFeedOnPersonalHomepageTemplateViewModel
+@{
+  Layout = null;
+}
+<script>
+  $(document).ready(function() {
+    if ('@Model.FeedCount') {
+      $("#MaxFeed").val('@Model.FeedCount');
+    }
+  });
+</script>
+@using (Html.BeginForm("", "", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.AddRssFeedHeader, "ic-rss popup-icon-add")
+    <div class="popup-data">
+      <div>
+        <article class="validation-summary-errors" id="rssMsg" style="display: none">
+          <span id="rMsg"></span>
+        </article>
+       @Html.ValidationSummary(false, string.Empty)
+      </div>
+      <div class="popup-form">
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(x=>x.Id)
+        @Html.HiddenFor(x => x.HomepageTemplateId)
+        <div class="popup-form-row">
+          @TextResources.Name
+        </div>
+        <div class="popup-form-row">
+          @Html.TextBoxFor(model => model.Name, new { @class = "full-textbox" })
+          <div class="clear"></div>
+        </div>
+        <div class="popup-form-row">
+         @TextResources.AddRssFeedFillRssFeedUrl
+        </div>
+        <div class="popup-form-row">
+          @Html.TextBoxFor(model => model.FeedUrl, new { @class = "full-textbox", placeholder = TextResources.PlaceholderHttpUrl})
+          <div class="clear"></div>
+        </div>
+        <div class="popup-form-row">
+          @Html.LabelFor(model=>model.MaxFeed)
+        </div>
+        <div class="popup-form-row">
+          <div class="form-select add-rss-dropdown-width">
+            <label>
+              @if (Model != null)
+              {
+                @Html.DropDownListFor(model => model.MaxFeed, Model.RssFeedCount.ToList().Select(x=>new SelectListItem
+                  {
+                    Text = x.ToString(CultureInfo.InvariantCulture),
+                    Value = x.ToString(CultureInfo.InvariantCulture)
+                  }))
+              }
+            </label>
+          </div>
+          <div class="clear"></div>
+          @if (ViewBag.JavaScriptFunction != null)
+          {
+              <script type="text/javascript">
+            @Html.Raw(ViewBag.JavaScriptFunction)
+              </script>
+          }
+        </div>
+        <div class="popup-form-row">
+          <div class="popup-button-right">
+            <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Add" onclick="addRssFeedOnPersonalHomepage();"  />
+          </div>
+          <div class="clear"></div>
+        </div>
+      </div>
+    </div>
+  <div class="clear"></div>
+  @Html.SetFocusTo(m => m.FeedUrl)
+}
+<script type="text/javascript">
+  var addRssFeedOnPersonalHomepageUrl = '@Url.Action("SaveAddRssFeedOnPersonalHomepage", "HomepageTemplate")';
+  var rssFeedUrlAlreadyExistStatus = '@ResponseStatus.RssFeedUrlAlreadyExist';
+  var rssInErrorStatus = '@ResponseStatus.InError';
+  var rssMaximumLimitReachedStatus = '@ResponseStatus.RssMaximumLimitReached';
+  var rssInvalidUrl = "InvalidUrl";
+
+  //Messages
+  var msgAddRssFeedUrlAlreadyExistMessage = '@TextResources.AddRssFeedUrlAlreadyExistMessage';
+  var msgAddRssFeedInvalidUrlMessage = "@Html.Raw(TextResources.AddRssFeedInvalidUrl)";
+  var msgAddRssFeedMaximumLimitReachedMessage = '@TextResources.AddRssFeedMaximumLimitReachedMessage';
+  var msgAddRss = '@TextResources.AddRssFeedHeader';
+  var msgAddRssFeedInvalidUrl = '@TextResources.AddRssFeedInvalidUrlMessage';
+  var msgName = '@TextResources.Name';
+
+</script>

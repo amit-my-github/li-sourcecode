@@ -1,0 +1,40 @@
+﻿@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model List<LI.Web.ViewModel.AddCustomFilterOnPersonalHomepageViewModel>
+@{
+    Layout = null;
+}
+@Html.LightBoxHeader(TextResources.AddCustomFilterOnPersonalHomepageHeader, "ic-funnel popup-icon-add")
+<div class="popup-data popup-scroll" id="divCustomFilter">
+  @if (!(Model != null && Model.Count > 0))
+  {
+      @Html.MessageBar(MessageType.Error, TextResources.HomepageNoCustomFilterFound, new { @class = "message-bar" })
+  }
+  @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+  <div class="clear"></div>
+  @if (Model != null && Model.Count > 0)
+  {
+      @Html.AntiForgeryToken()
+    foreach (var customFilter in Model)
+    {
+          <div class="popup-row">
+            <a class="advance-filter-link c-primary" data-id="@customFilter.Id"></a>
+            <a href="javascript:void(0)" onclick="addCustomFilterOnHomePage('@customFilter.Id')" class="advance-filter-link c-primary">@customFilter.Name</a>
+            <p>
+              @if (customFilter.CustomFilterInfo != null && customFilter.CustomFilterInfo.Count > 0)
+              {
+                foreach (var customFilterInfo in customFilter.CustomFilterInfo)
+                {
+                      <label>@customFilterInfo</label>
+                      <br />
+                }
+              }
+            </p>
+          </div>
+    }
+  }
+</div>
+<script type="text/javascript">
+  var addCustomFilterOnHomepageUrl = '@Url.Action("SaveAddCustomFilterOnPersonalHomepage", "PersonalHome")';
+</script>

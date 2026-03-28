@@ -1,0 +1,195 @@
+﻿@using LI.Core.Common.Constants.Report
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using System.Web.Optimization
+@model LI.Web.Areas.Administrator.ViewModel.Reports.UserSatisfactionScoreReportViewModel
+@{
+	Layout = LayoutPath.LayoutAdministrator;
+}
+
+@Styles.Render(CssBundleConfig.Select2Bundle)
+@section scripts
+{
+	@Scripts.Render(ScriptBundleConfig.HighChartStockBundle)
+	@Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+	@Scripts.Render(ScriptBundleConfig.AutoCompleteBundle)
+	@Scripts.Render(ScriptBundleConfig.UserSatisfactionScoreReportViewModelBundle)
+	@Scripts.Render(ScriptBundleConfig.LightBoxBundle)
+	@Scripts.Render(ScriptBundleConfig.Select2Bundle)
+	@Scripts.Render(ScriptBundleConfig.NumeralBundle)
+	@Scripts.Render(ScriptBundleConfig.PrintBundle)
+<script type="text/javascript">
+		var allPlaceholderText = '@TextResources.All';
+		var nonePlaceholderText = '@TextResources.None';
+		var reportBackToOverviewUrl = "@Url.Action("Index", "LIAdminReport")";
+		$(document).ready(function () {
+			$('body').addClass('reports-gray-bg');
+			$("#top-navigation .reports").parent().addClass("active");
+			datePickerBinding();
+      window.multipleSelectOfUserSatisfactionScoreCompanyElement = $("#select-multiple-company-ids");
+      window.multipleSelectOfUserSatisfactionScoreCompanyElement.select2({ placeholder: allPlaceholderText });
+      window.multipleSelectOfUserSatisfactionScoreCustomerSegmentElement = $("#select-multiple-customer-segment-ids");
+      window.multipleSelectOfUserSatisfactionScoreCustomerSegmentElement.select2({ placeholder: allPlaceholderText });
+      window.multipleSelectOfUserSatisfactionScoreCustomerSubsegmentElement = $("#select-multiple-customer-sub-segment-ids");
+      window.multipleSelectOfUserSatisfactionScoreCustomerSubsegmentElement.select2({ placeholder: allPlaceholderText });
+			reportType.CurrentPeriod = "@SearchReportGroup.CurrentPeriod";
+      reportType.PreviousYear = "@SearchReportGroup.PreviousYear";
+      reportType.NpsScore = "@SearchReportGroup.NpsScore";
+			reportTitle.CurrentPeriod = "@Html.Raw(TextResources.CurrentPeriod)";
+			reportTitle.PreviousYear = "@Html.Raw(TextResources.PreviousPeriod)";
+      reportTitle.NpsScore = "@Html.Raw(TextResources.NpsScore)";
+      reportTitle.UserSatisfactionScore = "@Html.Raw(TextResources.UserSatisfactionScoreReportTitle)";
+			window.emptyDateMessage = "@TextResources.ReportBlankDateMessage";
+			window.noDataFoundForReport = "@Html.Raw(TextResources.AdminReportNotFoundMessage)";
+			window.invalidDateMessage = '@TextResources.ReportDateNotValidMessage';
+			window.invalidStartAndEndDatePeriod = '@Html.Raw(@TextResources.ReportDateDifferenceMessage)';
+			window.maxDaysForReporting = '@ConfigurationParameter.MaxDaysForReportExport';
+			window.maximumDateMessage = '@Html.Raw(TextResources.SearchReportMaximumDateMessage)';
+			window.invalidReportPeriodSelectMessage = "@Html.Raw(TextResources.InvalidReportPeriodSelectMessage)";
+			window.sendEmailMessage = "@Html.Raw(TextResources.ReportExportRequestSuccess)";
+			window.Year = "@LI.Core.Common.Constants.ReportPeriod.Year";
+			window.getUserSatisfactionScoreReportDataUrl = "@Url.Action("GetUserSatisfactionScoreReportData", "UserSatisfactionScoreReport")";
+      window.userSatisfactionScoreChartHeaderText = "@Html.Raw(TextResources.UserSatisfactionScoreReportTitle)";
+      window.userSatisfactionScoreReportExportUrl = "@Url.Action("UserSatisfactionScoreReportExport", "UserSatisfactionScoreReport")"
+		});
+</script>
+}
+
+@using (Html.BeginForm())
+{
+	<div id="actionMessages">
+		@Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+		@Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+	</div>
+	@Html.CustomAntiForgeryToken()
+<section id="admin-reports" class="content reports-gray-bg">
+  <section class="page-info-center" data-section="content-section">
+    <div class="reports-page-content">
+      <h1 class="reports-page-title">@TextResources.UserSatisfactionScoreReportTitle</h1>
+    </div>
+  </section>
+  <section class="page-info-center reports-content-section" data-section="content-section">
+    <div id="user-satisfaction-score-filters" class="content-row">
+      <p>
+        <a href="javascript:window.location=reportBackToOverviewUrl" class="page-back-link">
+          <span class="ic-arrow-left arrow-left"></span>
+          <span class="report-margin-left">@TextResources.ReportBackToOverview</span>
+        </a>
+      </p>
+      <div class="reports-content reports-title">
+        <h2>@TextResources.UserSatisfactionScoreReportTitle</h2>
+      </div>
+      <div class="reports-content">
+        <div class="reports-common-row">
+          <div class="common-form-row">
+            <div class="half-width">
+              <span>@Html.LabelFor(model => model.StartDate)</span>
+              @Html.TextBox("start-date", Model.StartDate, new { @class = "textbox reports-date" })
+            </div>
+            <div class="half-width">
+              <span>@Html.LabelFor(model => model.EndDate)</span>
+              @Html.TextBox("end-date", Model.EndDate, new { @class = "textbox reports-date" })
+            </div>
+          </div>
+          <div class="common-form-row">
+            <div class="half-width">
+              <span class="form-caption">@Html.LabelFor(model => model.ReportPeriod)</span>
+              <div class="form-select">
+                <label>
+                  @Html.DropDownList("report-period", new SelectList(Model.ReportPeriods, "Value", "Text", Model.ReportPeriod))
+                  @Html.HiddenFor(model => model.ReportPeriod)
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="reports-form-data-row">
+            <label class="reports-form-caption-select2">@TextResources.Customer</label>
+            <div class="form-select full-length">
+              <label>
+                @Html.DropDownList("select-multiple-company-ids", new SelectList(Model.Companies, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onCompanyChange()" })
+              </label>
+            </div>
+            <div class="clear"></div>
+          </div>
+          <div class="reports-form-data-row">
+            <label class="reports-form-caption-select2">@TextResources.CustomerSegment</label>
+            <div class="form-select full-length">
+              <label>
+                @Html.DropDownList("select-multiple-customer-segment-ids", new SelectList(Model.CustomerSegmentUnits, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onCustomerSegmentChange()" })
+              </label>
+            </div>
+            <div class="clear"></div>
+          </div>
+          <div class="reports-form-data-row">
+            <label class="reports-form-caption-select2">@TextResources.CustomerSubsegment</label>
+            <div class="form-select full-length">
+              <label>
+                @Html.DropDownList("select-multiple-customer-sub-segment-ids", new SelectList(Model.CustomerSegments, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select", onchange = "onCustomerSubSegmentChange()" })
+              </label>
+            </div>
+            <div class="clear"></div>
+          </div>
+        </div>
+        <div class="reports-common-row">
+          <div class="common-form-row">
+            <div class="report-type">
+              <p class="checkboxradio">
+                <input type="radio" name="report-option" id="current-period" checked="checked" value="@SearchReportGroup.CurrentPeriod" />
+                <label for="current-period">@TextResources.SearchTextFilterCurrentPeriodOption</label>
+              </p>
+              <p class="clear"></p>
+              <p class="checkboxradio">
+                <input type="radio" name="report-option" id="compare-with-previous-year" value="@SearchReportGroup.PreviousYear" />
+                <label for="compare-with-previous-year">@TextResources.SearchTextFilterPreviousYearOption</label>
+              </p>
+              <p class="clear"></p>
+              <p class="checkboxradio">
+                <input type="radio" name="report-option" id="compare-with-nps-score" value="@SearchReportGroup.NpsScore" />
+                <label for="compare-with-nps-score">@TextResources.CompareWithNpsScoreFilterOption</label>
+              </p>
+            </div>
+          </div>
+          <div class="common-form-row">
+            <div class="report-action-button-panel">
+              <div class="generate-report">
+                <input type="button" class="button bg-secondary c-secondary" onclick="showUserSatisfactionScoreReport()" value="@TextResources.Show" aria-invalid="false">
+              </div>
+              <div class="float-right">
+                <input type="button" id="print-user-satisfaction-score-filter" class="button bg-secondary c-secondary reports-button-disabled" onclick="doUserSatisfactionScoreReportPrint();" value="@TextResources.Print">&nbsp;&nbsp;
+                <input type="button" id="email-user-satisfaction-score-filter" class="button bg-secondary c-secondary" onclick="sendUserSatisfactionScoreReport(this)" value="@TextResources.EmailExport">
+              </div>
+              <div class="clear"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- ko if:actionMessage != "" && actionMessage().length > 0 -->
+      <div>
+        <div id="error-user-satisfaction-score" class="message-bar" data-bind="visible: isDisplayMessage" style="display: none">
+          <div class="message-bar">
+            <img id="error-user-satisfaction-score-fail-img" src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="warning-image" />
+            <span id="error-user-satisfaction-score-action-message" class="message-font" data-bind="text:actionMessage"></span>
+          </div>
+        </div>
+      </div>
+      <!-- /ko -->
+      <div class="clear"></div>
+    </div>
+  </section>
+  <!-- ko if:isShowReport()-->
+  <div id="user-satisfaction-score-chart-parent">
+    <div id="user-satisfaction-score-chart-child" class="reports-chart">
+      <div id="user-satisfaction-score-chart-containers"></div>
+    </div>
+    <div class="clear"></div>
+  </div>
+  <!-- /ko -->
+  <div class="clear"></div>
+  <span class="data-loading"></span>
+</section>
+}

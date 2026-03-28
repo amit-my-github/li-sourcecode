@@ -1,0 +1,34 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.Library.LibraryCatalogUserSelectionViewModel
+@Html.LightBoxHeader(@TextResources.AdminUserListSelectUser, "popup-icon-show")
+<div class="popup-data" id="divCatalogUserInfo">
+  <div>
+    <div id="catalog-user-selection-message" class="catalog-error-message catalog-hide-user-message">
+      <div class="validation-summary-errors" data-valmsg-summary="true">
+        <ul>
+          <li> @TextResources.AdministratorCatalogCheckoutSelectUser</li>
+        </ul>
+      </div>
+    </div>
+    <div class="popup-row-border">
+      <span class="catalog-heading">@TextResources.User </span>
+      <input type="text" class="catalog-textbox catalog-user-txt" id="txtUserAutocomplete" placeholder="@TextResources.AdministratorCatalogCheckoutAutoCompletePlaceholder"><br /><br /> <br />
+      <label class="catalog-user-label">@TextResources.AdministratorCatalogCheckoutAutoComplete</label>
+      @Html.HiddenFor(model => model.UserId)
+    </div>
+  </div>
+  <div class="popup-button">
+    <input type="button" class="button bg-secondary c-secondary catalog-checkout-btn" value="@TextResources.DocumentOpenLibraryCatalogCheckout" id="btnCheckout" onclick="Checkout(@Model.Id, @Model.DocumentId)" />
+  </div>
+</div>
+<div class="clear"></div>
+<script type="text/javascript">
+  var autocompleteUserUrl = "@Url.Action("AutoCompleteUserCatalogList", "Documents")";
+  $(document).ready(function () {
+    var userAutocomplete = $('#txtUserAutocomplete');
+    if (userAutocomplete.length > 0) {
+      setTimeout(function () { autocompleteUser(); }, 1000);
+    }
+  });
+</script>

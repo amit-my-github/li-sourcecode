@@ -1,0 +1,793 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.11">
+        <tagDatabase tag="pre-frontend-release-12.11.1"/>
+    </changeSet>
+   <changeSet id="insert-event-263" author="deep.shah" context="frontend" dbms="mssql">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=263</sqlCheck>
+		</preConditions>
+	   <comment>LI-10472</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="263"/>
+            <column name="Name" value="Lexicon Button - Click"/>
+            <column name="Description" value="Event logged when lexicon button is clicked"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=263</where>
+            </delete>
+        </rollback>
+	</changeSet>
+	<changeSet id="insert-content-EmailVerification_Informatie" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='EmailVerification_Informatie' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="EmailVerification_Informatie"/>
+          <column name="Content">
+			<![CDATA[<p>Après avoir cliqué sur le bouton "Valider", un email sera envoyé à l'adresse indiquée. Cliquez sur le lien de validation. Vous verrez une confirmation de la vérification de l'adresse e-mail et vous pourrez ensuite utiliser toutes les fonctions du système.</p>]]> 
+			</column>  
+			<column name="Description" value="Texte pour vérification par e-mail"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='EmailVerification_Informatie' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-EmailVerified_Contents" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='EmailVerified_Contents' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="EmailVerified_Contents"/>
+          <column name="Content">
+			<![CDATA[<p>Votre adresse e-mail a été vérifiée; vous pouvez désormais utiliser toutes les fonctions qui nécessitent une adresse e-mail.</p>
+			<p>Votre adresse e-mail est @@emailadd@@.</p>]]> 
+			</column>  
+			<column name="Description" value="Contenu à afficher sur la page de courrier électronique vérifiée"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='EmailVerified_Contents' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-Help_Contact_TitleText" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Help_Contact_TitleText' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="Help_Contact_TitleText"/>
+          <column name="Content">
+			<![CDATA[<p>Vous avez des commentaires ou des suggestions à propos de Legal Intelligence, ou vous souhaitez poser une question ? Remplissez le formulaire ci-dessous ou contactez-nous au :<br />
+			<a href="mailto:info@legalintelligence.com">info@legalintelligence.com</a><br />
+			<strong>0172 - 88 36 00</strong><br />
+			&nbsp;<br />
+			S'il y a un problème pour ouvrir un résultat, envoyez un e-mail à <a href="mailto:info@legalintelligence.com">info@legalintelligence.com</a> et incluez deux captures d'écran : une de la page de résultats de Legal Intelligence et une des fenêtres affichant le message d'erreur. Prenez toujours une capture d'écran du <em> toute </em> fenêtre.<br />
+			&nbsp;<br />
+			<span style="line-height: 1.6;">Legal Intelligence</span><br />
+			<span style="line-height: 1.6;">Zuidpoolsingel 2</span><br />
+			<span style="line-height: 1.6;">2408 ZE Alphen aan den Rijn</span><br />
+			<u><a href="https://nl.linkedin.com/company/legal-intelligence" target="_blank">LinkedIn</a></u></p>]]> 
+			</column>  
+			<column name="Description" value="Contenu de la page de contact"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='Help_Contact_TitleText' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-HelpCenterTopicDescription" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='HelpCenterTopicDescription' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="HelpCenterTopicDescription"/>
+          <column name="Content">
+			<![CDATA[<p>Plus d'informations sur divers sujets peuvent être trouvées ici. Cliquez sur un sujet ci-dessous pour commencer.<br />
+			<br />
+			&nbsp;</p>]]> 
+			</column>  
+			<column name="Description" value="Contenu de la page de sujet du centre d'aide"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='HelpCenterTopicDescription' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-Info_Admin_Help" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Info_Admin_Help' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="Info_Admin_Help"/>
+          <column name="Content">
+			<![CDATA[<p><strong>Guide de l'environnement administrateur</strong><br><br>
+			En tant qu'administrateur de votre entreprise, vous pouvez gérer vos comptes de bureau et générer des rapports dans l'environnement Administrateur. <a href="https://www.legalintelligence.com/files/handleiding-administrator.pdf" target="_blank" class="external-link" rel="nofollow">Cliquez ici pour le manuel</a></p>
+			<br><br>
+			<strong>Mode d'emploi.</strong><br><br>
+			Un guide d'utilisation complet s'il vous plaît <a href="https://www.legalintelligence.com/files/legal-intelligence-handleiding-2017.pdf" target="_blank" class="external-link" rel="nofollow">voir ici</a>.]]> 
+			</column>  
+			<column name="Description" value="Contenu de la page d'aide de l'administrateur"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='Info_Admin_Help' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-Info_Juridisch_AlgemeneVoorwaaden" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Info_Juridisch_AlgemeneVoorwaaden' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="Info_Juridisch_AlgemeneVoorwaaden"/>
+          <column name="Content">
+			<![CDATA[<p>Les Conditions Générales Legal Intelligence contiennent les conditions d'utilisation du service de recherche, et les documents qui s'y trouvent. Vous pouvez télécharger une copie des conditions générales <a target="_blank_" href="https://www.legalintelligence.com/Files/ALV_LI.pdf"><font color="#ef3e33">ici</font></a> Télécharger. Pour consulter les conditions générales, vous pouvez utiliser le programme gratuit Acrobat Reader, que vous <a target="_blank" href="http://www.adobe.com/products/acrobat/readstep2.html"><font color="#ff6666">télécharger ici</font></a>.</p>]]> 
+			</column>  
+			<column name="Description" value="Page juridique Contenu"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='Info_Juridisch_AlgemeneVoorwaaden' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>	
+	<changeSet id="insert-content-Info_Juridisch_Disclaimer" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Info_Juridisch_Disclaimer' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="Info_Juridisch_Disclaimer"/>
+          <column name="Content">
+			<![CDATA[<p>Bien que Legal Intelligence mette tout en œuvre pour fournir les services de recherche offerts (renseignement juridique, renseignement public et renseignement fiscal) et les documents qu’ils contiennent conformément aux exigences de diligence les plus élevées, il n’accepte aucune responsabilité pour tout fonctionnement incorrect du service, erreurs et incomplétude dans les documents déverrouillés.</p>
+			
+			<p>La disponibilité de sources spécifiques peut dépendre d'accords individuels entre l'utilisateur du service de recherche et les éditeurs.</p>
+			
+			<p>Déclaration de droit d'auteur et de responsabilité concernant les documents de l'Office des publications de l'Union européenne:<br />
+			<br />
+			© Union européenne, 1998-2016&nbsp;- Reproduction autorisée moyennant mention de la source - Veuillez noter qu'il ne peut être garanti qu'un document disponible en ligne représentera fidèlement un texte officiellement approuvé. Seule la législation de l'Union européenne publiée dans la version papier du Journal officiel de l'Union européenne est valable.</p>]]> 
+			</column>  
+			<column name="Description" value="Page juridique Contenu"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='Info_Juridisch_Disclaimer' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-Info_Juridisch_Privacy" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Info_Juridisch_Privacy' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="Info_Juridisch_Privacy"/>
+          <column name="Content">
+			<![CDATA[<p><i>Pourquoi une politique de confidentialité?</i> Cette politique de confidentialité donne un aperçu des mesures que Legal Intelligence a prises pour garantir la vie privée de ses clients et la confidentialité des données fournies. Dans le contexte juridique, le traitement confidentiel des données, en particulier des données personnelles, revêt une grande importance. Legal Intelligence reconnaît cette importance et met tout en œuvre pour garantir la confidentialité et la vie privée.<br />
+			<br />
+			<i>Loi applicable.</i> Cette politique de confidentialité est conforme aux lois et réglementations européennes et néerlandaises applicables. Un accord peut être dérogé par une loi non impérative par Legal Intelligence.<br />
+			<br />
+			<i>A qui s'applique cette politique de confidentialité? </i> Cette politique de confidentialité s'applique à tous ceux qui visitent le site Legal Intelligence, en particulier ceux qui demandent des informations et les abonnés au service Legal Intelligence.<br />
+			<br />
+			<i>Pour quelles données cette politique de confidentialité s’applique-t-elle? </i> Cette politique de confidentialité concerne les données personnelles des visiteurs du site Web et des clients de Legal Intelligence. Les données personnelles sont des données qui peuvent être retracées jusqu’à des personnes physiques, y compris les données de compte et d’adresse, et le contenu des recherches. Cette politique de confidentialité concerne également les données concernant l’utilisation du service de Legal Intelligence, y compris les statistiques sur l’utilisation individuelle du service.<br />
+			<br />
+			<i>Cookies.</i> Ce site Web utilise ce que l’on appelle des "cookies". Les cookies sont de petits fichiers texte qui sont placés sur le disque dur de votre ordinateur. Un cookie contient un texte et / ou un numéro qui permet de relier l’utilisation d’un site Web à un ordinateur spécifique. Dans de nombreux cas, cet ordinateur sera utilisé par un utilisateur. Dans la mesure où un cookie peut être lié à une personne physique, il s’agit de données personnelles. Vous pouvez configurer votre navigateur de sorte que les cookies ne puissent pas être placés sur votre ordinateur. Il est toujours possible de demander la page d’accueil de Legal Intelligence. Cependant, vous ne pouvez pas vous connecter sans autoriser les cookies sur votre ordinateur. Les cookies sont utilisés pour déterminer si vous êtes connecté au service Legal Intelligence et si votre session est toujours valide.<br />
+			<br />
+			<i>Comptes utilisateur.</i> Legal Intelligence est un service privé. Pour utiliser ce service, vous ou votre entreprise fournissez des données à Legal Intelligence. Ces informations sont nécessaires pour conclure un accord et être en mesure de remplir cet accord. Pour accéder à Legal Intelligence, veuillez utiliser votre nom d'utilisateur et le mot de passe associé.<br />
+			<br />
+			<i>Données client.</i> Les informations qu'un client fournit à Legal Intelligence sont en tout état de cause : raison sociale, nom propre, coordonnées, numéro de téléphone et adresse e-mail. Ces données sont nécessaires à l'établissement des comptes utilisateurs, à la facturation, à toute vérification des données fournies et à l'aide à l'utilisation du service.<br />
+			<br />
+			<i>Communication confidentielle.</i> Legal Intelligence utilise des protocoles de sécurité dans ses services (y compris ''secure socket layer'') qui garantissent la confidentialité de la communication entre l'abonné et le service. Le bon fonctionnement de ces protocoles dépend en partie de la configuration du logiciel du côté de l'abonné qui échappe au contrôle de Legal Intelligence. Legal Intelligence s'efforce d'assurer la confidentialité des communications avec ses services par la bonne utilisation de ces protocoles.<br />
+			<br />
+			<i>Stockage sécurisé des données.</i> Legal Intelligence propose son service en ligne via un hébergeur. Cet hébergeur stocke sur ses serveurs les données et données nécessaires pour pouvoir proposer service de Legal Intelligence et exécuter les accords avec les clients. Comme convenu avec Legal Intelligence, l'hébergeur prendra les mesures nécessaires pour assurer l'intégrité et la confidentialité des données.<br />
+			<br />
+			<i>Aucune utilisation par des tiers.</i> Les données personnelles et les données statistiques relatives à l'utilisation du service Legal Intelligence ne seront jamais fournies à des tiers, sauf disposition relative à l'exécution du contrat (y compris les activités d'hébergement pour le service Legal Intelligence et facturation), d'une ordonnance exécutoire d'une autorité judiciaire, ou lorsque (une partie de) la société ou le service Legal Intelligence est vendu, et que ces informations font partie de l'achat. Dans les efforts de marketing menés conjointement avec des tiers, le traitement des données personnelles sera de la responsabilité de Legal Intelligence.<br />
+			<br />
+			<i>Inspection de vos données.</i> Vous pouvez demander à tout moment l'accès aux informations dont vous avez connaissance auprès de Legal Intelligence. Si vous êtes abonné à Legal Intelligence, vous pouvez accéder à la plupart des informations dans la section ''paramètres personnels'' du service. Legal Intelligence peut facturer des frais minimes pour d'autres divulgations de vos données, qui bien sûr ne dépassent pas le montant maximum légalement autorisé pour de telles divulgations.<br />
+			<br />
+			<i>Version.</i> Ceci est la première version de la politique de confidentialité de Legal Intelligence. L'introduction de nouvelles fonctionnalités dans le service peut nécessiter une nouvelle version.  Cette version s’applique jusqu’à ce que la présence d’une nouvelle version sur le site Web de Legal Intelligence soit clairement indiquée et que cette nouvelle version soit publiée sur le site web.<br />
+			<br />
+			<i>Informations.</i> Si vous avez des questions ou des préoccupations concernant les problèmes de confidentialité et de confidentialité, veuillez nous contacter au <a href="https://www.legalintelligence.com/Feedback"><font color="#ef3e33">Page de commentaires</font></a>.<br />
+			<br />
+			<span style="line-height: 20.8px;"><span style="font-size:14px;"><strong>Obligation de notification de violation de données</strong></span><br />
+			Depuis le 1er janvier 2016, l'obligation de déclarer les fuites de données s'applique. Cette obligation de notification signifie que si une violation de la sécurité entraîne la perte ou le traitement illégal de données personnelles, cela doit être signalé immédiatement à l'autorité néerlandaise de protection des données. Legal Intelligence en a un&nbsp;</span><a href="https://www.legalintelligence.com/files/Factsheet Meldplicht Datalekken.pdf" style="line-height: 20.8px;" target="_blank">procédure</a><span style="line-height: 20.8px;">&nbsp;qui décrit comment nous agissons en cas d'atteinte à la sécurité.</span><br style="line-height: 20.8px;" />
+			<span style="line-height: 20.8px;">Dans cette procédure, vous trouverez les étapes que nous, avec notre fournisseur d'hébergement Sentia, prenons lorsqu'un incident de sécurité est détecté.</span>
+			</p>]]> 
+			</column>  
+			<column name="Description" value="Page juridique Contenu"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='Info_Juridisch_Privacy' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-Info_LISociety_Contactinformatie" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Info_LISociety_Contactinformatie' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="Info_LISociety_Contactinformatie"/>
+          <column name="Content">
+			<![CDATA[<p>Le contact mutuel est maintenu, entre autres, au moyen d’une page Web où chacun peut fournir des commentaires sollicités et non sollicités, faire des suggestions ou poser des questions aux membres. Pour plus d’informations sur cette façon de travailler, veuillez contacter la personne de contact mentionnée ci-dessous.&nbsp;<br />
+			<br />
+			Pour obtenir des commentaires, une liste existante d’améliorations et une liste de souhaits déclarés pour les développements seront initialement utilisées. Les suggestions et les questions sont toujours les bienvenues et apportent une contribution précieuse à la discussion mutuelle.<br />
+			<br />
+			Contacts:</p>
+			
+			<ul>
+				<li>Chris van den Bos (Clifford Chance), 020-7119263</li>
+				<li>Mieke Slagter (Houthoff)</li>
+			</ul>
+			<br />
+			Pour plus d’informations, contactez <a href="mailto:info@legalintelligence.com?subject=Legal%20Intelligence%20Society">info@legalintelligence.com</a>.]]> 
+			</column>  
+			<column name="Description" value="Contenu de la page LISociety"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='Info_LISociety_Contactinformatie' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-Info_LISociety_Doelstelling" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Info_LISociety_Doelstelling' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="Info_LISociety_Doelstelling"/>
+          <column name="Content">
+			<![CDATA[<p>La Legal Intelligence Society a été fondée par un certain nombre d’organisations juridiques qui ont choisi un système d’intégration de contenu pour améliorer leur gestion de l’information et des connaissances. Le système de recherche Legal Intelligence a été spécialement conçu à cet effet et est adapté à la manière dont ces organisations souhaitent aborder leurs sources juridiques.<br />
+			<br />
+			L’objectif de la Legal Intelligence Society est de remplir une fonction de coordination dans le développement ou l’expansion des logiciels et des services de Legal Intelligence. En outre, les membres échangeront des informations et des expériences acquises grâce à l’utilisation de logiciels et de services Legal Intelligence par le biais d’une plate-forme commune. Enfin et surtout, la Société explorera des moyens d’ajouter encore plus de ressources qui peuvent être mises à disposition par le biais de Legal Intelligence.</p>]]> 
+			</column>  
+			<column name="Description" value="Contenu de la page LISociety"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='Info_LISociety_Doelstelling' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-Info_LISociety_Leden" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Info_LISociety_Leden' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="Info_LISociety_Leden"/>
+          <column name="Content">
+			<![CDATA[<p>Actuellement, les organisations suivantes participent à la Legal Intelligence Society :<br />
+			&nbsp;</p>
+			
+			<ul>
+				<li>Arag</li>
+				<li>Bird &amp; Bird</li>
+				<li>Clifford Chance</li>
+				<li>De Brauw Blackstone Westbroek</li>
+				<li>De Nationale Ombudsman</li>
+				<li>Dirkzwager</li>
+				<li>DLA Piper</li>
+				<li>Ekelmans &amp; Meijer</li>
+				<li>Florent</li>
+				<li>Houthoff</li>
+				<li>Kennedy Van Der Laan</li>
+				<li>Lexence</li>
+				<li>Linklaters</li>
+				<li>Loyens &amp; Loeff</li>
+				<li>NautaDutilh</li>
+				<li>Nysingh advocaten-notarissen</li>
+				<li>Paulussen Advocaten</li>
+				<li>Pels Rijcken &amp; Droogleever Fortuijn</li>
+				<li>Ploum</li>
+				<li>Schaap Advocaten Notarissen</li>
+				<li>Simmons &amp; Simmons</li>
+				<li>SRK Rechtbijstand</li>
+				<li>Stibbe</li>
+				<li>Tweede Kamer</li>
+				<li>Van Traa Advocaten</li>
+				<li>Verus</li>
+				<li>VvAA rechtsbijstand</li>
+				<li>Wijn en Stael</li>
+			</ul>]]> 
+			</column>  
+			<column name="Description" value="Contenu de la page LISociety"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='Info_LISociety_Leden' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-Registration_RegistrationProcessed_Text" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Registration_RegistrationProcessed_Text' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="Registration_RegistrationProcessed_Text"/>
+          <column name="Content">
+			<![CDATA[Ouvrez l’e-mail de confirmation dans votre boîte aux lettres et cliquez sur le lien dans l’e-mail. Vous recevrez ensuite un nom d’utilisateur et un mot de passe dans un nouvel e-mail. Pour vous connecter, accédez à <a href="https://www.legalintelligence.com">www.legalintelligence.com</a>]]> 
+			</column>  
+			<column name="Description" value="Contenu de la page d’inscription"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='Registration_RegistrationProcessed_Text' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-RegistrationContentMessage" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='RegistrationContentMessage' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="RegistrationContentMessage"/>
+          <column name="Content">
+			<![CDATA[ <ol>
+				  <li> Remplissez les informations ci-dessous, puis cliquez sur register.</li>
+				  <li>Vous recevrez un e-mail, cliquez sur le lien de confirmation pour terminer l’inscription.</li>
+				  <li>Plus d’informations? Vue <a href="https://www.legalintelligence.com/files/QRC_LI_rijksoverheid.pdf">ici</a> le manuel complet pour le gouvernement central.</li>
+			</ol>]]> 
+			</column>  
+			<column name="Description" value="Contenu de la page d’inscription"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='RegistrationContentMessage' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-SolrResultPageErrorDesc" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='SolrResultPageErrorDesc' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="SolrResultPageErrorDesc"/>
+          <column name="Content">
+			<![CDATA[<h2><font color="#cc0000">Une erreur s’est produite</font></h2>     <font class="contentbold">Une erreur s’est produite empêchant la recherche d’être effectuée.</font><br />
+			<br />
+			Cela pourrait être dû au fait que la récupération du résultat a pris trop de temps, de sorte que la recherche a été arrêtée. Réessayez, car lors d’une deuxième tentative, cela va souvent plus vite.<br />
+			<br />
+			Si cela ne fonctionne toujours pas, vous pouvez contacter le service d’assistance via <font class="contentbold"><a href="mailto:info@legalintelligence.com">info@legalintelligence.com</a></font>, de préférence avec cette action que vous avez effectuée avant que cette erreur ne se produise.<br />
+			<br />
+			Nous nous excusons pour la gêne occasionnée. </font>]]> 
+			</column>  
+			<column name="Description" value="Contenu du message d’erreur de la page de résultats"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='SolrResultPageErrorDesc' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-SolrSearchParseErrorMessage" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='SolrSearchParseErrorMessage' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="SolrSearchParseErrorMessage"/>
+          <column name="Content">
+			<![CDATA[<h2><font color="#cc0000">Une erreur s’est produite</font></h2>
+			
+			<p><br />
+			<font class="contentbold">Une erreur s’est produite empêchant la recherche d’être effectuée.</font><font color="#cc0000"> </font><br />
+			<br />
+			Il semble que la requête de recherche utilise un symbole ou une combinaison de symboles que le moteur de recherche est malheureusement incapable de traiter. Vérifiez votre recherche et ajustez-la.<br />
+			<br />
+			Si cela ne fonctionne toujours pas, vous pouvez contacter le service d’assistance via <font class="contentbold"><a href="mailto:info@legalintelligence.com">info@legalintelligence.com</a></font>, de préférence avec l’action que vous avez effectuée avant que cette erreur ne se produise et l’erreur ci-dessous:<br />
+			&nbsp;</p>]]> 
+			</column>  
+			<column name="Description" value="Contenu du message d’erreur de la page de résultats"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='SolrSearchParseErrorMessage' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-UnblockAccount_Content_Detail_Text" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='UnblockAccount_Content_Detail_Text' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="UnblockAccount_Content_Detail_Text"/>
+          <column name="Content">
+			<![CDATA[<ol>
+						<li>Vérifiez si l’adresse e-mail est correcte.</li>
+						<li>Cliquez sur "Réactiver le compte".</li>
+						<li>Vous recevrez un e-mail avec un nouveau mot de passe. Cela peut prendre un moment pour que l’e-mail arrive. Après vous être connecté avec le nouveau mot de passe, vous pouvez définir un nouveau mot de passe.</li>
+					</ol>]]> 
+			</column>  
+			<column name="Description" value="Débloquer le contenu du compte"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='UnblockAccount_Content_Detail_Text' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-UniversityTermsPageContents" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='UniversityTermsPageContents' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="UniversityTermsPageContents"/>
+          <column name="Content">
+			<![CDATA[<p><span style="line-height: 20.7999992370605px;">
+			Vous pouvez utiliser l'Intelligence Juridique dans les conditions suivantes: </span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- vous acceptez les conditions générales, voir&nbsp;</span><a href="http://www.legalintelligence.com/Juridisch" style="line-height: 20.7999992370605px;">www.legalintelligence.com/Juridisch</a><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- si vous vous connectez ci-dessous sans nom ni adresse e-mail, ces données ne seront pas stockées. Vous pouvez alors rechercher mais pas créer d'alertes et partager des dossiers.&nbsp;</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- si vous choisissez de vous inscrire avec votre nom et votre adresse e-mail, ces données seront stockées pour la fonctionnalité d'alerte et de dossiers</span><br style="line-height: 20.7999992370605px;" />
+			<span style="line-height: 20.7999992370605px;">- il est interdit de laisser des tiers utiliser votre compte (données)</span></p>]]> 
+			</column>  
+			<column name="Description" value="Contenu de la page des termes universitaires"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='UniversityTermsPageContents' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-WachtwoordVergeten_TopText2" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='WachtwoordVergeten_TopText2' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="WachtwoordVergeten_TopText2"/>
+          <column name="Content">
+			<![CDATA[<p>Avant de pouvoir démarrer Legal Intelligence, vous devez modifier le <br />
+			mot de passe généré par Legal Intelligence à celui que vous pouvez<br />
+			mémoriser facilement.<br />
+			<br />
+			Vous pouvez toujours modifier votre mot de passe plus tard via le bouton Paramètres, option Modifier le mot de passe.</p>
+			<br />]]> 
+			</column>  
+			<column name="Description" value="Modifier le contenu de la page de mot de passe"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='WachtwoordVergeten_TopText2' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-WachtwoordVergeten_TopText3" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='WachtwoordVergeten_TopText3' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="WachtwoordVergeten_TopText3"/>
+          <column name="Content">
+			<![CDATA[<ol>
+						<li>Saisissez l'adresse e-mail associée à votre compte Legal Intelligence.</li>
+						<li>Cliquez sur "Réinitialiser le mot de passe"</li>
+						<li>Vous recevrez un e-mail pour créer un nouveau mot de passe. Cela peut prendre un peu de temps. Veuillez ne pas demander de nouveau mot de passe entre-temps.</li>
+					</ol>]]> 
+			</column>  
+			<column name="Description" value="Modifier le contenu de la page de mot de passe"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='WachtwoordVergeten_TopText3' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-WebsiteTourOverviewIntroduction_Text" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='WebsiteTourOverviewIntroduction_Text' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="WebsiteTourOverviewIntroduction_Text"/>
+          <column name="Content">
+			<![CDATA[<p><span style="font-size:25px;font-family: ''OpenSansBold'', Arial, sans-serif;color:#000;">Bienvenue sur le site Web Tours</span></p></br><p>Vous trouverez ci-dessous un aperçu des visites interactives du site Web disponibles. Ces visites vous permettent de démarrer avec différentes fonctionnalités et conviennent aux débutants et aux utilisateurs expérimentés.</p></br><p>Cliquez sur une catégorie ci-dessous pour voir les visites de cette catégorie.</p></br> <p>Une tournée qui n’a pas encore commencé est marquée en rouge. Lorsqu’une visite a été suivie jusqu’à la fin, cela est indiqué par une coche verte. Si la visite n’est pas terminée, la coche est gray.</p></br><p>Lorsqu’une nouvelle visite est disponible, cela est indiqué par une icône à côté du bouton Info dans le menu en haut de l’écran.</p>]]> 
+			</column>  
+			<column name="Description" value="Contenu de la page de visite du site"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='WebsiteTourOverviewIntroduction_Text' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-WijzigWachtwoord_AlgemenevoorWaarden_Text" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='WijzigWachtwoord_AlgemenevoorWaarden_Text' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="WijzigWachtwoord_AlgemenevoorWaarden_Text"/>
+          <column name="Content">
+			<![CDATA[J’accepte le <strong><a href="https://www.legalintelligence.com/files/ALV_LI.pdf" target="_blank">termes et conditions</a></strong>.]]> 
+			</column>  
+			<column name="Description" value="Termes et conditions contenu"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='WijzigWachtwoord_AlgemenevoorWaarden_Text' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-WijzigWachtwoord_TopText" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='WijzigWachtwoord_TopText' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="WijzigWachtwoord_TopText"/>
+          <column name="Content">
+			<![CDATA[Entrez un nouveau mot de passe ci-dessous. Ce mot de passe doit comporter au moins huit caractères et contenir des lettres majuscules, des lettres minuscules, des chiffres et des symboles. Il ne peut pas être identique à votre nom d’utilisateur. Confirmez ensuite le mot de passe et appuyez sur Enregistrer.]]> 
+			</column>  
+			<column name="Description" value="Modifier le contenu du mot de passe"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='WijzigWachtwoord_TopText' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-ZeroResultContent" author="kiranjeet.damana" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='ZeroResultContent' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-10511</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="ZeroResultContent"/>
+          <column name="Content">
+			<![CDATA[<p>- <em>Rechercherche avec moins de termes; tous les termes doivent apparaître dans les résultats<br />
+			- N’utilisez pas d’opérateurs tels que </em>et<em> et </em> ou; <em>ils ne sont pas reconnus<br />
+			</em>- <i>Vérifiez l’orthographe des termes de recherche</i><br />
+			- <i>Recherche avec moins de restrictions (par exemple sans sélection de source)<br />
+			</i></p>]]> 
+			</column>  
+			<column name="Description" value="Contenu zéro résultat"/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='ZeroResultContent' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="add-column-RestrictMultipleLoginSessions-table-Company" author="deep.shah" context="frontend">
+        <comment>LEGI-10503</comment>
+        <addColumn tableName="Company">
+            <column name="RestrictMultipleLoginSessions" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="RestrictMultipleLoginSessions"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="insert-BatchJob-jobcode-PERFORMANCE_METRIC_DATA_COLLECTOR" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='PERFORMANCE_METRIC_DATA_COLLECTOR'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-10332</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="PERFORMANCE_METRIC_DATA_COLLECTOR"/>
+            <column name="Description" value="Performance metric data collector"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='PERFORMANCE_METRIC_DATA_COLLECTOR'</where>
+            </delete>
+        </rollback>	
+    </changeSet>
+	<changeSet id="create-table-PerformanceMetric" author="manish.solanki" context="frontend">
+		<comment>LEGI-10332</comment>
+        <createTable tableName="PerformanceMetric">
+		    <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_PerformanceMetric"/>
+            </column>			
+			<column name="Category" type="varchar(500)">
+				<constraints nullable="false" />
+			</column>
+			<column name="Code" type="varchar(500)">
+				<constraints nullable="false" />
+			</column>
+			<column name="Source" type="varchar(100)">
+				<constraints nullable="false" />
+			</column>
+			<column name="Query" type="varchar(1500)">
+				<constraints nullable="false" />
+			</column>
+        </createTable>
+    </changeSet>
+	<changeSet id="create-table-PerformanceMetricDetail" author="manish.solanki" context="frontend">
+		<comment>LEGI-10332</comment>
+        <createTable tableName="PerformanceMetricDetail">
+		    <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_PerformanceMetricDetail"/>
+            </column>
+			<column name="PerformanceMetricId" type="${id}">
+				<constraints nullable="false" foreignKeyName="FK_PerformanceMetric_Id" references="PerformanceMetric(Id)"/>
+			</column>
+			<column name="MetricValue" type="${decimal}(14,2)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="PercentileLevel" type="${smallint}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Percentile" type="${decimal}(14,2)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="MetricDate" type="${datetime}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="DateAdded" type="${datetime}" defaultValue="${current_date}">
+				<constraints nullable="false"/>
+			</column>
+        </createTable>
+    </changeSet>
+	<changeSet id="insert-PerformanceMetric-SEARCH_PERFORMANCE-SEARCH-NEW_RELIC" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM PerformanceMetric WHERE Category = 'SEARCH_PERFORMANCE' AND Code = 'SEARCH' AND Source = 'NEW_RELIC'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10332</comment>
+		 <insert tableName="PerformanceMetric">
+			<column name="Category" value="SEARCH_PERFORMANCE"/>
+			<column name="Code" value="SEARCH"/>
+			<column name="Source" value="NEW_RELIC"/>			
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/SearchController/searchdocuments' AND host IN ('li-www-p03','li-www-p04') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+		 </insert>
+		 <rollback>
+			<delete tableName="PerformanceMetric">
+				<where>Category = 'SEARCH_PERFORMANCE' AND Code = 'SEARCH' AND Source = 'NEW_RELIC'</where>
+			</delete>
+		 </rollback>
+	</changeSet>	
+	<changeSet id="insert-PerformanceMetric-SEARCH_PERFORMANCE-DOSSIER_SEARCH-NEW_RELIC" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM PerformanceMetric WHERE Category = 'SEARCH_PERFORMANCE' AND Code = 'DOSSIER_SEARCH' AND Source = 'NEW_RELIC'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10332</comment>
+		 <insert tableName="PerformanceMetric">
+			<column name="Category" value="SEARCH_PERFORMANCE"/>
+			<column name="Code" value="DOSSIER_SEARCH"/>
+			<column name="Source" value="NEW_RELIC"/>
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/DossierResultsController/search' AND host IN ('li-www-p03','li-www-p04') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+		 </insert>
+		 <rollback>
+			<delete tableName="PerformanceMetric">
+				<where>Category = 'SEARCH_PERFORMANCE' AND Code = 'DOSSIER_SEARCH' AND Source = 'NEW_RELIC'</where>
+			</delete>
+		 </rollback>
+	</changeSet>	
+	<changeSet id="insert-PerformanceMetric-SEARCH_PERFORMANCE-SOURCE_SEARCH-NEW_RELIC" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM PerformanceMetric WHERE Category = 'SEARCH_PERFORMANCE' AND Code = 'SOURCE_SEARCH' AND Source = 'NEW_RELIC'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10332</comment>
+		 <insert tableName="PerformanceMetric">
+			<column name="Category" value="SEARCH_PERFORMANCE"/>
+			<column name="Code" value="SOURCE_SEARCH"/>
+			<column name="Source" value="NEW_RELIC"/>
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/SourcesController/searchsource' AND host IN ('li-www-p03','li-www-p04') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+		 </insert>
+		 <rollback>
+			<delete tableName="PerformanceMetric">
+				<where>Category = 'SEARCH_PERFORMANCE' AND Code = 'SOURCE_SEARCH' AND Source = 'NEW_RELIC'</where>
+			</delete>
+		 </rollback>
+	</changeSet>	
+	<changeSet id="insert-PerformanceMetric-SEARCH_PERFORMANCE-SNIPPETS-NEW_RELIC" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM PerformanceMetric WHERE Category = 'SEARCH_PERFORMANCE' AND Code = 'SNIPPETS' AND Source = 'NEW_RELIC'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10332</comment>
+		 <insert tableName="PerformanceMetric">
+			<column name="Category" value="SEARCH_PERFORMANCE"/>
+			<column name="Code" value="SNIPPETS"/>
+			<column name="Source" value="NEW_RELIC"/>
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/SearchController/getdocumentsnippets' AND host IN ('li-www-p03','li-www-p04') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+		 </insert>
+		 <rollback>
+			<delete tableName="PerformanceMetric">
+				<where>Category = 'SEARCH_PERFORMANCE' AND Code = 'SNIPPETS' AND Source = 'NEW_RELIC'</where>
+			</delete>
+		 </rollback>
+	</changeSet>	
+	<changeSet id="insert-PerformanceMetric-AUTOCOMPLETE_PERFORMANCE-PRIMARY_SEARCH-NEW_RELIC" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM PerformanceMetric WHERE Category = 'AUTOCOMPLETE_PERFORMANCE' AND Code = 'PRIMARY_SEARCH' AND Source = 'NEW_RELIC'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10332</comment>
+		 <insert tableName="PerformanceMetric">
+			<column name="Category" value="AUTOCOMPLETE_PERFORMANCE"/>
+			<column name="Code" value="PRIMARY_SEARCH"/>
+			<column name="Source" value="NEW_RELIC"/>
+			<column name="Query"><![CDATA[SELECT average(duration),percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/SearchResultsController/TextSearchAutoCompleteSuggestions' AND host IN ('li-www-p03','li-www-p04') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+		 </insert>
+		 <rollback>
+			<delete tableName="PerformanceMetric">
+				<where>Category = 'AUTOCOMPLETE_PERFORMANCE' AND Code = 'PRIMARY_SEARCH' AND Source = 'NEW_RELIC'</where>
+			</delete>
+		 </rollback>
+	</changeSet>
+	<changeSet id="insert-PerformanceMetric-AUTOCOMPLETE_PERFORMANCE-SOURCE_SEARCH-NEW_RELIC" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM PerformanceMetric WHERE Category = 'AUTOCOMPLETE_PERFORMANCE' AND Code = 'SOURCE_SEARCH' AND Source = 'NEW_RELIC'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10332</comment>
+		 <insert tableName="PerformanceMetric">
+			<column name="Category" value="AUTOCOMPLETE_PERFORMANCE"/>
+			<column name="Code" value="SOURCE_SEARCH"/>
+			<column name="Source" value="NEW_RELIC"/>
+			<column name="Query"><![CDATA[SELECT average(duration),percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/SourcesController/sourceautocompletesuggestions' AND host IN ('li-www-p03','li-www-p04') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+		 </insert>
+		 <rollback>
+			<delete tableName="PerformanceMetric">
+				<where>Category = 'AUTOCOMPLETE_PERFORMANCE' AND Code = 'SOURCE_SEARCH' AND Source = 'NEW_RELIC'</where>
+			</delete>
+		 </rollback>
+	</changeSet>
+	<changeSet id="insert-event-265" author="jainik.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=265</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10449</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="265"/>
+			<column name="Name" value="Change alert ownership via front-end/company admin"/>
+			<column name="Description" value="Event logged when alert ownership change via front-end/company admin."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=265</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+</databaseChangeLog>

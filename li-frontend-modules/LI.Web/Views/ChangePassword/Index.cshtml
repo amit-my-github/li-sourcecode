@@ -1,0 +1,80 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+
+@model LI.Web.ViewModel.ChangePasswordViewModel
+@{
+    Layout = LayoutPath.LayoutWithoutLogOn;
+    var resourceManager = new ChangePasswordResourceManager(ViewBag.Subsite);
+}
+<div class="inner-container password-active box-sizing">
+  <div class="container box-sizing">
+    <div class="main-block">
+      <div class="header-block">
+        <header class="section-header">
+          @Html.Partial(PartialViewPath.Breadcrumb, TextResources.ChangePasswordBreadcrumb)
+        </header>
+      </div>
+      <div class="text-container">
+        @if (!string.IsNullOrWhiteSpace(resourceManager.WelcomeText))
+        {
+        <h3 class="custom-msg-h2">@Html.Raw(resourceManager.WelcomeText)</h3>
+        }
+        @if (!string.IsNullOrWhiteSpace(resourceManager.ChangePasswordTopText))
+        {
+        <div class="custom-msg-h2">@Html.Raw(resourceManager.ChangePasswordTopText)</div>
+        }
+      </div>
+      <div class="clear"></div>
+      <div class="form-section box-sizing">
+        <div class="item-left box-sizing">
+          <div class="form-wrapper">
+            @using (Html.BeginForm())
+            {
+              @Html.AntiForgeryToken()
+              <div class="new-login-box-validation">@Html.ValidationSummary(false, string.Empty)</div>
+              <div class="form-content">
+                <div>
+                  <div class="item-form-element">
+                    @Html.LabelFor(m => m.NewPassword, new {@class = "form-label"})@Html.PasswordFor(m => m.NewPassword, new {@class = "textbox box-sizing"})
+                    <div class="clear"></div>
+                  </div>
+                  <div class="item-form-element">
+                    @Html.LabelFor(m => m.ConfirmPassword, new {@class = "form-label"})@Html.PasswordFor(m => m.ConfirmPassword, new {@class = "textbox box-sizing"})
+                    <div class="clear"></div>
+                  </div>
+                  @if (Model.IsTermConditionCheckBoxVisible)
+                  {
+                    <div class="item-form-element">
+                      <div class="item-checkbox-custom">
+                        @Html.CheckBoxFor(m => m.IsTermAndConditionAccepted, new {@class = "styled-checkbox checkbox-term-condition" })
+                        <label class="chklabel" for="IsTermAndConditionAccepted">
+                          @if (!string.IsNullOrWhiteSpace(resourceManager.ChangePasswordTermAndConditionText))
+                          {
+                              @Html.Raw(resourceManager.ChangePasswordTermAndConditionText)
+                          }
+                        </label>
+                      </div>
+                    </div>
+                  }
+                  <div id="submitbtn">
+                    <button id="change-password" class="btn btn-red w-100 mt-10 box-sizing prevent_doubleclick" type="submit" value="@TextResources.Save">@TextResources.Save</button>
+                    <div class="clear"></div>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+                @Html.SetFocusTo(m => m.NewPassword)
+                @Html.HiddenFor(c => Model.IsTermConditionCheckBoxVisible)
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="clear"></div>
+
+
+
+

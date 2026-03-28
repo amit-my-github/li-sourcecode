@@ -1,0 +1,137 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <title>PDF-Document</title>
+  <style>
+    html body { font-family: 'OpenSans', Arial, sans-serif; color: #333333; font-size: 13pt; font-weight: normal; }
+    @page {
+      margin-top: 50pt;
+      margin-right: 30pt;
+      margin-left: 30pt;
+      margin-bottom: 20pt;
+
+      @top-center {
+        content: "{DOCUMENT_HEADER}";
+        font-size: 12px;
+        font-family: Arial, Helvetica, sans-serif !important;
+        color: #000000;
+      }
+
+      @top-left {
+        content: "{DOCUMENT_DATE}";
+        font-size: 12px;
+        font-family: Arial, Helvetica, sans-serif !important;
+        color: #000000;
+      }
+
+      @bottom-right {
+        color: #000000;
+        font-family: Arial, sans-serif;
+        margin-bottom: 13px;
+        content: "{PDF_PAGE} " counter(page) " {OF}  " counter(pages);
+        font-size: 12px;
+      }
+    }
+    .OuterWrapper { height: 100%; width: 100%; display: block; float: left; padding-top: 18pt; }
+    .ContentArea { margin-top: 10pt; margin-bottom: 10pt; }
+    .ContentArea .document { margin: 10px 0 20px 0; border-bottom: 1px solid #e0e0e0 !important; text-decoration: none; color: #333333; }
+    .ContentArea .document h1, .ContentArea .document h2, .ContentArea .document h3, .ContentArea .document h4, .ContentArea .document h5, .ContentArea .document h6 { font-family: 'OpenSansBold', Arial, sans-serif; letter-spacing: 0.60pt; color: #333333; margin-bottom: 3pt; margin-top: 3pt; line-height: 30pt; }
+    .ContentArea .document h1 { font-size: 18pt; }
+    .ContentArea .document h2 { font-size: 17pt; }
+    .ContentArea .document h3 { font-size: 16pt; }
+    .ContentArea .document h4 { font-size: 15pt; }
+    .ContentArea .document h5, .ContentArea .document h6 { font-size: 12pt !important; }
+    .document-title { font-size: 17pt; font-family: 'OpenSansBold', Arial, sans-serif; color: #000000; width: 100%; display: block; float: left; padding-top: 30pt; letter-spacing: 1pt; }
+    .law-date { font-size: 11pt; font-family: 'OpenSansBold', Arial, sans-serif; color: #000000; display: block; }
+    .ContentArea .document table { font-size: 15pt !important; font-family: Arial, sans-serif; color: #000000; letter-spacing: 0.50pt; }
+    .ContentArea .document p { margin-bottom: 10px; padding: 5px 0 0 0; font-weight: normal; letter-spacing: 0.50pt; line-height: 18pt; }
+    .ContentArea .document p a { color: #333333; text-decoration: underline; font-size: 11pt; font-family: 'OpenSansBold', Arial, sans-serif;letter-spacing: 0.75pt; }
+    .ContentArea .document sup a { color: #333333; text-decoration: underline; font-size: 8pt; font-family: 'OpenSansBold', Arial, sans-serif; }
+    .ContentArea .document table td { height: 22pt; }
+    .ContentArea .document table a { font-size: 12pt !important; font-family: Arial, sans-serif !important; text-decoration: underline; }
+    .ContentArea #metaTabel { margin-top: 8pt; font-size: 14pt; color: #333333 !important; }
+    .ContentArea #metaTabel th, .ContentArea #metaTabel td { border: 1pt solid #999999; background-color: #EEEEEE; }
+    .ContentArea .document .metacontent h4 { font-size: 15pt !important; }
+    a, a:hover, a:focus { color: #333333; font-weight: bold; }
+    .ContentArea .kluwer .rightHeader, .ContentArea .sdu .rightHeader { display: none; }
+    .ContentArea .kluwer #nav, .ContentArea .sdu #nav { display: none; }
+    .ContentArea .kluwer .bold, .ContentArea .sdu .bold { font-weight: bold; font-family: 'OpenSansBold', Arial, sans-serif; }
+    .ContentArea .kluwer .underline, .ContentArea .sdu .underline { text-decoration: underline; }
+    .ContentArea .kluwer .italic, .ContentArea .sdu .italic { font-style: italic; }
+    .ContentArea .kluwer .copy, .ContentArea .sdu .copy { border-top: 1px solid #e0e0e0; border-bottom: 1px solid #e0e0e0; padding: 5px 0; text-align: center; font-size: 11px; }
+    .ContentArea .kluwer .footnotes, .ContentArea .sdu .footnotes { letter-spacing: 0.5pt; text-decoration: none; border-top: 1px solid #e0e0e0; color: #000000; font-weight: normal; }
+    .ContentArea .kluwer .footnotes table, .ContentArea .sdu .footnotes table { border: none; }
+    .ContentArea .kluwer .footnotes h5, .ContentArea .kluwer .footnotes h6, .ContentArea .sdu .footnotes h5, .ContentArea .sdu .footnotes h6 { font-family: 'OpenSansBold', Arial, sans-serif; font-size: 12pt !important; line-height: 26px; color: #333333; text-decoration: none !important; padding: 0; }
+    .ContentArea .kluwer .footnotes p, .ContentArea .sdu .footnotes p { margin: 0; padding: 0; }
+    .ContentArea .kluwer table td, .ContentArea .kluwer table th, .ContentArea .sdu table td, .ContentArea .sdu table th { padding: 4px; vertical-align: top; text-align: left; }
+    .ContentArea .kluwer table td p, .ContentArea .kluwer table th p, .ContentArea .sdu table td p, .ContentArea .sdu table th p { margin: 0; padding: 0; letter-spacing: 0.50pt; font-size: 12pt !important; font-family: 'OpenSans', Arial, sans-serif;color: #333333; margin-left: 3pt; }
+    .ContentArea .kluwer .kop, .ContentArea .sdu .kop { font-family: 'OpenSansBold', Arial, sans-serif; font-size: 15px; color: #333333; line-height: 34px; border-top: 1px solid #e0e0e0; padding: 10px 0 10px 0; margin-left: 2pt; }
+    .ContentArea .kluwer .artikel, .ContentArea .sdu .artikel { border-top: 1px solid #e0e0e0; padding: 10px 0 0 0; }
+    .ContentArea .kluwer .artikel h5, .ContentArea .sdu .artikel h5 { font-family: 'OpenSansBold', Arial, sans-serif; font-size: 13px; color: #333333; line-height: 34px; }
+    .ContentArea .kluwer sup, .ContentArea .sdu sup { vertical-align: top; position: relative; top: -0.5em; }
+    .ContentArea .kluwer .docmetaheader { background-color: #f0f0f0; color: #909090; }
+    .ContentArea .sdu .docmetaheader .sws-metadata { background-color: #f0f0f0; color: #909090; }
+    .ContentArea .kluwer .docmetaheader h4, .ContentArea .sdu .docmetaheader h4 { color: #909090 !important; width: 93%; padding-left: 6px; }
+    .ContentArea .RNL .text h5 { font-size: 13px; line-height: 24px; border-top: 1px solid #e0e0e0; padding: 10px 0 0 0; }
+    .ContentArea .RNL .text h6 { font-size: 13px; line-height: 24px; padding: 5px 0 0 0; margin-top: 5pt; }
+    .ContentArea .RNL table td, .ContentArea .RNL table th { vertical-align: top; text-align: left; padding-left: 5px; }
+    .ContentArea .RNL table td p, .ContentArea .RNL table th p { margin: 0; padding: 0; }
+    .ContentArea .RNL table td ul { list-style-type: none; padding: 0; margin: 0; }
+    .Wetten-grey-background { background-color: #eeeeee; }
+    .ContentArea .wetten span.lidnr, .ContentArea .wetten span.linr { font-weight: bold; }
+    .ContentArea .wetten .metacontent .artikel-kop { padding: 0 0 0 4px; }
+    .ContentArea .wetten .docmetaheader ~ span.lidnr { font-weight: bold; float: left; padding-top: 5px; clear: both}
+    .ContentArea .wetten .docmetaheader ~ span.lidnr + p { margin-left: 30px; margin-right: 30px; clear: both }
+    .ContentArea .wetten table tr.table-head th { background: none repeat scroll 0 0 #EEEEEE; font-weight: normal; }
+    .ContentArea .wetten table thead th { background: none repeat scroll 0 0 #EEEEEE; font-weight: normal; }
+    .ContentArea .wetten table thead tr { background-color: #EEEEEE; }
+    .ContentArea .wetten table .table-td { border: 1px solid #999999; border-collapse: collapse; padding: 1px 2px; }
+    .ContentArea .wetten table { border-collapse: collapse; border-spacing: 0; margin: 0 auto 15px; }
+    .ContentArea .wetten ul > li { position: relative; padding-left: 30px; margin: 5px; width: calc(100% - 50px); font-weight: normal; font-family: Arial, sans-serif; }
+    .ContentArea .wetten ul > li a { font-size: 11pt; }
+    .ContentArea .wetten ul > li > span.lidnr { position: relative; left: 0; top: 0;  display: inline-block; margin-right: 10px;}
+    .ContentArea .wetten ul > li > span.ol { position: absolute; left: 0; top: 0;  display: inline-block; margin-right: 10px;}
+    .ContentArea .wetten ul { display: block; list-style-type: none; padding: 0 0 5px; }
+    .ContentArea .wetten span.bold { font-weight: bold; }
+    .ContentArea .wetten span.italic { font-style: italic; }
+    .ContentArea .Wetten-grey-background { background-color: inherit !important; }
+    .ContentArea .wetten .print-icon, .ContentArea .wetten .crossref-icon { display: none; }
+    .ContentArea .document .meta-title { font-weight: bold; }
+    .ContentArea .document .meta-content-item {border-right: 1px solid #999999;border-top: 1px solid #999999;border-left: 1px solid #999999;  border-collapse: collapse;background-color: #EEEEEE;padding: 3px 0;}
+    .ContentArea .document .meta-content-item:last-child { border-bottom: 1px solid #999999; }
+    .ContentArea .document .meta-content {margin-top: 5px; margin-right: 2px; margin-left: 0; display: inline-table;width: 100%;}
+    .ui-helper-hidden { display: none; }
+    .ContentArea .plc h1 { font-weight: bold; }
+    .ContentArea .plc .meta table { width: 100%; line-height: 30px; border-collapse: collapse; }
+    .ContentArea .plc .meta tr td, .ContentArea .plc .copies tr th, .ContentArea .plc .copies tr td { border: 1px solid #000000; }
+    .ContentArea .plc .meta td, .ContentArea .plc .copies th, .ContentArea .plc .copies td { padding-left: 16px; text-align: left; }
+    .ContentArea .plc .meta tr td:first-child { font-weight: bold; width: 120px; }
+    .ContentArea .plc .meta, .ContentArea .plc .copies, .ContentArea .plc .summary, .ContentArea .plc .relations { padding-top: 10px; padding-bottom: 10px; height: auto; }
+    .ContentArea .plc .meta tr:nth-child(odd) { background-color: #EEEEEE; }
+    .ContentArea .plc .relations .section-row-label { font-family: 'OpenSansBold', Arial, sans-serif; line-height: 20px; }
+    .ContentArea .plc .relations .section-row-data, .ContentArea .plc .relations .section-row-data a, .ContentArea .plc .meta td a { font-family: 'OpenSansRegular', Arial, sans-serif; }
+    .ContentArea .plc .relations .section-row { padding-bottom: 5px; }
+    .ContentArea .plc .relations .relation-container { padding-top: 10px; }
+    .ContentArea .plc .copies table { width: 100%; line-height: 30px; border-collapse: collapse; }
+    .ContentArea .plc .copies th { background-color: #EEEEEE; }
+    .ContentArea .plc .btn-request-access { display: none; }
+  </style>
+</head>
+<body>
+<div style="clear: both;"></div>
+<div class="document-title">{DOCUMENT_TITLE}</div>
+<div style="clear: both;"></div>
+<div class="law-date">({LAW_DATE})</div>
+<div style="clear: both;"></div>
+<div id="pnlMain" class="OuterWrapper">
+  <div id="pnlContentArea" class="MainContainer">
+    <div id="content" class="ContentArea">
+      {BODY_CONTENT}
+      <div style="clear: both;"></div>
+    </div>
+  </div>
+  <div style="clear: both;"></div>
+</div>
+<div style="clear: both;"></div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+@using System.Web.Optimization
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.AcademicBookshop.AddToCartViewModel
+
+@Scripts.Render(ScriptBundleConfig.BookshopOpenAccessViewModelBundle)
+<script type="text/javascript">
+  $("#bookshop-purchase-questionnaire-select-multiple-reasons").select2({ placeholder: window.reasonPlaceholder, width: '100%' });
+  $("#bookshop-purchase-questionnaire-select-multiple-study-years").select2({ placeholder: window.studyYearPlaceholder, width: '100%' });
+  $("#bookshop-purchase-questionnaire-select-multiple-semesters").select2({ tags: true, tokenSeparators: ['|'], placeholder: window.semesterPlaceholder, width: '100%' });
+</script>
+<div id="add-to-cart-div">
+  <div class="popup-title bg-primary">
+    <p class="popup-heading">
+      <span class="popup-icon ic-cart-empty extend-license"></span>
+      <span class="popup-icon-text">@TextResources.OpenAccessHeader</span>
+    </p>
+    <a href="javascript:void(0); " data-bind="event: { click: $root.closeAllLightBox.bind()}" class="popup-close">close</a>
+    <div class="clear"></div>
+  </div>
+  <div class="popup-data">
+    <div id="actionMessages">
+      @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+    <div id="free-access-section" class="book-container">
+      <div class="free-book-content">
+        <p>
+          @TextResources.OpenAccessMessage
+        </p>
+      </div>
+      <div class="free-book-button-area">
+        <a class="redBtn add-link bg-secondary c-secondary margin-right-small" href="javascript:void(0); " data-bind="event: { click: $root.closeAllLightBox.bind()}">@TextResources.Cancel</a>
+        <a class="redBtn add-link bg-secondary c-secondary" href="javascript:void(0); " data-bind="event: { click: $root.addFreeAccess}">@TextResources.OpenAccessAccept</a>
+      </div>
+      <div class="clear"></div>
+    </div>
+    <div id="free-access-questionnaire" class="book-container">
+      <div class="free-book-content free-book-title">
+        <h2>@Model.BookDetails.Title</h2>
+      </div>
+      <div class="free-book-content">
+          @Html.AntiForgeryToken()
+          <div class="free-book-form-data-row">
+            <label class="bookshop-book-purchase-questionnaire-form-caption">@TextResources.BookshopPurchaseQuestionnaireRequestReason</label>
+            <div class="form-select full-length">
+              @Html.DropDownList("bookshop-purchase-questionnaire-select-multiple-reasons", new SelectList(Model.ReasonList, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select" })
+            </div>
+            <div class="clear"></div>
+          </div>
+          <div class="bookshop-book-purchase-questionnaire-form-row">
+            <label class="bookshop-book-purchase-questionnaire-form-caption">@TextResources.BookshopPurchaseQuestionnairePrescribedFor</label>
+            <div class="form-select full-length">
+              <textarea name="prescribed-for" id="prescribed-for" class="bookshop-book-purchase-questionnaire-form-row-inputs" maxlength="200" placeholder="@TextResources.BookshopPurchaseQuestionnairePrescribedForPlaceholder"></textarea>
+              <div>
+                @TextResources.BookshopPurchaseQuestionnairePrescribedForMaxLengthMessage
+              </div>
+            </div>
+            <div class="clear"></div>
+          </div>
+          <div class="free-book-form-data-row">
+            <label class="bookshop-book-purchase-questionnaire-form-caption">@TextResources.BookshopPurchaseQuestionnaireStudyYear</label>
+            <div class="form-select full-length">
+              @Html.DropDownList("bookshop-purchase-questionnaire-select-multiple-study-years", new SelectList(Model.StudyYearList, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select" })
+            </div>
+            <div class="clear"></div>
+          </div>
+          <div class="free-book-form-data-row">
+            <label class="bookshop-book-purchase-questionnaire-form-caption">@TextResources.BookshopPurchaseQuestionnaireForSemester</label>
+            <div class="form-select full-length">
+              @Html.DropDownList("bookshop-purchase-questionnaire-select-multiple-semesters", new SelectList(Model.SemesterList, "Value", "Text"), new { multiple = "true", @class = "report-multiple-select" })
+              <div>
+                @TextResources.BookshopPurchaseQuestionnaireAddSemesterMessage
+              </div>
+            </div>
+            <div class="clear"></div>
+          </div>
+          <div class="bookshop-book-purchase-questionnaire-form-row">
+            <label class="bookshop-book-purchase-questionnaire-form-caption">@TextResources.BookshopPurchaseQuestionnaireStudentCount</label>
+            <input type="text" name="student-count" id="student-count" class="bookshop-book-purchase-questionnaire-form-row-inputs" placeholder="@TextResources.BookshopPurchaseQuestionnaireStudentCountPlaceholder" />
+            <div class="clear"></div>
+          </div>
+          <div class="bookshop-book-purchase-questionnaire-form-row">
+            <label class="bookshop-book-purchase-questionnaire-form-caption">@TextResources.BookshopPurchaseQuestionnaireStudySubjectStart</label>
+            @Html.TextBox("startDate", Model.StartDate, new { @class = "bookshop-book-purchase-questionnaire-form-row-inputs date-box" })
+          </div>
+        </div>
+      <div class="free-book-button-area">
+        <a class="redBtn add-link bg-secondary c-secondary margin-right-small" href="javascript:void(0); " data-bind="event: { click: $root.closeAllLightBox.bind()}">@TextResources.Cancel</a>
+        <a class="redBtn add-link bg-secondary c-secondary" href="javascript:void(0); " data-bind="event: { click: $root.addBookPurchaseQuestionnaire}">@TextResources.OpenAccessAccept</a>
+      </div>
+      <div class="clear"></div>      
+    </div>
+  </div>
+</div>
+<script>
+    request = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model));
+    freeAccessUrl = '@Url.Action("AddFreeAccess", "Order")';
+    saveQuestionnaireUrl = '@Url.Action("SaveBookshopBookPurchaseQuestionnaire", "Order")';
+    $(document).ready(function () {
+      $("#free-access-questionnaire").hide();
+      ko.applyBindings(freeAccessVm, document.getElementById('add-to-cart-div'));
+      freeAccessVm.init();
+      datePickerBinding();
+    });
+</script>

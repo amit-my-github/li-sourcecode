@@ -1,0 +1,44 @@
+﻿@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+
+@model string
+@{
+  Layout = null;
+}
+@Html.LightBoxHeader(TextResources.GroupEmailUserShareName, "popup-icon-group-email-users")
+<div id="divGroupEmailSelection">
+  <div class="popup-data">
+    <div class="pad-top10">
+       @{
+          if (!string.IsNullOrWhiteSpace(Model))
+          {
+            <div class="popup-form-row">
+              <p class="normal-desc">
+                @TextResources.GroupEmailUserShareCopyMessage
+              </p>
+            </div>
+            <div class="popup-form-row">
+                  <p class="title">
+                    <label>@TextResources.GroupEmailUserShareUsers</label>
+                  </p>
+                  <div id="copy-email-text" class="copydocinfo-textarea">
+                    @Model
+                  </div>
+                  <div class="clear"></div>
+            </div>
+          }
+          else
+          {
+            @Html.MessageBar(MessageType.Warning, TextResources.GroupEmailUserNoEmailAddressesMessage, new { @class = "message-bar" })
+          }
+       }
+      <div class="popup-form-row float-right mar-btm-15">
+        <a class="redBtn add-link bg-secondary c-secondary" href="javascript:void(0);" onclick="javascript:closeAllLightBox();">@TextResources.Close</a>
+        <a class="redBtn add-link bg-secondary c-secondary" onclick="javascript:selectAllText('copy-email-text');">@TextResources.SelectAll</a>
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+  <div class="clear"></div>
+</div>

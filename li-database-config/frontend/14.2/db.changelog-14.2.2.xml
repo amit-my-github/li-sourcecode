@@ -1,0 +1,46 @@
+<databaseChangeLog 
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-14.2">
+        <tagDatabase tag="pre-frontend-release-14.2.2"/>
+    </changeSet>
+	<changeSet id="insert-feature-show-last-visited-documents-widget-on-php" author="amit.gupta" context="frontend" dbms="mssql">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='SHOW_LAST_VISITED_DOCUMENTS_WIDGET_ON_PHP'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11642</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="SHOW_LAST_VISITED_DOCUMENTS_WIDGET_ON_PHP"/>
+			<column name="Name" value="Show last visited documents widget on php"/>
+			<column name="Remarks" value="Feature used for showing last visited documents widget on php"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='SHOW_LAST_VISITED_DOCUMENTS_WIDGET_ON_PHP'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="add-column-IsShowLastVisitedDocumentsOnPhp-UserPreferences-table" author="amit.gupta" context="frontend" dbms="mssql">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="UserPreferences" columnName="IsShowLastVisitedDocumentsOnPhp"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-11642</comment>
+		<addColumn tableName="UserPreferences">
+			<column name="IsShowLastVisitedDocumentsOnPhp" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="UserPreferences" columnName="IsShowLastVisitedDocumentsOnPhp"/>
+		</rollback>
+	</changeSet>
+</databaseChangeLog>
+

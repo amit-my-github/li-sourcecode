@@ -1,0 +1,77 @@
+---
+# file: ansible/configure_fe_app.yml
+# Ansible file for configuring APP server with packer
+#
+# LIQUIBASE
+- name: "CONFIGURE_FE_APP.YML | CHECK IF LIQUIBASE IS ALREADY INSTALLED"
+  win_stat:
+    path: "{{ liquibase_unpack_path }}\\.liquibase_{{ liquibase_version }}_installed"
+  register: liquibase_installed
+  tags:
+    - liquibase
+
+- name: "CONFIGURE_FE_APP.YML | LIQUIBASE"
+  block:
+    - name: "CONFIGURE_FE_APP.YML | REMOVE OLD VERSION"
+      win_file:
+        path: "{{ liquibase_unpack_path }}"
+        state: absent
+
+    - name: "CONFIGURE_FE_APP.YML | ENSURE LIQUIBASE DOWNLOAD LOCATION EXISTS"
+      win_file:
+        path: "{{ liquibase_unpack_path }}"
+        state: directory
+
+    - name: "CONFIGURE_FE_APP.YML | CHECK IF LIQUIBASE INSTALL FILE IS ALREADY AVAILABLE"
+      win_stat:
+        path: "{{ liquibase_unpack_path }}\\{{ liquibase_archive_name }}"
+      register: liquibase_present
+
+    - name: "CONFIGURE_FE_APP.YML | GET LIQUIBASE INSTALL FILE"
+      amazon.aws.aws_s3:
+        bucket: "{{ s3_install_bucket }}"
+        object: "{{ liquibase_windows_s3_file }}"
+        dest: "{{ liquibase_unpack_path }}"
+        mode: get
+        overwrite: different
+      when: not liquibase_present.stat.exists
+      delegate_to: localhost
+      run_once: true
+
+    - name: "CONFIGURE_FE_APP.YML | COPY LIQUIBASE"
+      ansible.windows.win_copy:
+        src: "{{ liquibase_unpack_path }}"
+        dest: "{{ liquibase_windows_install_file }}"
+      register: liquibase_upload
+
+    - name: "CONFIGURE_FE_APP.YML | UNPACK LIQUIBASE {{ liquibase_archive_name }}"
+      win_unzip:
+        src: "{{ liquibase_unpack_path }}\\{{ liquibase_archive_name }}"
+        dest: "{{ liquibase_unpack_path }}"
+      register: unpack_liquibase
+
+    - name: "CONFIGURE_FE_APP.YML | CREATE LIQUIBASE CHANGELOG PATH"
+      win_file:
+        path: "{{ liquibase_changelog_path }}"
+        state: directory
+
+    - name: "CONFIGURE_FE_APP.YML | COPY MSSQL JDBC DRIVERS"
+      ansible.windows.win_copy:
+        src: fe/jdbc/
+        dest: "{{ liquibase_unpack_path }}"
+
+    - name: "CONFIGURE_FE_APP.YML | LIQUIBASE CLEAN-UP"
+      win_file:
+        path: "{{ item }}"
+        state: absent
+      with_items:
+        - "{{ liquibase_unpack_path }}\\{{ liquibase_archive_name }}"
+
+    - name: "CONFIGURE_FE_APP.YML | CREATE INSTALLED FILE"
+      win_file:
+        path: "{{ liquibase_unpack_path }}\\.liquibase_{{ liquibase_version  }}_installed"
+        state: touch
+
+  when: not liquibase_installed.stat.exists
+  tags:
+    - liquibase

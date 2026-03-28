@@ -1,0 +1,27 @@
+﻿@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.RemoveCatalogFromHomepageViewModel
+@using (Html.BeginForm("RemoveSelectedCatalogFromHomepage", "Sources", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+    @Html.LightBoxHeader(TextResources.RemoveSourceFromHomepageHeader, "popup-icon-add-to-home")
+    <div class="popup-data">
+        <div class="add-homepage-item-popup-data">
+            @Html.AntiForgeryToken()
+            @Html.MessageBar(MessageType.Error, "", new { @id = "errorActionMessageBar", @class = "message-bar", @style = "display:none;" })
+            <div>
+                @Html.MessageBar(MessageType.Error, TextResources.KnowhowRemoveItemConfirmation, new { @id = "errorActionMessageBar2", @class = "popup-row-border" })
+                <div class="popup-row-border">
+                    <p class="font12">
+                        @Html.DisplayFor(model => model.Title)
+                    </p>
+                    <div class="clear"></div>
+                    @Html.HiddenFor(x => x.DocumentId)
+                </div>
+            </div>
+        </div>
+        <div class="popup-button">
+            <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Remove" onclick="removeSelectedCatalogFromHomepage()" />
+        </div>
+    </div>
+}

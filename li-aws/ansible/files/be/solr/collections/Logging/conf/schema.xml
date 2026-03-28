@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Solr Schema for Logging index
+-->
+<schema name="example" version="1.6">
+    <fields>
+        <field name="_version_" type="long" indexed="true" stored="true"/>
+
+        <field name="ID" type="uuid" indexed="true" stored="true"/>
+        <field name="TimeStamp" type="date" indexed="true" stored="true"/>
+        <field name="EventID" type="int" indexed="true" stored="true" docValues="true"/>
+        <field name="SearchTypeID" type="int" indexed="true" stored="true" docValues="true"/>
+        <field name="UserID" type="int" indexed="true" stored="true" docValues="true"/>
+        <field name="DocumentURL" type="string" indexed="true" stored="true" docValues="true"/>
+        <field name="DocumentSource" type="string" indexed="true" stored="true" docValues="true"/>
+        <field name="FilterUsed" type="string" indexed="true" stored="true"/>
+        <field name="LawID" type="string" indexed="true" stored="true"/>
+        <field name="RunID" type="string" indexed="true" stored="true"/>
+        <field name="DLSummary" type="string" indexed="true" stored="true"/>
+        <field name="ChangesMade" type="string" indexed="true" stored="true"/>
+        <field name="ChangeByUserID" type="int" indexed="true" stored="true"/>
+        <field name="Remarks" type="string" indexed="true" stored="true"/>
+        <field name="SolrInstanceID" type="int" indexed="true" stored="true"/>
+        <field name="DocumentID" type="string" indexed="true" stored="true" docValues="true"/>
+        <field name="VisitedSource" type="string" indexed="true" stored="true" docValues="true"/>
+        <field name="SearchText_Search" type="text_search" indexed="true" stored="false" required="false"/>
+        <field name="DocumentPosition" type="int" indexed="true" stored="true" docValues="true"/>
+
+        <field name="AppID" type="int" indexed="true" stored="true" docValues="true"/>
+        <field name="ShortTimeStamp" type="int" indexed="true" stored="true"/>
+        <field name="Publisher" type="string" indexed="true" stored="true" docValues="true"/>
+        <field name="CompID" type="int" indexed="true" stored="true" docValues="true"/>
+        <field name="Department" type="string" indexed="true" stored="true" docValues="true"/>
+        <field name="FunctionArea" type="string" indexed="true" stored="true" docValues="true"/>
+        <field name="Year" type="int" indexed="true" stored="true" docValues="true"/>
+        <field name="Week" type="int" indexed="true" stored="true" docValues="true"/>
+        <field name="Quarter" type="int" indexed="true" stored="true" docValues="true"/>
+        <field name="Month" type="int" indexed="true" stored="true" docValues="true"/>
+        <field name="SiteID" type="int" indexed="true" stored="true" docValues="true"/>
+
+        <!-- fields for NLPS-263: -->
+        <field name="SearchSessionId" type="string" indexed="true" stored="false" docValues="true"/>
+        <field name="DwellId" type="string" indexed="true" stored="false" docValues="true"/>
+        <field name="Duration" type="int" indexed="true" stored="false" docValues="true"/>
+        <field name="PaginationCount" type="int" indexed="false" stored="false" docValues="true"/>
+        <field name="Difference" type="double" indexed="false" stored="false" docValues="true"/>
+        <field name="IsRemoved" type="boolean" indexed="true" stored="false" docValues="true"/>
+        <field name="SatisfactionScore" type="int" indexed="false" stored="false" docValues="true"/>
+
+        <field name="DocumentSource_Search" type="text_search" indexed="true" stored="false" required="false"/>
+        <field name="Publisher_Search" type="text_search" indexed="true" stored="false" required="false"/>
+        <field name="Department_Search" type="text_search" indexed="true" stored="false" required="false"/>
+        <field name="FunctionArea_Search" type="text_search" indexed="true" stored="false" required="false"/>
+        <field name="ChangesMade_Search" type="freetext_search" indexed="true" stored="false"/>
+
+        <field name="AdminName" type="string" indexed="true" stored="true" omitNorms="true"/>
+        <field name="AdminCompanyName" type="string" indexed="true" stored="true" omitNorms="true"/>
+        <field name="CustomerCompanyID" type="int" indexed="true" stored="true" omitNorms="true"/>
+        <field name="CustomerCompanyName" type="string" indexed="true" stored="true" omitNorms="true"/>
+
+        <!-- Fields for searchtext logging (LI-4673) -->
+
+        <field name="AnonymizedUserCode" type="string" indexed="true" stored="true" omitNorms="true"/>
+        <field name="SearchText" type="string" indexed="true" stored="true" omitNorms="true"/>
+        <field name="FilterPath" type="string" indexed="true" stored="true" omitNorms="true"/>
+        <field name="TotalResult" type="int" indexed="true" stored="true" omitNorms="true"/>
+        <field name="ResponseHeader" type="string" indexed="false" stored="true" docValues="false"/>
+        <field name="DocumentIDs" type="freetext_search" indexed="true" stored="true" docValues="false"/>
+
+        <!-- Fields for AutoComplete tracking (LEGI-8156 & LEGI-9071) -->
+        <field name="SearchText_AC" type="string" indexed="false" stored="true" docValues="true"/>
+        <field name="ResultPosition_AC" type="int" indexed="false" stored="true" docValues="true"/>
+        <field name="Category_AC" type="string" indexed="false" stored="true" docValues="true"/>
+        <field name="SearchTextPre_AC" type="string" indexed="false" stored="true" docValues="true"/>
+        <field name="KeystrokesSaved_AC" type="int" indexed="false" stored="true" docValues="true"/>
+
+        <!-- Email campaign tracking (LI-5371) -->
+
+        <field name="IPAddress" type="string" indexed="true" stored="true"/>
+        <field name="CampaignTemplate" type="string" indexed="true" stored="true"/>
+
+        <!-- Customer Segmentation (NLPS-301 / LEGI-8175 -->
+        <field name="CustomerSegment" type="string" indexed="false" stored="true" docValues="true"/>
+        <field name="CustomerSegmentUnit" type="string" indexed="false" stored="true" docValues="true"/>
+
+        <!-- language field (NLPS-622) -->
+        <field name="LanguageCode" type="string" indexed="true" stored="true" docValues="true"/>
+
+        <!-- Helpcenter (NLPS-454) -->
+        <field name="Topic" type="string" indexed="false" stored="true" docValues="true"/>
+        <field name="Subtopic" type="string" indexed="false" stored="true" docValues="true"/>
+
+        <!-- Public document open tracking (LI-5878) -->
+
+        <field name="Channel" type="string" indexed="true" stored="true"/>
+        <field name="Token" type="string" indexed="true" stored="true"/>
+
+        <field name="Browser" type="string" indexed="true" stored="true" docValues="true"/>
+        
+        <!-- Field for response time(BEST-2089) -->
+        <field name="ResponseTime" type="int" indexed="false" stored="true" docValues="true"/>
+
+        <!--Fields for email (BEST-2473)-->
+        <field name="UserEmailAddress" type="string" indexed="false" stored="true" docValues="true"/>
+        <field name="UserEmailAddress_Search" type="text_search" indexed="true" stored="false" required="false"/>
+
+        <!--BEST-2549-->
+        <field name="BookPurchasedFrom" type="string" indexed="true" stored="true" docValues="true"/>
+        <field name="Licenses" type="int" indexed="true" stored="true" docValues="true"/>
+
+        <!--BEST-2806 Add AutoClickResponseTime field in Logging index.-->
+        <field name="AutoClickResponseTime" type="int" indexed="false" stored="true" docValues="true"/>
+
+        <!--BEST-2961 Add Solr fields for Academic Bookshop logging in Logging index-->
+        <field name="OrderAmount" type="float" indexed="false" stored="true" docValues="true"/>
+        <field name="BookPrice" type="float" indexed="false" stored="true" docValues="true"/>
+        <field name="ISBNISSN" type="string" indexed="true" stored="true" docValues="true" multiValued="true"/>
+        <field name="OrderReferenceId" type="string" indexed="false" stored="true" docValues="true"/>
+        <field name="PaymentProviderId" type="string" indexed="false" stored="true" docValues="true"/>
+        <field name="OrderStatus" type="string" indexed="false" stored="true" docValues="true"/>
+        <field name="BookTitle" type="string" indexed="true" stored="true" docValues="true"/>
+
+        <!--BEST-3215-->
+        <field name="SourceType" type="string" indexed="false" stored="true" docValues="true"/>
+
+        <!--BEST-3957 JustiBot: New solr fields required for Logging and Logging_History index -->
+        <field name="ConfigurationId" type="long" indexed="false" stored="true" docValues="true"/>
+        <field name="CompletionTokens" type="int" indexed="false" stored="true" docValues="true"/>
+        <field name="PromptTokens" type="int" indexed="false" stored="true" docValues="true"/>
+        <field name="TotalTokens" type="int" indexed="false" stored="true" docValues="true"/>
+        <field name="Input" type="string" indexed="false" stored="true" docValues="true"/>
+        <field name="Output" type="string" indexed="false" stored="true" docValues="true"/>
+        <field name="Query" type="string" indexed="false" stored="true" docValues="true"/>
+        <field name="ModifiedQuery" type="string" indexed="false" stored="true" docValues="true"/>
+        <field name="LawArea" type="string" indexed="false" stored="true" docValues="true" multiValued="true"/>
+        <field name="ModifiedLawArea" type="string" indexed="false" stored="true" docValues="true" multiValued="true"/>
+
+        <!--BEST-3927 Add new field PresentationType in Logging and Logging_History index -->
+        <field name="PresentationType" type="string" indexed="false" stored="true" docValues="true"/>
+    </fields>
+
+    <uniqueKey>ID</uniqueKey>
+
+    <copyField source="DocumentSource" dest="DocumentSource_Search"/>
+    <copyField source="Publisher" dest="Publisher_Search"/>
+    <copyField source="Department" dest="Department_Search"/>
+    <copyField source="FunctionArea" dest="FunctionArea_Search"/>
+    <copyField source="ChangesMade" dest="ChangesMade_Search"/>
+    <copyField source="SearchText" dest="SearchText_Search"/>
+    <copyField source="UserEmailAddress" dest="UserEmailAddress_Search"/>
+
+    <types>
+        <fieldType name="uuid" class="solr.UUIDField" indexed="true"/>
+        <fieldType name="string" class="solr.StrField" sortMissingLast="true"/>
+        <fieldType name="boolean" class="solr.BoolField" sortMissingLast="true"/>
+        <fieldType name="int" class="solr.IntPointField" positionIncrementGap="0"/>
+        <fieldType name="long" class="solr.LongPointField" positionIncrementGap="0"/>
+        <fieldType name="date" class="solr.DatePointField" positionIncrementGap="0"/>
+        <fieldType name="double" class="solr.DoublePointField" positionIncrementGap="0"/>
+        <fieldType name="float" class="solr.FloatPointField" positionIncrementGap="0"/>
+
+        <fieldType name="text_search" class="solr.TextField" positionIncrementGap="100">
+            <analyzer type="index">
+                <tokenizer class="solr.KeywordTokenizerFactory"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+                <filter class="solr.ASCIIFoldingFilterFactory"/>
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.KeywordTokenizerFactory"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+                <filter class="solr.ASCIIFoldingFilterFactory"/>
+            </analyzer>
+        </fieldType>
+
+        <fieldType name="freetext_search" class="solr.TextField" positionIncrementGap="100">
+            <analyzer type="index">
+                <tokenizer class="solr.WhitespaceTokenizerFactory"/>
+                <filter class="solr.WordDelimiterGraphFilterFactory" splitOnCaseChange="0" generateWordParts="1" generateNumberParts="0" catenateWords="1" catenateNumbers="1" catenateAll="1" preserveOriginal="0"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+                <filter class="solr.ASCIIFoldingFilterFactory"/>
+                <filter class="solr.FlattenGraphFilterFactory"/> <!-- required on index analyzers after graph filters -->
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.WhitespaceTokenizerFactory"/>
+                <filter class="solr.WordDelimiterGraphFilterFactory" splitOnCaseChange="0" generateWordParts="1" generateNumberParts="0" catenateWords="1" catenateNumbers="1" catenateAll="1" preserveOriginal="0"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+                <filter class="solr.ASCIIFoldingFilterFactory"/>
+            </analyzer>
+        </fieldType>
+
+    </types>
+</schema>

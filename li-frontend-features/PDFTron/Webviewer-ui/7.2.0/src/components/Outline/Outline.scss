@@ -1,0 +1,81 @@
+.Outline {
+  color: var(--outline-color);
+  cursor: pointer;
+
+  &.visible {
+    display: flex;
+  }
+
+  &.hidden {
+    display: none;
+  }
+
+  flex-shrink: 0;
+  align-items: flex-start;
+
+  .padding {
+    flex-shrink: 0;
+    flex-basis: 19px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 8px 0px;
+    margin-left: 0px;
+    border-radius: 4px;
+    
+    .arrow {
+      transition: transform .1s ease;
+      
+      &.expanded {
+        transform: rotate(0deg);
+      }
+
+      &.collapsed {
+        transform: none;
+      }
+
+      .Icon {
+        width: 22px;
+        height: 22px;
+        color: #ffffff;
+      }
+    }
+
+    &:hover {
+      background: var(--outline-hover);
+    }
+  }
+
+  .content {
+    flex-grow: 1;
+    margin-right: 5px;
+    
+    .title {
+      margin: 4px 0;
+      display: inline-flex;
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 6px 6px;
+      text-align: left;
+      color: var(--outline-color);
+
+      // Button Reset
+      border: none;
+      background-color: transparent;
+
+      @at-root html:not([data-tabbing='true']) #{&} {
+        outline: none;
+
+        // No need to use this if you aren't doing custom focus style.
+        // &::-moz-focus-inner {
+        //   border: 0;
+        // }
+      }
+      /*
+      &:hover {
+        background: var(--outline-hover);
+      }*/
+    }
+  }
+}

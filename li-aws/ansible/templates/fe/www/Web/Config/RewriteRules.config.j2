@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rules>
+	<rule name="Static redirects" stopProcessing="true">
+		<!--See RewriteMaps.config-->
+		<match url=".*" />
+		<conditions>
+			<add input="{StaticRedirects:{REQUEST_URI}}"  pattern="(.+)" />
+		</conditions>
+		<action type="Redirect" url="{C:1}" appendQueryString="true" redirectType="SeeOther" />
+	</rule>
+	<rule name="Stop invalid request" stopProcessing="true">
+		<match url=".*" />
+		<conditions>
+			<add input="{QUERY_STRING}" pattern="(__VIEWSTATE=|__EVENTVALIDATION=)" />
+		</conditions>
+		<action type="Redirect" url="/_App_Error.htm" appendQueryString="false" redirectType="SeeOther" />
+	</rule>	
+	<rule name="Redirect University URL" stopProcessing="true">
+		<match url="^hogeronderwijs$" />
+		<conditions logicalGrouping="MatchAll" />
+		<action type="Redirect" url="{{ fe_ping_federate_idp_base_url }}/sp/startSSO.ping?PartnerIdpId=https://engine.surfconext.nl/authentication/idp/metadata&amp;TargetResource=https%3a%2f%2f{{ fe_web_domain }}%3fdone%3d1&amp;InErrorResource=https%3a%2f%2f{{ fe_web_domain }}%2fAppError%3ftype%3dssologinerror" appendQueryString="true" redirectType="SeeOther" />
+	</rule>	
+</rules>

@@ -1,0 +1,211 @@
+---
+# INSTALL NEWRELIC .NET AGENT
+newrelic_dotnet_agent: true
+newrelic_dotnet_appname: "IIS Services (AWS)"
+newrelic_dotnet_agent_install_arguments: ""
+# NR TEMPLATES
+new_relic_fe_www_logs:
+  - {
+      name: WebLog,
+      file: "{{ fe_install_drive }}:\\{{ fe_env }}\\Logs\\newrelic\\Web\\WebLog.json",
+      application: WebLog,
+      logtype: json,
+    }
+  - {
+      name: ApiLog,
+      file: "{{ fe_install_drive }}:\\{{ fe_env }}\\Logs\\newrelic\\API\\ApiLog.json",
+      application: ApiLog,
+      logtype: json,
+    }
+# WINDOWS FEATURES
+win_features:
+  - {
+      name: "Web-Server",
+      include_sub_features: "False",
+      include_management_tools: "True",
+    }
+  - {
+      name: "Web-Dyn-Compression",
+      include_sub_features: "False",
+      include_management_tools: "False",
+    }
+  - {
+      name: "Web-Asp-Net45",
+      include_sub_features: "False",
+      include_management_tools: "False",
+    }
+  - {
+      name: "NET-WCF-TCP-Activation45",
+      include_sub_features: "True",
+      include_management_tools: "False",
+    }
+  - {
+      name: "NET-Non-HTTP-Activ",
+      include_sub_features: "True",
+      include_management_tools: "False",
+    }
+  - {
+      name: "Telnet-Client",
+      include_sub_features: "False",
+      include_management_tools: "False",
+    }
+# LIST OF PACKAGES INSTALLED BY CHOCOLATEY
+win_chocolatey_packages:
+  - { name: "dotnetfx", state: "present", package_params: "" }
+  - { name: "notepadplusplus.install", state: "latest", package_params: "" }
+  - { name: "firefox", state: "latest", package_params: "" }
+  - { name: "newrelic-infra", state: "latest", package_params: "" }
+  - { name: "jdk8", state: "absent", package_params: "" }
+  - { name: "jre8", state: "absent", package_params: "" }
+# SHORTCUTS
+windows_desktop_shortcuts:
+  - Logoff.lnk
+  - NotepadPlusPlus.lnk
+  - IIS_Manager.lnk
+  - PowerShell.lnk
+# FIREWALL RULES
+firewall_rules:
+  - {
+      name: "LI {{ fe_web_domain }} port 81",
+      protocol: "tcp",
+      localport: "81",
+      direction: "in",
+      action: "allow",
+      profiles: ["public", "domain"],
+      state: "present",
+      enabled: "yes",
+    }
+  - {
+      name: "LI {{ fe_api_domain }} port 82",
+      protocol: "tcp",
+      localport: "82",
+      direction: "in",
+      action: "allow",
+      profiles: ["public", "domain"],
+      state: "present",
+      enabled: "yes",
+    }
+# CONFIG FILES
+fe_files_path: "files/fe/www/"
+# TEMPLATES
+newrelic_infra_agent_windows_template_files:
+  - {
+      src: "newrelic/logging/fe_www.yml.j2",
+      dest: "C:\\Program Files\\New\ Relic\\newrelic-infra\\logging.d\\fe_www.yml",
+      mode: "0640",
+      owner: "root",
+      group: "root",
+    }
+newrelic_dotnet_agent_template_files:
+  - {
+      src: "newrelic/newrelic-dotnet.yml.j2",
+      dest: "C:\\ProgramData\\New Relic\\.NET Agent\\newrelic.config",
+    }
+fe_template_path: "templates/fe/www/"
+fe_new_relic_services:
+  - IIS
+# IIS WEBSITE CONFIG
+li_websites:
+  - {
+      name: "www",
+      hostname: "{{ fe_web_domain }}",
+      path: "{{ fe_release_unpack_path }}\\Web",
+      webapppool:
+        {
+          name: "www-pool",
+          attributes:
+            {
+              recycling.periodicRestart.time: "00:00:00",
+              processModel.idleTimeout: "02:00:00",
+            },
+        },
+      port: 81,
+    }
+  - {
+      name: "api",
+      hostname: "{{ fe_api_domain }}",
+      path: "{{ fe_release_unpack_path }}\\Api",
+      webapppool:
+        {
+          name: "api-pool",
+          attributes:
+            {
+              recycling.periodicRestart.time: "00:00:00",
+              processModel.idleTimeout: "02:00:00",
+            },
+        },
+      port: 82,
+    }
+# DIRECTORIES
+link_web_files: true
+sysprep_shared_directories:
+  - { path: "{{ Library_Catalog_Cover_Image }}" }
+  - { path: "{{ Library_Catalog_Upload_Path }}" }
+  - { path: "{{ fe_shared_drive }}\\Web\\Files" }
+sysprep_windows_instance_directories:
+  - { path: "{{ fe_install_drive }}:\\{{ fe_env }}" }
+  - { path: "{{ fe_install_drive }}:\\{{ fe_env }}\\FrontEnd\\PingFederate" }
+  - { path: "{{ fe_log_directory }}" }
+  - { path: "{{ fe_release_unpack_path }}\\Web\\Config" }
+  - { path: "{{ fe_release_unpack_path }}\\Api\\Config" }
+  - { path: "{{ fe_temp_dir }}" }
+  - { path: "{{ fe_log_directory }}\\Web" }
+# CLEAN-UP
+fe_release_delete_directories:
+  - { path: "{{ fe_release_unpack_path }}\\Api\\bin" }
+  - { path: "{{ fe_release_unpack_path }}\\Web\\AppResources" }
+  - { path: "{{ fe_release_unpack_path }}\\Web\\Areas" }
+  - { path: "{{ fe_release_unpack_path }}\\Web\\bin" }
+  - { path: "{{ fe_release_unpack_path }}\\Web\\Content" }
+  - { path: "{{ fe_release_unpack_path }}\\Web\\Scripts" }
+  - { path: "{{ fe_release_unpack_path }}\\Web\\Service References" }
+  - { path: "{{ fe_release_unpack_path }}\\Web\\Views" }
+# PINGFEDERATE
+pf_agent_config:
+  - {
+      cipher_suite: "0",
+      cookie_path: "/",
+      file_name: "agent-config.txt",
+      obfuscate_password: "false",
+      password: "{{ lookup('aws_ssm', '/{{ aws_env }}/passwords/pf/agent-config', region=aws_region) }}",
+      token_lifetime: "300",
+      token_name: "opentoken",
+      token_notbefore_tolerance: "120",
+      token_renewuntil: "900",
+      use_cookie: "false",
+      use_sunjce: "false",
+      use_verbose_error_messages: "false",
+    }
+  - {
+      cipher_suite: "2",
+      cookie_path: "/",
+      file_name: "{{ aws_env | upper }}_agent-config_IdP_{{ aws_env | upper }}.txt",
+      obfuscate_password: "true",
+      password: "{{ lookup('aws_ssm', '/{{ aws_env }}/passwords/pf/{{ aws_env | upper }}_agent-config_IdP_{{ aws_env | upper }}', region=aws_region) }}",
+      token_lifetime: "300",
+      token_name: "opentoken",
+      token_notbefore_tolerance: "120",
+      token_renewuntil: "43200",
+      use_cookie: "false",
+      use_sunjce: "false",
+      use_verbose_error_messages: "false",
+    }
+  - {
+      cipher_suite: "1",
+      cookie_path: "/",
+      http_only: "true",
+      file_name: "NLFISCAAL_IdP_{{ aws_env | upper }}.txt",
+      obfuscate_password: "true",
+      password: "{{ lookup('aws_ssm', '/{{ aws_env }}/passwords/pf/NLFISCAAL_IdP', region=aws_region) }}",
+      token_lifetime: "300",
+      token_name: "opentoken",
+      token_notbefore_tolerance: "120",
+      token_renewuntil: "43200",
+      use_cookie: "false",
+      use_sunjce: "false",
+      use_verbose_error_messages: "false",
+    }
+# CLEAN-UP
+clean_up_paths:
+  - { path: "{{ fe_appserver_directory }}" }
+  - { path: "{{ fe_install_drive }}:\\{{ fe_env }}\\FrontEnd\\WebAdmin" }

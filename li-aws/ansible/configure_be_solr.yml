@@ -1,0 +1,16 @@
+---
+- hosts:
+    - tag_be_solr_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+
+  tasks:
+    - name: "CONFIGURE_BE_SOLR.YML | WAITING FOR CONNECTION"
+      wait_for_connection:
+        timeout: 300
+
+    - name: "CONFIGURE_BE_SOLR.YML | SYSPREP"
+      include_role:
+        name: sysprep
+      tags:
+        - always
+        - sysprep

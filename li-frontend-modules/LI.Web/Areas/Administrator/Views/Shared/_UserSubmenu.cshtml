@@ -1,0 +1,79 @@
+﻿@using LI.Web.Core.General
+@using LI.Core.Common.Constants
+@using LI.Web.Core.Resources
+
+@model LI.Web.Areas.Administrator.ViewModel.UserSubmenuViewModel
+<nav>
+  <ul>
+    @{
+      if (SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator))
+      {
+        <li>@Html.ActionLink(TextResources.Overview, "Index", "Companies", null, new { @id = "submenu-overview", @class = "bg-primary-link" })</li>
+        <li>@Html.ActionLink(TextResources.Customer, "Index", "Companies/" + Model.CompanyId, null, new { @id = "submenu-company", @class = "bg-primary-link" })</li>
+        <li>@Html.ActionLink(TextResources.Users, "Index", "Companies/" + Model.CompanyId + "/Users", null, new { @id = "submenu-users", @class = "bg-primary-link" })</li>
+        if (Model.UserId.HasValue && Model.UserId > 0)
+        {
+          <li>@Html.ActionLink(TextResources.General, "Index", "Companies/" + Model.CompanyId + "/Users/" + Model.UserId, null, new { @id = "submenu-general", @class = "bg-primary-link" })</li>
+          <li>@Html.ActionLink(TextResources.UserSubmenuRoleAssignment, "Role", "Companies/" + Model.CompanyId + "/Users/" + Model.UserId, null, new { @id = "submenu-roleassignment", @class = "bg-primary-link" })</li>
+        }
+        else
+        {
+          <li><a id="submenu-general" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.General</a></li>
+          <li><a id="submenu-roleassignment" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.UserSubmenuRoleAssignment</a></li>
+        }
+        if (Model.UserId.HasValue && Model.UserId > 0)
+        {
+          <li>@Html.ActionLink(TextResources.AccessRightsCompany, "Index", "Companies/" + Model.CompanyId + "/Users/" + Model.UserId + "/AccessRight", null, new { @id = "submenu-accessrights", @class = "bg-primary-link" })</li>
+          <li>@Html.ActionLink(TextResources.AccessRightsIndividual, "Index", "Companies/" + Model.CompanyId + "/Users/" + Model.UserId + "/UserAccessRight", null, new { @id = "submenu-accessrights-individual", @class = "bg-primary-link" })</li>
+        }
+        else
+        {
+          <li><a id="submenu-accessrights" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.AccessRightsCompany</a></li>
+          if (SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator))
+          {
+            <li><a id="submenu-accessrights-individual" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.AccessRightsIndividual</a></li>
+          }
+          if (Model.CompanyId > 0 && Model.ShowImport)
+          {
+            <li>@Html.ActionLink(TextResources.UserSubmenuImport, "Import", null, new { @id = "submenu-import", @class = "bg-primary-link" })</li>
+          }
+        }
+        if (SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator) && Model.UserId.HasValue && Model.UserId > 0)
+        {
+          <li>@Html.ActionLink(TextResources.Alerts, "AlertOverview/" + Model.UserId, "Reports", null, new { @id = "submenu-alerts", @class = "bg-primary-link" })</li>
+        }
+      }
+      else
+      {
+        <li>@Html.ActionLink(TextResources.Overview, "Index", "Users", null, new { @id = "submenu-overview", @class = "bg-primary-link" })</li>
+        if (Model.UserId.HasValue && Model.UserId > 0)
+        {
+          <li>@Html.ActionLink(TextResources.General, "Index", "/Users/" + Model.UserId, null, new { @id = "submenu-general", @class = "bg-primary-link" })</li>
+          <li>@Html.ActionLink(TextResources.UserSubmenuRoleAssignment, "Role", "/Users/" + Model.UserId, null, new { @id = "submenu-roleassignment", @class = "bg-primary-link" })</li>
+        }
+
+        else
+        {
+          <li><a id="submenu-general" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.General</a></li>
+          <li><a id="submenu-roleassignment" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.UserSubmenuRoleAssignment</a></li>
+        }
+        if (SessionManager.UserRoles.Contains(UserRole.CompanyAdministrator))
+        {
+          if (Model.UserId.HasValue && Model.UserId > 0)
+          {
+            <li>@Html.ActionLink(TextResources.AccessRightsCompany, "Index", "/Users/" + Model.UserId + "/AccessRight", null, new { @id = "submenu-accessrights", @class = "bg-primary-link" })</li>
+          }
+          else
+          {
+            <li><a id="submenu-accessrights" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.AccessRightsCompany</a></li>
+          }
+        }
+        else
+        {
+          <li><a id="submenu-accessrights" class="disable-submenu bg-primary-link" href="javascript:void(0);">@TextResources.AccessRightsCompany</a></li>
+        }
+      }
+    }
+  </ul>
+</nav>
+<div class="clear"></div>

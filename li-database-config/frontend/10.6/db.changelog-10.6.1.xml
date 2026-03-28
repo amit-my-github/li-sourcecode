@@ -1,0 +1,51 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+   <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.6">
+        <tagDatabase tag="pre-frontend-release-10.6.1"/>
+    </changeSet>    
+	<changeSet id="alter-table-bookpurchase-add-reference" author="amit.gupta" context="frontend">
+        <comment>LEGI-8099</comment>
+		<addColumn tableName="BookPurchase">
+			<column name="Reference" type="varchar(1000)">
+				<constraints nullable="true"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="BookPurchase" columnName="Reference"/>
+		</rollback>
+    </changeSet>	
+	<changeSet id="delete-NSP_CRS-feature-flag-FeatureRoleAccess" author="jaimin.patel" context="frontend" dbms="mssql">
+        <comment>LEGI-8135</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='NSP_CRS')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-NSP_CRS-feature-flag-FeatureUserAccess" author="jaimin.patel" context="frontend" dbms="mssql">
+        <comment>LEGI-8135</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='NSP_CRS')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-NSP_CRS-feature-flag" author="jaimin.patel" context="frontend" dbms="mssql">
+		<comment>LEGI-8135</comment>
+		<delete tableName="Feature">
+			<where>Code='NSP_CRS'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="NSP_CRS"/>
+				<column name="Name" value="New cross reference search page"/>
+				<column name="Remarks" value="Feature for new cross reference search page"/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_true}"/>
+			</insert>
+        </rollback>
+    </changeSet>		
+</databaseChangeLog>

@@ -1,0 +1,1984 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{C6C67B7F-E030-4973-BB5A-F633D287ABD0}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>LI.BusinessLayer</RootNamespace>
+    <AssemblyName>LI.BusinessLayer</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <TargetFrameworkProfile />
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>TRACE;DEBUG;CODE_ANALYSIS</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <DocumentationFile>bin\Debug\LI.BusinessLayer.XML</DocumentationFile>
+    <CodeAnalysisRuleSet>..\CodeAnalysis\LIRuleSet_MVC.ruleset</CodeAnalysisRuleSet>
+    <RunCodeAnalysis>true</RunCodeAnalysis>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE;CODE_ANALYSIS</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <DocumentationFile>bin\Release\LI.BusinessLayer.XML</DocumentationFile>
+    <CodeAnalysisRuleSet>..\CodeAnalysis\LIRuleSet_MVC.ruleset</CodeAnalysisRuleSet>
+    <RunCodeAnalysis>false</RunCodeAnalysis>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="AutoMapper, Version=3.3.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
+      <HintPath>..\packages\AutoMapper.3.3.1\lib\net40\AutoMapper.dll</HintPath>
+    </Reference>
+    <Reference Include="AutoMapper.Net4, Version=3.3.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
+      <HintPath>..\packages\AutoMapper.3.3.1\lib\net40\AutoMapper.Net4.dll</HintPath>
+    </Reference>
+    <Reference Include="AWSSDK.CognitoIdentity, Version=3.3.0.0, Culture=neutral, PublicKeyToken=885c28607f98e604, processorArchitecture=MSIL">
+      <HintPath>..\packages\AWSSDK.CognitoIdentity.3.7.100.62\lib\net45\AWSSDK.CognitoIdentity.dll</HintPath>
+    </Reference>
+    <Reference Include="AWSSDK.Core, Version=3.3.0.0, Culture=neutral, PublicKeyToken=885c28607f98e604, processorArchitecture=MSIL">
+      <HintPath>..\packages\AWSSDK.Core.3.7.103.24\lib\net45\AWSSDK.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="AWSSDK.Kinesis, Version=3.3.0.0, Culture=neutral, PublicKeyToken=885c28607f98e604, processorArchitecture=MSIL">
+      <HintPath>..\packages\AWSSDK.Kinesis.3.7.101.25\lib\net45\AWSSDK.Kinesis.dll</HintPath>
+    </Reference>
+    <Reference Include="AWSSDK.SecurityToken, Version=3.3.0.0, Culture=neutral, PublicKeyToken=885c28607f98e604, processorArchitecture=MSIL">
+      <HintPath>..\packages\AWSSDK.SecurityToken.3.7.100.62\lib\net45\AWSSDK.SecurityToken.dll</HintPath>
+    </Reference>
+    <Reference Include="BouncyCastle.Crypto, Version=1.9.0.0, Culture=neutral, PublicKeyToken=0e99375e54769942, processorArchitecture=MSIL">
+      <HintPath>..\packages\Portable.BouncyCastle.1.9.0\lib\net40\BouncyCastle.Crypto.dll</HintPath>
+    </Reference>
+    <Reference Include="CsvHelper, Version=30.0.0.0, Culture=neutral, PublicKeyToken=8c4959082be5c823, processorArchitecture=MSIL">
+      <HintPath>..\packages\CsvHelper.30.0.1\lib\net47\CsvHelper.dll</HintPath>
+    </Reference>
+    <Reference Include="EPPlus, Version=4.5.3.3, Culture=neutral, PublicKeyToken=ea159fdaa78159a1, processorArchitecture=MSIL">
+      <HintPath>..\packages\EPPlus.4.5.3.3\lib\net40\EPPlus.dll</HintPath>
+    </Reference>
+    <Reference Include="HtmlTags, Version=7.0.4.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\HtmlTags.7.0.4\lib\net45\HtmlTags.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.barcodes, Version=8.0.1.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\itext.8.0.1\lib\net461\itext.barcodes.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.bouncy-castle-adapter, Version=8.0.1.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\itext.bouncy-castle-adapter.8.0.1\lib\net461\itext.bouncy-castle-adapter.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.bouncy-castle-connector, Version=8.0.1.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\itext.8.0.1\lib\net461\itext.bouncy-castle-connector.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.commons, Version=8.0.1.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\itext.commons.8.0.1\lib\net461\itext.commons.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.forms, Version=8.0.1.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\itext.8.0.1\lib\net461\itext.forms.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.html2pdf, Version=5.0.1.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\itext.pdfhtml.5.0.1\lib\net461\itext.html2pdf.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.io, Version=8.0.1.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\itext.8.0.1\lib\net461\itext.io.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.kernel, Version=8.0.1.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\itext.8.0.1\lib\net461\itext.kernel.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.layout, Version=8.0.1.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\itext.8.0.1\lib\net461\itext.layout.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.licensing.base, Version=4.1.1.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\itext.licensing.base.4.1.1\lib\net461\itext.licensing.base.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.licensing.remote, Version=4.1.1.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\itext.licensing.remote.4.1.1\lib\net461\itext.licensing.remote.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.pdfa, Version=8.0.1.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\itext.8.0.1\lib\net461\itext.pdfa.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.sign, Version=8.0.1.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\itext.8.0.1\lib\net461\itext.sign.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.styledxmlparser, Version=8.0.1.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\itext.8.0.1\lib\net461\itext.styledxmlparser.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.svg, Version=8.0.1.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\itext.8.0.1\lib\net461\itext.svg.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.7.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.HashCode, Version=1.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.HashCode.1.1.1\lib\net461\Microsoft.Bcl.HashCode.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection, Version=7.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.7.0.0\lib\net462\Microsoft.Extensions.DependencyInjection.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=7.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.Abstractions.7.0.0\lib\net462\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging, Version=7.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Logging.7.0.0\lib\net462\Microsoft.Extensions.Logging.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=7.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Logging.Abstractions.7.0.0\lib\net462\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Options, Version=7.0.0.1, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Options.7.0.1\lib\net462\Microsoft.Extensions.Options.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Primitives, Version=7.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Primitives.7.0.0\lib\net462\Microsoft.Extensions.Primitives.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.IdentityModel.Abstractions, Version=6.27.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.IdentityModel.Abstractions.6.27.0\lib\net472\Microsoft.IdentityModel.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.IdentityModel.JsonWebTokens, Version=6.27.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.IdentityModel.JsonWebTokens.6.27.0\lib\net472\Microsoft.IdentityModel.JsonWebTokens.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.IdentityModel.Logging, Version=6.27.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.IdentityModel.Logging.6.27.0\lib\net472\Microsoft.IdentityModel.Logging.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.IdentityModel.Tokens, Version=6.27.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.IdentityModel.Tokens.6.27.0\lib\net472\Microsoft.IdentityModel.Tokens.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="PDFNet, Version=10.4.8.2779, Culture=neutral, PublicKeyToken=45663c462b939c60, processorArchitecture=x86">
+      <HintPath>..\packages\PDFNet.10.4.0\lib\net40\PDFNet.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="PDFNetLoader, Version=1.0.0.2, Culture=neutral, PublicKeyToken=45663c462b939c60, processorArchitecture=MSIL">
+      <HintPath>..\packages\PDFNet.10.4.0\lib\net40\PDFNetLoader.dll</HintPath>
+    </Reference>
+    <Reference Include="PresentationCore" />
+    <Reference Include="RabbitMQ.Client, Version=6.0.0.0, Culture=neutral, PublicKeyToken=89e7d7c5feba84ce, processorArchitecture=MSIL">
+      <HintPath>..\packages\RabbitMQ.Client.6.4.0\lib\net461\RabbitMQ.Client.dll</HintPath>
+    </Reference>
+    <Reference Include="Renci.SshNet, Version=2020.0.2.0, Culture=neutral, PublicKeyToken=1cee9f8bde3db106, processorArchitecture=MSIL">
+      <HintPath>..\packages\SSH.NET.2020.0.2\lib\net40\Renci.SshNet.dll</HintPath>
+    </Reference>
+    <Reference Include="RestSharp, Version=108.0.3.0, Culture=neutral, PublicKeyToken=598062e77f915f75, processorArchitecture=MSIL">
+      <HintPath>..\packages\RestSharp.108.0.3\lib\netstandard2.0\RestSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="StructureMap, Version=3.0.3.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\structuremap.3.0.3.116\lib\net40\StructureMap.dll</HintPath>
+    </Reference>
+    <Reference Include="StructureMap.Net4, Version=3.0.3.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\structuremap.3.0.3.116\lib\net40\StructureMap.Net4.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Diagnostics.DiagnosticSource, Version=7.0.0.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Diagnostics.DiagnosticSource.7.0.2\lib\net462\System.Diagnostics.DiagnosticSource.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.IdentityModel.Tokens.Jwt, Version=6.27.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IdentityModel.Tokens.Jwt.6.27.0\lib\net472\System.IdentityModel.Tokens.Jwt.dll</HintPath>
+    </Reference>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Messaging" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.6.0.0\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Text.Encodings.Web, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Encodings.Web.7.0.0\lib\net462\System.Text.Encodings.Web.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Json, Version=7.0.0.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Json.7.0.2\lib\net462\System.Text.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Channels, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Threading.Channels.7.0.0\lib\net462\System.Threading.Channels.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ValueTuple, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.ValueTuple.4.5.0\lib\net47\System.ValueTuple.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AcademicBookshop\BankProvider.cs" />
+    <Compile Include="AcademicBookshop\BookPurchasedDataProvider.cs" />
+    <Compile Include="AcademicBookshop\BookPurchaseQuestionnaireManagement.cs" />
+    <Compile Include="AcademicBookshop\IBookPurchasedDataProvider.cs" />
+    <Compile Include="AcademicBookshop\IBookPurchaseQuestionnaireManagement.cs" />
+    <Compile Include="AcademicBookshop\InternalBookPurchasedReporter.cs" />
+    <Compile Include="AcademicBookshop\CheckoutLogger.cs" />
+    <Compile Include="AcademicBookshop\Data\BookshopOrderStatusInformation.cs" />
+    <Compile Include="AcademicBookshop\Data\IntershopServiceRequest.cs" />
+    <Compile Include="AcademicBookshop\BookPurchasedReporter.cs" />
+    <Compile Include="AcademicBookshop\BookPurchasedReportGenerator.cs" />
+    <Compile Include="AcademicBookshop\IInternalBookPurchasedReporter.cs" />
+    <Compile Include="AcademicBookshop\ICheckoutLogger.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\ProductNetPrice.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\ProductVerification.cs" />
+    <Compile Include="AcademicBookshop\IBookPurchasedReporter.cs" />
+    <Compile Include="AcademicBookshop\IBookPurchasedReportGenerator.cs" />
+    <Compile Include="AcademicBookshop\IOpenAccessBookManagement.cs" />
+    <Compile Include="AcademicBookshop\IOpenAccessBooksProvider.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\Orders.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\OrderInformation.cs" />
+    <Compile Include="AcademicBookshop\IOrderHistoryProvider.cs" />
+    <Compile Include="AcademicBookshop\IOpenAccessBookManager.cs" />
+    <Compile Include="AcademicBookshop\OpenAccessBookManagement.cs" />
+    <Compile Include="AcademicBookshop\OpenAccessBookManager.cs" />
+    <Compile Include="AcademicBookshop\OpenAccessBooksProvider.cs" />
+    <Compile Include="AcademicBookshop\OrderHistoryProvider.cs" />
+    <Compile Include="AcademicBookshop\BasketProvider.cs" />
+    <Compile Include="AcademicBookshop\BooksProvider.cs" />
+    <Compile Include="AcademicBookshop\BookshopMailSender.cs" />
+    <Compile Include="AcademicBookshop\Data\BookshopOrderDetails.cs" />
+    <Compile Include="AcademicBookshop\Data\BookshopOrderItem.cs" />
+    <Compile Include="AcademicBookshop\IBankProvider.cs" />
+    <Compile Include="AcademicBookshop\IBookshopMailSender.cs" />
+    <Compile Include="AcademicBookshop\BasketManager.cs" />
+    <Compile Include="AcademicBookshop\BookMetadataProvider.cs" />
+    <Compile Include="AcademicBookshop\Data\AuthenticationToken.cs" />
+    <Compile Include="AcademicBookshop\Data\BasketProductMetadata.cs" />
+    <Compile Include="AcademicBookshop\Data\BookMetadata.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Request\InitializePayment.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Request\OrderConfirmation.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Request\OrderConfirmationRedirection.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\PaymentInformation.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\PaymentMethod.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\PaymentOptions.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\PaymentRedirection.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\ProviderInformation.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\ServiceResponse.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\SetPaymentMethod.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\SubmitOrder.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\Token.cs" />
+    <Compile Include="AcademicBookshop\IBasketManager.cs" />
+    <Compile Include="AcademicBookshop\IBasketProvider.cs" />
+    <Compile Include="AcademicBookshop\IBooksProvider.cs" />
+    <Compile Include="AcademicBookshop\IBookMetadataProvider.cs" />
+    <Compile Include="AcademicBookshop\IOrderManager.cs" />
+    <Compile Include="AcademicBookshop\IOrderProvider.cs" />
+    <Compile Include="AcademicBookshop\IPaymentServiceProvider.cs" />
+    <Compile Include="AcademicBookshop\IUserLevelAccessRightsHelper.cs" />
+    <Compile Include="AcademicBookshop\Navigation\INavigationParser.cs" />
+    <Compile Include="AcademicBookshop\Navigation\NavigationParser.cs" />
+    <Compile Include="AcademicBookshop\Navigation\NavigationResult.cs" />
+    <Compile Include="AcademicBookshop\Navigation\NavigationUtility.cs" />
+    <Compile Include="AcademicBookshop\OrderManager.cs" />
+    <Compile Include="AcademicBookshop\OrderProvider.cs" />
+    <Compile Include="AcademicBookshop\PaymentServiceProvider.cs" />
+    <Compile Include="AcademicBookshop\UniversityUserAffiliationHelper.cs" />
+    <Compile Include="AcademicBookshop\UserLevelAccessRightsHelper.cs" />
+    <Compile Include="AccessCode\AccessCodeFilterGenerator.cs" />
+    <Compile Include="AccessCode\AccessCodeFilterProvider.cs" />
+    <Compile Include="AccessCode\AccessCodeOptimizer.cs" />
+    <Compile Include="AccessCode\AccessCodeProvider.cs" />
+    <Compile Include="AccessCode\AccessCodePublicSourceMappingProvider.cs" />
+    <Compile Include="AccessCode\Data\AccessCache.cs" />
+    <Compile Include="AccessCode\Data\AccessCodeCacheExtensions.cs" />
+    <Compile Include="AccessCode\Data\AccessCodeDetail.cs" />
+    <Compile Include="AccessCode\Data\AccessCodePublicSourceMappingCache.cs" />
+    <Compile Include="AccessCode\Data\AccessCodeSolrFilterCache.cs" />
+    <Compile Include="AccessCode\Data\DeviationCache.cs" />
+    <Compile Include="AccessCode\Data\ExcludedSourcesSolrFilterCache.cs" />
+    <Compile Include="AccessCode\Data\InternalKnowhowAccessFilter.cs" />
+    <Compile Include="AccessCode\Data\ExcludedAccessCodeCache.cs" />
+    <Compile Include="AccessCode\Data\FreeAccessCodeCache.cs" />
+    <Compile Include="AccessCode\Data\FreeAccessCodeCacheItem.cs" />
+    <Compile Include="AccessCode\Data\InternalKnowhowAccessCode.cs" />
+    <Compile Include="AccessCode\Data\InternalKnowhowAccessCache.cs" />
+    <Compile Include="AccessCode\IAccessCodeFilterGenerator.cs" />
+    <Compile Include="AccessCode\IAccessCodeFilterProvider.cs" />
+    <Compile Include="AccessCode\IAccessCodeOptimizer.cs" />
+    <Compile Include="AccessCode\IAccessCodeProvider.cs" />
+    <Compile Include="AccessCode\IAccessCodePublicSourceMappingProvider.cs" />
+    <Compile Include="AccessCode\IInternalKnowhowAccessCodeProvider.cs" />
+    <Compile Include="AccessCode\IInternalKnowhowAccessConfigReader.cs" />
+    <Compile Include="AccessCode\InternalKnowhowAccessCodeProvider.cs" />
+    <Compile Include="AccessCode\InternalKnowhowAccessConfigReader.cs" />
+    <Compile Include="AccessCode\InternalKnowhowAccessConfigXmlAttribute.cs" />
+    <Compile Include="AccessCode\InternalKnowhowAccessConfigXmlTag.cs" />
+    <Compile Include="AccessRights\BookCollectionAccessManager.cs" />
+    <Compile Include="AccessRights\AccessCodeDeviationMode.cs" />
+    <Compile Include="AccessRights\AccessCodeRightsManagement.cs" />
+    <Compile Include="AccessRights\AccessCodeSubSiteMappingManagement.cs" />
+    <Compile Include="AccessRights\AccessRightsProfileManagement.cs" />
+    <Compile Include="AccessRights\AccessRightsProvider.cs" />
+    <Compile Include="AccessRights\BookContractDocumentProvider.cs" />
+    <Compile Include="AccessRights\BookContractManagement.cs" />
+    <Compile Include="AccessRights\BookContractReportGenerator.cs" />
+    <Compile Include="AccessRights\CompanyAccessRightsProvider.cs" />
+    <Compile Include="AccessRights\ContentApiAccessRightsProvider.cs" />
+    <Compile Include="AccessRights\ContentApiAccessRightsManagement.cs" />
+    <Compile Include="AccessRights\Data\CompanyAccessRight.cs" />
+    <Compile Include="AccessRights\Data\CompanyAccessRightsMetadata.cs" />
+    <Compile Include="AccessRights\Data\CompanyMetadata.cs" />
+    <Compile Include="AccessRights\Data\PublicationTitleContract.cs" />
+    <Compile Include="AccessRights\Data\PublicationTitleMetadata.cs" />
+    <Compile Include="AccessRights\Data\SiteWiseAccessRightMetadata.cs" />
+    <Compile Include="AccessRights\Data\WoltersKluwerAccessRight.cs" />
+    <Compile Include="AccessRights\Data\WoltersKluwerAccessRightDeviation.cs" />
+    <Compile Include="AccessRights\Data\WoltersKluwerAccessRightSynchronizeRequest.cs" />
+    <Compile Include="AccessRights\Data\WoltersKluwerAccessRightInformation.cs" />
+    <Compile Include="AccessRights\BookAccessManager.cs" />
+    <Compile Include="AccessRights\BookContractMailSender.cs" />
+    <Compile Include="AccessRights\IBookCollectionAccessManager.cs" />
+    <Compile Include="AccessRights\IUserLevelAccessRightManagement.cs" />
+    <Compile Include="AccessRights\IBookContractMailSender.cs" />
+    <Compile Include="AccessRights\IUserLevelAccessRightsProvider.cs" />
+    <Compile Include="AccessRights\IWoltersKluwerAccessRightHelper.cs" />
+    <Compile Include="AccessRights\IWoltersKluwerAccessRightReportSender.cs" />
+    <Compile Include="AccessRights\IBookAccessManager.cs" />
+    <Compile Include="AccessRights\IWoltersKluwerAccessRightSynchronizer.cs" />
+    <Compile Include="AccessRights\LibraryBookCollectionAccessProvider.cs" />
+    <Compile Include="AccessRights\ILibraryBookCollectionAccessProvider.cs" />
+    <Compile Include="AccessRights\LibraryBookCollectionAccessManager.cs" />
+    <Compile Include="AccessRights\DigibiebAccessRightsProvider.cs" />
+    <Compile Include="AccessRights\DigibiebAccessRightsManagement.cs" />
+    <Compile Include="AccessRights\IAccessCodeRightsManagement.cs" />
+    <Compile Include="AccessRights\IAccessCodeSubSiteMappingManagement.cs" />
+    <Compile Include="AccessRights\IAccessRightsProfileManagement.cs" />
+    <Compile Include="AccessRights\IAccessRightsProvider.cs" />
+    <Compile Include="AccessRights\IBookContractDocumentProvider.cs" />
+    <Compile Include="AccessRights\IBookContractManagement.cs" />
+    <Compile Include="AccessRights\IBookContractReportGenerator.cs" />
+    <Compile Include="AccessRights\IContentApiAccessRightsProvider.cs" />
+    <Compile Include="AccessRights\IContentApiAccessRightsManagement.cs" />
+    <Compile Include="AccessRights\ILibraryBookCollectionAccessManager.cs" />
+    <Compile Include="AccessRights\IDigibiebAccessRightsProvider.cs" />
+    <Compile Include="AccessRights\ICompanyAccessRightsProvider.cs" />
+    <Compile Include="AccessRights\IDigibiebAccessRightsManagement.cs" />
+    <Compile Include="AccessRights\ILibraryAccessRightsManager.cs" />
+    <Compile Include="AccessRights\IUserAccessRightsProvider.cs" />
+    <Compile Include="AccessRights\LibraryAccessRightsManager.cs" />
+    <Compile Include="AccessRights\UserAccessRightsProvider.cs" />
+    <Compile Include="AccessRights\UserLevelAccessRightManagement.cs" />
+    <Compile Include="AccessRights\UserLevelAccessRightsProvider.cs" />
+    <Compile Include="AccessRights\WoltersKluwerAccessRightHelper.cs" />
+    <Compile Include="AccessRights\WoltersKluwerAccessRightReportSender.cs" />
+    <Compile Include="AccessRights\WoltersKluwerAccessRightSynchronizer.cs" />
+    <Compile Include="Awareness\AlertAuthorization.cs" />
+    <Compile Include="Awareness\AlertInformationProvider.cs" />
+    <Compile Include="Awareness\AlertPreviewProvider.cs" />
+    <Compile Include="Awareness\AlertWriterDossierMapper.cs" />
+    <Compile Include="Awareness\AlertWriter.cs" />
+    <Compile Include="Awareness\AlertWriterRequestAuthorization.cs" />
+    <Compile Include="Awareness\AwarenessSentCleaner.cs" />
+    <Compile Include="Awareness\CustomFilterManagement.cs" />
+    <Compile Include="Awareness\Data\AlertDataRowToObjectModel.cs" />
+    <Compile Include="Awareness\Data\AlertMetaData.cs" />
+    <Compile Include="Awareness\IAlertInformationProvider.cs" />
+    <Compile Include="Awareness\IAlertPreviewProvider.cs" />
+    <Compile Include="Awareness\IAlertWriterRequestAuthorization.cs" />
+    <Compile Include="Awareness\IAwarenessSentCleaner.cs" />
+    <Compile Include="Awareness\ICustomFilterManagement.cs" />
+    <Compile Include="Awareness\CustomFilterSharingHandler.cs" />
+    <Compile Include="Awareness\IAlertWriterDossierMapper.cs" />
+    <Compile Include="Awareness\ICustomFilterSharingHandler.cs" />
+    <Compile Include="Awareness\ISearchInfoXmlGenerator.cs" />
+    <Compile Include="Awareness\IAlertWriter.cs" />
+    <Compile Include="Awareness\IShare.cs" />
+    <Compile Include="Awareness\SearchInfoParser\BasicSearchInfoParser.cs" />
+    <Compile Include="Awareness\SearchInfoParser\ComprehensiveSearchInfoParser.cs" />
+    <Compile Include="Awareness\SearchInfoParser\CurrentContentSearchInfoParser.cs" />
+    <Compile Include="Awareness\SearchInfoParser\DossierSearchInfoParser.cs" />
+    <Compile Include="Awareness\SearchInfoParser\ISearchInfoParser.cs" />
+    <Compile Include="Awareness\SearchInfoParser\ISearchInfoParserFactory.cs" />
+    <Compile Include="Awareness\SearchInfoParser\ParliamentHistorySearchInfoParser.cs" />
+    <Compile Include="Awareness\SearchInfoParser\SearchInfoParserFactory.cs" />
+    <Compile Include="Awareness\SearchInfoParser\SourceSearchInfoParser.cs" />
+    <Compile Include="Awareness\SearchInfoXmlGenerator.cs" />
+    <Compile Include="Awareness\AwarenessBoxCleaner.cs" />
+    <Compile Include="Awareness\IAwarenessBoxCleaner.cs" />
+    <Compile Include="Awareness\LibraryAlertExecutor.cs" />
+    <Compile Include="Awareness\AlertDataRowToObjectConvertor.cs" />
+    <Compile Include="Awareness\AlertNotificationSender.cs" />
+    <Compile Include="Awareness\AlertOptionProvider.cs" />
+    <Compile Include="Awareness\AlertFilterGenerator.cs" />
+    <Compile Include="Awareness\AlertManagement.cs" />
+    <Compile Include="Awareness\AlertProvider.cs" />
+    <Compile Include="Awareness\AlertReplay.cs" />
+    <Compile Include="Awareness\AlertReportProvider.cs" />
+    <Compile Include="Awareness\AlertSearchInformationParser.cs" />
+    <Compile Include="Awareness\AlertSelectorDocumentProvider.cs" />
+    <Compile Include="Awareness\AlertSelectorDossierManager.cs" />
+    <Compile Include="Awareness\AlertSelectorUserProvider.cs" />
+    <Compile Include="Awareness\AlertSenderAlertProvider.cs" />
+    <Compile Include="Awareness\AlertSenderCompanyProvider.cs" />
+    <Compile Include="Awareness\AlertSenderDocumentProvider.cs" />
+    <Compile Include="Awareness\AlertSenderManagement.cs" />
+    <Compile Include="Awareness\AlertSenderSearcher.cs" />
+    <Compile Include="Awareness\AlertSenderUserProvider.cs" />
+    <Compile Include="Awareness\AlertTagManagement.cs" />
+    <Compile Include="Awareness\AwarenessBoxManager.cs" />
+    <Compile Include="Awareness\AwarenessLastSendDateProvider.cs" />
+    <Compile Include="Awareness\AwarenessSentProvider.cs" />
+    <Compile Include="Awareness\AlertOwnerChangeManagement.cs" />
+    <Compile Include="Awareness\CustomFilterAuthorization.cs" />
+    <Compile Include="Awareness\CustomFilterNotificationSender.cs" />
+    <Compile Include="Awareness\CustomFilterOptionProvider.cs" />
+    <Compile Include="Awareness\CustomFilterMailSender.cs" />
+    <Compile Include="Awareness\CustomFilterManager.cs" />
+    <Compile Include="Awareness\CustomFilterOwnerManagement.cs" />
+    <Compile Include="Awareness\CustomFilterProvider.cs" />
+    <Compile Include="Awareness\ExportAlertReportProvider.cs" />
+    <Compile Include="Awareness\IAlertAuthorization.cs" />
+    <Compile Include="Awareness\IAlertNotificationSender.cs" />
+    <Compile Include="Awareness\IAlertOptionProvider.cs" />
+    <Compile Include="Awareness\IAlertFilterGenerator.cs" />
+    <Compile Include="Awareness\IAlertManagement.cs" />
+    <Compile Include="Awareness\IAlertProvider.cs" />
+    <Compile Include="Awareness\IAlertReplay.cs" />
+    <Compile Include="Awareness\IAlertReportProvider.cs" />
+    <Compile Include="Awareness\IAlertSearchInformationParser.cs" />
+    <Compile Include="Awareness\IAlertSelectorDocumentProvider.cs" />
+    <Compile Include="Awareness\IAlertSelectorDossierManager.cs" />
+    <Compile Include="Awareness\IAlertSelectorUserProvider.cs" />
+    <Compile Include="Awareness\IAlertSenderAlertProvider.cs" />
+    <Compile Include="Awareness\IAlertSenderCompanyProvider.cs" />
+    <Compile Include="Awareness\IAlertSenderDocumentProvider.cs" />
+    <Compile Include="Awareness\IAlertSenderManagement.cs" />
+    <Compile Include="Awareness\IAlertSenderSearcher.cs" />
+    <Compile Include="Awareness\IAlertSenderUserProvider.cs" />
+    <Compile Include="Awareness\IAlertTagManagement.cs" />
+    <Compile Include="Awareness\IAwarenessBoxManager.cs" />
+    <Compile Include="Awareness\IAwarenessLastSendDateProvider.cs" />
+    <Compile Include="Awareness\IAwarenessSentProvider.cs" />
+    <Compile Include="Awareness\IAlertOwnerChangeManagement.cs" />
+    <Compile Include="Awareness\ICustomFilterAuthorization.cs" />
+    <Compile Include="Awareness\ICustomFilterNotificationSender.cs" />
+    <Compile Include="Awareness\ICustomFilterOptionProvider.cs" />
+    <Compile Include="Awareness\ICustomFilterMailSender.cs" />
+    <Compile Include="Awareness\ICustomFilterManager.cs" />
+    <Compile Include="Awareness\ICustomFilterOwnerManagement.cs" />
+    <Compile Include="Awareness\ICustomFilterProvider.cs" />
+    <Compile Include="Awareness\AwarenessBoxCleanup.cs" />
+    <Compile Include="Awareness\IAwarenessBoxCleanup.cs" />
+    <Compile Include="Awareness\IExportAlertReportProvider.cs" />
+    <Compile Include="Awareness\PastPreSelectionProfileDataXml.cs" />
+    <Compile Include="Awareness\SearchTypeHelper.cs" />
+    <Compile Include="Awareness\Share.cs" />
+    <Compile Include="Awareness\SharingTypeHelper.cs" />
+    <Compile Include="Awareness\SourceSearch\AlertDataProvider.cs" />
+    <Compile Include="Awareness\SourceSearch\IAlertDataProvider.cs" />
+    <Compile Include="Awareness\SourceSearch\IPublicationTitle.cs" />
+    <Compile Include="Awareness\SourceSearch\PublicationTitle.cs" />
+    <Compile Include="Awareness\TextFilterData.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\AnonymousSession.cs" />
+    <Compile Include="AcademicBookshop\Data\Basket.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\Basket.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\BasketPriceInformation.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\BasketProduct.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\BasketProductPriceInformation.cs" />
+    <Compile Include="AcademicBookshop\Data\Product.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Request\PaymentProvider.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Request\ProviderInformation.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Request\PaymentRequest.cs" />
+    <Compile Include="AcademicBookshop\Data\Intershop\Response\ProductMetadata.cs" />
+    <Compile Include="AcademicBookshop\IIntershopServiceClient.cs" />
+    <Compile Include="AcademicBookshop\IIntershopServiceInvoker.cs" />
+    <Compile Include="AcademicBookshop\IntershopServiceClient.cs" />
+    <Compile Include="AcademicBookshop\IntershopServiceInvoker.cs" />
+    <Compile Include="BusinessParameter.cs" />
+    <Compile Include="Cache\AccessCodeCache.cs" />
+    <Compile Include="Cache\ApplicationSettingCache.cs" />
+    <Compile Include="Cache\ContentCache.cs" />
+    <Compile Include="Cache\DocumentUrlFallbackCache.cs" />
+    <Compile Include="Cache\EmailPlaceholderCache.cs" />
+    <Compile Include="Cache\EmailTemplateCache.cs" />
+    <Compile Include="Cache\IAccessCodeCache.cs" />
+    <Compile Include="Cache\IApplicationSettingCache.cs" />
+    <Compile Include="Cache\IContentCache.cs" />
+    <Compile Include="Cache\IDocumentUrlFallbackCache.cs" />
+    <Compile Include="Cache\IEmailPlaceholderCache.cs" />
+    <Compile Include="Cache\IEmailTemplateCache.cs" />
+    <Compile Include="Cache\IInternalKnowhowAccessConfigCache.cs" />
+    <Compile Include="Cache\InternalKnowhowAccessConfigCache.cs" />
+    <Compile Include="Cache\IUsageLogPublisherAndPublicationCache.cs" />
+    <Compile Include="Cache\ISiteInformationCache.cs" />
+    <Compile Include="Cache\ISiteStatisticsCache.cs" />
+    <Compile Include="Cache\UsageLogPublisherAndPublicationCache.cs" />
+    <Compile Include="Cache\SiteInformationCache.cs" />
+    <Compile Include="Cache\SiteStatisticsCache.cs" />
+    <Compile Include="Citation\CitationDocumentCleaner.cs" />
+    <Compile Include="Citation\AnnotatedFileHelper.cs" />
+    <Compile Include="Citation\CitationEmailSender.cs" />
+    <Compile Include="Citation\Data\UnusedCitationExtraction.cs" />
+    <Compile Include="Citation\ICitationDocumentCleaner.cs" />
+    <Compile Include="Citation\ICitationEmailSender.cs" />
+    <Compile Include="Citation\PdfAnnotator.cs" />
+    <Compile Include="Citation\AnnotatedDocumentGenerator.cs" />
+    <Compile Include="Citation\CitationAcknowledgmentProcessor.cs" />
+    <Compile Include="Citation\IPdfAnnotator.cs" />
+    <Compile Include="Citation\IAnnotatedDocumentGenerator.cs" />
+    <Compile Include="Citation\ICitationAcknowledgmentProcessor.cs" />
+    <Compile Include="Company\Cleanup\CleanupLogger.cs" />
+    <Compile Include="Company\Cleanup\CleanupProvider.cs" />
+    <Compile Include="Company\Cleanup\CompanyCleanup.cs" />
+    <Compile Include="Company\Cleanup\ICleanupLogger.cs" />
+    <Compile Include="Company\Cleanup\ICleanupProvider.cs" />
+    <Compile Include="Company\Cleanup\ICompanyCleanup.cs" />
+    <Compile Include="Company\Cleanup\IUserCleanup.cs" />
+    <Compile Include="Company\Cleanup\UserCleanup.cs" />
+    <Compile Include="Company\CleanupCompanies.cs" />
+    <Compile Include="Company\Cleanup\OwnershipChanger.cs" />
+    <Compile Include="Company\CompanyExpiryReportData.cs" />
+    <Compile Include="Company\CompanyExpiryReportSender.cs" />
+    <Compile Include="Company\CompanyExpiryReportGenerator.cs" />
+    <Compile Include="Company\CompanyLogger.cs" />
+    <Compile Include="Company\CompanySettingManagement.cs" />
+    <Compile Include="Company\CompanyEmailSuffixProvider.cs" />
+    <Compile Include="Company\CompanyIpProvider.cs" />
+    <Compile Include="Company\CompanySsoManagement.cs" />
+    <Compile Include="Company\CompanySsoProvider.cs" />
+    <Compile Include="Company\CompanyStatisticsAggregator.cs" />
+    <Compile Include="Company\ExportInvoiceReportProvider.cs" />
+    <Compile Include="Company\ExternalDossierEmailDomainWhitelistManagement.cs" />
+    <Compile Include="Company\ExternalDossierEmailDomainWhitelistProvider.cs" />
+    <Compile Include="Company\ICleanupCompanies.cs" />
+    <Compile Include="Company\Cleanup\IOwnershipChanger.cs" />
+    <Compile Include="Company\ICompanyExpiryReportSender.cs" />
+    <Compile Include="Company\ICompanyExpiryReportGenerator.cs" />
+    <Compile Include="Company\ICompanyLogger.cs" />
+    <Compile Include="Company\ICompanySettingManagement.cs" />
+    <Compile Include="Cache\EventCache.cs" />
+    <Compile Include="Cache\IEventCache.cs" />
+    <Compile Include="Cache\IPublicationTitleCache.cs" />
+    <Compile Include="Cache\IPublisherSsoCache.cs" />
+    <Compile Include="Cache\PublicationTitleCache.cs" />
+    <Compile Include="Cache\PublisherSsoCache.cs" />
+    <Compile Include="Company\CompanyManagement.cs" />
+    <Compile Include="Company\ICompanyManagement.cs" />
+    <Compile Include="Company\ICompanyEmailProvider.cs" />
+    <Compile Include="Company\ICompanyIpProvider.cs" />
+    <Compile Include="Company\ICompanySsoManagement.cs" />
+    <Compile Include="Company\ICompanyStatisticsAggregator.cs" />
+    <Compile Include="Company\ICustomerSsoProvider.cs" />
+    <Compile Include="Company\IExportInvoiceReportProvider.cs" />
+    <Compile Include="Company\IInvoiceReportProvider.cs" />
+    <Compile Include="Company\IExternalDossierEmailDomainWhitelistManagement.cs" />
+    <Compile Include="Company\IExternalDossierEmailDomainWhitelistProvider.cs" />
+    <Compile Include="Company\IPublisherContractHandler.cs" />
+    <Compile Include="Company\IPublisherContractManagement.cs" />
+    <Compile Include="Company\IPublisherContractProvider.cs" />
+    <Compile Include="Company\IPublisherContractReportGenerator.cs" />
+    <Compile Include="Company\IPublisherContractReportProvider.cs" />
+    <Compile Include="Company\ISsoSamlManagement.cs" />
+    <Compile Include="Company\IKnowhowCustomerManagement.cs" />
+    <Compile Include="Company\IKnowhowManagement.cs" />
+    <Compile Include="Company\IKnowhowCustomerIntegrationManagement.cs" />
+    <Compile Include="Company\IKnowhowMailSender.cs" />
+    <Compile Include="Company\IKnowhowRegistrationCodeManagement.cs" />
+    <Compile Include="Company\InvoiceReportProvider.cs" />
+    <Compile Include="Company\IPublisherSsoManagement.cs" />
+    <Compile Include="Company\IPublisherSsoProvider.cs" />
+    <Compile Include="Company\ISelfServiceEmailSuffix.cs" />
+    <Compile Include="Company\ISsoSamlProvider.cs" />
+    <Compile Include="Company\KnowhowCustomerManagement.cs" />
+    <Compile Include="Company\KnowhowManagement.cs" />
+    <Compile Include="Company\KnowhowCustomerIntegrationManagement.cs" />
+    <Compile Include="Company\KnowhowMailSender.cs" />
+    <Compile Include="Company\CompanyListParser.cs" />
+    <Compile Include="Company\CompanyListProvider.cs" />
+    <Compile Include="Company\CompanyUtility.cs" />
+    <Compile Include="Company\ICompanyListParser.cs" />
+    <Compile Include="Company\ICompanyListProvider.cs" />
+    <Compile Include="Company\KnowhowRegistrationCodeManagement.cs" />
+    <Compile Include="Company\PublisherContractHandler.cs" />
+    <Compile Include="Company\PublisherContractManagement.cs" />
+    <Compile Include="Company\PublisherContractProvider.cs" />
+    <Compile Include="Company\PublisherContractReportGenerator.cs" />
+    <Compile Include="Company\PublisherContractReportProvider.cs" />
+    <Compile Include="Company\PublisherSsoManagement.cs" />
+    <Compile Include="Company\PublisherSsoProvider.cs" />
+    <Compile Include="Company\SelfServiceEmailSuffix.cs" />
+    <Compile Include="Company\SsoSamlManagement.cs" />
+    <Compile Include="Company\SsoSamlProvider.cs" />
+    <Compile Include="Configuration\ConfigurationParameter.cs" />
+    <Compile Include="Configuration\SearchConfigurationManager.cs" />
+    <Compile Include="Configuration\SearchParameter.cs" />
+    <Compile Include="Content\Authorizer.cs" />
+    <Compile Include="Company\Cleanup\CleanupNotification.cs" />
+    <Compile Include="Company\Cleanup\CompanyStatusReportProvider.cs" />
+    <Compile Include="Content\ContentListProvider.cs" />
+    <Compile Include="Content\ContentManagement.cs" />
+    <Compile Include="Content\ContentProvider.cs" />
+    <Compile Include="Content\Data\InternalContentXmlRequest.cs" />
+    <Compile Include="Content\IAuthorizer.cs" />
+    <Compile Include="Company\Cleanup\ICleanupNotification.cs" />
+    <Compile Include="Company\Cleanup\ICompanyStatusReportProvider.cs" />
+    <Compile Include="Content\IContentManagement.cs" />
+    <Compile Include="Content\IContentListProvider.cs" />
+    <Compile Include="Content\IContentProvider.cs" />
+    <Compile Include="Content\IInternalContentHelper.cs" />
+    <Compile Include="Content\IInternalContentManagement.cs" />
+    <Compile Include="Content\IInternalContentProvider.cs" />
+    <Compile Include="Content\INewsListProvider.cs" />
+    <Compile Include="Content\INewsManagement.cs" />
+    <Compile Include="Content\InternalContentHelper.cs" />
+    <Compile Include="Content\InternalContentManagement.cs" />
+    <Compile Include="Content\INewsNotificationMail.cs" />
+    <Compile Include="Content\IEmailStatusReportProvider.cs" />
+    <Compile Include="Content\InternalContentProvider.cs" />
+    <Compile Include="Content\InternalContentXmlGenerator.cs" />
+    <Compile Include="Content\ISiteStatistics.cs" />
+    <Compile Include="Content\IWebsiteTourManagement.cs" />
+    <Compile Include="Content\NewsListProvider.cs" />
+    <Compile Include="Content\NewsManagement.cs" />
+    <Compile Include="Content\NewsNotificationMail.cs" />
+    <Compile Include="Content\EmailStatusReportProvider.cs" />
+    <Compile Include="Content\SiteStatistics.cs" />
+    <Compile Include="Content\WebsiteTourManagement.cs" />
+    <Compile Include="Crab\Data\CrabServiceRequest.cs" />
+    <Compile Include="Crab\Data\CrabServiceResponse.cs" />
+    <Compile Include="Crab\IMetadataProvider.cs" />
+    <Compile Include="Crab\MetadataProvider.cs" />
+    <Compile Include="Crab\Indexer.cs" />
+    <Compile Include="Crab\IIndexer.cs" />
+    <Compile Include="Digibieb\DigibiebAlertManager.cs" />
+    <Compile Include="Digibieb\DigibiebBookExporter.cs" />
+    <Compile Include="Digibieb\DigibiebBookAddedFromStatistics.cs" />
+    <Compile Include="Digibieb\IDigibiebBookExporter.cs" />
+    <Compile Include="Digibieb\LibraryBookEditPriceRequest.cs" />
+    <Compile Include="Digibieb\ILibraryBookMismatchDataProvider.cs" />
+    <Compile Include="Digibieb\ILibraryBookPriceUpdater.cs" />
+    <Compile Include="Digibieb\IDigibiebNavigationParser.cs" />
+    <Compile Include="Digibieb\LibraryBookMismatchFinder.cs" />
+    <Compile Include="Digibieb\ILibraryBookMismatchFinder.cs" />
+    <Compile Include="Digibieb\LibraryBookDataMismatchExcelGenerator.cs" />
+    <Compile Include="Digibieb\ILibraryBookDataMismatchExcelGenerator.cs" />
+    <Compile Include="Digibieb\ILibraryAlertModeExecutor.cs" />
+    <Compile Include="Digibieb\ILibraryAlertReplayProvider.cs" />
+    <Compile Include="Digibieb\ILibraryBookManagement.cs" />
+    <Compile Include="Digibieb\ILibraryBookParser.cs" />
+    <Compile Include="Digibieb\LibraryAlertProvider.cs" />
+    <Compile Include="Digibieb\DigibiebBookEmail.cs" />
+    <Compile Include="Digibieb\DigibiebBookLicenseExtender.cs" />
+    <Compile Include="Digibieb\DigibiebBookPurchasedReportGenerator.cs" />
+    <Compile Include="Digibieb\DigibiebBookPurchasedReporter.cs" />
+    <Compile Include="Digibieb\DigibiebBookshopProvider.cs" />
+    <Compile Include="Digibieb\DigibiebMailSender.cs" />
+    <Compile Include="Digibieb\DigibiebManagement.cs" />
+    <Compile Include="Digibieb\DigibiebExcelGenerator.cs" />
+    <Compile Include="Digibieb\DigibiebNavigationUtility.cs" />
+    <Compile Include="Digibieb\DigibiebPublisherBooksProvider.cs" />
+    <Compile Include="Digibieb\IDigibiebAlertManager.cs" />
+    <Compile Include="Digibieb\ILibraryAlertProvider.cs" />
+    <Compile Include="Digibieb\IDigibiebBookLicenseExtender.cs" />
+    <Compile Include="Digibieb\IDigibiebBookshopProvider.cs" />
+    <Compile Include="Digibieb\IDigibiebBookPurchasedReporter.cs" />
+    <Compile Include="Digibieb\IDigibiebBookPurchasedReportGenerator.cs" />
+    <Compile Include="Digibieb\IDigibiebMailSender.cs" />
+    <Compile Include="Digibieb\IDigibiebManagement.cs" />
+    <Compile Include="Digibieb\IDigibiebExcelGenerator.cs" />
+    <Compile Include="Digibieb\IDigibiebPublisherBooksProvider.cs" />
+    <Compile Include="Digibieb\LibraryAlertModeExecutor.cs" />
+    <Compile Include="Digibieb\LibraryAlertReplayProvider.cs" />
+    <Compile Include="Digibieb\LibraryBookManagement.cs" />
+    <Compile Include="Digibieb\LibraryBookMismatchDataProvider.cs" />
+    <Compile Include="Digibieb\LibraryBookParser.cs" />
+    <Compile Include="Digibieb\LibraryHelper.cs" />
+    <Compile Include="Digibieb\DigibiebNavigationParser.cs" />
+    <Compile Include="Digibieb\DigibiebNavigationResult.cs" />
+    <Compile Include="Digibieb\PublishedBookFilter.cs" />
+    <Compile Include="Digibieb\LibraryBookPriceUpdater.cs" />
+    <Compile Include="Document\Data\DecafResponseMetadata.cs" />
+    <Compile Include="Document\HighlightedAnnotation\DocumentAnnotationHighlightedTextManagement.cs" />
+    <Compile Include="Document\HighlightedAnnotation\DocumentAnnotationHighlightedTextProvider.cs" />
+    <Compile Include="Document\DocumentTypeProvider.cs" />
+    <Compile Include="Document\HighlightedAnnotation\DocumentAnnotationHighlightedTextPreviewProvider.cs" />
+    <Compile Include="Document\HighlightedAnnotation\IDocumentAnnotationHighlightedTextManagement.cs" />
+    <Compile Include="Document\HighlightedAnnotation\IDocumentAnnotationHighlightedTextProvider.cs" />
+    <Compile Include="Document\HighlightedAnnotation\IDocumentAnnotationHighlightedTextPreviewProvider.cs" />
+    <Compile Include="Document\DocumentUrlHelper.cs" />
+    <Compile Include="Document\IDocumentTypeProvider.cs" />
+    <Compile Include="Document\IDocumentUrlHelper.cs" />
+    <Compile Include="Exceptions\QueryAssistantException.cs" />
+    <Compile Include="Exceptions\SimilarCaseServiceException.cs" />
+    <Compile Include="Ftp\SftpClient.cs" />
+    <Compile Include="Ftp\SftpUploader.cs" />
+    <Compile Include="Document\AccessChecker.cs" />
+    <Compile Include="Document\AnnotationIndexer.cs" />
+    <Compile Include="Document\AnnotationXmlGenerator.cs" />
+    <Compile Include="Document\AnnotationProvider.cs" />
+    <Compile Include="Document\AnnotationAccessCodeProvider.cs" />
+    <Compile Include="Document\AutoLogOnTokenVerification.cs" />
+    <Compile Include="Document\BookReadingLockManagement.cs" />
+    <Compile Include="Document\Content\ContentTypeDetector.cs" />
+    <Compile Include="Document\Content\IContentTypeDetector.cs" />
+    <Compile Include="Document\Data\CustomMetadata.cs" />
+    <Compile Include="Document\Data\DocumentMetadata.cs" />
+    <Compile Include="Document\Data\DecafResponse.cs" />
+    <Compile Include="Document\Data\DocumentContentRequest.cs" />
+    <Compile Include="Document\Data\DocumentContentResponse.cs" />
+    <Compile Include="Document\Data\DocumentLogDetail.cs" />
+    <Compile Include="Document\Data\DocumentLogRequest.cs" />
+    <Compile Include="Document\Data\DocumentCheckRequest.cs" />
+    <Compile Include="Document\Data\DocumentCheckResponse.cs" />
+    <Compile Include="Document\Data\Decision.cs" />
+    <Compile Include="Document\Data\LibraryBookCacheRequest.cs" />
+    <Compile Include="Document\Data\LibraryBookCacheResponse.cs" />
+    <Compile Include="Document\Data\RecordResponse.cs" />
+    <Compile Include="Document\Data\Batch.cs" />
+    <Compile Include="Document\Data\Record.cs" />
+    <Compile Include="Document\Decaf\DecafClient.cs" />
+    <Compile Include="Document\Decaf\DecafProvider.cs" />
+    <Compile Include="Document\Decaf\DecafReader.cs" />
+    <Compile Include="Document\Data\DecafData.cs" />
+    <Compile Include="Document\Decaf\IDecafClient.cs" />
+    <Compile Include="Document\Decaf\IDecafProvider.cs" />
+    <Compile Include="Document\Decaf\IDecafReader.cs" />
+    <Compile Include="Document\DocumentBookmarkManagement.cs" />
+    <Compile Include="Document\DocumentContentProvider.cs" />
+    <Compile Include="Document\DocumentIdUpdater.cs" />
+    <Compile Include="Document\DocumentOpenLogger.cs" />
+    <Compile Include="Document\DocumentSearcher.cs" />
+    <Compile Include="Document\DocumentViewLogger.cs" />
+    <Compile Include="Document\DocumentChecker.cs" />
+    <Compile Include="Document\ExternalContentProvider.cs" />
+    <Compile Include="Document\IDocumentContentProvider.cs" />
+    <Compile Include="Document\IDocumentIdUpdater.cs" />
+    <Compile Include="Document\IDocumentOpenLogger.cs" />
+    <Compile Include="Document\IDocumentSearcher.cs" />
+    <Compile Include="Document\IDocumentViewLogger.cs" />
+    <Compile Include="Document\IDocumentChecker.cs" />
+    <Compile Include="Document\IExternalContentProvider.cs" />
+    <Compile Include="Document\ILibraryBookCacheManager.cs" />
+    <Compile Include="Document\LibraryBookCacheManager.cs" />
+    <Compile Include="Document\IPdfGenerator.cs" />
+    <Compile Include="Document\PdfGenerator.cs" />
+    <Compile Include="Document\DocumentAnnotationManagement.cs" />
+    <Compile Include="Document\DocumentAnnotationProvider.cs" />
+    <Compile Include="Document\IDocumentAnnotationManagement.cs" />
+    <Compile Include="Document\IDocumentAnnotationProvider.cs" />
+    <Compile Include="Document\ScopedSearcher.cs" />
+    <Compile Include="Document\DocumentOptionProvider.cs" />
+    <Compile Include="Document\DocumentProvider.cs" />
+    <Compile Include="Document\DocumentUrlServiceInvoker.cs" />
+    <Compile Include="Document\DocumentVisitedProvider.cs" />
+    <Compile Include="Document\DossierDocumentProvider.cs" />
+    <Compile Include="Document\HighlightingDataProvider.cs" />
+    <Compile Include="Document\IAnnotationProvider.cs" />
+    <Compile Include="Document\IAutoLogOnTokenVerification.cs" />
+    <Compile Include="Document\IBookReadingLockManagement.cs" />
+    <Compile Include="Document\IDocumentBookmarkManagement.cs" />
+    <Compile Include="Document\IScopedSearcher.cs" />
+    <Compile Include="Document\IDocumentInformationProvider.cs" />
+    <Compile Include="Document\DocumentInformationProvider.cs" />
+    <Compile Include="Document\IAnnotationIndexer.cs" />
+    <Compile Include="Document\DocumentUtility.cs" />
+    <Compile Include="Document\FallbackCache.cs" />
+    <Compile Include="Document\FallbackCacheItem.cs" />
+    <Compile Include="Document\FallbackSettingProvider.cs" />
+    <Compile Include="Document\FallbackStatusProvider.cs" />
+    <Compile Include="Document\IAccessChecker.cs" />
+    <Compile Include="Document\IAnnotationXmlGenerator.cs" />
+    <Compile Include="Document\IDocumentOptionProvider.cs" />
+    <Compile Include="Document\IDocumentProvider.cs" />
+    <Compile Include="Document\IDocumentUrlServiceInvoker.cs" />
+    <Compile Include="Document\IDocumentVisitedProvider.cs" />
+    <Compile Include="Document\IDossierDocumentProvider.cs" />
+    <Compile Include="Document\IFallbackCache.cs" />
+    <Compile Include="Document\IFallbackSettingProvider.cs" />
+    <Compile Include="Document\FallbackSettingManagement.cs" />
+    <Compile Include="Document\IFallbackSettingManagement.cs" />
+    <Compile Include="Document\IFallbackStatusProvider.cs" />
+    <Compile Include="Document\IHighlightingDataProvider.cs" />
+    <Compile Include="Document\ILocalContentProvider.cs" />
+    <Compile Include="Document\ILogger.cs" />
+    <Compile Include="Document\LocalContentProvider.cs" />
+    <Compile Include="Document\IPreviewGenerator.cs" />
+    <Compile Include="Document\IPreviewProvider.cs" />
+    <Compile Include="Document\Logger.cs" />
+    <Compile Include="Document\PreviewGenerator.cs" />
+    <Compile Include="Document\PreviewProvider.cs" />
+    <Compile Include="Citation\CitationAcknowledgmentManager.cs" />
+    <Compile Include="Dossier\DossierFeatureAssistant.cs" />
+    <Compile Include="Dossier\DossierNoteProcessor.cs" />
+    <Compile Include="Dossier\ArchiveDossierCleaner.cs" />
+    <Compile Include="Dossier\DossierNoteProvider.cs" />
+    <Compile Include="Dossier\DossierDocumentProvider.cs" />
+    <Compile Include="Dossier\DossierFiller.cs" />
+    <Compile Include="Dossier\IArchiveDossierCleaner.cs" />
+    <Compile Include="Citation\ICitationAcknowledgmentManager.cs" />
+    <Compile Include="Dossier\IDossierDocumentProvider.cs" />
+    <Compile Include="Dossier\IDossierFeatureAssistant.cs" />
+    <Compile Include="Dossier\IDossierFiller.cs" />
+    <Compile Include="Dossier\IDossierNoteProcessor.cs" />
+    <Compile Include="Dossier\IDossierNoteProvider.cs" />
+    <Compile Include="Dossier\ISubDossierDataStructureRemover.cs" />
+    <Compile Include="Dossier\SubDossierDataStructureRemover.cs" />
+    <Compile Include="Dossier\SubDossierDataStructureProvider.cs" />
+    <Compile Include="Dossier\DeleteDossierManager.cs" />
+    <Compile Include="Dossier\DossierExporter.cs" />
+    <Compile Include="Dossier\DossierOptionProvider.cs" />
+    <Compile Include="Dossier\DossierManagement.cs" />
+    <Compile Include="Dossier\DossierNoteManagement.cs" />
+    <Compile Include="Dossier\DossierNoteStatusUpdater.cs" />
+    <Compile Include="Dossier\DossierPreviewProvider.cs" />
+    <Compile Include="Dossier\DossierProvider.cs" />
+    <Compile Include="Dossier\DossierResultOptionProvider.cs" />
+    <Compile Include="Dossier\DossierTagManagement.cs" />
+    <Compile Include="Dossier\DossierUsageProvider.cs" />
+    <Compile Include="Dossier\FileGenerator\IXmlGenerator.cs" />
+    <Compile Include="Dossier\FileGenerator\XmlGenerator.cs" />
+    <Compile Include="Dossier\ISubDossierDataStructureProvider.cs" />
+    <Compile Include="Dossier\IDeleteDossierManager.cs" />
+    <Compile Include="Dossier\IDossierExporter.cs" />
+    <Compile Include="Dossier\IDossierOptionProvider.cs" />
+    <Compile Include="Dossier\IDossierManagement.cs" />
+    <Compile Include="Dossier\IDossierNoteManagement.cs" />
+    <Compile Include="Dossier\IDossierNoteStatusUpdater.cs" />
+    <Compile Include="Dossier\IDossierPreviewProvider.cs" />
+    <Compile Include="Dossier\IDossierProvider.cs" />
+    <Compile Include="Dossier\IDossierResultOptionProvider.cs" />
+    <Compile Include="Dossier\IDossierTagManagement.cs" />
+    <Compile Include="Dossier\IDossierUsageProvider.cs" />
+    <Compile Include="Dossier\DossierAuthorization.cs" />
+    <Compile Include="Dossier\DossierCollectionHandler.cs" />
+    <Compile Include="Dossier\DossierNoteDisplayPropertyProvider.cs" />
+    <Compile Include="Dossier\DossierNoteXmlGenerator.cs" />
+    <Compile Include="Dossier\DossierPendingDocument.cs" />
+    <Compile Include="Dossier\ExportDossierReportProvider.cs" />
+    <Compile Include="Dossier\ExportExternalDossierReportProvider.cs" />
+    <Compile Include="Dossier\ExternalDossierNotificationSender.cs" />
+    <Compile Include="Dossier\ExternalDossierReportProvider.cs" />
+    <Compile Include="Dossier\IDossierAuthorization.cs" />
+    <Compile Include="Dossier\IDossierCollectionHandler.cs" />
+    <Compile Include="Dossier\IDossierNoteDisplayPropertyProvider.cs" />
+    <Compile Include="Dossier\IDossierNoteXmlGenerator.cs" />
+    <Compile Include="Dossier\IDossierPendingDocument.cs" />
+    <Compile Include="Dossier\DossierReportProvider.cs" />
+    <Compile Include="Dossier\IDossierReportProvider.cs" />
+    <Compile Include="Dossier\IExportDossierReportProvider.cs" />
+    <Compile Include="Dossier\IExportExternalDossierReportProvider.cs" />
+    <Compile Include="Dossier\IExternalDossierNotificationSender.cs" />
+    <Compile Include="Dossier\IExternalDossierReportProvider.cs" />
+    <Compile Include="Dossier\IDossierLogger.cs" />
+    <Compile Include="Dossier\ISubDossierDataStructureUpdater.cs" />
+    <Compile Include="Dossier\INewsletterSender.cs" />
+    <Compile Include="Dossier\INotificationSender.cs" />
+    <Compile Include="Dossier\IRemoveSharingNotificationHelper.cs" />
+    <Compile Include="Dossier\IRemoveSharingNotificationSender.cs" />
+    <Compile Include="Dossier\DossierLogger.cs" />
+    <Compile Include="Dossier\ISubDossierManagement.cs" />
+    <Compile Include="Dossier\SubDossierDataStructureUpdater.cs" />
+    <Compile Include="Dossier\NewsletterEligibility.cs" />
+    <Compile Include="Dossier\IDossierAlertMappingManager.cs" />
+    <Compile Include="Dossier\ISubDossierInformationProvider.cs" />
+    <Compile Include="Dossier\NewsletterSender.cs" />
+    <Compile Include="Dossier\NotificationSender.cs" />
+    <Compile Include="Dossier\DossierAlertMappingManager.cs" />
+    <Compile Include="Dossier\SubDossierInformationProvider.cs" />
+    <Compile Include="Dossier\SubDossierManagement.cs" />
+    <Compile Include="Exceptions\IntershopServiceException.cs" />
+    <Compile Include="Exceptions\SubscriptionServiceException.cs" />
+    <Compile Include="Exceptions\CrabException.cs" />
+    <Compile Include="Dossier\RemoveSharingNotificationData.cs" />
+    <Compile Include="Dossier\RemoveSharingNotificationHelper.cs" />
+    <Compile Include="Dossier\RemoveSharingNotificationSender.cs" />
+    <Compile Include="Exceptions\MissingDataException.cs" />
+    <Compile Include="Extensions\BusinessBaseExtensions.cs" />
+    <Compile Include="Ftp\ISftpClient.cs" />
+    <Compile Include="Ftp\ISftpUploader.cs" />
+    <Compile Include="HealthCheck\BuildInfoParser.cs" />
+    <Compile Include="HealthCheck\BuildInfoReader.cs" />
+    <Compile Include="HealthCheck\IBuildInfoParser.cs" />
+    <Compile Include="HealthCheck\IBuildInfoReader.cs" />
+    <Compile Include="HealthCheck\RabbitMqHealthCheck.cs" />
+    <Compile Include="HealthCheck\RabbitMqHealthCheckResponse.cs" />
+    <Compile Include="HelpCenter\Email\HelpCenterEmailProvider.cs" />
+    <Compile Include="HelpCenter\Email\HelpCenterHtmlGenerator.cs" />
+    <Compile Include="HelpCenter\Email\IHelpCenterEmailProvider.cs" />
+    <Compile Include="HelpCenter\Email\IHelpCenterHtmlGenerator.cs" />
+    <Compile Include="HelpCenter\FeedbackManagement.cs" />
+    <Compile Include="HelpCenter\FeedbackProvider.cs" />
+    <Compile Include="HelpCenter\IFeedbackManagement.cs" />
+    <Compile Include="HelpCenter\IFeedbackProvider.cs" />
+    <Compile Include="HelpCenter\IStepProvider.cs" />
+    <Compile Include="HelpCenter\IStepManagement.cs" />
+    <Compile Include="HelpCenter\ISubtopicManagement.cs" />
+    <Compile Include="HelpCenter\ISubtopicProvider.cs" />
+    <Compile Include="HelpCenter\ITopicProvider.cs" />
+    <Compile Include="HelpCenter\ITopicManagement.cs" />
+    <Compile Include="HelpCenter\StepProvider.cs" />
+    <Compile Include="HelpCenter\StepManagement.cs" />
+    <Compile Include="HelpCenter\SubtopicManagement.cs" />
+    <Compile Include="HelpCenter\SubtopicProvider.cs" />
+    <Compile Include="HelpCenter\TopicProvider.cs" />
+    <Compile Include="HelpCenter\TopicManagement.cs" />
+    <Compile Include="Helpdesk\FeedbackReceiver.cs" />
+    <Compile Include="Helpdesk\IFeedbackReceiver.cs" />
+    <Compile Include="Highlighting\Data\DocumentHighlightRequest.cs" />
+    <Compile Include="Highlighting\Data\DocumentHighlightResponse.cs" />
+    <Compile Include="Highlighting\Data\HighlightingInstance.cs" />
+    <Compile Include="Highlighting\Data\HighlightingData.cs" />
+    <Compile Include="Highlighting\Data\HtmlHighlightRequest.cs" />
+    <Compile Include="Highlighting\Data\HtmlHighlightResponse.cs" />
+    <Compile Include="Highlighting\Data\Term.cs" />
+    <Compile Include="Highlighting\Data\TermResult.cs" />
+    <Compile Include="Highlighting\Data\Word.cs" />
+    <Compile Include="Highlighting\DocumentHighlighter.cs" />
+    <Compile Include="Highlighting\HighlightingTermProvider.cs" />
+    <Compile Include="Highlighting\HtmlHighlighter.cs" />
+    <Compile Include="Highlighting\HtmlProcessor.cs" />
+    <Compile Include="Highlighting\IDocumentHighlighter.cs" />
+    <Compile Include="Highlighting\IHighlightingTermProvider.cs" />
+    <Compile Include="Integrations\Itext\ItextConfigurationManager.cs" />
+    <Compile Include="Integrations\Itext\PdfGenerator.cs" />
+    <Compile Include="Integrations\Jira\IJiraIssueJsonProvider.cs" />
+    <Compile Include="Integrations\Jira\IJiraManager.cs" />
+    <Compile Include="Integrations\Jira\JiraConfiguration.cs" />
+    <Compile Include="Integrations\Jira\JiraCustomField.cs" />
+    <Compile Include="Integrations\Jira\JiraCustomFieldValue.cs" />
+    <Compile Include="Integrations\Jira\JiraIssue.cs" />
+    <Compile Include="Integrations\Jira\JiraIssueJsonProvider.cs" />
+    <Compile Include="Integrations\Jira\JiraIssueType.cs" />
+    <Compile Include="Integrations\Jira\JiraManager.cs" />
+    <Compile Include="Integrations\Jira\JiraPriority.cs" />
+    <Compile Include="Integrations\Jira\JiraProject.cs" />
+    <Compile Include="Integrations\MicrosoftTeams\IMicrosoftTeamsClient.cs" />
+    <Compile Include="Integrations\MicrosoftTeams\MicrosoftTeamsClient.cs" />
+    <Compile Include="Integrations\MicrosoftTeams\MicrosoftTeamsConfiguration.cs" />
+    <Compile Include="Integrations\MicrosoftTeams\MicrosoftTeamsMessage.cs" />
+    <Compile Include="Integrations\OpenAI\ChatResponseParser.cs" />
+    <Compile Include="Integrations\OpenAI\Data\ChatMessage.cs" />
+    <Compile Include="Integrations\OpenAI\Data\ChatRequest.cs" />
+    <Compile Include="Integrations\OpenAI\Data\ChatResponse.cs" />
+    <Compile Include="Integrations\OpenAI\Data\Choice.cs" />
+    <Compile Include="Integrations\OpenAI\Data\CompletionsUsage.cs" />
+    <Compile Include="Integrations\OpenAI\IChatResponseParser.cs" />
+    <Compile Include="Integrations\OpenAI\IQueryAssistantManager.cs" />
+    <Compile Include="Integrations\OpenAI\IQueryAssistantService.cs" />
+    <Compile Include="Integrations\OpenAI\QueryAssistantManager.cs" />
+    <Compile Include="Integrations\OpenAI\QueryAssistantService.cs" />
+    <Compile Include="Integrations\PDFNet\ConfigurationManager.cs" />
+    <Compile Include="Ioc\DependencyRegistry.cs" />
+    <Compile Include="Library\BookOrderManager.cs" />
+    <Compile Include="Library\BookMetadataProvider.cs" />
+    <Compile Include="Library\Metadata\BookMetadata.cs" />
+    <Compile Include="Library\IBookOrderManager.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportDossierOverviewReportEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportScheduleDetail.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportUserActivityMetricsReportEvent.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportDossierOverviewReportEventProcessor.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportUserActivityMetricsReportEventProcessor.cs" />
+    <Compile Include="Report\Dossier\DossierReportSender.cs" />
+    <Compile Include="Report\Dossier\IDossierReportSender.cs" />
+    <Compile Include="Report\IScheduledReportSender.cs" />
+    <Compile Include="Library\ILibraryCatalogDocumentIdUpdater.cs" />
+    <Compile Include="Library\ILibraryCatalogHelper.cs" />
+    <Compile Include="Report\ScheduledReportSender.cs" />
+    <Compile Include="Library\LibraryCatalogDocumentIdUpdater.cs" />
+    <Compile Include="Library\LibraryCatalogHelper.cs" />
+    <Compile Include="Library\Request\LibraryCatalogDocumentIdUpdateRequest.cs" />
+    <Compile Include="Library\Request\LibraryCatalogUploadRequest.cs" />
+    <Compile Include="Library\IBookMetadataProvider.cs" />
+    <Compile Include="AcademicBookshop\IMetadataUploader.cs" />
+    <Compile Include="Library\ILibraryCatalogCheckInCheckoutManagement.cs" />
+    <Compile Include="Library\ILibraryCatalogManager.cs" />
+    <Compile Include="Library\ILibraryCatalogManagement.cs" />
+    <Compile Include="Library\ILibraryCatalogProvider.cs" />
+    <Compile Include="Library\ILibraryCatalogTopicManagement.cs" />
+    <Compile Include="Library\ILibraryCatalogExcelGenerator.cs" />
+    <Compile Include="AcademicBookshop\MetadataUploader.cs" />
+    <Compile Include="Library\LibraryCatalogExcelGenerator.cs" />
+    <Compile Include="Library\LibraryCatalogCheckInCheckoutManagement.cs" />
+    <Compile Include="Library\LibraryCatalogManager.cs" />
+    <Compile Include="Library\LibraryCatalogManagement.cs" />
+    <Compile Include="Library\LibraryCatalogProvider.cs" />
+    <Compile Include="Language\ILanguageListProvider.cs" />
+    <Compile Include="Language\LanguageListProvider.cs" />
+    <Compile Include="Library\LibraryCatalogTopicManagement.cs" />
+    <Compile Include="Library\LibraryCatalogXmlGenerator.cs" />
+    <Compile Include="Logging\ApplicationUsageLogDataFiller.cs" />
+    <Compile Include="Logging\ApplicationUsageLogProcessor.cs" />
+    <Compile Include="Logging\Cleanup\ISecurityLogQueryProvider.cs" />
+    <Compile Include="Logging\Cleanup\SecurityLogQueryProvider.cs" />
+    <Compile Include="Logging\Data\ApplicationUsageLog.cs" />
+    <Compile Include="Logging\Data\CleanupEvent.cs" />
+    <Compile Include="Logging\Data\CleanupEventSchedule.cs" />
+    <Compile Include="Logging\IApplicationUsageLogDataFiller.cs" />
+    <Compile Include="Logging\ILogCleaner.cs" />
+    <Compile Include="Logging\ILogProcessor.cs" />
+    <Compile Include="Logging\ILogProcessorFactory.cs" />
+    <Compile Include="Logging\IMessageQueueReceiver.cs" />
+    <Compile Include="Logging\IMsmqMessageHandler.cs" />
+    <Compile Include="Logging\ISourceDataFiller.cs" />
+    <Compile Include="Logging\Cleanup\IUsageLogQueryProvider.cs" />
+    <Compile Include="Logging\LogCleaner.cs" />
+    <Compile Include="Logging\LogProcessorFactory.cs" />
+    <Compile Include="Logging\MsmqMessageHandler.cs" />
+    <Compile Include="Logging\MsmqReceiver.cs" />
+    <Compile Include="Logging\MsmqSender.cs" />
+    <Compile Include="Logging\Data\SecurityLog.cs" />
+    <Compile Include="Logging\ILogger.cs" />
+    <Compile Include="Logging\IMessageQueueSender.cs" />
+    <Compile Include="Logging\Logger.cs" />
+    <Compile Include="Logging\SecurityLogProcessor.cs" />
+    <Compile Include="Logging\SourceDataFiller.cs" />
+    <Compile Include="Logging\Cleanup\UsageLogQueryProvider.cs" />
+    <Compile Include="Mail\EmailHelper.cs" />
+    <Compile Include="Mapping\DataRowToAlertPreviewMapping.cs" />
+    <Compile Include="Mapping\DataRowToLibraryBookPurchasedReportMapping.cs" />
+    <Compile Include="Mapping\DataRowToOrderHistoryMapping.cs" />
+    <Compile Include="Mapping\LibraryBookPurchasedReportMap.cs" />
+    <Compile Include="Messaging\Communication\ICleanupNotifications.cs" />
+    <Compile Include="Messaging\Communication\INotificationManager.cs" />
+    <Compile Include="Messaging\Communication\INotificationProvider.cs" />
+    <Compile Include="Messaging\Communication\CleanupNotifications.cs" />
+    <Compile Include="Messaging\Communication\NotificationManager.cs" />
+    <Compile Include="Messaging\Communication\NotificationProvider.cs" />
+    <Compile Include="Messaging\Configuration\RabbitMqConfiguration.cs" />
+    <Compile Include="Messaging\Configuration\RabbitMqConfigurationManager.cs" />
+    <Compile Include="Messaging\Consumers\ConsumerRegistration.cs" />
+    <Compile Include="Messaging\Consumers\ExportReportConsumer.cs" />
+    <Compile Include="Messaging\Consumers\IConsumer.cs" />
+    <Compile Include="Messaging\Core\ExportReportName.cs" />
+    <Compile Include="Messaging\Core\ExportReportRoutingKey.cs" />
+    <Compile Include="Messaging\Core\IConnectionFactory.cs" />
+    <Compile Include="Messaging\Core\RabbitMqConnectionFactory.cs" />
+    <Compile Include="Messaging\EventHandlers\ExportReportEventHandler.cs" />
+    <Compile Include="Messaging\EventHandlers\IEventHandler.cs" />
+    <Compile Include="Messaging\Models\ExportReportRequest.cs" />
+    <Compile Include="Messaging\Models\Message.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportAlertOverviewReportEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportAutoCompleteReportEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportBookshopTeacherQuestionnaireReportEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportLibraryBookTotalUsageReportEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportCatalogUsageReportEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportBookshopReportEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportBookshopTransactionReportEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportClassicApplicationUsageReportEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportLibraryBookReportRequestEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportLibraryBookSalesStatisticsReportEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportLibraryShopPurchaseReportEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportNpsReportEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportProductOverviewReportEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportSearchReportEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportClassicSourceUsageReportEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportSourceAccessRightsChangeReportEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportSourceUsageReportEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportUserSatisfactionScoreReportEvent.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportAlertOverviewReportEventProcessor.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportAutoCompleteReportEventProcessor.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportUsersReportEvent.cs" />
+    <Compile Include="Messaging\Models\Reports\ExportWoltersKluwerCollectionsReportEvent.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportBookshopTeacherQuestionnaireReportEventProcessor.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportLibraryBookTotalUsageReportEventProcessor.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportCatalogUsageReportEventProcessor.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportBookshopReportEventProcessor.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportBookshopTransactionReportEventProcessor.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportClassicApplicationUsageReportEventProcessor.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportLibraryBookSalesStatisticsReportEventProcessor.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportLibraryShopPurchaseReportEventProcessor.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportNpsReportEventProcessor.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportProductOverviewReportEventProcessor.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportSearchReportEventProcessor.cs" />
+    <Compile Include="Messaging\Processors\IProcessor.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportClassicSourceUsageReportEventProcessor.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportSourceAccessRightsChangeReportEventProcessor.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportSourceUsageReportEventProcessor.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportUserSatisfactionScoreReportEventProcessor.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportUsersReportEventProcessor.cs" />
+    <Compile Include="Messaging\Processors\Reports\ExportWoltersKluwerCollectionsReportEventProcessor.cs" />
+    <Compile Include="Messaging\Producers\EventProducer.cs" />
+    <Compile Include="Messaging\Producers\IEventProducer.cs" />
+    <Compile Include="Nps\FeedbackCampaignProvider.cs" />
+    <Compile Include="Nps\IFeedbackCampaignProvider.cs" />
+    <Compile Include="Nps\INpsCampaignProvider.cs" />
+    <Compile Include="Nps\INpsCampaignStatisticManager.cs" />
+    <Compile Include="Nps\INpsCampaignManager.cs" />
+    <Compile Include="Nps\INpsCampaignDataProcessor.cs" />
+    <Compile Include="Nps\INpsCampaignStatisticProvider.cs" />
+    <Compile Include="Nps\INpsFeedbackCampaignReportUploader.cs" />
+    <Compile Include="Nps\INpsFeedbackCampaignReportGenerator.cs" />
+    <Compile Include="Nps\NpsCampaignManager.cs" />
+    <Compile Include="Nps\NpsCampaignProvider.cs" />
+    <Compile Include="Nps\NpsCampaignStatisticManager.cs" />
+    <Compile Include="Nps\NpsCampaignStatisticProvider.cs" />
+    <Compile Include="Nps\NpsFeedbackCampaignReportUploader.cs" />
+    <Compile Include="Nps\NpsFeedbackCampaignReportGenerator.cs" />
+    <Compile Include="Performance\IPerformanceMetricDetailManagement.cs" />
+    <Compile Include="Performance\IPerformanceMetricProvider.cs" />
+    <Compile Include="Performance\PerformanceMetricDetailManagement.cs" />
+    <Compile Include="Performance\PerformanceMetricProvider.cs" />
+    <Compile Include="PersonalHomepage\AwarenessWidgetProvider.cs" />
+    <Compile Include="PersonalHomepage\CatalogWidgetManager.cs" />
+    <Compile Include="PersonalHomepage\IAwarenessWidgetProvider.cs" />
+    <Compile Include="PersonalHomepage\ICatalogWidgetManager.cs" />
+    <Compile Include="PersonalHomepage\RecentlyOpenedDocumentsProvider.cs" />
+    <Compile Include="PersonalHomepage\IRecentlyOpenedDocumentsProvider.cs" />
+    <Compile Include="Publisher\Aes256CbcData.cs" />
+    <Compile Include="Publisher\Data\Subscription.cs" />
+    <Compile Include="Publisher\Data\SubscriptionDetail.cs" />
+    <Compile Include="Publisher\HttpTokenRequest.cs" />
+    <Compile Include="Publisher\AesRequest.cs" />
+    <Compile Include="Publisher\IPublicationTitlesReportSender.cs" />
+    <Compile Include="Publisher\IPublisherCodeMappingProvider.cs" />
+    <Compile Include="Publisher\IPublisherSsoAuthenticationManager.cs" />
+    <Compile Include="Publisher\IPublisherSsoProvider.cs" />
+    <Compile Include="Publisher\IPublisherSsoProcessor.cs" />
+    <Compile Include="Publisher\IPublisherSsoTokenGenerator.cs" />
+    <Compile Include="Publisher\ISubscriptionDetailProvider.cs" />
+    <Compile Include="Publisher\ISubscriptionClient.cs" />
+    <Compile Include="Publisher\ISubscriptionReader.cs" />
+    <Compile Include="Publisher\JwtRequest.cs" />
+    <Compile Include="Publisher\PublisherSsoProvider.cs" />
+    <Compile Include="Publisher\WoltersKluwerSubscriptionClient.cs" />
+    <Compile Include="Publisher\OAuthTokenRequest.cs" />
+    <Compile Include="Publisher\PublicationTitlesReportSender.cs" />
+    <Compile Include="Publisher\PublisherCodeMappingProvider.cs" />
+    <Compile Include="Publisher\WoltersKluwerSubscriptionDetailProvider.cs" />
+    <Compile Include="Publisher\PublisherSsoAuthenticationManager.cs" />
+    <Compile Include="Publisher\PublisherSsoProcessor.cs" />
+    <Compile Include="Publisher\PublisherSsoProcessRequest.cs" />
+    <Compile Include="Publisher\PublisherSsoProcessResponse.cs" />
+    <Compile Include="Publisher\PublisherSsoTokenGenerator.cs" />
+    <Compile Include="Publisher\SoapRequest.cs" />
+    <Compile Include="Publisher\SubscriptionReader.cs" />
+    <Compile Include="Report\AcademicBookshop\BookshopChartDataProvider.cs" />
+    <Compile Include="Report\AcademicBookshop\BookshopReportDataProvider.cs" />
+    <Compile Include="Report\AcademicBookshop\BookshopReportExcelGenerator.cs" />
+    <Compile Include="Report\AcademicBookshop\BookshopReportSender.cs" />
+    <Compile Include="Report\AcademicBookshop\BookshopReportUtility.cs" />
+    <Compile Include="Report\AcademicBookshop\IBookshopChartDataProvider.cs" />
+    <Compile Include="Report\AcademicBookshop\IBookshopReportDataProvider.cs" />
+    <Compile Include="Report\AcademicBookshop\IBookshopReportExcelGenerator.cs" />
+    <Compile Include="Report\AcademicBookshop\IBookshopReportSender.cs" />
+    <Compile Include="Report\AcademicBookshop\IResultParser.cs" />
+    <Compile Include="Report\AcademicBookshop\ResultParser.cs" />
+    <Compile Include="Report\AutoComplete\AutoCompleteCategoryProvider.cs" />
+    <Compile Include="Report\AutoComplete\AutoCompleteReportExporter.cs" />
+    <Compile Include="Report\AutoComplete\AutoCompleteReportSender.cs" />
+    <Compile Include="Report\AutoComplete\ExcelGenerator.cs" />
+    <Compile Include="Report\AutoComplete\IAutoCompleteReportExporter.cs" />
+    <Compile Include="Report\AutoComplete\IAutoCompleteReportSender.cs" />
+    <Compile Include="Report\AutoComplete\IExcelGenerator.cs" />
+    <Compile Include="Report\AutoComplete\IQueryGenerator.cs" />
+    <Compile Include="Report\AutoComplete\IResultParser.cs" />
+    <Compile Include="Report\AutoComplete\QueryGenerator.cs" />
+    <Compile Include="Report\AutoComplete\ResultParser.cs" />
+    <Compile Include="Report\Awareness\AlertReportSender.cs" />
+    <Compile Include="Report\Awareness\IAlertReportSender.cs" />
+    <Compile Include="Report\CatalogUsage\CatalogUsageReportChartProvider.cs" />
+    <Compile Include="Report\CatalogUsage\CatalogUsageReportExcelGenerator.cs" />
+    <Compile Include="Report\CatalogUsage\CatalogUsageReportParser.cs" />
+    <Compile Include="Report\CatalogUsage\CatalogUsageReportQueryGenerator.cs" />
+    <Compile Include="Report\CatalogUsage\CatalogUsageReportSender.cs" />
+    <Compile Include="Report\CatalogUsage\ICatalogUsageReportChartProvider.cs" />
+    <Compile Include="Report\CatalogUsage\ICatalogUsageReportExcelGenerator.cs" />
+    <Compile Include="Report\CatalogUsage\ICatalogUsageReportParser.cs" />
+    <Compile Include="Report\CatalogUsage\ICatalogUsageReportQueryGenerator.cs" />
+    <Compile Include="Report\CatalogUsage\ICatalogUsageReportSender.cs" />
+    <Compile Include="Report\General\ChartDataProvider.cs" />
+    <Compile Include="Report\General\GeneralReportChartProvider.cs" />
+    <Compile Include="Report\General\GeneralReportResultParser.cs" />
+    <Compile Include="Report\General\IChartDataProvider.cs" />
+    <Compile Include="Report\General\IGeneralReportChartProvider.cs" />
+    <Compile Include="Report\General\IGeneralReportResultParser.cs" />
+    <Compile Include="Nps\INpsFeedbackCampaignManager.cs" />
+    <Compile Include="Report\IReportExportScheduleManager.cs" />
+    <Compile Include="Report\Library\ILibraryReportExporter.cs" />
+    <Compile Include="Report\Library\ILibraryReportDataProvider.cs" />
+    <Compile Include="Report\Library\LibraryReportDataProvider.cs" />
+    <Compile Include="Report\Library\LibraryReportExcelGenerator.cs" />
+    <Compile Include="Report\Library\ILibraryReportExcelGenerator.cs" />
+    <Compile Include="Report\Library\ILibraryReportSender.cs" />
+    <Compile Include="Report\Library\LibraryReportChartDataProvider.cs" />
+    <Compile Include="Report\Library\ILibraryReportChartDataProvider.cs" />
+    <Compile Include="Report\Library\ILibraryReportProvider.cs" />
+    <Compile Include="Report\Library\ILibraryReportQueryGenerator.cs" />
+    <Compile Include="Report\Library\ILibraryReportParser.cs" />
+    <Compile Include="Report\Library\LibraryReportExporter.cs" />
+    <Compile Include="Report\Library\LibraryReportProvider.cs" />
+    <Compile Include="Report\Library\LibraryReportSender.cs" />
+    <Compile Include="Report\Library\LibraryReportQueryGenerator.cs" />
+    <Compile Include="Report\Library\LibraryReportParser.cs" />
+    <Compile Include="Report\Nps\INpsDashboardProvider.cs" />
+    <Compile Include="Report\Nps\INpsQueryGenerator.cs" />
+    <Compile Include="Nps\NpsCampaignDataProcessor.cs" />
+    <Compile Include="Nps\NpsFeedbackCampaignManager.cs" />
+    <Compile Include="Report\Nps\INpsReportChart.cs" />
+    <Compile Include="Report\Nps\INpsReportChartProvider.cs" />
+    <Compile Include="Report\Nps\INpsReportDataProvider.cs" />
+    <Compile Include="Report\Nps\INpsReportExcelGenerator.cs" />
+    <Compile Include="Report\Nps\INpsReportExporter.cs" />
+    <Compile Include="Report\Nps\INpsReportSender.cs" />
+    <Compile Include="Report\Nps\NpsDashboardProvider.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateCustomFilterManager.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateCustomLinkManager.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateCustomLinkProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateLayoutProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateRssManager.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateRssProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateWidgetLimitValidation.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateWidgetPositionManager.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateCustomFilterManager.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateCustomLinkManager.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateCustomLinkProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateLayoutProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateRssManager.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateRssProcessor.cs" />
+    <Compile Include="Mail\EmailSender.cs" />
+    <Compile Include="Mail\IEmailSender.cs" />
+    <Compile Include="Mail\IResultSender.cs" />
+    <Compile Include="Mail\ResultSender.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateWidgetLimitValidation.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateWidgetPositionManager.cs" />
+    <Compile Include="PersonalHomepage\CustomFilterWidgetManager.cs" />
+    <Compile Include="PersonalHomepage\CustomLinkManager.cs" />
+    <Compile Include="PersonalHomepage\HomepageAwarenessPreviewProvider.cs" />
+    <Compile Include="PersonalHomepage\HomepageWidgetPositionManager.cs" />
+    <Compile Include="PersonalHomepage\ICustomFilterWidgetManager.cs" />
+    <Compile Include="PersonalHomepage\ICustomLinkManager.cs" />
+    <Compile Include="PersonalHomepage\IHomepageAwarenessPreviewProvider.cs" />
+    <Compile Include="PersonalHomepage\IHomepageWidgetPositionManager.cs" />
+    <Compile Include="PersonalHomepage\INewsProvider.cs" />
+    <Compile Include="PersonalHomepage\NewsProvider.cs" />
+    <Compile Include="PersonalHomepage\RssFeedDownloader.cs" />
+    <Compile Include="PersonalHomepage\HomepageRssFeedsManager.cs" />
+    <Compile Include="PersonalHomepage\IRssFeedDownloader.cs" />
+    <Compile Include="PersonalHomepage\IHomepageRssFeedsManager.cs" />
+    <Compile Include="Publisher\CustomerSubscription.cs" />
+    <Compile Include="Publisher\Data\SubscriptionCode.cs" />
+    <Compile Include="Publisher\Data\SubscriptionInformation.cs" />
+    <Compile Include="Publisher\Data\SubscriptionTitle.cs" />
+    <Compile Include="Publisher\ICustomerSubscription.cs" />
+    <Compile Include="Publisher\ILibraryCreditManagement.cs" />
+    <Compile Include="Publisher\ILibraryCreditProvider.cs" />
+    <Compile Include="Publisher\LibraryCreditManagement.cs" />
+    <Compile Include="Publisher\LibraryCreditProvider.cs" />
+    <Compile Include="Report\ExportUserVisitResultParser.cs" />
+    <Compile Include="Report\IExportUserVisitResultParser.cs" />
+    <Compile Include="Report\Nps\NpsQueryGenerator.cs" />
+    <Compile Include="Report\Nps\NpsReportChart.cs" />
+    <Compile Include="Report\Nps\NpsReportChartProvider.cs" />
+    <Compile Include="Report\Nps\NpsReportDataProvider.cs" />
+    <Compile Include="Report\Nps\NpsReportExcelGenerator.cs" />
+    <Compile Include="Report\Nps\NpsReportExporter.cs" />
+    <Compile Include="Report\Nps\NpsReportSender.cs" />
+    <Compile Include="Report\ProductOverview\IProductOverviewDataProvider.cs" />
+    <Compile Include="Report\ProductOverview\IProductOverviewReportExcelGenerator.cs" />
+    <Compile Include="Report\ProductOverview\IProductOverviewReportSender.cs" />
+    <Compile Include="Report\ProductOverview\ProductOverviewDataProvider.cs" />
+    <Compile Include="Report\ProductOverview\ProductOverviewReportExcelGenerator.cs" />
+    <Compile Include="Report\ProductOverview\ProductOverviewReportSender.cs" />
+    <Compile Include="Report\PublicationAccess\ExcelGenerator.cs" />
+    <Compile Include="Report\PublicationAccess\ExportReportData.cs" />
+    <Compile Include="Report\PublicationAccess\IExcelGenerator.cs" />
+    <Compile Include="Report\PublicationAccess\IPublicationAccessReportExport.cs" />
+    <Compile Include="Report\PublicationAccess\PublicationAccessDetail.cs" />
+    <Compile Include="Report\PublicationAccess\PublicationAccessReportExport.cs" />
+    <Compile Include="Report\PublicationAccess\PublicationTitleContractPeriod.cs" />
+    <Compile Include="Report\AutoComplete\AutoCompleteReportChartProvider.cs" />
+    <Compile Include="Report\AutoComplete\AutoCompleteReportProvider.cs" />
+    <Compile Include="Report\AutoComplete\IAutoCompleteReportChartProvider.cs" />
+    <Compile Include="Report\AutoComplete\IAutoCompleteReportProvider.cs" />
+    <Compile Include="Report\ReportExportScheduleManager.cs" />
+    <Compile Include="Report\Search\ExcelGenerator.cs" />
+    <Compile Include="Report\Search\ExportResultParser.cs" />
+    <Compile Include="Report\Search\IExcelGenerator.cs" />
+    <Compile Include="Report\Search\IExportResultParser.cs" />
+    <Compile Include="Report\Search\IQueryGenerator.cs" />
+    <Compile Include="Report\Search\IResultParser.cs" />
+    <Compile Include="Report\Search\ISearchReportChartProvider.cs" />
+    <Compile Include="Report\Search\ISearchReportExport.cs" />
+    <Compile Include="Report\Search\ISearchReportSender.cs" />
+    <Compile Include="Report\Search\ISearchReportProvider.cs" />
+    <Compile Include="Report\Search\QueryGenerator.cs" />
+    <Compile Include="Report\Search\ResultParser.cs" />
+    <Compile Include="Report\Search\SearchReportChartProvider.cs" />
+    <Compile Include="Report\Search\SearchReportExport.cs" />
+    <Compile Include="Report\Search\SearchReportSender.cs" />
+    <Compile Include="Report\Search\SearchReportProvider.cs" />
+    <Compile Include="Report\SourceUsage\ExcelGenerator.cs" />
+    <Compile Include="Report\SourceUsage\ExportColumn.cs" />
+    <Compile Include="Report\SourceUsage\ExportRequest.cs" />
+    <Compile Include="Report\SourceUsage\ISourceUsageReportExcelGenerator.cs" />
+    <Compile Include="Report\SourceUsage\SourceUsageReportExcelGenerator.cs" />
+    <Compile Include="Report\SourceUsage\SourceUsageReportExportResultParser.cs" />
+    <Compile Include="Report\SourceUsage\IExcelGenerator.cs" />
+    <Compile Include="Digibieb\ISourceProvider.cs" />
+    <Compile Include="Report\SourceUsage\ISourceUsageReportExportResultParser.cs" />
+    <Compile Include="Report\SourceUsage\ISourceUsageReportChartProvider.cs" />
+    <Compile Include="Report\SourceUsage\ISourceUsageReportExport.cs" />
+    <Compile Include="Digibieb\SourceProvider.cs" />
+    <Compile Include="Report\SourceUsage\ISourceUsageReportExporter.cs" />
+    <Compile Include="Report\SourceUsage\ISourceUsageReportSender.cs" />
+    <Compile Include="Report\SourceUsage\SourceUsageReportExporter.cs" />
+    <Compile Include="Report\SourceUsage\SourceUsageReportChartProvider.cs" />
+    <Compile Include="Report\SourceUsage\SourceUsageReportExport.cs" />
+    <Compile Include="Report\SourceUsage\PublicationData.cs" />
+    <Compile Include="Report\AuditTrail\Exporter.cs" />
+    <Compile Include="Report\AuditTrail\FilterGenerator.cs" />
+    <Compile Include="Report\AuditTrail\IExporter.cs" />
+    <Compile Include="Report\AuditTrail\IFilterGenerator.cs" />
+    <Compile Include="Report\AuditTrail\IReportProvider.cs" />
+    <Compile Include="Report\AuditTrail\ISearcher.cs" />
+    <Compile Include="Report\AuditTrail\ReportProvider.cs" />
+    <Compile Include="Report\AuditTrail\Searcher.cs" />
+    <Compile Include="Mapping\DataRowToExternalDossierReportMapping.cs" />
+    <Compile Include="Report\SourceUsage\SourceUsageReportSender.cs" />
+    <Compile Include="Report\UserSatisfactionScore\ChartDataProvider.cs" />
+    <Compile Include="Report\UserSatisfactionScore\ExcelGenerator.cs" />
+    <Compile Include="Report\UserSatisfactionScore\IChartDataProvider.cs" />
+    <Compile Include="Report\UserSatisfactionScore\IExcelGenerator.cs" />
+    <Compile Include="Report\UserSatisfactionScore\IResultParser.cs" />
+    <Compile Include="Report\UserSatisfactionScore\IUserSatisfactionScoreReportDataProvider.cs" />
+    <Compile Include="Report\UserSatisfactionScore\IUserSatisfactionScoreReportSender.cs" />
+    <Compile Include="Report\UserSatisfactionScore\ResultParser.cs" />
+    <Compile Include="Report\UserSatisfactionScore\UserSatisfactionScoreReportDataProvider.cs" />
+    <Compile Include="Report\UserSatisfactionScore\UserSatisfactionScoreReportSender.cs" />
+    <Compile Include="Report\Users\IUserActivityMetricsProvider.cs" />
+    <Compile Include="Report\Users\UserActivityMetricsProvider.cs" />
+    <Compile Include="Report\Users\UsersReportExcelGenerator.cs" />
+    <Compile Include="Report\Users\IUsersReportExcelGenerator.cs" />
+    <Compile Include="Report\Users\IUsersReportExporter.cs" />
+    <Compile Include="Report\Users\IUsersReportParser.cs" />
+    <Compile Include="Report\Users\IUsersReportChart.cs" />
+    <Compile Include="Report\Users\IUsersReportQueryGenerator.cs" />
+    <Compile Include="Report\Users\IUsersReportChartProvider.cs" />
+    <Compile Include="Report\Users\IUsersReportSender.cs" />
+    <Compile Include="Report\Users\UsersReportExporter.cs" />
+    <Compile Include="Report\Users\UsersReportParser.cs" />
+    <Compile Include="Report\Users\UsersReportChart.cs" />
+    <Compile Include="Report\Users\UsersReportQueryGenerator.cs" />
+    <Compile Include="Report\Users\UsersReportChartProvider.cs" />
+    <Compile Include="Report\Users\UsersReportSender.cs" />
+    <Compile Include="Report\UserVisit\Chart.cs" />
+    <Compile Include="Report\UserVisit\Drilldown.cs" />
+    <Compile Include="Report\UserVisit\ExcelGenerator.cs" />
+    <Compile Include="Report\UserVisit\Export.cs" />
+    <Compile Include="Report\UserVisit\ExportRequest.cs" />
+    <Compile Include="Report\UserVisit\IChart.cs" />
+    <Compile Include="Report\UserVisit\IDrilldown.cs" />
+    <Compile Include="Report\UserVisit\IExcelGenerator.cs" />
+    <Compile Include="Report\UserVisit\IExport.cs" />
+    <Compile Include="Report\UserVisit\IQueryGenerator.cs" />
+    <Compile Include="Report\UserVisit\IUserVisitReportChartProvider.cs" />
+    <Compile Include="Report\UserVisit\IUserVisitReportExport.cs" />
+    <Compile Include="Report\UserVisit\QueryGenerator.cs" />
+    <Compile Include="Report\UserVisit\SegmentData.cs" />
+    <Compile Include="Report\UserVisit\UserVisitReportChartProvider.cs" />
+    <Compile Include="Report\UserVisit\UserVisitReportExport.cs" />
+    <Compile Include="Report\UserVisit\VisitReportExportRequest.cs" />
+    <Compile Include="Report\WoltersKluwerCollections\IWoltersKluwerCollectionsDataProvider.cs" />
+    <Compile Include="Report\WoltersKluwerCollections\IWoltersKluwerCollectionsReportExcelGenerator.cs" />
+    <Compile Include="Report\WoltersKluwerCollections\IWoltersKluwerCollectionsReportSender.cs" />
+    <Compile Include="Report\WoltersKluwerCollections\WoltersKluwerCollectionsDataProvider.cs" />
+    <Compile Include="Report\WoltersKluwerCollections\WoltersKluwerCollectionsReportExcelGenerator.cs" />
+    <Compile Include="Report\WoltersKluwerCollections\WoltersKluwerCollectionsReportSender.cs" />
+    <Compile Include="Search\AutoCompleteProvider.cs" />
+    <Compile Include="Search\Awareness\ISourceAndCatalogAlertReplayExecutor.cs" />
+    <Compile Include="Search\Awareness\SourceAndCatalogAlertReplayExecutor.cs" />
+    <Compile Include="Search\Awareness\ReplayExecutor.cs" />
+    <Compile Include="Search\Awareness\LibraryAlertReplayExecutor.cs" />
+    <Compile Include="Search\Configuration\ApplicationParameter.cs" />
+    <Compile Include="Search\Configuration\ApplicationPlaceholder.cs" />
+    <Compile Include="Search\Configuration\IPlaceholderProvider.cs" />
+    <Compile Include="Search\Configuration\ISearchParameterConfigReader.cs" />
+    <Compile Include="Search\Configuration\ISearchParameterProvider.cs" />
+    <Compile Include="Search\Configuration\PlaceholderProvider.cs" />
+    <Compile Include="Search\Configuration\QueryConstructor.cs" />
+    <Compile Include="Search\Configuration\QueryParameterV2.cs" />
+    <Compile Include="Search\Configuration\SearchFunction.cs" />
+    <Compile Include="Search\Configuration\SearchParameterConfigReader.cs" />
+    <Compile Include="Search\Configuration\SearchParameterData.cs" />
+    <Compile Include="Search\Configuration\SearchParameterName.cs" />
+    <Compile Include="Search\Configuration\SearchParameterProvider.cs" />
+    <Compile Include="Search\CustomFilter\AdvanceFilterParser.cs" />
+    <Compile Include="Search\CustomFilter\IAdvanceFilterParser.cs" />
+    <Compile Include="Search\Data\AutoCompleteAuthor.cs" />
+    <Compile Include="Search\Data\AutoCompleteAuthorSuggestion.cs" />
+    <Compile Include="Search\Data\DocumentCriteria.cs" />
+    <Compile Include="Search\Data\DossierDocumentSearchRequest.cs" />
+    <Compile Include="Search\Data\DossierInformation.cs" />
+    <Compile Include="Search\Data\DossierTagNavigationRequest.cs" />
+    <Compile Include="Search\Data\DossierDocument.cs" />
+    <Compile Include="Search\Data\BookInformation.cs" />
+    <Compile Include="Search\Data\GroupMetadata.cs" />
+    <Compile Include="Search\Data\LawConversionServiceResponse.cs" />
+    <Compile Include="Search\Data\LawConversionApiResponse.cs" />
+    <Compile Include="Search\Data\LawConversionApiResponseItem.cs" />
+    <Compile Include="Search\Data\SpecialFeatureData.cs" />
+    <Compile Include="Search\Data\SpecialFeatureLink.cs" />
+    <Compile Include="Search\Data\SpecialFeatureLookupContent.cs" />
+    <Compile Include="Search\Data\SpecialFeatureRequest.cs" />
+    <Compile Include="Search\Data\SpecialFeatureReferenceRequest.cs" />
+    <Compile Include="Search\Data\SpecialFeatureReferenceResponse.cs" />
+    <Compile Include="Search\Data\SpecialFeatureSearchData.cs" />
+    <Compile Include="Search\Data\TagSelection.cs" />
+    <Compile Include="Search\Data\AutoCompleteGroup.cs" />
+    <Compile Include="Search\Data\AutoCompleteSuggestion.cs" />
+    <Compile Include="Search\DateRangeFilterGenerator.cs" />
+    <Compile Include="Search\Dossier\CollectionFilterRequestProcessor.cs" />
+    <Compile Include="Search\Dossier\ICollectionFilterRequestProcessor.cs" />
+    <Compile Include="Search\EcliPrimaryDocumentFinder.cs" />
+    <Compile Include="Search\IEcliPrimaryDocumentFinder.cs" />
+    <Compile Include="Search\ILawAreaProvider.cs" />
+    <Compile Include="Search\LanguageHelper.cs" />
+    <Compile Include="Search\Lexicon\IJelTextSearchSuggestionClient.cs" />
+    <Compile Include="Search\Lexicon\IJelTextSearchSuggestionReader.cs" />
+    <Compile Include="Search\Lexicon\IJelDictionaryProvider.cs" />
+    <Compile Include="Search\Lexicon\IJelTextSearchSuggestionProvider.cs" />
+    <Compile Include="Search\Lexicon\JelResponse.cs" />
+    <Compile Include="Search\Lexicon\JelTextSearchSuggestionClient.cs" />
+    <Compile Include="Search\Lexicon\JelTextSearchSuggestionReader.cs" />
+    <Compile Include="Search\Lexicon\JelTextSearchSuggestionProvider.cs" />
+    <Compile Include="Search\LawAreaProvider.cs" />
+    <Compile Include="Search\Lexicon\JelDictionaryProvider.cs" />
+    <Compile Include="Search\Library\Data\LibraryBook.cs" />
+    <Compile Include="Search\Library\LibraryBookTitleSearcher.cs" />
+    <Compile Include="Search\Library\ILibraryBookTitleSearcher.cs" />
+    <Compile Include="Search\Library\SortOrderMapper.cs" />
+    <Compile Include="Search\Navigation\BreadcrumbItem.cs" />
+    <Compile Include="Search\Navigation\NavigationParseResult.cs" />
+    <Compile Include="Search\SimilarCase\Data\SimilarCaseServiceRequest.cs" />
+    <Compile Include="Search\SimilarCase\Data\SimilarCaseServiceResponse.cs" />
+    <Compile Include="Search\SimilarCase\ISimilarCaseProvider.cs" />
+    <Compile Include="Search\SimilarCase\SimilarCaseProvider.cs" />
+    <Compile Include="Search\Source\ISourceAndCatalogAlertFilterProvider.cs" />
+    <Compile Include="Search\Source\ISourceProvider.cs" />
+    <Compile Include="Search\Source\SortOrderMapper.cs" />
+    <Compile Include="Search\Source\SourceAndCatalogAlertExecutor.cs" />
+    <Compile Include="Search\Source\SourceAndCatalogAlertFilterProvider.cs" />
+    <Compile Include="Search\Source\SourceProvider.cs" />
+    <Compile Include="Search\SpecialFeature\ILawConversionProvider.cs" />
+    <Compile Include="Search\SpecialFeature\ILawConversionReader.cs" />
+    <Compile Include="Search\SpecialFeature\ILawConversionServiceClient.cs" />
+    <Compile Include="Search\SpecialFeature\LawConversionProvider.cs" />
+    <Compile Include="Search\SpecialFeature\LawConversionReader.cs" />
+    <Compile Include="Search\SpecialFeature\LawConversionServiceClient.cs" />
+    <Compile Include="Settings\IQueryAssistantConfigurationProvider.cs" />
+    <Compile Include="Settings\IQueryAssistantConfigurationManagement.cs" />
+    <Compile Include="Settings\QueryAssistantConfigurationProvider.cs" />
+    <Compile Include="Settings\LawConversionImportData.cs" />
+    <Compile Include="Settings\LawConversionManager.cs" />
+    <Compile Include="Settings\BatchJobManager.cs" />
+    <Compile Include="Settings\BatchJobReportUploader.cs" />
+    <Compile Include="Settings\IBatchJobManager.cs" />
+    <Compile Include="Settings\ILawConversionManager.cs" />
+    <Compile Include="Settings\IBatchJobReportUploader.cs" />
+    <Compile Include="Settings\LawConversionImportEntry.cs" />
+    <Compile Include="Settings\QueryAssistantConfigurationManagement.cs" />
+    <Compile Include="Solr\SolrUrlProvider.cs" />
+    <Compile Include="Search\SpecialFeature\AlternativePublicationProvider.cs" />
+    <Compile Include="Search\SpecialFeature\AlternativePublicationSearcher.cs" />
+    <Compile Include="Search\SpecialFeature\IAlternativePublicationProvider.cs" />
+    <Compile Include="Search\SpecialFeature\IAlternativePublicationSearcher.cs" />
+    <Compile Include="Search\SpecialFeature\ILawBrowserSpecialFeatureProvider.cs" />
+    <Compile Include="Search\SpecialFeature\IParliamentSummaryProvider.cs" />
+    <Compile Include="Search\SpecialFeature\ISpecialFeatureOptionProvider.cs" />
+    <Compile Include="Search\SpecialFeature\ParliamentSummaryProvider.cs" />
+    <Compile Include="Search\SpecialFeature\ISpecialFeatureClient.cs" />
+    <Compile Include="Search\SpecialFeature\ISpecialFeatureDocumentInformationProvider.cs" />
+    <Compile Include="Search\SpecialFeature\ISpecialFeatureDataProvider.cs" />
+    <Compile Include="Search\SpecialFeature\ISpecialFeatureNavigationProvider.cs" />
+    <Compile Include="Search\SpecialFeature\ISpecialFeatureProvider.cs" />
+    <Compile Include="Search\SpecialFeature\ISpecialFeatureReader.cs" />
+    <Compile Include="Search\SpecialFeature\ISpecialFeatureSearchHelper.cs" />
+    <Compile Include="Search\SpecialFeature\ISpecialFeatureSearchInformationProvider.cs" />
+    <Compile Include="Search\SpecialFeature\LawBrowserSpecialFeatureProvider.cs" />
+    <Compile Include="Search\SpecialFeature\SpecialFeatureClient.cs" />
+    <Compile Include="Search\SpecialFeature\SpecialFeatureDocumentInformationProvider.cs" />
+    <Compile Include="Search\SpecialFeature\SpecialFeatureNavigationProvider.cs" />
+    <Compile Include="Search\SpecialFeature\SpecialFeatureOptionProvider.cs" />
+    <Compile Include="Search\SpecialFeature\SpecialFeatureSearchHelper.cs" />
+    <Compile Include="Search\SpecialFeature\SpecialFeatureSearchInformationProvider.cs" />
+    <Compile Include="Search\SpecialFeature\SpecialFeatureLinkGenerator.cs" />
+    <Compile Include="Search\Dossier\DocumentCriteriaProvider.cs" />
+    <Compile Include="Search\Dossier\DocumentSearcher.cs" />
+    <Compile Include="Search\Dossier\DossierDocumentParser.cs" />
+    <Compile Include="Search\Dossier\DossierInformationProvider.cs" />
+    <Compile Include="Search\Dossier\DossierSearchLogger.cs" />
+    <Compile Include="Search\Dossier\DossierSearchExecutor.cs" />
+    <Compile Include="Search\Dossier\DossierTagNavigationProvider.cs" />
+    <Compile Include="Search\Dossier\IDocumentCriteriaProvider.cs" />
+    <Compile Include="Search\Dossier\IDocumentSearcher.cs" />
+    <Compile Include="Search\Dossier\IDossierDetailProvider.cs" />
+    <Compile Include="Search\Dossier\IDossierDocumentParser.cs" />
+    <Compile Include="Search\Dossier\IDossierInformationProvider.cs" />
+    <Compile Include="Search\Dossier\IDossierSearchLogger.cs" />
+    <Compile Include="Search\Dossier\IDossierTagNavigationProvider.cs" />
+    <Compile Include="Search\IAutoCompleteProvider.cs" />
+    <Compile Include="Search\ITextSearchAutoCompleteSuggestionsReader.cs" />
+    <Compile Include="Search\Navigation\AnnotatedFieldDisplayMapping.cs" />
+    <Compile Include="Search\Navigation\RawFilter.cs" />
+    <Compile Include="Search\Profile\ExtendedResultElement.cs" />
+    <Compile Include="Search\Profile\IParser.cs" />
+    <Compile Include="Search\Profile\IProvider.cs" />
+    <Compile Include="Search\Profile\ISearcher.cs" />
+    <Compile Include="Search\Profile\Parser.cs" />
+    <Compile Include="Search\Profile\Provider.cs" />
+    <Compile Include="Search\Profile\ExtendedQueryTerm.cs" />
+    <Compile Include="Search\Profile\Searcher.cs" />
+    <Compile Include="Search\Query\QueryTermUtility.cs" />
+    <Compile Include="Search\Query\SolrQueryComment.cs" />
+    <Compile Include="Search\Query\SolrQueryCommentExtractResult.cs" />
+    <Compile Include="Search\CustomFilter\CustomFilterProvider.cs" />
+    <Compile Include="Search\CustomFilter\CustomFilterRequestProcessor.cs" />
+    <Compile Include="Search\CustomFilter\ICustomFilterProvider.cs" />
+    <Compile Include="Search\CustomFilter\ICustomFilterRequestProcessor.cs" />
+    <Compile Include="Search\Data\TopResult.cs" />
+    <Compile Include="Search\IPowerFilterGenerator.cs" />
+    <Compile Include="Search\ISearchExecutor.cs" />
+    <Compile Include="Search\ISolrDocumentParser.cs" />
+    <Compile Include="Search\ISolrIndexSearcher.cs" />
+    <Compile Include="Search\Navigation\BreadcrumbTextGenerator.cs" />
+    <Compile Include="Search\Navigation\IBreadcrumbTextGenerator.cs" />
+    <Compile Include="Search\Navigation\INavigationSelectionParser.cs" />
+    <Compile Include="Search\Navigation\NavigationSelectionParser.cs" />
+    <Compile Include="Search\Navigation\PublicationYearGroup.cs" />
+    <Compile Include="Search\Navigation\PublicationYearGroupProvider.cs" />
+    <Compile Include="Search\PowerFilterGenerator.cs" />
+    <Compile Include="Search\ResultSharing\AccessibleDocumentProvider.cs" />
+    <Compile Include="Search\ResultSharing\DocumentShare.cs" />
+    <Compile Include="Search\ResultSharing\DocumentShareData.cs" />
+    <Compile Include="Search\ResultSharing\IAccessibleDocumentProvider.cs" />
+    <Compile Include="Search\ResultSharing\IDocumentShare.cs" />
+    <Compile Include="Search\ScenarioSearch\IScenarioSearchAnalyzer.cs" />
+    <Compile Include="Search\ScenarioSearch\ScenarioSearchAnalyzer.cs" />
+    <Compile Include="Search\SolrDocumentParser.cs" />
+    <Compile Include="Search\SolrIndexSearcher.cs" />
+    <Compile Include="Search\Source\CollectionFilterProvider.cs" />
+    <Compile Include="Search\Source\ICollectionFilterProvider.cs" />
+    <Compile Include="Search\Source\ISourceDocumentIdProvider.cs" />
+    <Compile Include="Search\Source\ISourceOptionProvider.cs" />
+    <Compile Include="Search\Source\IVisitedSourceProvider.cs" />
+    <Compile Include="Search\Source\SourceDocumentIdProvider.cs" />
+    <Compile Include="Search\Source\SourceOptionProvider.cs" />
+    <Compile Include="Search\Source\VisitedSourceProvider.cs" />
+    <Compile Include="Search\SpecialFeature\SpecialFeatureDataProvider.cs" />
+    <Compile Include="Search\SpecialFeature\SpecialFeatureProvider.cs" />
+    <Compile Include="Search\SpecialFeature\SpecialFeatureReader.cs" />
+    <Compile Include="Search\SpecialFeature\SpecialFeatureSearchExecutor.cs" />
+    <Compile Include="Search\Spellcheck\ISuggestionProvider.cs" />
+    <Compile Include="Search\Spellcheck\SuggestionProvider.cs" />
+    <Compile Include="Search\Suggestion\IInterestingTermProvider.cs" />
+    <Compile Include="Search\Suggestion\InterestingTermProvider.cs" />
+    <Compile Include="Search\TextSearchAutoCompleteSuggestionsReader.cs" />
+    <Compile Include="Search\TextSearch\AdvanceSearchDateFilterFieldMapper.cs" />
+    <Compile Include="Search\TextSearch\AlertExecutor.cs" />
+    <Compile Include="Search\Dossier\AlertExecutorHelper.cs" />
+    <Compile Include="Search\TextSearch\AppUsageLogger.cs" />
+    <Compile Include="Search\Dossier\IAlertExecutorHelper.cs" />
+    <Compile Include="Search\TextSearch\IAppUsageLogger.cs" />
+    <Compile Include="Search\TextSearch\ILogger.cs" />
+    <Compile Include="Search\TextSearch\INavigationProvider.cs" />
+    <Compile Include="Search\TextSearch\INavigationRequestProcessor.cs" />
+    <Compile Include="Search\TextSearch\ITextSearcher.cs" />
+    <Compile Include="Search\TextSearch\Logger.cs" />
+    <Compile Include="Search\TextSearch\NavigationProvider.cs" />
+    <Compile Include="Search\TextSearch\NavigationRequestProcessor.cs" />
+    <Compile Include="Search\TextSearch\SearchField.cs" />
+    <Compile Include="Search\TextSearch\SortOrderMapper.cs" />
+    <Compile Include="Search\TextSearch\TextSearcher.cs" />
+    <Compile Include="Search\Source\IPreviewParser.cs" />
+    <Compile Include="Search\Source\PreviewParser.cs" />
+    <Compile Include="Search\TextSearch\TextSearchExecutor.cs" />
+    <Compile Include="Settings\BatchJobManagement.cs" />
+    <Compile Include="Settings\BatchJobProvider.cs" />
+    <Compile Include="Settings\FeatureAccessProvider.cs" />
+    <Compile Include="Settings\FeatureAccessSettings.cs" />
+    <Compile Include="Settings\IBatchJobManagement.cs" />
+    <Compile Include="Settings\IBatchJobProvider.cs" />
+    <Compile Include="Settings\IFeatureAccessProvider.cs" />
+    <Compile Include="Settings\IFeatureAccessSettings.cs" />
+    <Compile Include="Source\ExcludedPublicSourceAccessProvider.cs" />
+    <Compile Include="Source\ExcludedPublicSourceCache.cs" />
+    <Compile Include="Source\ExcludePublicSourceAccessManagement.cs" />
+    <Compile Include="Source\IExcludedPublicSourceAccessProvider.cs" />
+    <Compile Include="Source\IExcludePublicSourceAccessManagement.cs" />
+    <Compile Include="Source\IPublicSourceManagement.cs" />
+    <Compile Include="Source\ISourceAccessRightChangeReportMailing.cs" />
+    <Compile Include="Source\ISourceAccessRightChangeReportProvider.cs" />
+    <Compile Include="Source\ISourceAccessRightChangeProcessor.cs" />
+    <Compile Include="Source\IThumbnailProvider.cs" />
+    <Compile Include="Source\IVisitedSourceLogger.cs" />
+    <Compile Include="Source\PublicSourceManagement.cs" />
+    <Compile Include="Source\SourceAccessRightChangeProcessor.cs" />
+    <Compile Include="Source\SourceAccessRightChangeReportMailing.cs" />
+    <Compile Include="Source\SourceAccessRightChangeReportProvider.cs" />
+    <Compile Include="Source\ThumbnailProvider.cs" />
+    <Compile Include="Source\SourceUtility.cs" />
+    <Compile Include="Source\VisitedSourceLogger.cs" />
+    <Compile Include="User\AccountValidator.cs" />
+    <Compile Include="User\ActivateUser.cs" />
+    <Compile Include="User\ActivateUserAccount.cs" />
+    <Compile Include="User\AlumniUserMoveQueueManager.cs" />
+    <Compile Include="User\AuthenticationManager.cs" />
+    <Compile Include="User\AutoLoginTokenManager.cs" />
+    <Compile Include="User\AutoLoginTokenProvider.cs" />
+    <Compile Include="User\CampaignLogger.cs" />
+    <Compile Include="User\Data\FieldData.cs" />
+    <Compile Include="User\Data\MoveToAlumniCompanyOtherInformation.cs" />
+    <Compile Include="User\Data\MoveToAlumniCompanyQueueProcessStatus.cs" />
+    <Compile Include="User\Data\SsoData.cs" />
+    <Compile Include="User\Data\SubSiteSelectionResult.cs" />
+    <Compile Include="User\Data\UserVerificationRequest.cs" />
+    <Compile Include="User\Data\UserVerificationResult.cs" />
+    <Compile Include="User\DeactivateUser.cs" />
+    <Compile Include="User\DeactivateUserAccount.cs" />
+    <Compile Include="User\ExcelGenerator.cs" />
+    <Compile Include="User\GeneratePasswordLinkVerification.cs" />
+    <Compile Include="User\IAccountValidator.cs" />
+    <Compile Include="User\IActivateUserAccount.cs" />
+    <Compile Include="User\IAlumniUserMoveQueueManager.cs" />
+    <Compile Include="User\IAuthenticationManager.cs" />
+    <Compile Include="User\IAutoLoginTokenManager.cs" />
+    <Compile Include="User\IAutoLoginTokenProvider.cs" />
+    <Compile Include="User\ICampaignLogger.cs" />
+    <Compile Include="User\IDeactivateUserAccount.cs" />
+    <Compile Include="User\IExcelGenerator.cs" />
+    <Compile Include="User\IGeneratePasswordLinkVerification.cs" />
+    <Compile Include="User\IImportUserValidator.cs" />
+    <Compile Include="User\IMoveToAlumniCompanyManager.cs" />
+    <Compile Include="User\ImportUserValidator.cs" />
+    <Compile Include="User\CustomFilterAdjustment.cs" />
+    <Compile Include="User\DependencyAdjustmentInfo.cs" />
+    <Compile Include="User\ICustomFilterAdjustment.cs" />
+    <Compile Include="User\IPasswordMailSender.cs" />
+    <Compile Include="User\IPilotUserMailing.cs" />
+    <Compile Include="User\ISsoAuthenticationManager.cs" />
+    <Compile Include="User\IUserDisciplineProvider.cs" />
+    <Compile Include="User\IUserEmailHistoryManager.cs" />
+    <Compile Include="User\MoveToAlumniCompanyManager.cs" />
+    <Compile Include="User\PasswordMailInfo.cs" />
+    <Compile Include="User\PasswordMailSender.cs" />
+    <Compile Include="Mail\EmailPlaceholderListProvider.cs" />
+    <Compile Include="Mail\EmailPlaceholderManagement.cs" />
+    <Compile Include="Mail\IEmailPlaceholderListProvider.cs" />
+    <Compile Include="Mail\IEmailPlaceholderManagement.cs" />
+    <Compile Include="Mail\EmailTemplateListProvider.cs" />
+    <Compile Include="Mail\EmailTemplateManagement.cs" />
+    <Compile Include="Mail\IEmailTemplateListProvider.cs" />
+    <Compile Include="Mail\IEmailTemplateManagement.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateAwarenessManagement.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateAwarenessManager.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateAwarenessProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateAwarenessWidgetProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateDossierManager.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateDossierProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateDossierWidgetProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateSourceManager.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateSourceProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateUserProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateWidgetProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateAwarenessManagement.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateAwarenessManager.cs" />
+    <Compile Include="PersonalHomepageTemplate\HomepageTemplateManager.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateAwarenessProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateAwarenessWidgetProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateDossierManager.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateDossierProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateDossierWidgetProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateManager.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateSourceManager.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateSourceProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateUserProcessor.cs" />
+    <Compile Include="PersonalHomepageTemplate\IHomepageTemplateWidgetProcessor.cs" />
+    <Compile Include="PersonalHomepage\ISuggestionInformationProvider.cs" />
+    <Compile Include="PersonalHomepage\ISuggestionProvider.cs" />
+    <Compile Include="PersonalHomepage\SuggestionInformationProvider.cs" />
+    <Compile Include="PersonalHomepage\SuggestionProvider.cs" />
+    <Compile Include="Publisher\IPublisherListProvider.cs" />
+    <Compile Include="Publisher\IPublisherSsoDependencyRemover.cs" />
+    <Compile Include="Publisher\IPublisherSsoListProvider.cs" />
+    <Compile Include="Publisher\IPublisherSsoManagement.cs" />
+    <Compile Include="Publisher\IPublisherSsoSamlProcessor.cs" />
+    <Compile Include="Publisher\PublisherListProvider.cs" />
+    <Compile Include="Publisher\PublisherSsoDependencyRemover.cs" />
+    <Compile Include="Publisher\PublisherSsoListProvider.cs" />
+    <Compile Include="Publisher\PublisherSsoManagement.cs" />
+    <Compile Include="Publisher\PublisherSsoSamlProcessor.cs" />
+    <Compile Include="Report\ApplicationUsage\ApplicationUsageReportExport.cs" />
+    <Compile Include="Report\ApplicationUsage\Chart.cs" />
+    <Compile Include="Report\ApplicationUsage\Drilldown.cs" />
+    <Compile Include="Report\ApplicationUsage\ExcelGenerator.cs" />
+    <Compile Include="Report\ApplicationUsage\Export.cs" />
+    <Compile Include="Report\ApplicationUsage\IChart.cs" />
+    <Compile Include="Report\ApplicationUsage\IDrilldown.cs" />
+    <Compile Include="Report\ApplicationUsage\IExcelGenerator.cs" />
+    <Compile Include="Report\ApplicationUsage\IExport.cs" />
+    <Compile Include="Report\ApplicationUsage\IQueryGenerator.cs" />
+    <Compile Include="Report\ApplicationUsage\QueryGenerator.cs" />
+    <Compile Include="Report\ChartResultParser.cs" />
+    <Compile Include="Report\ApplicationUsage\ApplicationUsageReportChartProvider.cs" />
+    <Compile Include="Report\DefaultCriteriaProvider.cs" />
+    <Compile Include="Report\DepartmentAndFunctionAreaListProvider.cs" />
+    <Compile Include="Report\ExportResultParser.cs" />
+    <Compile Include="Report\ApplicationUsage\IApplicationUsageReportChartProvider.cs" />
+    <Compile Include="Report\ApplicationUsage\IApplicationUsageReportExport.cs" />
+    <Compile Include="Report\IDepartmentAndFunctionAreaListProvider.cs" />
+    <Compile Include="Report\IDefaultCriteriaProvider.cs" />
+    <Compile Include="Report\EmptyFacetFiller.cs" />
+    <Compile Include="Report\FillEmptyFacetRequest.cs" />
+    <Compile Include="Report\IChartResultParser.cs" />
+    <Compile Include="Report\IExportResultParser.cs" />
+    <Compile Include="Report\IEmptyFacetFiller.cs" />
+    <Compile Include="Report\IPublisherAndPublicationListProvider.cs" />
+    <Compile Include="Report\PublisherAndPublicationListProvider.cs" />
+    <Compile Include="Report\ReportUtility.cs" />
+    <Compile Include="Report\SourceUsage\Chart.cs" />
+    <Compile Include="Report\SourceUsage\Drilldown.cs" />
+    <Compile Include="Report\SourceUsage\Export.cs" />
+    <Compile Include="Report\SourceUsage\IChart.cs" />
+    <Compile Include="Report\SourceUsage\IDrilldown.cs" />
+    <Compile Include="Report\SourceUsage\IExport.cs" />
+    <Compile Include="Report\SourceUsage\IQueryGenerator.cs" />
+    <Compile Include="Report\SourceUsage\QueryGenerator.cs" />
+    <Compile Include="Search\IDocumentCountProvider.cs" />
+    <Compile Include="Search\DocumentCountProvider.cs" />
+    <Compile Include="Search\ISearchTextAnalyzer.cs" />
+    <Compile Include="PersonalHomepage\AwarenessWidgetManager.cs" />
+    <Compile Include="PersonalHomepage\DossierWidgetManager.cs" />
+    <Compile Include="PersonalHomepage\IAwarenessWidgetManager.cs" />
+    <Compile Include="PersonalHomepage\IDossierWidgetManager.cs" />
+    <Compile Include="PersonalHomepage\IHomepageKnowhowManager.cs" />
+    <Compile Include="PersonalHomepage\ISourceWidgetManager.cs" />
+    <Compile Include="PersonalHomepage\HomepageKnowhowManager.cs" />
+    <Compile Include="BusinessBase.cs" />
+    <Compile Include="Company\CompanyDetail.cs" />
+    <Compile Include="Company\ICompanyDetail.cs" />
+    <Compile Include="Configuration\ApplicationConfigurationManager.cs" />
+    <Compile Include="Dossier\INewsletter.cs" />
+    <Compile Include="Dossier\IShare.cs" />
+    <Compile Include="Dossier\Newsletter.cs" />
+    <Compile Include="Dossier\DossierPermalink.cs" />
+    <Compile Include="Dossier\FileGenerator\DossierData.cs" />
+    <Compile Include="Dossier\FileGenerator\IFileGenerator.cs" />
+    <Compile Include="Dossier\FileGenerator\IPdfBody.cs" />
+    <Compile Include="Dossier\FileGenerator\IPdfHeaderFooter.cs" />
+    <Compile Include="Dossier\FileGenerator\PdfBody.cs" />
+    <Compile Include="Dossier\FileGenerator\PdfGenerator.cs" />
+    <Compile Include="Dossier\FileGenerator\PdfHeaderFooter.cs" />
+    <Compile Include="Dossier\IDossierPermalink.cs" />
+    <Compile Include="Dossier\IStructureDossier.cs" />
+    <Compile Include="Dossier\Share.cs" />
+    <Compile Include="Dossier\StructureDossier.cs" />
+    <Compile Include="GlobalSuppressions.cs" />
+    <Compile Include="HealthCheck\AggregateHealthCheckMonitor.cs" />
+    <Compile Include="HealthCheck\IHealthCheck.cs" />
+    <Compile Include="HealthCheck\BackEndServiceHealthCheck.cs" />
+    <Compile Include="HealthCheck\DistributedCacheHealthCheck.cs" />
+    <Compile Include="HealthCheck\DatabaseHealthCheck.cs" />
+    <Compile Include="HealthCheck\IHealthCheckMonitor.cs" />
+    <Compile Include="HealthCheck\SolrHealthCheck.cs" />
+    <Compile Include="HealthCheck\DefaultHealthCheckMonitor.cs" />
+    <Compile Include="HealthCheck\WcfServiceHealthCheckMonitor.cs" />
+    <Compile Include="IBusinessBase.cs" />
+    <Compile Include="Ioc\ConstructorArguments.cs" />
+    <Compile Include="Mail\IMailManager.cs" />
+    <Compile Include="Mail\ITemplate.cs" />
+    <Compile Include="Mail\MailManager.cs" />
+    <Compile Include="Mail\Placeholder.cs" />
+    <Compile Include="Mail\Template.cs" />
+    <Compile Include="Mapping\AlertMapping\DataRowToObjectMapping.cs" />
+    <Compile Include="Mapping\AlertMapping\SearchInfoMapping.cs" />
+    <Compile Include="Mapping\AutoMapperConfiguration.cs" />
+    <Compile Include="Mapping\DataRowCustomResolver.cs" />
+    <Compile Include="Mapping\AlertMapping\CustomResolverForFilter.cs" />
+    <Compile Include="Mapping\XElementCustomResolver.cs" />
+    <Compile Include="Mapping\DefaultProfile.cs" />
+    <Compile Include="PersonalHomepage\SourceWidgetManager.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Search\Navigation\FilterItem.cs" />
+    <Compile Include="Search\Navigation\INavigationParser.cs" />
+    <Compile Include="Search\Navigation\NavigationParser.cs" />
+    <Compile Include="Search\Navigation\NavigationUtility.cs" />
+    <Compile Include="Search\ResultSharing\HtmlGenerator.cs" />
+    <Compile Include="Search\ResultSharing\IHtmlGenerator.cs" />
+    <Compile Include="Search\SearchTextAnalyzer.cs" />
+    <Compile Include="Search\Source\IPublisherProvider.cs" />
+    <Compile Include="Search\Source\PublisherProvider.cs" />
+    <Compile Include="Search\Source\ISourceTypeProvider.cs" />
+    <Compile Include="Search\Source\SourceTypeProvider.cs" />
+    <Compile Include="Search\Source\ILawAreaProvider.cs" />
+    <Compile Include="Search\Source\LawAreaProvider.cs" />
+    <Compile Include="Search\Source\AccessCodeList.cs" />
+    <Compile Include="Search\Source\IAccessCodeList.cs" />
+    <Compile Include="Search\Source\INavigationRequestProcessor.cs" />
+    <Compile Include="Search\Source\IResultParser.cs" />
+    <Compile Include="Search\Source\ISourceInformationProvider.cs" />
+    <Compile Include="Search\Source\ISourceListFilterGenerator.cs" />
+    <Compile Include="Search\Source\ISourceListSearcher.cs" />
+    <Compile Include="Search\Source\ISourcePreviewProvider.cs" />
+    <Compile Include="Search\Source\ISourceUrlProvider.cs" />
+    <Compile Include="Search\Source\NavigationRequestProcessor.cs" />
+    <Compile Include="Search\Source\ISourceListProvider.cs" />
+    <Compile Include="Search\Source\ResultParser.cs" />
+    <Compile Include="Search\Source\SourceInformationProvider.cs" />
+    <Compile Include="Search\Source\SourceListFilterGenerator.cs" />
+    <Compile Include="Search\Source\SourceListProvider.cs" />
+    <Compile Include="Search\Source\SourceListSearcher.cs" />
+    <Compile Include="Search\Source\SourcePreviewProvider.cs" />
+    <Compile Include="Search\Source\SourceUrlProvider.cs" />
+    <Compile Include="Search\Source\SourceUtility.cs" />
+    <Compile Include="User\AlertAdjustment.cs" />
+    <Compile Include="User\DependencyAdjustment.cs" />
+    <Compile Include="User\IAlertAdjustment.cs" />
+    <Compile Include="User\DossierAdjustment.cs" />
+    <Compile Include="User\IApiSecretKeyRegistrationHandler.cs" />
+    <Compile Include="User\ApiSecretKeyRegistrationHandler.cs" />
+    <Compile Include="User\IDependencyAdjustment.cs" />
+    <Compile Include="User\IDossierAdjustment.cs" />
+    <Compile Include="User\IPasswordGenerator.cs" />
+    <Compile Include="User\IUserStatusHandler.cs" />
+    <Compile Include="User\IAuthorization.cs" />
+    <Compile Include="User\PasswordGenerator.cs" />
+    <Compile Include="User\IRecentSearchManagement.cs" />
+    <Compile Include="User\PilotUserMailing.cs" />
+    <Compile Include="User\RecentSearchManagement.cs" />
+    <Compile Include="User\SsoAuthenticationManager.cs" />
+    <Compile Include="User\UserDisciplineProvider.cs" />
+    <Compile Include="User\UserEmailHistoryManager.cs" />
+    <Compile Include="User\UserFunctionAreaAutoComplete.cs" />
+    <Compile Include="User\UserDepartmentAutoComplete.cs" />
+    <Compile Include="User\IUserDepartmentAutoComplete.cs" />
+    <Compile Include="User\IUserFunctionAreaAutoComplete.cs" />
+    <Compile Include="User\IUserManagementParser.cs" />
+    <Compile Include="User\UserManagementParser.cs" />
+    <Compile Include="Source\ISourceListProvider.cs" />
+    <Compile Include="Source\SourceListProvider.cs" />
+    <Compile Include="Settings\ApplicationSettingProvider.cs" />
+    <Compile Include="Settings\IApplicationSettingProvider.cs" />
+    <Compile Include="User\ApiUserAuthentication.cs" />
+    <Compile Include="User\IApiUserAuthentication.cs" />
+    <Compile Include="User\IRemoveUserLogger.cs" />
+    <Compile Include="User\IMoveUserLogger.cs" />
+    <Compile Include="User\IMoveUserManager.cs" />
+    <Compile Include="User\IRemoveUserManager.cs" />
+    <Compile Include="User\IUserDetailProvider.cs" />
+    <Compile Include="User\IUserListParser.cs" />
+    <Compile Include="User\IUserListProvider.cs" />
+    <Compile Include="User\MoveUserLogger.cs" />
+    <Compile Include="User\MoveUserManager.cs" />
+    <Compile Include="User\RemoveUserLogger.cs" />
+    <Compile Include="User\RemoveUserManager.cs" />
+    <Compile Include="User\UserDetailProvider.cs" />
+    <Compile Include="User\UserListParser.cs" />
+    <Compile Include="User\UserListProvider.cs" />
+    <Compile Include="User\IUserManagement.cs" />
+    <Compile Include="User\IUserRoleManagement.cs" />
+    <Compile Include="User\UserManagement.cs" />
+    <Compile Include="User\UserPreferencesManager.cs" />
+    <Compile Include="SubSite\ISubSiteInformation.cs" />
+    <Compile Include="SubSite\SubSiteInformation.cs" />
+    <Compile Include="User\IUserAndDepartmentAutoComplete.cs" />
+    <Compile Include="User\IUserPreferencesManager.cs" />
+    <Compile Include="User\UserAndDepartmentAutoComplete.cs" />
+    <Compile Include="Ioc\ContainerBootstrapper.cs" />
+    <Compile Include="Ioc\DefaultRegistry.cs" />
+    <Compile Include="User\UserRoleManagement.cs" />
+    <Compile Include="User\UserStatusHandler.cs" />
+    <Compile Include="User\Authorization.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LI.Configuration\LI.Configuration.csproj">
+      <Project>{c3fa9560-9ab3-43e2-a863-0068c20a6a55}</Project>
+      <Name>LI.Configuration</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\LI.Core.Caching\LI.Core.Caching.csproj">
+      <Project>{01b03018-fd97-48e9-b387-849afe3ca390}</Project>
+      <Name>LI.Core.Caching</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\LI.Core.Extensions\LI.Core.Extensions.csproj">
+      <Project>{bd1497b0-767a-48ef-90e7-22594f40590d}</Project>
+      <Name>LI.Core.Extensions</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\LI.Core\LI.Core.csproj">
+      <Project>{8faeeb43-61ff-46ee-9464-9537e25686db}</Project>
+      <Name>LI.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\LI.Data.Entity\LI.Data.Entity.csproj">
+      <Project>{37da5404-314d-46c7-ae2c-401a3a9b8854}</Project>
+      <Name>LI.Data.Entity</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\LI.Data.Repository\LI.Data.Repository.csproj">
+      <Project>{48cd7348-5511-46e8-b28f-d14771bb75af}</Project>
+      <Name>LI.Data.Repository</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\LI.Logging\LI.Logging.csproj">
+      <Project>{e2899afb-d50d-4d37-ba80-05956ef42101}</Project>
+      <Name>LI.Logging</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\LI.Model\LI.Model.csproj">
+      <Project>{1d4cd4b1-a66b-4e75-af4b-af00b39569c0}</Project>
+      <Name>LI.Model</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\LI.Resources\LI.Resources.csproj">
+      <Project>{d1fa7b6f-b48e-4674-8f8c-ef96395bc295}</Project>
+      <Name>LI.Resources</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\LI.SolrClient\LI.SolrClient.csproj">
+      <Project>{b02d1b7a-62bf-46c9-b26b-94f1a452e840}</Project>
+      <Name>LI.SolrClient</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\RssToolkit\RssToolkit.csproj">
+      <Project>{4B7F3D2E-9F4B-49FA-8FAF-DFA738BFD78B}</Project>
+      <Name>RssToolkit</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <CodeAnalysisDictionary Include="..\CodeAnalysisDictionary.xml">
+      <Link>CodeAnalysisDictionary.xml</Link>
+    </CodeAnalysisDictionary>
+  </ItemGroup>
+  <ItemGroup>
+    <Analyzer Include="..\packages\AWSSDK.CognitoIdentity.3.7.100.62\analyzers\dotnet\cs\AWSSDK.CognitoIdentity.CodeAnalysis.dll" />
+    <Analyzer Include="..\packages\AWSSDK.Kinesis.3.7.101.25\analyzers\dotnet\cs\AWSSDK.Kinesis.CodeAnalysis.dll" />
+    <Analyzer Include="..\packages\AWSSDK.SecurityToken.3.7.100.62\analyzers\dotnet\cs\AWSSDK.SecurityToken.CodeAnalysis.dll" />
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Import Project="..\packages\AutoMapper.3.3.1\tools\AutoMapper.targets" Condition="Exists('..\packages\AutoMapper.3.3.1\tools\AutoMapper.targets')" />
+  <Import Project="..\packages\PDFNet.10.4.0\build\net40\PDFNet.targets" Condition="Exists('..\packages\PDFNet.10.4.0\build\net40\PDFNet.targets')" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\PDFNet.10.4.0\build\net40\PDFNet.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\PDFNet.10.4.0\build\net40\PDFNet.targets'))" />
+  </Target>
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema name="SecurityLog" version="1.6">
+
+    <types>
+        <fieldType name="uuid" class="solr.UUIDField" indexed="true"/>
+        <fieldType name="string" class="solr.StrField" sortMissingLast="true"/>
+        <fieldType name="int" class="solr.IntPointField" positionIncrementGap="0"/>
+        <fieldType name="long" class="solr.LongPointField" positionIncrementGap="0"/>
+        <fieldType name="date" class="solr.DatePointField" positionIncrementGap="0"/>
+    </types>
+
+    <fields>
+        <field name="_version_" type="long" indexed="true" docValues="true"/>
+        <field name="Id" type="uuid" indexed="true" docValues="true" required="true"/>
+        <field name="EventId" type="int" indexed="true" docValues="true"/>
+        <field name="Timestamp" type="date" indexed="true" docValues="true" required="true"/>
+        <field name="UserId" type="int" indexed="true" docValues="true" />
+        <field name="SubSiteId" type="int" indexed="true" docValues="true"/>
+        <field name="Remark" type="string" indexed="true" docValues="true"/>
+        <field name="Token" type="string" indexed="true" docValues="true"/>
+	 <field name="EmailAddress" type="string" indexed="true" docValues="true" multiValued="true"/>
+	 <field name="EmailTemplate" type="string" indexed="true" docValues="true"/>
+	 <!-- BEST-2542 -->
+        <field name="CompanyId" type="int" indexed="true" docValues="true" />
+    </fields>
+
+    <uniqueKey>Id</uniqueKey>
+
+</schema>

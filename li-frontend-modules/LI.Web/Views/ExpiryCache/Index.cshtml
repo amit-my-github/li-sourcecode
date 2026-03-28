@@ -1,0 +1,138 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.ExpiryCacheViewModel
+@{
+  Layout = LayoutPath.Layout;
+}
+
+@section css
+{
+  @Styles.Render(CssBundleConfig.FrontEndBundle)
+  @Styles.Render(CssBundleConfig.FrontEndResponsiveBundle)
+  @Styles.Render(CssBundleConfig.IconBundle)
+}
+@section head
+{
+  @Scripts.Render(ScriptBundleConfig.ExpiryCacheBundle)
+  
+}
+@HtmlControlHelper.AddTheme()
+<div style="width: 100%; height: 40px; color: #fff; font-size: 16px; background-color: #cc0000;">
+  <strong style="padding: 15px 0 0 15px;">@TextResources.ExpiryCacheCacheExpiry</strong>
+</div>
+<div>
+  @if (Model.PageType.Equals(ExpiryCachePageType.EnterUserToken))
+  {
+    using (Html.BeginForm("Index", "ExpiryCache", null, FormMethod.Post, new { id = "UserToken" }))
+    {
+      @Html.AntiForgeryToken()
+      <div id="pnlVerify" style="width: 100%; padding-top: 5px">
+        <div style="width: 600px">
+          <div style="width: 140px; float: left">@TextResources.ExpiryCachePleaseEnterToken</div>
+          <div style="width: 150px; float: left">@Html.PasswordFor(m => m.Token, new { @class = "textbox" })</div>
+          <div style="width: 120px; float: left">
+            <input type="submit" id="btnUserToken" class="button bg-secondary c-secondary" value="@TextResources.ExpiryCacheButtonVerify" />
+          </div>
+        </div>
+      </div>
+    }
+  }
+  @if (Model.PageType.Equals(ExpiryCachePageType.ExpiredCacheList))
+  {
+    <div id="pnlMessage" style="width: 100%;margin-bottom: 10px;">
+      <span style="color: #cc0000">Following items (from cache/application variables) have been set to expired:</span>
+      <br/>
+      - PublisherSSO (SSODetails) related data
+      <br/>
+      - Solr config cache
+      <br/>
+      - Text and Message resource file cache
+    </div>
+  }
+
+  @if (Model.PageType.Equals(ExpiryCachePageType.ExpireDifferentCache))
+  {
+    <div id="errormsg" style="display: none"></div>
+    <div id="pnlObjectExpire">
+      <div id="action-message-bar" class="message-bar" style="color: #cc0000; display: none">
+        <img src="@Url.Content(CommonFunction.GetCommonImageRelativePath("message-ok.png"))" alt="" />
+        <span id="actionMessage"></span>
+      </div>
+      @using (Html.BeginForm("ClearAccessCodeConfig", "ExpiryCache", null, FormMethod.Post, new {id = "ClearAccessCodeConfig"}))
+      {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(false,string.Empty)
+        <div style="background-color: #d7d6d6; width: 100%; height: 40px; margin-bottom: 10px;">
+          <div style="padding: 10px 0 0 10px;"><strong>@TextResources.ExpiryCacheClearCompanyInternalKnowhowAccessCodeConfigCache</strong></div>
+        </div>
+        <div style="padding: 0 10px; margin-bottom: 30px;">
+          <input type="radio" checked="checked" value="rbSingleComp" name="khacess" class="rbComp" id="rbSingleComp">
+          <label for="rbSingleComp">&nbsp;@TextResources.ExpiryCacheRadioButtonForCompanyId </label>
+          @Html.TextBoxFor(m => m.CompanyId, new {style = "width:70px;background: none repeat scroll 0 0 #f0f0f0;", id = "txtcomp"}) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          <input type="radio" value="rbAllComp" name="khacess" class="rbComp" id="rbAllComp"><label for="rbAllComp">&nbsp;@TextResources.ExpiryCacheRadioButtonAllCompany</label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          <input type="button" class="button bg-secondary c-secondary" id="btnKnowHowConfig" value="@TextResources.ExpiryCacheButtonClearCache" name="btnKnowHowConfig">
+        </div>
+      }
+      
+      @using (Html.BeginForm("ClearCustomCache", "ExpiryCache", null, FormMethod.Post, new {id = "ClearCustomCache"}))
+      {
+        @Html.AntiForgeryToken()
+        <div style="background-color: #d7d6d6; width: 100%; height: 40px; margin-bottom: 10px;">
+          <div style="padding: 10px 0 0 10px;"><strong>@TextResources.ExpiryCacheClearCustomCache</strong></div>
+        </div>
+        <div style="width: 900px; padding: 0 10px; margin-bottom: 30px;">
+         @foreach(var item in Model.CustomCache)
+            {
+             <div style="width: 230px; height: 25px; padding-right: 50px; float: left">
+                <input type="checkbox" name="@("CustomCache[" + item.Key + "]")" value="@item.Key" data-custom-cache="chkCC" />
+                 <label for="@item.Key">@item.Key</label>
+            </div>
+            }
+          <div style="clear: both; height: 10px;"></div>
+          <div style="padding-right: 700px;">
+            <input type="button" id="btnCustomCache" class="button bg-secondary c-secondary" value="@TextResources.ExpiryCacheButtonClearCustomCache" name="btnCustomCache">
+          </div>
+        </div>
+      }
+      @using (Html.BeginForm("ClearAccessCodeFilter", "ExpiryCache", null, FormMethod.Post, new {id = "ClearAccessCodeFilter"}))
+       {
+        @Html.ValidationSummary(false,string.Empty)
+        @Html.AntiForgeryToken()
+        <div style="background-color: #d7d6d6; width: 100%; height: 40px; margin-bottom: 10px;">
+          <div style="padding: 10px 0 0 10px;"><strong>@TextResources.ExpiryCacheClearAccessCodeFilterCaching</strong></div>
+        </div>
+        <div style="padding: 0 10px; margin-bottom: 30px;">
+          <input type="radio" checked="checked" value="rbSingleCompAf" name="afacess" class="rbCompAf" id="rbSingleCompAf">
+          <label for="rbSingleCompAf">&nbsp;@TextResources.ExpiryCacheRadioButtonForCompanyId </label>
+          @Html.TextBoxFor(m => m.CompanyId, new {style = "width:70px;background: none repeat scroll 0 0 #f0f0f0;", id = "txtcompAf"}) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          <input type="radio" value="rbAllCompAf" name="afacess" class="rbCompAf" id="rbAllCompAf"><label for="rbAllCompAf">&nbsp;@TextResources.ExpiryCacheRadioButtonAllCompany</label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          <input type="button" id="btnAccessCodeFilter" value="@TextResources.ExpiryCacheButtonClearCache" name="btnAccessCodeFilter" class="button bg-secondary c-secondary">
+        </div>
+       }
+      @using (Html.BeginForm("ClearExcludedPublicSourceAccessFilter", "ExpiryCache", null, FormMethod.Post, new {id = "ClearExcludedPublicSourceAccessFilter" }))
+      {
+          @Html.ValidationSummary(false,string.Empty)
+          @Html.AntiForgeryToken()
+          <div style="background-color: #d7d6d6; width: 100%; height: 40px; margin-bottom: 10px;">
+              <div style="padding: 10px 0 0 10px;"><strong>@TextResources.ExpiryCacheClearExcludedPublicSourceAccessCaching</strong></div>
+          </div>
+          <div style="padding: 0 10px; margin-bottom: 30px;">
+              <input type="radio" checked="checked" value="singleCompanyRadioButton" name="afacess" class="companyRadioButton" id="singleCompanyRadioButton">
+              <label for="singleCompanyRadioButton">&nbsp;@TextResources.ExpiryCacheRadioButtonForCompanyId </label>
+              @Html.TextBoxFor(m => m.CompanyId, new {style = "width:70px;background: none repeat scroll 0 0 #f0f0f0;", id = "txtcompany"}) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+              <input type="radio" value="allCompanyRadioButton" name="afacess" class="companyRadioButton" id="allCompanyRadioButton"><label for="allCompanyRadioButton">&nbsp;@TextResources.ExpiryCacheRadioButtonAllCompany</label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+              <input type="button" id="btnExcludedPublicSourceFilter" value="@TextResources.ExpiryCacheButtonClearCache" name="btnExcludedPublicSourceFilter" class="button bg-secondary c-secondary">
+          </div>
+      }
+    </div>
+  }
+  </div>
+
+<script type="text/javascript">
+  var expiryCacheCompanyIdRequiredMessage = '@TextResources.ExpiryCacheCompanyIdRequired';
+</script>

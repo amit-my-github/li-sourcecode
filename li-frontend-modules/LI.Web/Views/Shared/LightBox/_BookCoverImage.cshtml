@@ -1,0 +1,31 @@
+﻿@using LI.Web.Core.Resources
+@model LI.Web.Model.SourceThumbnailRequest
+@{
+    Layout = null;
+}
+<div class="popup-title bg-primary">
+    <p class="popup-heading">
+        <span class="popup-icon popup-icon ic-zoom-in extend-license"></span>
+        <span class="popup-icon-text">@TextResources.ZoomIn</span>
+    </p>
+    <a href="javascript:void(0); " onclick="closeBookCoverImageWindow();" class="popup-close">close</a>
+    <div class="clear"></div>
+</div>
+<div id="book-cover-image">
+  <div class="book-cover-image">
+    @if (!string.IsNullOrWhiteSpace(Model.DocumentType))
+    {
+      <img src="@Url.Action("Index", "Thumbnail", new {isbn = Model.Isbn,id=Model.DocumentId,docType=Model.DocumentType})" id="img" alt="" title="" class="book-cover-image-loading book-popup-cover-image" />
+    }
+    else
+    {
+      <img src="@Url.Action("Index", "Thumbnail", new {isbn = Model.Isbn})" id="img" alt="" title="" class="book-cover-image-loading book-popup-cover-image" />
+    }
+  </div>
+</div>
+<script>
+    function closeBookCoverImageWindow() {
+        $(".popup").hide();
+        $("#fade").hide();
+    }
+</script>

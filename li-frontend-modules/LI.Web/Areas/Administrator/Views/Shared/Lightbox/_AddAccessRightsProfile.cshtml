@@ -1,0 +1,73 @@
+﻿@using LI.Web.Core.Extension
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Areas.Administrator.ViewModel
+@using Newtonsoft.Json
+@using LI.Web.Core.General.WebEnums;
+@using LI.Web.Core.Resources
+
+@model AccessRightProfileViewModel
+@{
+  Layout = null;
+}
+@using (Html.BeginForm("SaveAccessRightsProfile", "AccessRight", null, FormMethod.Post, new { @id = "formLightBox", onsubmit = "return false;" }))
+{
+  @Html.LightBoxHeader(TextResources.AdminAccessRightAddProfile, "")
+  <div>
+    <div id="addaccessrightprofile" class="popup-data">
+      <div id="actionMessages">
+        @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "profile-error-message-bar", @class = "message-bar" })
+      </div>
+      @Html.AntiForgeryToken()
+      <div class="popup-form">
+        <div class="popup-form-row">
+          <div class="accordion-block">
+            <div class="accordion-container active">
+              <!-- Common-row ends -->
+              <div class="common-row">
+                <div>
+                  <div class="common-form-row">
+                    <span>@Html.Label("",TextResources.AdminAccessRightProfile)</span>
+                    @Html.RadioButton("profiletype", false, new { id = "addexistingprofile", onclick = "showProfile(0);" })@TextResources.AdminAccessRightExistingProfile
+                    @Html.RadioButton("profiletype", true, new { id = "addnewprofile", @checked = "checked", onclick = "showProfile(1);" })@TextResources.New
+                  </div>
+                </div>
+              </div>
+              <div id="newprofile" class="common-row">
+                <div>
+                  <div class="common-form-row">
+                    <span>@Html.LabelFor(model => model.Name)</span>
+                    @Html.TextBoxFor(model => model.Name, new { @class = "textbox input", @placeholder = TextResources.Name })
+                  </div>
+                </div>
+              </div>
+              <div id="existingprofile" class="common-row">
+                <div class="form-data-row">
+                  <label class="form-caption">@TextResources.AdminAccessRightProfileName</label>
+                  <div class="form-select">
+                    <label>
+                      @Html.DropDownListFor(x => x.Id, new SelectList(Model.Profiles, "Value", "Text", Model.Id))
+                    </label>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div class="popup-form-row float-right">
+          <a class="redBtn add-link bg-secondary c-secondary margin-right-small" href="javascript:void(0);" id="accessrights-cancel-button" onclick="javascript:closeAllLightBox();">@TextResources.Cancel</a>
+          <a class="redBtn add-link bg-secondary c-secondary" href="javascript:void(0);" id="save-accessrightsprofile-button" onclick="saveAccessRightProfile();">@TextResources.Save</a>
+        </div>
+        <div class="clear"></div>
+      </div>
+    </div>
+    <div class="clear"></div>
+  </div>
+}
+<script type="text/javascript">
+  accessRightProfileObject = '@Html.Raw(JsonConvert.SerializeObject(Model).JavaScriptEscapeSingleQuote())';
+  accessRightProfileModel = JSON.parse(accessRightProfileObject);
+  emptyProfileNameMessage = '@TextResources.AdminAccessRightEmptyProfileNameMessage';
+  selectProfileMessage = '@TextResources.AdminAccessRightSelectProfileMessage';
+</script>

@@ -1,0 +1,54 @@
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+  <changeSet id="BEST-3022" author="Varduhi Karapetyan" failOnError="true" context="backend">
+    <comment>Create Vocabularies table for data from RDF files.</comment>
+    <createTable tableName="Vocabularies">
+      <column name="Id" type="bigint" autoIncrement="true">
+        <constraints primaryKey="true"/>
+      </column>
+      <column name="parentConceptID" type="varchar(100)"/>
+      <column name="conceptRegister" type="varchar(2048)"/>
+      <column name="conceptId" type="varchar(100)"/>
+      <column name="value_NL" type="varchar(2048)"/>
+      <column name="value_FR" type="varchar(2048)"/>
+      <column name="value_EN" type="varchar(2048)"/>
+      <column name="lastIndexedTimeMillis" type="${bigint}"/>
+    </createTable>
+    <createIndex tableName="Vocabularies" indexName="idx_vocabularies_parentConceptID">
+      <column name="parentConceptID"/>
+    </createIndex>
+    <createIndex tableName="Vocabularies" indexName="idx_vocabularies_conceptRegister">
+      <column name="conceptRegister"/>
+    </createIndex>
+    <createIndex tableName="Vocabularies" indexName="idx_vocabularies_conceptID">
+      <column name="conceptID"/>
+    </createIndex>
+  </changeSet>
+
+  <changeSet id="BEST-3023" author="Varduhi Karapetyan" failOnError="true" context="backend">
+    <preConditions onFail="MARK_RAN">
+        <tableExists tableName="Vocabularies"/>
+    </preConditions>
+    <comment>Create VocabularyProperties table for data from RDF files.</comment>
+    <createTable tableName="VocabularyProperties">
+      <column name="Id" type="bigint" autoIncrement="true">
+        <constraints primaryKey="true"/>
+      </column>
+      <column name="parentId" type="bigint">
+        <constraints nullable="false" foreignKeyName="FK_vocabulary_vocabularyPropertiesc"
+          references="Vocabularies(Id)" deleteCascade="true"/>
+      </column>
+      <column name="property" type="varchar(100)"/>
+      <column name="value" type="varchar(2048)"/>
+      <column name="conceptRegister" type="varchar(2048)"/>
+      <column name="conceptId" type="varchar(100)"/>
+      <column name="lastIndexedTimeMillis" type="${bigint}"/>
+    </createTable>
+
+    <addUniqueConstraint constraintName="ParentId_Property_Value_ConceptRegister_ConceptId"
+      tableName="VocabularyProperties" columnNames="parentId, property, value, conceptRegister, conceptId"/>
+  </changeSet>
+</databaseChangeLog>

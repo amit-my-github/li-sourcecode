@@ -1,0 +1,450 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.10">
+        <tagDatabase tag="pre-frontend-release-10.10.0"/>
+    </changeSet>
+    <changeSet id="add-column-EnableMouseFlowFeedbackCampaign-table-Company" author="deval.dholariya" context="frontend">
+        <comment>LEGI-8395</comment>
+        <addColumn tableName="Company">
+            <column name="EnableMouseFlowFeedbackCampaign" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="EnableMouseFlowFeedbackCampaign"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-IsAllowMouseFlowFeedbackCampaign-table-Company" author="deval.dholariya" context="frontend">
+        <comment>LEGI-8395</comment>
+        <addColumn tableName="Company">
+            <column name="IsAllowMouseFlowFeedbackCampaign" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="IsAllowMouseFlowFeedbackCampaign"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="delete-mouseflow-feedback-campaign-data-feature-user-access" author="deval.dholariya" context="frontend">
+		<comment>LEGI-8395</comment>
+		<delete tableName="FeatureUserAccess">
+                <where>FeatureId IN (Select Id from Feature where Code='MOUSEFLOW_FEEDBACK_CAMPAIGN')</where>
+        </delete>  
+    </changeSet>
+	<changeSet id="delete-mouseflow-feedback-campaign-data-feature-role-access" author="deval.dholariya" context="frontend">
+		<comment>LEGI-8395</comment>
+		<delete tableName="FeatureRoleAccess">
+                <where>FeatureId IN (Select Id from Feature where Code='MOUSEFLOW_FEEDBACK_CAMPAIGN')</where>
+        </delete>  
+    </changeSet>
+    <changeSet id="delete-mouseflow-feedback-campaign-feature" author="deval.dholariya" context="frontend">
+		<comment>LEGI-8395</comment>
+		<delete tableName="Feature">
+                <where>Code='MOUSEFLOW_FEEDBACK_CAMPAIGN'</where>
+        </delete>  
+    </changeSet>
+	<changeSet id="create-table-mouseflow-recording-log" author="deval.dholariya" context="frontend">
+		<comment>LEGI-8399</comment>
+		<createTable tableName="MouseFlowRecordingLog">
+			<column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_MouseFlowRecordingLog"/>
+            </column>   
+			<column name="UserId" type="${int}">
+				<constraints nullable="false" references="AppUser(UserId)" foreignKeyName="FK_MouseFlowRecordingLog_AppUser"/>
+			</column>
+			<column name="UrlTriggered" type="nvarchar(1000)" >
+				<constraints nullable="false"/>
+			</column>
+			<column name="DateAdded" type="${datetime}">
+				<constraints nullable="false" /> 
+			</column>			
+			<column name="LogType" type="varchar(50)">
+				<constraints nullable="false" />
+			</column>
+		</createTable>
+	</changeSet> 	
+	<changeSet id="alter-storedProcedure-usp_GetUsersAlertListing-1" author="jaimin.patel" dbms="mssql" context="frontend">
+		<comment>LEGI-8389</comment>
+		<createProcedure procedureName="usp_GetUsersAlertListing">	
+			<![CDATA[
+			ALTER PROCEDURE [dbo].[usp_GetUsersAlertListing]                      
+				@UserId int,
+				@PageIndex INT,
+				@PageSize INT,
+				@strSortBy NVARCHAR(250),
+				@TypeWhereClause VARCHAR(4000),
+				@DelenWhereClause VARCHAR(4000),
+				@EmailWhereClause VARCHAR(4000),
+				@AlertNameClause VARCHAR(500),
+				@SiteID int,
+				@TagNameClause VARCHAR(4000),
+				@OwnerNameClause VARCHAR(500),
+				@ShowPHPAlert bit,
+				@ShowNieuwsBrief bit  
+			AS  
+				DECLARE @SQL1 NVARCHAR(MAX)
+				DECLARE @SQL2 NVARCHAR(MAX)
+				DECLARE @SQL3 NVARCHAR(MAX)
+				DECLARE @SQL4 NVARCHAR(MAX)
+				DECLARE @WhereDeleted NVARCHAR(3250)
+				DECLARE @WhereSiteID NVARCHAR(200)
+				Declare @SQL5 NVARCHAR(200)
+				DECLARE @SQL6 NVARCHAR(4000)
+				DECLARE @TagWhereClause NVARCHAR(Max)
+				DECLARE @PHPWhereClause NVARCHAR(Max)
+				DECLARE @NieuwsBriefWhereClause NVARCHAR(Max)
+				DECLARE @FromRow INT
+				DECLARE @ToRow INT
+				
+				SET @WhereDeleted  = ' AND Alert.markdeleted=0 '
+				SET @WhereSiteID  = ' AND Alert.SiteID=@P_SiteID'
+				SET @FromRow = (@PageIndex - 1) * @PageSize + 1
+				SET @ToRow = @PageSize * @PageIndex
+				
+				IF @ShowPHPAlert = 1  
+				SET @PHPWhereClause = ' AND Alert.ID IN (SELECT AwarenessId FROM HomepageAwareness WHERE UserId=@P_UserId AND AwarenessType=''ALERT'')'           
+				ELSE
+				BEGIN
+				SET @PHPWhereClause = ''
+				END
+				
+				IF @ShowNieuwsBrief = 1
+				SET @NieuwsBriefWhereClause = ' AND Alert.ID IN (SELECT a.ID FROM DossierHeader dh INNER JOIN DossierDoc dd ON dd.DossierHeaderID = dh.ID LEFT OUTER JOIN DossierHeaderAlertMapping dham ON dham.DossierHeaderID = dd.DossierHeaderID and dham.DossierID = dd.DossierID LEFT OUTER JOIN Alert a ON a.ID = dham.AlertID AND a.MarkDeleted = 0  AND a.SearchType <> ''Dossiers'' WHERE dd.DossierID IN (select id from Dossier WHERE UserID=@P_UserId and DossierType =''DOSSIER'' and MarkDeleted = 0) AND dd.DossierHeaderID IS NOT NULL and a.ID IS NOT NULL) '
+				ELSE
+				BEGIN
+				SET @NieuwsBriefWhereClause = ''
+				END
+				
+				IF ISNULL( @TagNameClause,'') <> ''
+				SET @TagWhereClause = '  AND  Alert.ID IN (SELECT AlertID FROM  AlertTag INNER JOIN AlertTagMapping ON AlertTag.ID = AlertTagMapping.AlertTagID WHERE 1=1  '+ @TagNameClause +' ) '
+				ELSE
+				BEGIN
+				SET @TagNameClause='';  
+				SET @TagWhereClause='';
+				END  
+				
+				CREATE TABLE #TempAlert1 (ID INT ,UserID INT ,Name VARCHAR(200) NULL,SaveDate varchar(20) NULL,SaveDateSort datetime NULL,EmailText VARCHAR(3) ,TypeName VARCHAR(1),  ItemID INT NULL,Delen VARCHAR(20) ,Active BIT NULL,SearchType VARCHAR(50) NULL,Remarks VARCHAR(500) NULL,SendAlertEmail BIT ,rownumber INT not NULL,LastSearchDate varchar(20) NULL,LastSearchDateUS datetime NULL,AlertsSent INT NULL,UAccessRights varchar(10) ,ResultCount INT,OwnerName nvarchar(512))  
+				
+				SET @SQL1 = 'SELECT TypeName,COUNT(*)  AS TotalAlert,ItemId FROM
+				(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END) AS Delen,'''' AS TypeName,Type AS ItemId 
+				FROM Alert WHERE userid=@P_UserId' + @WhereSiteID + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' '+@TagWhereClause+' '+@OwnerNameClause+''+ @PHPWhereClause +''+ @NieuwsBriefWhereClause +'
+				UNION ALL 
+				SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END  END) AS Delen,'''' AS TypeName,Type AS ItemId FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +'  AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+')AS DelenTable ' + @DelenWhereClause + ' GROUP BY TypeName,ItemId'
+				
+				SET @SQL2 = 'SELECT Delen,COUNT(*)  AS TotalAlert FROM
+				(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END) AS Delen FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +'
+				UNION ALL
+				SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +') AS DelenTable ' + @DelenWhereClause + ' GROUP BY Delen '
+				
+				SET @SQL3 = 'SELECT id,UserID,Name,SaveDate,SaveDateSort,EmailText,TypeName,ItemID,Delen,Active,SearchType,Remarks,SendAlertEmail,(ROW_NUMBER() OVER(' + @strSortBy + ')) AS ROWNUMBER, LastSearchDate,LastSearchDateUS,AlertsSent,UAccessRights,ISNULL(ResultCount,0) as ResultCount,OwnerName FROM   (SELECT Alert.ID,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,ISNULL(DateModified, DateCreated) AS SaveDateSort,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' ELSE ''Ja'' END) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,(CASE (SELECT count(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END  END) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,Convert(Varchar(20),ISNULL(LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,  ISNULL(Alert.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,Alert.AlertsSent AS AlertsSent,''O'' as UAccessRights,Alert.AlertsSent AS ResultCount,(SELECT FullName FROM AppUser au WHERE au.UserID=Alert.UserID and au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' ' +@TagWhereClause+  ' '+@OwnerNameClause+' ' + @PHPWhereClause +' '+ @NieuwsBriefWhereClause +'
+				UNION ALL
+				SELECT Alert.id,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,ISNULL(DateModified, DateCreated) AS SaveDateSort,        
+				(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' ELSE ''Ja'' END) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,(CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id and  SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,Convert(Varchar(20),ISNULL(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,ISNULL(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,SharedAlerts.AlertsSent AS AlertsSent,ISNULL(SharedAlerts.AccessRights,''L'') AS UAccessRights,SharedAlerts.LastAlertDocumentCount AS ResultCount,(SELECT FullName from AppUser au WHERE au.UserID=alert.UserID AND au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause +  @TagWhereClause+ @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause +') AS MyAlert1 ' + @DelenWhereClause + '' 
+				
+				SET @SQL5='SELECT *  FROM   #TempAlert1'
+				IF @PageIndex > 0    
+				SET @SQL5 = @SQL5 + ' WHERE ROWNUMBER BETWEEN @PG1 AND @PG2 '
+				SET @SQL5 = @SQL5 + @strSortBy
+				SET @SQL4 = 'SELECT EmailText,COUNT(*)  AS TotalAlert,SendAlertEmail FROM
+				(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END  END) AS Delen,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' Else ''Ja'' END) AS EmailText,  ISNULL(Alert.SendAlertEmail,1) AS SendAlertEmail FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause+'
+				UNION ALL 
+				SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' Else ''Ja'' END) AS EmailText, ISNULL(SendAlertEmail,1) AS SendAlertEmail FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID=@P_UserId' + @WhereSiteID +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+') AS EmailTable ' + @DelenWhereClause + 'GROUP BY EmailText,SendAlertEmail'
+				IF ISNULL( @TagNameClause,'') <> '' SET @TagWhereClause =  @TagNameClause  ELSE BEGIN SET @TagNameClause=''; SET @TagWhereClause=''; END  
+
+				SET @SQL6 = 'SELECT ID,Name,Total,''Tag'' AS Type from (SELECT AlertTag.ID AS ID ,TagName AS Name,COUNT(TagName) AS Total FROM AlertTagMapping INNER JOIN  AlertTag ON AlertTagMapping.AlertTagID = AlertTag.ID WHERE  AlertTagMapping.AlertID IN (SELECT ID FROM #TempAlert1  )' + @TagWhereClause + ' GROUP BY TagName,AlertTag.ID) AS TAB1  ORDER BY Name ' 
+				
+				EXEC sp_executesql @SQL1, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+				EXEC sp_executesql @SQL2, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+				INSERT INTO #TempAlert1 EXEC sp_executesql @SQL3, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID  
+				EXEC sp_executesql @SQL5, N'@PG1 int, @PG2 int',@PG1=@FromRow, @PG2=@ToRow  
+				EXEC sp_executesql @SQL4, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID    
+				EXEC sp_executesql @SQL6 
+				SELECT ID,Name,Total,'Owner' as Type FROM (SELECT UserID AS ID,OwnerName as Name ,COUNT(OwnerName) AS Total FROM #TempAlert1 GROUP BY OwnerName,UserID) AS Tmp
+			]]>
+		</createProcedure>
+	    <rollback>
+			<createProcedure procedureName="usp_GetUsersAlertListing">
+				<![CDATA[
+				ALTER PROCEDURE [dbo].[usp_GetUsersAlertListing]                      
+				@UserId int,
+				@PageIndex INT,
+				@PageSize INT,
+				@strSortBy NVARCHAR(250),
+				@TypeWhereClause VARCHAR(4000),
+				@DelenWhereClause VARCHAR(4000),
+				@EmailWhereClause VARCHAR(4000),
+				@AlertNameClause VARCHAR(500),
+				@SiteID int,
+				@TagNameClause VARCHAR(4000),
+				@OwnerNameClause VARCHAR(500),
+				@ShowPHPAlert bit,
+				@ShowNieuwsBrief bit  
+			AS  
+				DECLARE @SQL1 NVARCHAR(MAX)
+				DECLARE @SQL2 NVARCHAR(MAX)
+				DECLARE @SQL3 NVARCHAR(MAX)
+				DECLARE @SQL4 NVARCHAR(MAX)
+				DECLARE @WhereDeleted NVARCHAR(3250)
+				DECLARE @WhereSiteID NVARCHAR(200)
+				Declare @SQL5 NVARCHAR(200)
+				DECLARE @SQL6 NVARCHAR(4000)
+				DECLARE @TagWhereClause NVARCHAR(Max)
+				DECLARE @PHPWhereClause NVARCHAR(Max)
+				DECLARE @NieuwsBriefWhereClause NVARCHAR(Max)
+				DECLARE @FromRow INT
+				DECLARE @ToRow INT
+				
+				SET @WhereDeleted  = ' AND Alert.markdeleted=0 '
+				SET @WhereSiteID  = ' AND Alert.SiteID=@P_SiteID'
+				SET @FromRow = (@PageIndex - 1) * @PageSize + 1
+				SET @ToRow = @PageSize * @PageIndex
+				
+				IF @ShowPHPAlert = 1  
+				SET @PHPWhereClause = ' AND Alert.ID IN (SELECT AwarenessId FROM HomepageAwareness WHERE UserId=@P_UserId AND AwarenessType=''ALERT'')'           
+				ELSE
+				BEGIN
+				SET @PHPWhereClause = ''
+				END
+				
+				IF @ShowNieuwsBrief = 1
+				SET @NieuwsBriefWhereClause = ' AND Alert.ID IN (SELECT a.ID FROM DossierHeader dh INNER JOIN DossierDoc dd ON dd.DossierHeaderID = dh.ID LEFT OUTER JOIN DossierHeaderAlertMapping dham ON dham.DossierHeaderID = dd.DossierHeaderID and dham.DossierID = dd.DossierID LEFT OUTER JOIN Alert a ON a.ID = dham.AlertID AND a.MarkDeleted = 0  AND a.SearchType <> ''Dossiers'' WHERE dd.DossierID IN (select id from Dossier WHERE UserID=@P_UserId and DossierType =''DOSSIER'' and MarkDeleted = 0) AND dd.DossierHeaderID IS NOT NULL and a.ID IS NOT NULL) '
+				ELSE
+				BEGIN
+				SET @NieuwsBriefWhereClause = ''
+				END
+				
+				IF ISNULL( @TagNameClause,'') <> ''
+				SET @TagWhereClause = '  AND  Alert.ID IN (SELECT AlertID FROM  AlertTag INNER JOIN AlertTagMapping ON AlertTag.ID = AlertTagMapping.AlertTagID WHERE 1=1  '+ @TagNameClause +' ) '
+				ELSE
+				BEGIN
+				SET @TagNameClause='';  
+				SET @TagWhereClause='';
+				END  
+				
+				CREATE TABLE #TempAlert1 (ID INT ,UserID INT ,Name VARCHAR(200) NULL,SaveDate varchar(20) NULL,SaveDateSort datetime NULL,EmailText VARCHAR(3) ,TypeName VARCHAR(1),  ItemID INT NULL,Delen VARCHAR(20) ,Active BIT NULL,SearchType VARCHAR(50) NULL,Remarks VARCHAR(500) NULL,SendAlertEmail BIT ,rownumber INT not NULL,LastSearchDate varchar(20) NULL,LastSearchDateUS datetime NULL,AlertsSent INT NULL,UAccessRights varchar(10) ,ResultCount INT,OwnerName nvarchar(512),IsSaveFromNewSearch BIT NULL)  
+				
+				SET @SQL1 = 'SELECT TypeName,COUNT(*)  AS TotalAlert,ItemId FROM
+				(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END) AS Delen,'''' AS TypeName,Type AS ItemId 
+				FROM Alert WHERE userid=@P_UserId' + @WhereSiteID + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' '+@TagWhereClause+' '+@OwnerNameClause+''+ @PHPWhereClause +''+ @NieuwsBriefWhereClause +'
+				UNION ALL 
+				SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END  END) AS Delen,'''' AS TypeName,Type AS ItemId FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +'  AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+')AS DelenTable ' + @DelenWhereClause + ' GROUP BY TypeName,ItemId'
+				
+				SET @SQL2 = 'SELECT Delen,COUNT(*)  AS TotalAlert FROM
+				(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END) AS Delen FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +'
+				UNION ALL
+				SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +') AS DelenTable ' + @DelenWhereClause + ' GROUP BY Delen '
+				
+				SET @SQL3 = 'SELECT id,UserID,Name,SaveDate,SaveDateSort,EmailText,TypeName,ItemID,Delen,Active,SearchType,Remarks,SendAlertEmail,(ROW_NUMBER() OVER(' + @strSortBy + ')) AS ROWNUMBER, LastSearchDate,LastSearchDateUS,AlertsSent,UAccessRights,ISNULL(ResultCount,0) as ResultCount,OwnerName,IsSaveFromNewSearch FROM   (SELECT Alert.ID,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,ISNULL(DateModified, DateCreated) AS SaveDateSort,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' ELSE ''Ja'' END) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,(CASE (SELECT count(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END  END) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,Convert(Varchar(20),ISNULL(LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,  ISNULL(Alert.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,Alert.AlertsSent AS AlertsSent,''O'' as UAccessRights,Alert.AlertsSent AS ResultCount,(SELECT FullName FROM AppUser au WHERE au.UserID=Alert.UserID and au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName, Alert.IsSaveFromNewSearch FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' ' +@TagWhereClause+  ' '+@OwnerNameClause+' ' + @PHPWhereClause +' '+ @NieuwsBriefWhereClause +'
+				UNION ALL
+				SELECT Alert.id,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,ISNULL(DateModified, DateCreated) AS SaveDateSort,        
+				(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' ELSE ''Ja'' END) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,(CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id and  SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,Convert(Varchar(20),ISNULL(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,ISNULL(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,SharedAlerts.AlertsSent AS AlertsSent,ISNULL(SharedAlerts.AccessRights,''L'') AS UAccessRights,SharedAlerts.LastAlertDocumentCount AS ResultCount,(SELECT FullName from AppUser au WHERE au.UserID=alert.UserID AND au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName, Alert.IsSaveFromNewSearch FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause +  @TagWhereClause+ @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause +') AS MyAlert1 ' + @DelenWhereClause + '' 
+				
+				SET @SQL5='SELECT *  FROM   #TempAlert1'
+				IF @PageIndex > 0    
+				SET @SQL5 = @SQL5 + ' WHERE ROWNUMBER BETWEEN @PG1 AND @PG2 '
+				SET @SQL5 = @SQL5 + @strSortBy
+				SET @SQL4 = 'SELECT EmailText,COUNT(*)  AS TotalAlert,SendAlertEmail FROM
+				(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END  END) AS Delen,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' Else ''Ja'' END) AS EmailText,  ISNULL(Alert.SendAlertEmail,1) AS SendAlertEmail FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause+'
+				UNION ALL 
+				SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' Else ''Ja'' END) AS EmailText, ISNULL(SendAlertEmail,1) AS SendAlertEmail FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID=@P_UserId' + @WhereSiteID +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+') AS EmailTable ' + @DelenWhereClause + 'GROUP BY EmailText,SendAlertEmail'
+				IF ISNULL( @TagNameClause,'') <> '' SET @TagWhereClause =  @TagNameClause  ELSE BEGIN SET @TagNameClause=''; SET @TagWhereClause=''; END  
+
+				SET @SQL6 = 'SELECT ID,Name,Total,''Tag'' AS Type from (SELECT AlertTag.ID AS ID ,TagName AS Name,COUNT(TagName) AS Total FROM AlertTagMapping INNER JOIN  AlertTag ON AlertTagMapping.AlertTagID = AlertTag.ID WHERE  AlertTagMapping.AlertID IN (SELECT ID FROM #TempAlert1  )' + @TagWhereClause + ' GROUP BY TagName,AlertTag.ID) AS TAB1  ORDER BY Name ' 
+				
+				EXEC sp_executesql @SQL1, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+				EXEC sp_executesql @SQL2, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+				INSERT INTO #TempAlert1 EXEC sp_executesql @SQL3, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID  
+				EXEC sp_executesql @SQL5, N'@PG1 int, @PG2 int',@PG1=@FromRow, @PG2=@ToRow  
+				EXEC sp_executesql @SQL4, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID    
+				EXEC sp_executesql @SQL6 
+				SELECT ID,Name,Total,'Owner' as Type FROM (SELECT UserID AS ID,OwnerName as Name ,COUNT(OwnerName) AS Total FROM #TempAlert1 GROUP BY OwnerName,UserID) AS Tmp
+				]]>
+			</createProcedure>
+		</rollback>
+	</changeSet>
+	<changeSet id="drop-column-Alert-IsSaveFromNewSearch-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="IsSaveFromNewSearch"/>
+        </preConditions>
+		<comment>LEGI-8389</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Alert','IsSaveFromNewSearch';
+            Exec usp_RemoveIndex 'Alert','IsSaveFromNewSearch';
+            Exec usp_RemoveColumnConstraint 'Alert','IsSaveFromNewSearch';
+            Exec usp_RemoveForeignKeyConstraint 'Alert','IsSaveFromNewSearch';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Alert-IsSaveFromNewSearch" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="IsSaveFromNewSearch"/>
+        </preConditions>
+        <comment>LEGI-8389</comment>
+        <dropColumn tableName="Alert" columnName="IsSaveFromNewSearch"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Alert-SearchInfo_Backup_V1-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="SearchInfo_Backup_V1"/>
+        </preConditions>
+		<comment>LEGI-8389</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Alert','SearchInfo_Backup_V1';
+            Exec usp_RemoveIndex 'Alert','SearchInfo_Backup_V1';
+            Exec usp_RemoveColumnConstraint 'Alert','SearchInfo_Backup_V1';
+            Exec usp_RemoveForeignKeyConstraint 'Alert','SearchInfo_Backup_V1';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Alert-SearchInfo_Backup_V1" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="SearchInfo_Backup_V1"/>
+        </preConditions>
+        <comment>LEGI-8389</comment>
+        <dropColumn tableName="Alert" columnName="SearchInfo_Backup_V1"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Alert-NSP_Migration_1-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="NSP_Migration_1"/>
+        </preConditions>
+		<comment>LEGI-8389</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Alert','NSP_Migration_1';
+            Exec usp_RemoveIndex 'Alert','NSP_Migration_1';
+            Exec usp_RemoveColumnConstraint 'Alert','NSP_Migration_1';
+            Exec usp_RemoveForeignKeyConstraint 'Alert','NSP_Migration_1';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Alert-NSP_Migration_1" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="NSP_Migration_1"/>
+        </preConditions>
+        <comment>LEGI-8389</comment>
+        <dropColumn tableName="Alert" columnName="NSP_Migration_1"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Alert-FilterQueries_Backup_V1-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="FilterQueries_Backup_V1"/>
+        </preConditions>
+		<comment>LEGI-8389</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Alert','FilterQueries_Backup_V1';
+            Exec usp_RemoveIndex 'Alert','FilterQueries_Backup_V1';
+            Exec usp_RemoveColumnConstraint 'Alert','FilterQueries_Backup_V1';
+            Exec usp_RemoveForeignKeyConstraint 'Alert','FilterQueries_Backup_V1';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Alert-FilterQueries_Backup_V1" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="FilterQueries_Backup_V1"/>
+        </preConditions>
+        <comment>LEGI-8389</comment>
+        <dropColumn tableName="Alert" columnName="FilterQueries_Backup_V1"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-Alert-NSP_Migration_2-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="NSP_Migration_2"/>
+        </preConditions>
+		<comment>LEGI-8389</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Alert','NSP_Migration_2';
+            Exec usp_RemoveIndex 'Alert','NSP_Migration_2';
+            Exec usp_RemoveColumnConstraint 'Alert','NSP_Migration_2';
+            Exec usp_RemoveForeignKeyConstraint 'Alert','NSP_Migration_2';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Alert-NSP_Migration_2" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="NSP_Migration_2"/>
+        </preConditions>
+        <comment>LEGI-8389</comment>
+        <dropColumn tableName="Alert" columnName="NSP_Migration_2"/>
+        <rollback/>
+	</changeSet>
+    <changeSet id="remove-DossierDocExternalPortalMapping-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="DossierDocExternalPortalMapping"/>
+		</preConditions>
+		<comment>LEGI-8434</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'DossierDocExternalPortalMapping','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-DossierDocExternalPortalMapping" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="DossierDocExternalPortalMapping"/>
+        </preConditions>
+        <comment>LEGI-8434</comment>
+		<dropTable tableName="DossierDocExternalPortalMapping"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="remove-DossierExternalPortalMapping-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="DossierExternalPortalMapping"/>
+		</preConditions>
+		<comment>LEGI-8434</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'DossierExternalPortalMapping','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-DossierExternalPortalMapping" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="DossierExternalPortalMapping"/>
+        </preConditions>
+        <comment>LEGI-8434</comment>
+		<dropTable tableName="DossierExternalPortalMapping"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="remove-ExternalPortalConnection-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="ExternalPortalConnection"/>
+		</preConditions>
+		<comment>LEGI-8434</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'ExternalPortalConnection','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-ExternalPortalConnection" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="ExternalPortalConnection"/>
+        </preConditions>
+        <comment>LEGI-8434</comment>
+		<dropTable tableName="ExternalPortalConnection"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-NewsSecurityRole-ROLE_EXTERNAL_CONTENT_MANAGER" author="jaimin.patel" context="frontend">
+		<comment>LEGI-8434</comment>
+		<delete tableName="NewsSecurityRole">
+                <where>Authority='ROLE_EXTERNAL_CONTENT_MANAGER'</where>
+        </delete>
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-AppUserRole-ROLE_EXTERNAL_CONTENT_MANAGER" author="jaimin.patel" context="frontend">
+		<comment>LEGI-8434</comment>
+		<delete tableName="AppUserRole">
+                <where>Authority='ROLE_EXTERNAL_CONTENT_MANAGER'</where>
+        </delete>
+		<rollback/>
+    </changeSet>
+	<changeSet id="delete-SecurityRole-ROLE_EXTERNAL_CONTENT_MANAGER" author="jaimin.patel" context="frontend">
+		<comment>LEGI-8434</comment>
+		<delete tableName="SecurityRole">
+                <where>Code='ROLE_EXTERNAL_CONTENT_MANAGER'</where>
+        </delete>
+		<rollback/>
+    </changeSet>	
+</databaseChangeLog>

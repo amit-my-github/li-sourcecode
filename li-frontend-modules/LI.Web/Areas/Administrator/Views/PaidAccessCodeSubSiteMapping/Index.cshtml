@@ -1,0 +1,189 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+
+@model LI.Web.Areas.Administrator.ViewModel.AccessCodeSubSiteMappingViewModel
+
+@{
+    Layout = LayoutPath.LayoutAdministrator;
+}
+
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.PaidAccessCodeSubSiteMappingBundle)
+  @Scripts.Render(ScriptBundleConfig.CustomizeTabBundle)
+  @Scripts.Render(ScriptBundleConfig.AutoCompleteBundle)
+  <script type="text/javascript">
+    autoCompleteListServiceUrl = "@Url.Action("AutoCompleteList", "PaidAccessCodeSubSiteMapping")";
+    paidAccessCodeSubSiteMappingUrl = "@Url.Action("GetPaidAccessCodeSubSiteMappingData", "PaidAccessCodeSubSiteMapping")";
+    publisherFilterOption = '@AccessCodeSubSiteMappingFilterOptions.Publisher';
+    titleFilterOption = '@AccessCodeSubSiteMappingFilterOptions.Title';
+    accessCodeFilterOption = '@AccessCodeSubSiteMappingFilterOptions.AccessCode';
+    singleSelection = '@AccessRightConstants.Single';
+    allSubSiteSelection = '@AccessRightConstants.AllSubSite';
+    allSelection = '@AccessRightConstants.All';
+    accessRightTextMaxLength = '@ConfigurationParameter.AccessRightTextMaxLength';
+    paidAccessCodeSubSiteMappingPartialAccess = '@Html.Raw(TextResources.PartialAccess)';
+    paidAccessCodeSubSiteMappingFullAccess = '@Html.Raw(TextResources.FullAccess)';
+    paidAccessCodeSubSiteMappingNoAccess = "@Html.Raw(TextResources.NoAccess)";
+    paidAccessCodeSubSiteMappingNotAssigned = '@Html.Raw(TextResources.AdminPaidAccessCodeSubSiteMappingNotAssigned)';
+    saveUrl = "@Url.Action("Save", "PaidAccessCodeSubSiteMapping")";
+    successMessage = '@TextResources.AdminPaidAccessCodeSubSiteMappingSaveSuccessMessage';
+    successResponse = '@ResponseStatus.Success';
+    noUpdateFoundResponse = '@ResponseStatus.NotFound';
+    noUpdateFoundMessage = '@TextResources.AdminPaidAccessCodeSubSiteMappingSaveDataNotFound';
+    noAccessCodeAssignMessage = '@TextResources.AdminPaidAccessCodeSubSiteMappingNoAccessCodeAssign';
+    $(document).ready(function () {
+      $("#top-navigation .settings").parent().addClass("active");
+      $(".page-navigation #submenu-accessrights").parent().addClass("active");
+      $("#free-sources").removeClass('active');
+      $("#library-collection").removeClass('active');
+      $("#paid-access-code").addClass('active bg-primary-active');
+      filterOptionChange();
+    });
+  </script>
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb">
+      <ul>
+        <li><span>@TextResources.Settings</span></li>
+        <li><span>@TextResources.AccessRights</span></li>
+        <li class="c-primary"><span>@TextResources.AdminSubmenuPaidAccessCodeSubSiteMapping</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.AntiForgeryToken()
+@Html.CustomAntiForgeryToken()
+@Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+@Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+<section class="main-container content-auto" id="page-content">
+  <div class="admin-wrapper">
+    <div id="paidaccesscode-subsite-mapping" class="admin-container">
+      <div class="single-block-ui">
+        <div class="responsive-tab mar-top-ten" >
+          @Html.Partial(PartialViewPath.AdministratorSourceSubSiteMappingTab)
+          <div class="common-row">
+            <div class="half-width">
+              <div class="common-form-row">
+                <div class="form-data-row">
+                  <label class="form-caption">@TextResources.AdminPaidAccessCodeSubSiteMappingSelectCriteria</label>
+                  <div class="form-select">
+                    <label>
+                      @Html.DropDownListFor(x => x.DefaultFilterOption, new SelectList(Model.FilterOptions, "Value", "Text", Model.DefaultFilterOption), new { id = "defaultFilterOption", Onchange = "filterOptionChange();" })
+                    </label>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+              </div>
+            </div>
+            <div class="half-width">
+              <div class="common-form-row">
+                <div class="form-data-row">
+                  <span>  </span>
+                    <input type="text" class="textbox" id="txtPublisherAutoComplete" onkeypress="javscript:searchTextPaidAccessCodeSubSiteMappingKeyPress(event);">
+                    <button type="button" class="search-button-access-mapping" data-bind="click: getPaidAccessCodeSubSiteMappingList.bind()"><span class="ic-search admin-search-button-icon"></span></button>
+                </div>
+              </div>
+              <label id="auto-complete-label">@TextResources.AdminPaidAccessCodeSubSiteMappingAutoCompleteText</label>
+              <div class="clear"></div>
+            </div>
+          </div>
+          <div class="clear"></div>
+          <div class="cst-tabs-container">
+            <div class="cst-tab-content active-tab">
+              <div data-bind="foreach: paidAccessCodeSubSiteMapping">
+                <div class="accordion-block" id="excluded-public-source-accordion">
+                  <div class="accordion-title c-primary">
+                    <a class="c-primary c-primary-link" href="#">
+                      <label data-bind="text: PublisherName"></label>
+                      <span data-bind="text: Status"></span>
+                    </a>
+                  </div>
+                  <div class="accordion-container">
+                    <div class="cst-responsive table-company">
+                      <table class="table-company-accesscodes table-normal">
+                        <thead>
+                          <tr>
+                            <th>@TextResources.Publication</th>
+                            <th>@TextResources.AccessCode</th>
+                            <th>@TextResources.Access</th>
+                            <th>@TextResources.AdminPaidAccessCodeSubSiteMappingAll</th>
+                          </tr>
+                        </thead>
+                        <tbody data-bind="foreach: accessCodeDetails">
+                          <tr>
+                            <td data-label="@TextResources.Publication">
+                              <label data-bind="text: trimText(Title), attr: { title: Title }"></label>
+                            </td>
+                            <td data-label="@TextResources.AccessCode">
+                              <label data-bind="text: Code"></label>
+                            </td>
+                            <td data-label="@TextResources.Access">
+                              <ul class="chk-listing" data-bind="foreach: subSiteMapper">
+                                <li>
+                                  <p class="smallcheckboxradio">
+                                    <input type="checkbox" class="checkbox" data-bind="checked: IsMapped, attr: { id: 's_' + SubSiteId }, click: update.bind($root, $parent, singleSelection, $index(), $parentContext.$parentContext.$index())" />
+                                    <label data-bind="text: SubSiteCode"></label>
+                                  </p>
+                                </li>
+                              </ul>
+                            </td>
+                            <td data-label="@TextResources.AdminPaidAccessCodeSubSiteMappingAll">
+                              <p class="smallcheckboxradio">
+                                <input type="checkbox" class="checkbox" data-bind="checked: AllSubSiteMapped, attr: { id: 'ie_' + Id }, click: update.bind($data, $parent, allSubSiteSelection, $index(),null)" />
+                                <label></label>
+                              </p>
+                            </td>
+                          </tr>
+                        </tbody>
+                        <tbody>
+                          <tr>
+                            <td class="whiteBG">
+                              <label></label>
+                            </td>
+                            <td class="whiteBG">
+                              <label></label>
+                            </td>
+                            <td class="whiteBG">
+                              <label></label>
+                            </td>
+                            <td class="whiteBG">
+                              <p class="smallcheckboxradio">
+                                <input type="checkbox" class="checkbox" data-bind="checked: AllMapped, attr: { id: 'allmapped_' + PublisherId }, click: update.bind($data, $parent, allSelection, $index(),null)" /><label></label>
+                              </p>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!--ko if: paidAccessCodeSubSiteMapping() != null &&  paidAccessCodeSubSiteMapping().length > 0  -->
+          <div class="admin-button-area">
+            <a href="javascript:void(0);"></a>
+            <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Save" data-bind="click: $root.save.bind()"/>
+          </div>
+          <!-- /ko -->
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="dummyLoad" style="display: none;"></div>

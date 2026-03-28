@@ -1,0 +1,232 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.Extension
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using System.Web.Optimization
+@model LI.Web.ViewModel.Document.DocumentHighlightViewModel
+@{
+  Layout = LayoutPath.LayoutAfterLogOn;
+}
+
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.InfiniteScrollBundle)
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.HistoryBundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+  @Scripts.Render(ScriptBundleConfig.DocumentAnnotationHighlightedTextViewModelBundle)
+
+<script type="text/javascript">
+  $(document).ready(function () {
+    $("#menu-sources").parent().addClass("active");
+    var validationMessage = "@Html.Raw(Model.ValidationMessage.JavaScriptEscapeDoubleQuote())";
+    if (validationMessage == "") {
+      var vm = window.annotationHighlightedTextVM;
+      vm.annotationHighlightedTextRequest.SourceId = "@Model.SourceId";
+      vm.annotationHighlightedTextRequest.Source = "@Html.Raw(Model.Source.JavaScriptEscapeDoubleQuote())";
+      vm.annotationHighlightedTextRequest.SearchText = "@Html.Raw(Model.SearchText.JavaScriptEscapeDoubleQuote())";;
+      vm.annotationHighlightedTextRequest.ReturnUrl = "@Html.Raw(Model.ReturnUrl.JavaScriptEscapeDoubleQuote())";;
+      setAnnotationHighlightedTextSearchTextBox(vm.annotationHighlightedTextRequest.SearchText);
+      vm.totalCount(-1);
+      annotationHighlightedTextQueryString = generateAnnotationHighlightedTextQueryString();
+      vm.searchAnnotationHighlightedText();
+    } else {
+      displayValidationSummary(validationMessage);
+    }
+  });
+  window.searchUrl = '@Url.Action("Search", "DocumentAnnotationHighlightedText")';
+  window.navigationMoreThreshold = parseInt('@ConfigurationParameter.NavigationMoreLinkThreshold');
+  window.increaseCharMaxLengthBy = parseInt('@ConfigurationParameter.IncreaseCharMaxLengthBy');
+  window.breadCrumbAllResultText = '@Html.Raw(TextResources.HighlightedTextBreadcrumbAll)';
+  window.breadCrumbBackToSourceText = '@Html.Raw(TextResources.HighlightedTextBreadcrumbBackToSource)';
+  window.noAnnotationHighlightedTextAvailable = '@Html.Raw(TextResources.HighlightedTextNoHighlightedTextAvailable)';
+  window.searchBreadcrumbText = "@TextResources.SearchBreadcrumbText" + ": ";
+  window.getAnnotationHighlightedTextPreviewUrl = '@Url.Action("GetPreview", "DocumentAnnotationHighlightedText")';
+  var breadcrumbType = { Navigation: "@BreadcrumbType.Navigation", SearchText: "@BreadcrumbType.SearchText" };
+</script>
+}
+
+@section headerbottom
+{
+  <!--ko if:isRecordLoad()-->
+  <div id="dummy-div2"></div>
+  <!-- /ko -->
+  <article id="top-content" class="container-fluid" style="display: none;">
+    <div class="filtered-info">
+      <div class="navigation-top">
+        <ul class="profile-search" data-bind="foreach: breadCrumbArray">
+          <li data-bind="css:{ 'all-results': key == 0, 'ic-chevron-right-thick': key != 0 }">
+            <span class="delete-container">
+              <!--ko if:$index() == 0 -->
+              <a data-bind="text: name, click: $parent.backToSourceFromBreadcrumb" href="javascript:void(0);" class="c-primary"></a>
+              <!-- /ko -->
+              <!--ko if:$index() == $parent.breadCrumbArray().length-1 -->
+              <span data-bind="text: name"></span>
+              <!-- /ko -->
+              <!--ko if:$index() > 0 && $index() != $parent.breadCrumbArray().length-1 -->
+              <a data-bind="text: name, click: $parent.searchFromBreadcrumb" href="javascript:void(0);" class="c-primary"></a>
+              <!-- /ko -->
+            </span>            
+          </li>
+        </ul>
+        <div class="clear"></div>
+      </div>
+    </div>
+  </article>
+}
+@Html.ValidationSummary(false, string.Empty)
+<!-- For Ajax Request -->
+@Html.CustomAntiForgeryToken()
+<section id="page-content" class="container-fluid" style="display: none">
+  <aside class="aside-filter" id="filter-block">
+    <div class="filter-for-device bg-primary-mobile">
+      <h2><span class="ic-funnel"></span>@TextResources.Filter.ToUpper()</h2>
+      <a href="javascript:filterClose()" class="hide-filter"><span class="ic-cross"></span></a>
+    </div>
+    <div class="filter-container">
+      <div>
+        <div class="search-outer">
+          <div class="search-inner search-inner-input-font">
+            <input type="text" id="txtAnnotationHighlightedTextSearch" data-bdd="annotationHighlightedTextSearchTextBox" class="search-text" onkeypress="javscript:searchTextAnnotationHighlightedTextKeyPress(event);" placeholder="@TextResources.SearchWithinHighlightsAndNotes" />
+            <button type="button" data-bind="click: searchInAnnotationHighlightedText" class="search-icon bg-secondary-imp c-secondary"><span class="ic-search"></span><span class="hide-in-device">@TextResources.Search</span></button>
+            <div class="clear"></div>
+          </div>
+        </div>
+        <!--ko if:navigationItems().length == 0 && totalCount() > 0 -->
+        <span class="no-filter-msg">@TextResources.SearchResultNoFilterFound </span>
+        <!-- /ko -->
+      </div>
+      <div>
+        <!-- Display Navigation Filter -->
+        <div data-bind="foreach: displayNavigationItems">
+          <div class="filter-group">
+            <h2 class="filter-group-partition-space">
+              <span>@TextResources.HighlightedSource</span>
+              <span class="clear"></span>
+            </h2>
+            <ul data-bind="foreach: NavigationItems" class="filter-list">
+              <li class="negative-filter-block">
+                <div class="navigation-highlighted-source-filter-block" data-bind="attr: {'id': 'r-' + $parentContext.$index() + '_' + $index() }">
+                  <a href="javascript:void(0)">
+                    <span data-bind="text: DisplayText, attr: { 'href': 'javascript:void(0)' , class: $data.IsSelected ? 'item-title doc-highlighted-item-title c-primary-imp' : 'item-title doc-highlighted-item-title' }, click: $root.filter.bind($parent)"></span>
+                    <span class="item-count" data-bind="text: $root.formatNavigationCount($data)"></span>
+                  </a>
+                </div>
+                <div class="clear"></div>
+              </li>
+            </ul>
+            <!--ko if:DisplayMoreLink && $root.navigationItems().length > 5 -->
+            <a class="c-primary-imp" data-bind="click: $parent.navigationAllSource" href="javascript:void(0)"> @TextResources.MoreOptions</a>
+            <div class="clear"></div>
+            <!-- /ko -->
+          </div>
+          <div class="clear"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="filter-output" id="result-list">
+    <div class="result-filter-section">
+      <div class="navigation-bottom">
+        <div class="results-filter">
+          <div class="result-value-area" id="resultInfo">
+            <p class="result-value c-primary">
+              <!--ko if:totalCount() == 0-->
+              <span>@TextResources.NoHighlightedTextFound</span>
+              <!-- /ko -->
+              <!--ko if:totalCount() > 0 -->
+              <strong><span data-bind="text: formattedTotalCount()">&nbsp;</span></strong>
+              <!--ko if:totalCount() == 1 -->
+              @TextResources.HighlightedTextCountSingular
+              <!-- /ko -->
+              <!--ko if:totalCount() > 1 -->
+              @TextResources.HighlightedTextCountPlural
+              <!-- /ko -->
+              <!-- /ko -->
+            </p>
+          </div>
+        </div>
+        <ul class="multiple-result-action">
+          <li class="filter-for-device">
+            <input type="button" class="bg-primary c-secondary btn-primary show-filter" value="@TextResources.Filter" title="@TextResources.Filter" onclick="filterOpen()" aria-label="@TextResources.Filter" />
+          </li>
+        </ul>
+      </div>
+      <div class="clear"></div>
+    </div>
+    <div class="search-items" data-bind="foreach: annotationHighlightedTextItems">
+      <div class="search-item-outer">
+        <div class="dummy-detail-loader"></div>
+        <div class="search-item-inner">
+          <div>
+            <div>
+              <h2>
+                <a class="c-primary-link document-not-visited" data-bind="html: ($index() + 1) + ' | ' + $parent.getDisplayTitle($data,$index()), attr: { href: $parent.setUrl($data), 'data-bdd': 'title_' + $index(),'id':'dha_' + $index() }" href="javascript:void(0);" target="_blank" rel="noopener"></a>
+              </h2>
+              <p class="document-sub-title">
+                <span data-bind="text: Source"></span>
+              </p>
+              <div class="clear"></div>
+            </div>
+            <!--ko if: DossierNoteText != null && DossierNoteText != '' -->
+            <div class="snippet-box">
+              <div>
+                <p data-bind="text: DossierNoteText" class="snippet-detail"></p>
+              </div>
+            </div>
+            <div class="clear"></div>
+            <!-- /ko -->
+            <!-- Column Preview start -->
+            <!-- ko if: IsDisplayPreview() -->
+            <div class="search-detail" data-bind="attr:{'id' : 'result_' + $index()}">
+              <div class="display-document-detail">
+                <div class="clear"></div>
+                <div class="detail-part">
+                  <h2>@TextResources.SourcesSourceProfile</h2>
+                  <ul class="arrow-listing">
+                    <!--ko if: AnnotationHighlightedTextPreview().AddedDate != null && AnnotationHighlightedTextPreview().AddedDate != '' -->
+                    <li><span data-bind="text: AnnotationHighlightedTextPreview().AddedDate"></span>&nbsp;(@TextResources.HighlightedTextCreatedDate)</li>
+                    <!-- /ko -->
+                    <!--ko if: AnnotationHighlightedTextPreview().Publisher != null && AnnotationHighlightedTextPreview().Publisher != '' -->
+                    <li><span data-bind="text: AnnotationHighlightedTextPreview().Publisher"></span>&nbsp;(@TextResources.Publisher)</li>
+                    <!-- /ko -->
+                    <!--ko if: AnnotationHighlightedTextPreview().Title != null && AnnotationHighlightedTextPreview().Title != '' -->
+                    <li><span data-bind="text: AnnotationHighlightedTextPreview().Title"></span>&nbsp;(@TextResources.SourcesPublicationTitle)</li>
+                    <!-- /ko -->
+                    <!--ko if:AnnotationHighlightedTextPreview().Authors != null && AnnotationHighlightedTextPreview().Authors != '' -->
+                    <li><span data-bind="text: AnnotationHighlightedTextPreview().Authors"></span>&nbsp;(@TextResources.Authors)</li>
+                    <!-- /ko -->
+                    <!--ko if:AnnotationHighlightedTextPreview().IsbnIssn != null && AnnotationHighlightedTextPreview().IsbnIssn != '' -->
+                    <li><span data-bind="text: AnnotationHighlightedTextPreview().IsbnIssn"></span>&nbsp;(@TextResources.IsbnIssn)</li>
+                    <!-- /ko -->
+                    <!--ko if: AnnotationHighlightedTextPreview().FormattedPublicationDate != null && AnnotationHighlightedTextPreview().FormattedPublicationDate != '' -->
+                    <li><span data-bind="text: AnnotationHighlightedTextPreview().FormattedPublicationDate"></span>&nbsp;(@TextResources.PublicationDate)</li>
+                    <!-- /ko -->
+                  </ul>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <!-- /ko -->
+            <!-- Column Preview end -->
+            <div class="clear"></div>
+          </div>
+          <div class="view-more">
+            <a data-bind="attr:{'href': 'javascript:void(0)','data-related' : 'result_' + $index(),'id': 'pr_' + $index(),'data-bdd': 'preview_icon_' + $index() }, click: $parent.viewAnnotationHighlightedTextPreview">
+              <span class="mobile-view" data-bind='text:IsDisplayPreview() ? "@TextResources.HighlightedTextPreviewClose" : "@TextResources.HighlightedTextMoreFeatures"'></span>
+              <span class="arrow-icon">
+                <span data-bind="visible:  IsDisplayPreview()" class="ic-chevron-up"></span>
+                <span data-bind="visible: !IsDisplayPreview()" class="ic-chevron-down"></span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="clear"></div>
+</section>

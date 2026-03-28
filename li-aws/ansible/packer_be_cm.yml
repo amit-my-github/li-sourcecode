@@ -1,0 +1,24 @@
+---
+- hosts:
+    - tag_be_cm_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+
+  tasks:
+    - name: "PACKER_BE_CM.YML | WAITING FOR CONNECTION"
+      wait_for_connection:
+        timeout: 300
+
+    - name: "PACKER_BE_CM.YML | BASELINE"
+      include_role:
+        name: baseline
+      tags:
+        - always
+        - baseline
+
+    - name: "PACKER_BE_CM.YML | KARAF ROLE"
+      include_role:
+        name: karaf
+      tags:
+        - always
+        - karaf
+        - karaf_role

@@ -1,0 +1,48 @@
+{
+  "variables": {
+    "ami_name": "{{ env `AMI_NAME` }}",
+    "build_env": "{{ env `BUILD_ENV` }}",
+    "aws_env": "{{ env `AWS_ENV` }}",
+    "ansible_groups": "{{ env `ANSIBLE_GROUPS_BASTION` }}",
+    "packer_ip": "{{ env `PRIVATE_IP` }}/32",
+    "packer_subnet": "{{ env `PACKER_SUBNET` }}",
+    "packer_security_group": "{{ env `PACKER_SECURITY_GROUP` }}"
+  },
+  "builders": [
+    {
+      "region": "eu-west-1",
+      "availability_zone": "eu-west-1a",
+      "subnet_id": "{{ user `packer_subnet` }}",
+      "security_group_ids": [
+        "{{ user `packer_security_group` }}"
+      ],
+      "source_ami": "ami-0bbc25e23a7640b9b",
+      "ami_name": "{{ user `ami_name` }}",
+      "ami_description": "aws linux 2 bastion host",
+      "instance_type": "t3.small",
+      "type": "amazon-ebs",
+      "communicator": "ssh",
+      "ssh_keypair_name": "bastion-{{ user `build_env` }}",
+      "ssh_private_key_file": "~/.ssh/id_rsa",
+      "ssh_username": "ec2-user",
+      "force_deregister": true,
+      "force_delete_snapshot": true,
+      "iam_instance_profile": "LI-BASTION-{{ user `aws_env` | upper }}",
+      "temporary_security_group_source_cidrs": "{{ user `packer_ip` }}",
+      "tags": {
+        "role": "packer_bastion"
+      }
+    }
+  ],
+  "provisioners": [
+    {
+      "type": "ansible",
+      "playbook_file": "../../ansible/packer_bastion.yml",
+      "groups": "{{ user `ansible_groups` }}",
+      "extra_arguments": [
+        "-v",
+        "-e aws_env={{ user `aws_env` }}"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.EditDossierViewModel
+@using (Html.BeginForm("SaveEditDossier", "Dossiers", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+    if (string.Equals(Model.DossierType, DossierType.Collection, StringComparison.OrdinalIgnoreCase))
+    {
+        @Html.LightBoxHeader(TextResources.EditBookshelfHeader, "popup-icon-edit")
+    }
+    else
+    {
+        @Html.LightBoxHeader(TextResources.EditDossierHeader, "popup-icon-edit") 
+    }
+    <div class="popup-data" onkeypress="javascript:return fireDefaultButton(event, 'btnEditDossier', false);">
+        <div id="actionMessages">
+            @{
+                if (Model.FrontEndActionMessageViewModel != null)
+                {
+                    @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+                }
+            }
+            @Html.ValidationSummary(false, string.Empty)
+            @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+        </div>
+        <div class="popup-form">
+            @Html.AntiForgeryToken()
+            <div class="popup-form-row">
+                @Html.HiddenFor(model => model.DossierId)
+                @Html.HiddenFor(model => model.Hash)
+                @Html.HiddenFor(model => model.OwnerId)
+                <p>@Html.LabelFor(model => model.Name, new { @class = "title" })</p>  @Html.CustomTextBoxFor(model => model.Name, new { @class = "textbox", placeholder = Html.DisplayNameFor(x => x.Name) + "..." })
+                <div class="clear"></div>
+            </div>
+            <div class="popup-form-row">
+                <p> @Html.LabelFor(model => model.Remarks, new { @class = "title" })</p>  @Html.CustomTextAreaFor(model => model.Remarks, new { @class = "textareabox", placeholder = Html.DisplayNameFor(x => x.Remarks) + "..." })
+                <div class="clear"></div>
+            </div>
+        </div>
+        <div class="popup-button">
+            @if (string.Equals(Model.DossierType, DossierType.Collection, StringComparison.OrdinalIgnoreCase))
+            {
+                <input type="button" class="button bg-secondary c-secondary" id="btnEditDossier" value="@TextResources.EditBookshelfButtonSaveBookshelf" onclick="editDossier()" />
+            }
+            else
+            {
+                <input type="button" class="button bg-secondary c-secondary" id="btnEditDossier" value="@TextResources.EditDossierButtonSaveDossier" onclick="editDossier()" /> 
+            }
+        </div>
+    </div>
+    <div class="clear"></div>
+}
+<script type="text/javascript">
+  var editDossierPostUrl = "@Url.Action("SaveEditDossier","Dossiers")";
+  $(document).ready(function () {
+    var objName = $('#Name');
+    if (objName.length > 0) {
+      setTimeout(function () { objName.focus(); }, 500);
+    }
+  });
+</script>

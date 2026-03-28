@@ -1,0 +1,112 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-14.6">
+        <tagDatabase tag="pre-frontend-release-14.6.0"/>
+    </changeSet>			
+	<changeSet id="insert-content-Bookshop_Discount_Message-nl-NL" author="yesha.shah" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Bookshop_Discount_Message' and CultureCode='nl-NL'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-11998</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="Bookshop_Discount_Message"/>
+          <column name="Content">
+			<![CDATA[NIEUW! Vanaf 1 juli 2023 krijg jij 10% korting op alle Wolters Kluwer boeken. Dit is naast de 5% studentenkorting bij 2 boeken of meer. Korting wordt automatisch verrekend in je winkelmand.]]> 
+			</column>  
+			<column name="Description" value="Discount message for Academic eBookshop."/>
+			<column name="CultureCode" value="nl-NL"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='Bookshop_Discount_Message' and CultureCode='nl-NL' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-Bookshop_Discount_Message-nl-BE" author="yesha.shah" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Bookshop_Discount_Message' and CultureCode='nl-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-11998</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="Bookshop_Discount_Message"/>
+          <column name="Content">
+			<![CDATA[NIEUW! Vanaf 1 juli 2023 krijg jij 10% korting op alle Wolters Kluwer boeken. Dit is naast de 5% studentenkorting bij 2 boeken of meer. Korting wordt automatisch verrekend in je winkelmand.]]> 
+			</column>  
+			<column name="Description" value="Discount message for Academic eBookshop."/>
+			<column name="CultureCode" value="nl-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='Bookshop_Discount_Message' and CultureCode='nl-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-Bookshop_Discount_Message-en-US" author="yesha.shah" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Bookshop_Discount_Message' and CultureCode='en-US'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-11998</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="Bookshop_Discount_Message"/>
+          <column name="Content">
+			<![CDATA[NEW! From July 1st, 2023 you will receive 10% discount on Wolters Kluwer books, next to the 5% discount when you order 2 books or more. The calculated discount is visible on the shopping basket.]]> 
+			</column>  
+			<column name="Description" value="Discount message for Academic eBookshop."/>
+			<column name="CultureCode" value="en-US"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='Bookshop_Discount_Message' and CultureCode='en-US' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-content-Bookshop_Discount_Message-fr-BE" author="yesha.shah" context="frontend">
+       <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='Bookshop_Discount_Message' and CultureCode='fr-BE'</sqlCheck>
+       </preConditions>
+	   <comment>LEGI-11998</comment>
+       <insert tableName="Contents">
+          <column name="Name" value="Bookshop_Discount_Message"/>
+          <column name="Content">
+			<![CDATA[NOUVEAU! à partir du 1er juillet 2023, vous bénéficierez d'une remise de 10 % sur les livres Wolters Kluwer, en plus de la remise de 5 % lorsque vous commandez 2 livres ou plus. La réduction calculée est visible sur le panier.]]> 
+			</column>  
+			<column name="Description" value="Discount message for Academic eBookshop."/>
+			<column name="CultureCode" value="fr-BE"/>			
+        </insert>
+        <rollback>
+          <delete tableName="Contents">
+            <where>Name='Bookshop_Discount_Message' and CultureCode='fr-BE' AND SiteID IS NULL</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="create-index-indx_DossierHeaderAlertMapping_AlertID" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="indx_DossierHeaderAlertMapping_AlertID" tableName="DossierHeaderAlertMapping"/></not>
+			<columnExists tableName="DossierHeaderAlertMapping" columnName="AlertID"/>
+        </preConditions>
+		<comment>LEGI-11983</comment>
+		<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX [indx_DossierHeaderAlertMapping_AlertID] ON [dbo].[DossierHeaderAlertMapping] ([AlertID])
+			]]>
+		</sql>
+		<rollback/>
+    </changeSet>
+	<changeSet id="create-index-indx_CustomerSSODetail_CompID" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="indx_CustomerSSODetail_CompID" tableName="CustomerSSODetail"/></not>
+			<columnExists tableName="CustomerSSODetail" columnName="CompID"/>
+        </preConditions>
+		<comment>LEGI-11983</comment>
+		<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX [indx_CustomerSSODetail_CompID] ON [dbo].[CustomerSSODetail] ([CompID])
+			]]>
+		</sql>
+		<rollback/>
+    </changeSet>
+</databaseChangeLog>

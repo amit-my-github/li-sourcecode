@@ -1,0 +1,75 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.BookmarkViewModel
+@using (Html.BeginForm("", "", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  if (Model.Id > 0)
+  {
+    <div class="popup-title bg-primary">
+      <p class="popup-heading bookmark-popup-header">
+        <span class="popup-icon-text">@TextResources.BookmarkEdit</span>
+        <a href="javascript:void(0)" onclick="removeBookmarkClass(0);" class="popup-close">close</a>
+      </p>
+      <div class="clear"></div>
+    </div>
+  }
+  else
+  {
+    <div class="popup-title bg-primary">
+      <p class="popup-heading bookmark-popup-header">
+        <span class="popup-icon-text">@TextResources.BookmarkAdd</span>
+        <a href="javascript:void(0)"  onclick="removeBookmarkClass(1);" class="popup-close">close</a>
+      </p>
+      <div class="clear"></div>
+    </div>
+  }
+  <div class="popup-data" onkeypress="javascript:return fireDefaultButton(event, 'btnBookmark', false);">
+    <div id="show-error-bookmark" style="display: none" class="validation-summary-errors">
+      @TextResources.BookmarkMessage
+    </div>
+    <div class="popup-form">
+      @Html.AntiForgeryToken()
+      <div class="popup-form-row">
+        @Html.HiddenFor(model => model.IsAdd)
+        <p>@Html.LabelFor(model => model.Name, new { @class = "title" })</p>
+        @Html.TextBoxFor(model => model.Name, new { id = "txtBookmarkName", @class = "input-bookmark-textbox", maxlength = "100", placeholder = Html.DisplayNameFor(x => x.Name) })
+        <div class="clear"></div>
+      </div>
+    </div>
+    <div class="popup-button">
+      <input type="button" class="button bg-secondary c-secondary" id="btnBookmark" value="@TextResources.BookmarkSave" onclick="addBookmark()" />
+    </div>
+  </div>
+  <div class="clear"></div>
+}
+
+<script type="text/javascript">
+  var isAdd = "@Model.IsAdd" == "True" ? true : false;
+  var id = parseInt(@Model.Id);
+  function addBookmark() {
+    if (id > 0) {
+      if ($('#txtBookmarkName').val() != "" && isAdd) {
+        addRemoveDocumentBookmark($('#txtBookmarkName').val(), isAdd, id);
+      } else {
+        $('#show-error-bookmark').show();
+      }
+    }
+    else {
+    if ($('#txtBookmarkName').val() != "" && isAdd) {
+      addRemoveDocumentBookmark($('#txtBookmarkName').val(), isAdd, 0);
+    }
+    else {
+      $('#show-error-bookmark').show();
+      }
+    }
+  }
+
+  function removeBookmarkClass(isAdd) {
+    if (isAdd === 1) {
+      var bookmark = $('#bookmark');
+      bookmark.removeClass('ic-filled-bookmark');
+      bookmark.addClass('ic-bookmark');
+    }
+    closeAllLightBoxWithTour();
+  }
+</script>

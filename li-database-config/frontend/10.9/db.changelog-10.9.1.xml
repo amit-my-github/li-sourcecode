@@ -1,0 +1,516 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.9">
+        <tagDatabase tag="pre-frontend-release-10.9.1"/>
+    </changeSet>
+    <changeSet id="add-column-metadatadeliveryformat" author="amit.gupta" context="frontend">
+       <comment>LEGI-8400</comment>
+       <addColumn tableName="KnowhowCustomerIntegration">
+            <column name="MetadataDeliveryFormat" type="varchar(5)">
+            </column>
+       </addColumn>
+	   <rollback>
+            <dropColumn tableName="KnowhowCustomerIntegration" columnName="MetadataDeliveryFormat"/>
+       </rollback>
+	</changeSet>
+	<changeSet id="create-table-CustomerSegmentUnit" author="Manish.Solanki" context="frontend">
+		<comment>LEGI-8175</comment>
+		<createTable tableName="CustomerSegmentUnit">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_CustomerSegmentUnit"/>
+			</column>            			
+			<column name="Name" type="varchar(300)">
+				<constraints nullable="false"/>
+			</column>		
+		</createTable>
+	</changeSet>
+	<changeSet id="create-table-CustomerSegment" author="Manish.Solanki" context="frontend">
+		<comment>LEGI-8175</comment>
+		<createTable tableName="CustomerSegment">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_CustomerSegment"/>
+			</column>
+			<column name="CustomerSegmentUnitId" type="${id}">
+				<constraints nullable="false" foreignKeyName="FK_CustomerSegment_CustomerSegmentUnit" references="CustomerSegmentUnit(Id)"/>
+			</column>			
+			<column name="Name" type="varchar(300)">
+				<constraints nullable="false"/>
+			</column>			
+		</createTable>
+	</changeSet>
+	<changeSet id="insert-CustomerSegmentUnit-Legal" author="Manish.Solanki" context="frontend">
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegmentUnit">
+            <column name="Name" value="${CustomerSegmentUnit_Legal}"/>
+        </insert>
+        <rollback>
+            <delete tableName="CustomerSegmentUnit">
+                <where>Name='${CustomerSegmentUnit_Legal}'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegmentUnit-Tax" author="Manish.Solanki" context="frontend">
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegmentUnit">
+            <column name="Name" value="${CustomerSegmentUnit_Tax}"/>
+        </insert>
+        <rollback>
+            <delete tableName="CustomerSegmentUnit">
+                <where>Name='${CustomerSegmentUnit_Tax}'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegmentUnit-Public" author="Manish.Solanki" context="frontend">
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegmentUnit">
+            <column name="Name" value="${CustomerSegmentUnit_Public}"/>
+        </insert>
+        <rollback>
+            <delete tableName="CustomerSegmentUnit">
+                <where>Name='${CustomerSegmentUnit_Public}'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegmentUnit-Other" author="Manish.Solanki" context="frontend">
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegmentUnit">
+            <column name="Name" value="${CustomerSegmentUnit_Other}"/>
+        </insert>
+        <rollback>
+            <delete tableName="CustomerSegmentUnit">
+                <where>Name='${CustomerSegmentUnit_Other}'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Academic" author="Manish.Solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Academic' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')"/>
+            <column name="Name" value="Academic"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Academic' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Companies" author="Manish.Solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Companies' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')"/>
+            <column name="Name" value="Companies"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Companies' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Financial-Service" author="Manish.Solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Financial Service' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')"/>
+            <column name="Name" value="Financial Service"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Financial Service' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')</where>
+			</delete>
+        </rollback>
+    </changeSet>	
+	<changeSet id="insert-CustomerSegment-Law-Large" author="Manish.Solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Law Large' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')"/>
+            <column name="Name" value="Law Large"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Law Large' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Law-Mid-Small" author="Manish.Solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Law Mid/Small' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')"/>
+            <column name="Name" value="Law Mid/Small"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Law Mid/Small' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Notaries" author="Manish.Solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Notaries' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')"/>
+            <column name="Name" value="Notaries"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Notaries' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Reprorecht-en-VAK" author="Manish.Solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Reprorecht en VAK' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')"/>
+            <column name="Name" value="Reprorecht en VAK"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Reprorecht en VAK' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Legal}')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Tax-Large" author="Manish.Solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Tax Large' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Tax}')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Tax}')"/>
+            <column name="Name" value="Tax Large"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Tax Large' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Tax}')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Tax-Mid-Small" author="Manish.Solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Tax Mid/Small' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Tax}')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Tax}')"/>
+            <column name="Name" value="Tax Mid/Small"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Tax Mid/Small' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Tax}')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Central-Public" author="Manish.Solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Central Public' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Public}')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Public}')"/>
+            <column name="Name" value="Central Public"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Central Public' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Public}')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Local-Public" author="Manish.Solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Local Public' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Public}')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Public}')"/>
+            <column name="Name" value="Local Public"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Local Public' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Public}')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-School" author="Manish.Solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='School' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Public}')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Public}')"/>
+            <column name="Name" value="School"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='School' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Public}')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Sector-org" author="Manish.Solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Sector org' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Public}')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Public}')"/>
+            <column name="Name" value="Sector org"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Sector org' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Public}')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Bookstores" author="Manish.Solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Bookstores' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Other}')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Other}')"/>
+            <column name="Name" value="Bookstores"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Bookstores' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Other}')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Foreign-countries" author="Manish.Solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Foreign countries' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Other}')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Other}')"/>
+            <column name="Name" value="Foreign countries"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Foreign countries' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Other}')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Individuals" author="Manish.Solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Individuals' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Other}')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Other}')"/>
+            <column name="Name" value="Individuals"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Individuals' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Other}')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Not-segmented" author="Manish.Solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Not segmented' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Other}')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Other}')"/>
+            <column name="Name" value="Not segmented"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Not segmented' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Other}')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Training" author="Manish.Solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Training' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Other}')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8175</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Other}')"/>
+            <column name="Name" value="Training"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Training' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = '${CustomerSegmentUnit_Other}')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="alter-table-company-add-column-customerSegmentId" author="nilesh.bhadane" context="frontend">
+       <comment>LEGI-8175</comment>
+       <addColumn tableName="Company">
+			<column name="CustomerSegmentId" type="${id}">
+				<constraints nullable="true" foreignKeyName="FK_Company_CustomerSegment" references="CustomerSegment(Id)"/>
+			</column>
+       </addColumn>
+	   <rollback>
+            <dropColumn tableName="Company" columnName="CustomerSegmentId"/>
+       </rollback>
+	</changeSet>
+	<changeSet id="insert-event-231" author="manish.solanki" context="frontend" dbms="mssql">
+		<comment>LEGI-8177</comment>
+		<insert tableName="Event">
+			<column name="EventID" valueNumeric="231"/>
+			<column name="Name" value="User visits"/>
+			<column name="Description" value="Logged when user login into application or revisit after 30 minutes inactive session."/>
+			<column name="Type" value="U"/>
+			<column name="AppID" valueNumeric="1"/>
+		</insert>
+		<rollback>
+			<delete tableName="Event">
+				<where>EventID=231</where>
+			</delete>
+		</rollback>
+	</changeSet>	
+	<changeSet id="alter-table-KnowhowCustomerIntegration-alter-column-BillingMethod" author="amit.gupta" context="frontend">
+		<comment>LEGI-8400</comment>
+		<modifyDataType columnName="BillingMethod" newDataType="varchar(8)" tableName="KnowhowCustomerIntegration"/> 
+    </changeSet>
+	<changeSet id="alter-trigger-TRG_PaidAccessCodeSiteMapping" author="harshad.rathod" dbms="mssql" context="frontend">
+		<comment>LEGI-6214</comment>
+		<createProcedure procedureName="TRG_PaidAccessCodeSiteMapping">	
+			<![CDATA[
+			ALTER TRIGGER [dbo].[TRG_PaidAccessCodeSiteMapping]
+			ON [dbo].[AccessCodes] 
+			AFTER INSERT AS
+			BEGIN
+				DECLARE @AccessCodeID INT=0
+				DECLARE @IsFree BIT=0
+				DECLARE	@SiteID INT=0
+				SET @SiteID=(SELECT TOP 1 ID FROM SiteInformation WHERE IsDefault=1)
+				
+				DECLARE SaveAccessCodeMapping CURSOR FOR	
+					SELECT AccessCodeID,IsFree FROM INSERTED
+					OPEN SaveAccessCodeMapping
+						FETCH NEXT FROM SaveAccessCodeMapping INTO @AccessCodeID, @IsFree
+						WHILE @@FETCH_STATUS = 0
+						BEGIN
+							IF @IsFree=0 AND @AccessCodeID>0 AND @SiteID>0
+							BEGIN
+								INSERT INTO SiteAccessCodeMapping (AccessCodeID, SiteID) VALUES (@AccessCodeID, @SiteID)	
+							END				
+							FETCH NEXT FROM SaveAccessCodeMapping INTO @AccessCodeID, @IsFree
+						END
+					CLOSE SaveAccessCodeMapping	
+				DEALLOCATE	SaveAccessCodeMapping	
+			END
+			]]>
+		</createProcedure>
+	    <rollback>
+			<createProcedure procedureName="TRG_PaidAccessCodeSiteMapping">
+				<![CDATA[
+				ALTER TRIGGER [dbo].[TRG_PaidAccessCodeSiteMapping]
+				ON [dbo].[AccessCodes] 
+				AFTER INSERT AS
+				BEGIN
+					DECLARE @AccessCodeID INT=0
+					DECLARE @IsFree BIT=0
+					DECLARE	@SiteID INT=0
+					SET @SiteID=(SELECT TOP 1 ID FROM SiteInformation WHERE ProductID = (SELECT ID FROM Product WHERE Code='PRD_LI') AND IsDefault=1)
+					
+					DECLARE SaveAccessCodeMapping CURSOR FOR	
+						SELECT AccessCodeID,IsFree FROM INSERTED
+						OPEN SaveAccessCodeMapping
+							FETCH NEXT FROM SaveAccessCodeMapping INTO @AccessCodeID, @IsFree
+							WHILE @@FETCH_STATUS = 0
+							BEGIN
+								IF @IsFree=0 AND @AccessCodeID>0 AND @SiteID>0
+								BEGIN
+									INSERT INTO SiteAccessCodeMapping (AccessCodeID, SiteID) VALUES (@AccessCodeID, @SiteID)	
+								END				
+								FETCH NEXT FROM SaveAccessCodeMapping INTO @AccessCodeID, @IsFree
+							END
+						CLOSE SaveAccessCodeMapping	
+					DEALLOCATE	SaveAccessCodeMapping	
+				END
+				]]>
+			</createProcedure>
+		</rollback>
+	</changeSet>
+	<changeSet id="alter-trigger-TRG_FreeTitleSiteMapping" author="harshad.rathod" dbms="mssql" context="frontend">
+		<comment>LEGI-6214</comment>
+		<createProcedure procedureName="TRG_FreeTitleSiteMapping">	
+			<![CDATA[
+			ALTER TRIGGER [dbo].[TRG_FreeTitleSiteMapping]
+			ON [dbo].[PublicationTitles] 
+			AFTER INSERT AS
+			BEGIN
+				DECLARE	@SiteID INT=0
+				SET @SiteID=(SELECT TOP 1 ID FROM SiteInformation WHERE IsDefault=1)
+				DECLARE @TitleID INT=0
+				DECLARE @AccessCodeId INT=0
+				DECLARE @IsFree BIT=0
+				
+				DECLARE TitleSiteMapping CURSOR FOR
+					SELECT ID,AccessCodeID FROM INSERTED
+					OPEN TitleSiteMapping
+						FETCH NEXT FROM TitleSiteMapping INTO @TitleID,@AccessCodeId
+						WHILE @@FETCH_STATUS = 0
+						BEGIN
+							SET @IsFree=(SELECT IsFree FROM AccessCodes WHERE AccessCodeID=@AccessCodeId)
+							IF @IsFree=1 AND @TitleID>0 AND @SiteID>0
+							BEGIN
+								INSERT INTO PublicSourcesAccess (PubTitleID, SiteID) VALUES (@TitleID, @SiteID)	
+							END				
+							FETCH NEXT FROM TitleSiteMapping INTO @TitleID,@AccessCodeID
+						END
+					CLOSE TitleSiteMapping
+				DEALLOCATE TitleSiteMapping
+			END
+			]]>
+		</createProcedure>
+	    <rollback>
+			<createProcedure procedureName="TRG_FreeTitleSiteMapping">
+				<![CDATA[
+				ALTER TRIGGER [dbo].[TRG_FreeTitleSiteMapping]
+				ON [dbo].[PublicationTitles] 
+				AFTER INSERT AS
+				BEGIN
+					DECLARE	@SiteID INT=0
+					SET @SiteID=(SELECT TOP 1 ID FROM SiteInformation WHERE ProductID IN (SELECT ID FROM Product WHERE Code='PRD_LI') AND IsDefault=1)
+					DECLARE @TitleID INT=0
+					DECLARE @AccessCodeId INT=0
+					DECLARE @IsFree BIT=0
+					
+					DECLARE TitleSiteMapping CURSOR FOR
+						SELECT ID,AccessCodeID FROM INSERTED
+						OPEN TitleSiteMapping
+							FETCH NEXT FROM TitleSiteMapping INTO @TitleID,@AccessCodeId
+							WHILE @@FETCH_STATUS = 0
+							BEGIN
+								SET @IsFree=(SELECT IsFree FROM AccessCodes WHERE AccessCodeID=@AccessCodeId)
+								IF @IsFree=1 AND @TitleID>0 AND @SiteID>0
+								BEGIN
+									INSERT INTO PublicSourcesAccess (PubTitleID, SiteID) VALUES (@TitleID, @SiteID)	
+								END				
+								FETCH NEXT FROM TitleSiteMapping INTO @TitleID,@AccessCodeID
+							END
+						CLOSE TitleSiteMapping
+					DEALLOCATE TitleSiteMapping
+				END
+				]]>
+			</createProcedure>
+		</rollback>
+	</changeSet>
+</databaseChangeLog>

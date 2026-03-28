@@ -1,0 +1,81 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-13.2">
+        <tagDatabase tag="pre-frontend-release-13.2.0"/>
+    </changeSet>
+	<changeSet id="insert-table-Event-Link-Alert-To-Dossier" author="heta.sheth" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(*) FROM Event WHERE EventID='266'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10758</comment>	
+		<insert tableName="Event">
+            <column name="EventID" value="266"/>
+            <column name="Name" value="Link alert to dossier/sub-dossier"/>
+            <column name="Description" value="Event logged when alert is linked to dossier/sub-dossier."/>
+            <column name="Type" value="U"/>
+            <column name="AppID" value="1"/>
+        </insert>
+		<rollback>
+			<delete tableName="Event">
+				<where>EventID='266'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-table-Event-Remove-Alert-Mapping-From-Dossier" author="heta.sheth" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(*) FROM Event WHERE EventID='267'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10758</comment>	
+		<insert tableName="Event">
+            <column name="EventID" value="267"/>            
+            <column name="Name" value="Remove alert mapping from dossier/sub-dossier"/>
+            <column name="Description" value="Event logged when alert mapping is removed from dossier/sub-dossier."/>
+            <column name="Type" value="U"/>
+            <column name="AppID" value="1"/>
+        </insert>
+		<rollback>
+			<delete tableName="Event">
+				<where>EventID='267'</where>				
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="add-column-AllowPublisherToIncludeBookInAcademicBookshop-table-Company" author="deep.shah" context="frontend">
+         <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="Company" columnName="AllowPublisherToIncludeBookInAcademicBookshop" />
+			</not>
+		</preConditions>
+		<comment>LEGI-10836</comment>
+        <addColumn tableName="Company">
+            <column name="AllowPublisherToIncludeBookInAcademicBookshop" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="AllowPublisherToIncludeBookInAcademicBookshop"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="insert-feature-Academic-Bookshop" author="amit.gupta" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='ACADEMIC_BOOKSHOP'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10884</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="ACADEMIC_BOOKSHOP"/>
+			<column name="Name" value="Academic Bookshop"/>
+			<column name="Remarks" value="Academic Bookshop for university users."/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='ACADEMIC_BOOKSHOP'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+</databaseChangeLog>

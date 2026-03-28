@@ -1,0 +1,319 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Areas.Administrator.Models
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Areas.Administrator.ViewModel
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using Newtonsoft.Json
+@using LI.Web.Core.General.WebEnums;
+@using LI.Core.Common.Constants;
+@using LI.Web.Core.Resources
+@model AccessRightViewModel
+
+@{
+    Layout = LayoutPath.LayoutAdministrator;
+    var isCompanyAdministrator = SessionManager.UserRoles.Contains(UserRole.CompanyAdministrator);
+}
+
+@section scripts
+{
+
+    @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+    @Scripts.Render(ScriptBundleConfig.DigibiebAccessRightViewModelBundle)
+    @Scripts.Render(ScriptBundleConfig.CustomizeTabBundle)
+    @Scripts.Render(ScriptBundleConfig.LibraryCreditViewModelBundle)
+    @Scripts.Render(ScriptBundleConfig.LibraryBookCollectionViewModelBundle)
+<script type="text/javascript">
+        var licenseValueMessage = '@TextResources.AdminDigibiebLicenseValue';
+        noAccessCode = '@AccessRightAccessStatus.NoAccess';
+        allAccessCode = '@AccessRightAccessStatus.AllAccess';
+        partialAccessCode = '@AccessRightAccessStatus.PartialAccess';
+        noAccessCodeText = '@Html.Raw(TextResources.AdminAccessRightNoSelection)';
+        allAccessCodeText = '@Html.Raw(TextResources.AdminAccessRightAllSelection)';
+        partialAccessCodeText = '@Html.Raw(TextResources.AdminAccessRightPartialSelection)';
+        noAccessCodeAssignmentText = '@Html.Raw(TextResources.AdminAccessRightNoAccessCodesAssignment)';
+        getAccessCodesByPublisherUrl = "@Url.Action("GetDigibiebAccessCodesByPublisher", "LibraryAccessRight")";
+        getPublisherByIsbnUrl = "@Url.Action("GetPublisherByIsbn", "LibraryAccessRight")"
+        saveAccessCodesUrl = "@Url.Action("SaveDigibiebAccessCodes", "LibraryAccessRight")";
+        accessRightTextMaxLength = '@ConfigurationParameter.AccessRightTextMaxLength';
+        accessRightMaxAllowedTitles = '@ConfigurationParameter.AccessRightMaxAllowedTitles';
+        accessCodePublishers = '';
+        singleSelection = '@AccessRightConstants.Single';
+        accessSelection = '@AccessRightConstants.Access';
+        excludeSelection = '@AccessRightConstants.Exclude';
+        siteSelection = '@AccessRightConstants.Site';
+        allSelection = '@AccessRightConstants.All';
+        emptyFile = '@TextResources.AdminDigibiebImportSelectFile';
+        invalidIsbn = '@TextResources.AdminDigibiebImportInvalidIsbn';
+        duplicateIsbn = '@TextResources.AdminDigibiebImportDuplicateIsbn';
+        emptyISBNSearchText = '@TextResources.EmptyISBNSearchText';
+        var loadLibraryCreditUrl = "@Url.Action("LoadLibraryCredit", "LibraryAccessRight")";
+        var loadLibraryBookAccessCollectionUrl = "@Url.Action("LoadLibraryBookCollectionAccess", "LibraryAccessRight")";
+        @if (Model.Publishers != null && Model.Publishers.Count > 0)
+        {
+            @: accessCodePublishers = '@Html.Raw(JsonConvert.SerializeObject(Model.Publishers).JavaScriptEscapeSingleQuote())';
+        }
+        addedFrom = '@DigibiebAddedFromType.Access';
+        loadPublishers();
+        $(function() {
+            $("#top-navigation .customers").parent().addClass("active");
+            $(".page-navigation #submenu-accessrights").parent().addClass("active bg-primary-active");
+            $(".accordion-block .accordion-title a").click(function(e) {
+                e.preventDefault();
+                $(this).parent(".accordion-title").toggleClass("active");
+                $(this).parent(".accordion-title").parent(".accordion-block").find(".accordion-container")
+                    .toggleClass("active");
+            });
+            $("#btnBack").click(function() {
+                var redirectUrl = '';
+                @if (isCompanyAdministrator)
+                {
+                    @: redirectUrl = "@Url.Action("Index", "Users")";
+                }
+                else
+                {
+                    @: redirectUrl = "@Url.Action("Edit", "Companies", new{id = Model.CompanyId})";
+                }
+                window.location = redirectUrl;
+            });
+            $("#digibieb").addClass('active bg-primary-active');
+            $("#paid-sources").removeClass('active bg-primary-active');
+            $("#custom-filter").removeClass('active bg-primary-active');
+            $("#exclude-public-source").removeClass('active bg-primary-active');
+            importOptionChange();
+        });
+</script>
+}
+
+@section header
+{
+    <article class="top-bar2" id="top-content">
+        <div class="breadcrumb c-primary">
+            <ul>
+                @{
+                    <li><span>@TextResources.Customers</span></li>
+                }
+                <li class="c-primary"><span>@TextResources.AccessRights</span></li>
+            </ul>
+            <div class="clear"></div>
+        </div>
+        <div class="page-navigation">
+            @(Model.UserId.HasValue ? Html.Partial(PartialViewPath.AdministratorUserSubmenu, new UserSubmenuViewModel { CompanyId = Model.CompanyId, UserId = Model.UserId }) : Html.Partial(PartialViewPath.AdministratorCompanySubmenu, new CompanySubmenuData { CompanyId = Model.CompanyId, IsCompanyDetailPage = false }))
+        </div>
+    </article>
+}
+
+@section headerbottom
+{
+    <div id="dummy-div2"></div>
+}
+<div>@Html.ValidationSummary(false, string.Empty)</div>
+@Html.AntiForgeryToken()
+@Html.CustomAntiForgeryToken()
+<div id="actionMessage">
+    @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+    {
+        @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+    }
+    @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar pad-left-30" })
+    @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar pad-left-30" })
+</div>
+<section class="main-container">
+    @{
+        <h3 class="page-title c-primary">@Model.CompanyName</h3>
+    }
+    <div class="preview-right company-list-block">
+        <div class="admin-container">
+            <div class="container">
+                <div class="legal-Intelligence-block">
+                    <div class="responsive-tab">
+                        @Html.Partial(PartialViewPath.AdministratorAccessRightTab, new CompanySubmenuData { CompanyId = Model.CompanyId, IsCompanyDetailPage = false })
+
+                      <div class="cst-tabs-container">
+                        <div id="divFileImport">
+                          <form id="frmdigibiebAccessImport" enctype="multipart/form-data" action="@Url.Action("ImportDigibiebAccess", "LibraryAccessRight")" method="POST">
+                            <div class="digibieb-file-import">
+                              <div class="form-select">
+                                <label>
+                                  @Html.DropDownListFor(x => x.ImportOption, new SelectList(Model.ImportOptions, "Value", "Text"), new { id = "importOption", Onchange = "importOptionChange();" })
+                                </label>
+                                <input type="file" id="digibieb-file" name="File" />
+                                <input type="submit" id="import" class="button bg-secondary c-secondary button-digibieb-file" value="@TextResources.AdminDigibiebImport" />
+                              </div>
+                            </div>
+                          </form>
+                        </div>
+                        <br />
+                        <div class="form-digibieb-row">
+                          <div class="form-file-row">
+                            <label>@TextResources.AdminDigibiebImportFileSupported</label>
+                          </div>
+                          <div><a href="@Url.Content(@"~/Content/Sample/Import_DigibiebAccess.csv")" class="form-link c-primary c-primary-link">@TextResources.AdminCsvSample</a></div>
+                        </div>
+                        @using (Html.BeginForm(null, null, null, FormMethod.Post, new { @id = "frmLightBox" }))
+                        {
+                          <div class="clear"></div>
+                          <div class="isbn-search">
+                            <div class="cst-input-field">
+                              <input type="text" class="textbox isbn-textbox" onkeypress="javscript:searchOnISBNKeyPress(event);" maxlength="@LI.Core.Database.Tables.LibraryBook.Isbn" placeholder="@TextResources.Isbn13" />
+                            </div>
+                            <input type="button" class="button bg-secondary c-secondary margin-right-small" id="search-submit" onclick="performSearchOnISBN();" value="@TextResources.Search" />
+                          </div>
+                          <span class="search-data">@TextResources.EmptyISBNSearchText</span>
+                          <div class="cst-tab-content active-tab">
+                            <!--ko if: publishers != null && publishers().length > 0 -->
+                            <div data-bind="foreach: publishers">
+                              <div class="accordion-block isbnsearch">
+                                <div class="accordion-title c-primary" data-bind="attr: { 'id': 'pd_' + $index() }">
+                                  <a class="c-primary c-primary-link" href="javascript:void(0);" data-bind="click: $root.getAccessCodesByPublisher.bind($data, $data, $index())">
+                                    <label data-bind="text: Name"></label>
+                                    <span data-bind="text: getStatus(AccessStatus)"></span>
+                                  </a>
+                                </div>
+                                <div class="accordion-container" data-bind="attr: { 'id': 'p_' + $index() }">
+                                  <div class="acc-inner-block" data-bind="attr: { 'id': 'tab_' + $data.Id } ">
+                                    <div class="cst-acc-inner" id="book-contract">
+                                      <!--ko if: AccessCount > accessRightMaxAllowedTitles -->
+                                      <div class="cst-search">
+                                        <div class="cst-input-field">
+                                          <input type="text" class="textbox" data-bind="textInput: SearchText, attr: { 'id': 'searchText_' + $index() }" />
+                                        </div>
+                                        <input type="submit" class="button bg-secondary c-secondary margin-right-small" id="search-submit" value="@TextResources.Search" data-bind="click: $root.getAccessCodesBySearchText.bind($data, $data, $index()), attr: { 'id': 'searchSubmit_' + $index() }" />
+                                      </div>
+                                      <!-- /ko -->
+                                      <div class="cst-search">
+                                        <p class="checkboxradio float-right width30">
+                                          <input type="checkbox" class="checkbox" data-bind="attr: { id: 'apply-checkbox_' + $index() }, checked: BookContract.IsApply, click: onClicked.bind($data, $index())" />
+                                          <label> </label>
+                                        </p>
+                                        <label class="book-contract-margin-right">
+                                          @TextResources.AdminBookContractText @TextResources.AdminBookContractFrom:
+                                        </label>
+                                        <input class="date-calendar-box date-textbox publicationsdate  text-align-center" data-bind="attr: { 'id': 'start-date_' + $index() }, value: BookContract.StartDate" type="text" maxlength="10" placeholder="@TextResources.DatePlaceholder" />
+                                        <span class="book-contract-margin-right book-contract-margin-left">@TextResources.AdminBookContractTo: </span>
+                                        <input class="date-calendar-box date-textbox publicationsdate  text-align-center" data-bind="attr: { 'id': 'end-date_' + $index() }, value: BookContract.EndDate" type="text" maxlength="10" placeholder="@TextResources.DatePlaceholder" />
+                                        <span class="book-contract-margin-right book-contract-margin-left">@TextResources.AdminDigibiebLicense: </span>
+                                        <input type="text" class="date-textbox textbox book-contract-license" onkeypress="return isNumberKey(event)" data-bind="attr: { id: 'license-text_' + $index() }, textInput: $data.BookContract.License" maxlength="@LI.Core.Database.Tables.BookLicense.License" />
+                                      </div>
+                                      <span class="manage-credit">
+                                        <a class="add-link bg-secondary c-secondary" title="@TextResources.LibraryCreditManageCredit" data-bind="attr: { id: 'library-credit_' + $index() }, click: openLibraryCreditLightBox.bind($data)">@TextResources.LibraryCreditManageCredit</a>
+                                      </span>
+                                      <span class="manage-credit">
+                                        <a class="add-link bg-secondary c-secondary" title="@TextResources.AdminLibraryBookManageCollectionAccess" data-bind="attr: { id: 'library-credit_' + $index() }, click: openLibraryBookAccessCollectionLightBox.bind($data)">@TextResources.AdminLibraryBookManageCollectionAccess</a>
+                                      </span>
+                                    </div>
+                                  </div>
+                                  <div class="search-not-found" id="divSearchMessage" style="display: none" data-bind="if:AccessCodes().length === 0">
+                                    <p>@TextResources.SearchResultNoResultFound</p>
+                                  </div>
+                                  <!--ko if: AccessCodes() != null && AccessCodes().length > 0 -->
+                                  <div class="acc-inner-block no-space-border mr-bt-10">
+                                    <div class="cst-responsive table-company">
+                                      <table class="table-company-accesscodes table-normal" id="digibieb-access">
+                                        <thead>
+                                          <tr>
+                                            <th class="dga-col-w10">@TextResources.Access</th>
+                                            <th class="dga-col-w10">@TextResources.AdminAccessRightExclude</th>
+                                            <th class="dga-col-w20">@TextResources.Code</th>
+                                            <th class="dga-col-w10">@TextResources.AdminDigibiebPrice &euro;</th>
+                                            <th class="dga-col-w10">@TextResources.AdminDigibiebLicense</th>
+                                            <th class="dga-col-w10">@TextResources.AdminDigibiebExtendLicense</th>
+                                            <th class="dga-col-w45">@TextResources.Publication</th>
+                                          </tr>
+                                        </thead>
+
+                                        <tbody data-bind="foreach: AccessCodes">
+                                          <tr data-bind="style: { 'background-color': $index()%2 == 0 ? '#fafafa' : '#fff' }">
+                                            <td data-label="@TextResources.Access" class="cst-col-1">
+                                              <p class="smallcheckboxradio">
+                                                <input type="checkbox" class="checkbox" id='access' data-bind="checked: HasAccess, attr: { id: 'ha_' + Id }, click: update.bind($data, $parent, singleSelection, accessSelection)" />
+                                                <label></label>
+                                              </p>
+                                            </td>
+                                            <td data-label="@TextResources.AdminAccessRightExclude" class="cst-col-1">
+                                              <p class="smallcheckboxradio">
+                                                <input type="checkbox" class="checkbox" id='exclude' data-bind="checked: IsExcluded, attr: { id: 'ie_' + Id }, enable: !HasAccess(),click: update.bind($data, $parent, excludeSelection, excludeSelection)" />
+                                                <label></label>
+                                              </p>
+                                            </td>
+                                            <td>
+                                              <p data-bind="text:Code" data-label="@TextResources.Code"></p>
+                                              <!--ko if: SubSites.length > 1 -->
+                                              <ul class="chk-listing" data-bind="foreach: SubSites">
+                                                <li>
+                                                  <p class="smallcheckboxradio">
+                                                    <input type="checkbox" class="checkbox" data-bind="checked: IsChecked, attr: { id: 's_' + SubSiteCode }">
+                                                    <label data-bind="text: SubSiteCode"></label>
+                                                  </p>
+                                                </li>
+                                              </ul>
+                                              <!-- /ko -->
+                                            </td>
+                                            <td>
+                                              <p data-bind="text: $data.Sources[0].Price > 0 ? $data.Sources[0].BookPrice : '-' "></p>
+                                            </td>
+                                            <td>
+                                              <label data-bind="text: $data.Sources[0].PreviousLicense"></label>
+                                            </td>
+                                            <td data-label="@TextResources.AdminDigibiebExtendLicense">
+                                              <p class="smallcheckboxradio" style="display: none">
+                                                <input type="checkbox" class="checkbox" id='extend-license' data-bind="enable:$root.isExtendLicense($data.Sources[0]),checked: $data.Sources[0].IsExtendLicense,  attr: { id: 'ha_' + Id }" />
+                                                <label></label>
+                                              </p>
+                                              <input type="text" class="textbox" data-bind="event: { keypress: $root.licenseKeyPressValidation },textInput: $data.Sources[0].License, attr: { id: 'lic_' + $data.Sources[0].Isbn }" maxlength="@LI.Core.Database.Tables.BookLicense.License" />
+                                            </td>
+                                            <td data-bind="foreach: Sources">
+                                              <p data-bind="text: trimText($data.SourceTitle) + ' - [' + $data.Isbn + '] ', attr: { title: $data.SourceTitle }"></p>
+                                            </td>
+                                          </tr>
+                                        </tbody>
+
+                                        <!--ko if: AccessCodes() != null && AccessCodes().length > 1 -->
+                                        <tbody>
+                                          <tr>
+                                            <td class="cst-col-1">
+                                              <p class="smallcheckboxradio">
+                                                <input type="checkbox" class="checkbox" data-bind="attr: { id: 'allaccess_' + Name }, click: update.bind($data, $parent, allSelection, accessSelection), checked: AllAccess" />
+                                                <label></label>
+                                              </p>
+                                            </td>
+                                            <td class="cst-col-1">
+                                              <p class="smallcheckboxradio">
+                                                <input type="checkbox" class="checkbox" data-bind="attr: { id: 'allisexcluded_' + Name }, click: update.bind($data, $parent, allSelection, excludeSelection), checked: AllExcluded" />
+                                                <label></label>
+                                              </p>
+                                            </td>
+                                            <td colspan="5">
+                                              <p>@TextResources.AdminAccessRightAll</p>
+                                            </td>
+                                          </tr>
+                                        </tbody>
+                                        <!-- /ko -->
+                                      </table>
+                                    </div>
+                                  </div>
+                                  <!-- /ko -->
+                                </div>
+                              </div>
+                            </div>
+                            <div class="admin-button-area">
+                              <a href="javascript:void(0);"></a>
+                              <input type="button" class="button bg-secondary c-secondary" id="btnBack" value="@TextResources.Back" />
+                              <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Save" data-bind="click: $root.saveAccessCodes.bind()" />
+                            </div>
+                            <!-- /ko -->
+                          </div>
+                          <div class="clear"></div>
+                        }
+                      </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<div id="dummyLoad" style="display: none;"></div>
+

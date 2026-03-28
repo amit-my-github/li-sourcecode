@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="iso-8859-1" ?>
+<configuration>
+	<name>Development setup main configuration</name>
+	<placeholders>
+		<include>Placeholders.xml</include>
+		<include>D:\Projects\LI\SourceCode\li-frontend-modules\secrets.xml</include>
+	</placeholders>
+	<parameters>
+		<parameter name="ConnString" value="{db.connStr}"/>
+		<parameter name="EntityFrameworkDatabaseConnectionString" value="metadata=res://*/LegalIntelligence.csdl|res://*/LegalIntelligence.ssdl|res://*/LegalIntelligence.msl;provider=System.Data.SqlClient;provider connection string=&quot;{db.entityFrameworkDatabaseConnStr} MultipleActiveResultSets=False; Encrypt=false; TrustServerCertificate=true; Connect Timeout=150; App=EntityFramework&quot;"/>
+		<!-- Destination path for logging in Queue -->
+		<parameter name="MsmqLogPath" value=".\Private$\li6Queue_4" />
+
+		<!--Solr fixed parameters-->
+		<parameter name="SolrFixedParams" value="q.op=AND&amp;echoParams=none"/>
+
+		<!--Solr cloud search core URL-->
+		<parameter name="SolrCloudSearchCoreUrl" value="{solr.cloud.search.core.url}/"/>
+		<!--Solr cloud usage log core URL-->
+		<parameter name="SolrCloudUsageLogCoreUrl" value="{solr.cloud.usageLog.core.url}/"/>
+		<!--Solr cloud security log core URL-->
+		<parameter name="SolrCloudSecurityLogCoreUrl" value="{solr.cloud.securityLog.core.url}/"/>
+		<!--Solr cloud awareness box core URL-->
+		<parameter name="SolrCloudAwarenessBoxCoreUrl" value="{solr.cloud.awarenessBox.core.url}/"/>
+		<!--Solr cloud awareness box collection name-->
+		<parameter name="SolrCloudAwarenessBoxCollectionName" value="AwarenessBox"/>
+		<!--Logging index shards (Separated by ',')-->
+		<parameter name="LoggingIndexShards" value="localhost:8983/solr/DEV_Logging,localhost:8983/solr/DEV_Logging_History"/>
+		<!--Dedicated Solr shards for alert process (Separated by '|')-->
+		<parameter name="SolrShardsForAlertProcess" value=""/>
+
+		<!--Stop words file-->
+		<parameter name="StopwordsFile" value="{confDir}{stopWordsFile}" />
+
+		<!---Local presentation health check url for health check status -->
+		<parameter name="LocalPresentationHealthCheckUrl" value="{crab.URL}/content/viewer/health.txt" />
+		<!--Local content presetation backend service URL-->
+		<parameter name="LocalPresentationServiceUrl" value="{crab.URL}/content/viewer/formatted\{0\}" />
+		<!--Crab URL to get document meta data -->
+		<parameter name="DocumentMetaDataCrabUrl" value="{crab.URL}/content/viewer/meta/documents/\{0\}"/>
+		<!--Service URL for similar documents -->
+		<parameter name="SimilarDocumentsServiceUrl" value="https://ms-api.tst.legalintelligence.com/similar-documents-service/api/v2/similar-documents"/>
+
+		<!--Base URL of Crab/BE Service-->
+		<parameter name="CrabServiceBaseURL" value="{crab.URL}" />
+
+		<!--LI Web site base URL-->
+		<parameter name="WebsiteBaseURL" value="{website.BaseURL}" />
+
+		<!--Access code template for Internal contents uploaded by users-->
+		<parameter name="AccessCodeTemplate_Upload" value="{accessCodeTemplate.upload}" />
+		<!--Access code template for dossier note added by users-->
+		<parameter name="AccessCodeTemplate_DossierNote" value="{accessCodeTemplate.dossierNote}" />
+		<!--Access code template for annotation -->
+		<parameter name="AccessCodeTemplate_Annotation" value="ANNOTATION_\{0\}_\{1\}" />
+		<!--Access code template for library catalog-->
+		<parameter name="AccessCodeTemplate_LibraryCatalog" value="{accessCodeTemplate.libraryCatalog}" />
+
+		<!--Comma seprated kluwer publisher ids-->
+		<parameter name="KluwerPublisherIDs" value="1"/>
+		<!--Kluwer GA sso detail id-->
+		<parameter name="KluwerGASSODetailsID" value="505"/>
+
+		<!-- INFO FROM email address used while sending email from application -->
+		<parameter name="InfoFromEmailAddress" value="info@li.comx" />
+		<!-- FROM email name -->
+		<parameter name="FromEmailName" value="Legal Intelligence - Dev" />
+		<!-- Inquiry email send to this email address -->
+		<parameter name="InquiryEmailSendTo" value="info@li.comx" />
+		<!-- Feedback email send to this email address -->
+		<parameter name="FeedbackEmailSendTo" value="info@li.comx" />
+		<!-- No reply email address, This address used in from address while sending mail in specific case -->
+		<parameter name="NoReplyFromEmailAddress" value="noreply@li.comx" />
+		<!-- Email address of IT department-->
+		<parameter name="ITDepartmentEmailAddress" value="it@li.comx"/>
+		<!--To email address for admin operation e.g. expiring accounts report, All-In access report-->
+		<parameter name="AdminOperationReport_ToEmailAddress" value="admin@li.comx"/>
+		<!-- Library book mismatch report Cc email addresses used while sending email from application -->
+		<parameter name="LibraryBookMismatchReport_CcEmailAddresses" value="user1@li.comx;user2@li.comx"/>
+		<!--Sales email address-->
+		<parameter name="SalesEmailAddress" value="sales@li.comx"/>
+		<!--This key is used to enable kluwer highlighting data logging. Set it to "true" to enable logging.-->
+		<!--From email address for admin operation e.g. kluwer deviation report-->
+		<parameter name="AdminOperationReport_FromEmailAddress" value="info@li.comx"/>
+
+		<parameter name="DocumentOpen_EnableKluwerHighlightingDataLogging" value="false"/>
+		<!-- Parameter to enable/disable trace log -->
+		<parameter name="DocumentOpen_EnableTrace" value="Yes"/>
+		<!--This Key is used for targetting the Kluwerlog folder for highlighing.-->
+		<parameter name="DocumentOpen_KluwerHighlightingDataLogFolder" value="{LoggingDirectory}\FrontEnd\KluwerLog"/>
+
+		<!-- Admin operation report save path -->
+		<parameter name="AdminOperationReport_SavePath" value="{LoggingDirectory}\FrontEnd\Report" />
+
+		<!--This key is used in solr join query to specify score local param. Possible values are: none|avg|max|total. Local param will not be included if value is blank -->
+		<parameter name="SolrJoinScoreLocalParam" value="none"/>
+		<!--This key is used in sdu sso when sdu document open with oauth method -->
+		<parameter name="SduSsoUrl" value="https://sdu-cic.demo.clearstone.nl/link-redirector?redirect_uri={0}&amp;access_token={1}"/>
+		<!--Text search autocomplete api url-->
+		<parameter name="TextSearchAutoCompleteApiUrl" value="{crab.URL}/autocomplete/api" />
+		<!--Text search autocomplete parameters-->
+		<parameter name="TextSearchAutoCompleteParams" value="maximumSuggestions=22&amp;groupLimit=3&amp;lithGroupLimit=4&amp;sortFields=score+desc%2CFreq+desc%2CAutoComplete+asc&amp;groupField=Type&amp;fields=AutoComplete%2CID%2CFreq%2CSearchBehavior%2CSourceID%2CSourceType%2CURL&amp;groupOrder=LITH%2CSOURCE%2CNL_LAW%2CNL_LAW_ARTICLE%2CINVIEW%2CAUTHOR%2CINSTITUTION"/>
+		<!--Author search autocomplete parameters-->
+		<parameter name="AuthorSearchAutoCompleteParams" value="requestType=AUTHOR&amp;lithGroupLimit=8&amp;sortFields=score+desc%2CFreq+desc%2CAutoComplete+asc&amp;fields=AutoComplete%2CID%2CFreq%2CSearchBehavior"/>
+		<!--Law and Law article search autocomplete parameters-->
+		<parameter name="LawSearchAutoCompleteParams" value="requestType=NL_LAW%2CNL_LAW_ARTICLE&amp;lithGroupLimit=8&amp;sortFields=score+desc%2CFreq+desc%2CAutoComplete+asc&amp;groupField=Type&amp;fields=AutoComplete&amp;groupOrder=NL_LAW%2CNL_LAW_ARTICLE"/>
+		<!--Document open content viewer file cache Path -->
+		<parameter name="DocumentOpen_FileCachePath" value="C:\DigibiebCache\"/>
+		<!--Switch for rechtspraak highlighting data logging (true to enable logger, false to disable logger-->
+		<parameter name="DocumentOpen_EnableRechtspraakHighlightingDataLogging" value="false"/>
+		<!--This Key is used for targetting the Rechtspraaklog folder for highlighing.-->
+		<parameter name="DocumentOpen_RechtspraakHighlightingDataLogFolder" value="{LoggingDirectory}\FrontEnd\RechtspraakLog"/>
+		<!--Special feature request url-->
+		<parameter name="SpecialFeatureRequestUrl" value="{crab.URL}/content/viewer/references" />
+		<!--Document URL template for library catalog-->
+		<parameter name="DocumentUrlTemplate_LibraryCatalog" value="{documentUrlTemplate.libraryCatalog}" />
+		<!--Document content viewer backend service URL-->
+		<parameter name="ContentViewerServiceUrl" value="{crab.URL}/content/viewer/documents/{0}" />
+		<!--This key is used in Create Jira issue -->
+		<parameter name="JiraAPIBaseUrl" value="https://jira.wolterskluwer.iox/jira/rest/api/2/"/>
+		<!--This key is used in Create Jira issue -->
+		<parameter name="JiraAPIUserName" value="{jira.userName}"/>
+		<!--This key is used in Create Jira issue -->
+		<parameter name="JiraAPIPassword" value="{jira.password}"/>
+		<!--Jira issue search request url-->
+		<parameter name="JiraSearchBaseUrl" value="https://jira.wolterskluwer.io/jira/issues/?jql="/>
+		<!--This key is used to Post Message of HelpCenter Feedback in Microsoft Teams -->
+		<parameter name="MicrosoftTeamsUrlForHelpCenterFeedback" value="{microsoftTeams.urlForHelpCenterFeedback}"/>
+		<!--This key is JuridischEconomischLexicon Api Url -->
+		<parameter name="JuridischEconomischLexiconApiUrl" value="https://www.lexicons.nl/api/lexicons?secret={juridischEconomischLexicon.secret}&amp;searchterm={0}"/>
+
+		<!--Library Book price update URL-->
+		<parameter name="LibraryBookPriceUpdateApiUrl" value="{crab.URL}/content/upload/webdav/document/{0}/price" />
+
+		<!--SCIM Token generate URL -->
+		<parameter name="SCIM_TokenUrl" value="https://euoneid.b2clogin.com/EUOneID.onmicrosoft.com/B2C_1A_CLIENT_CRED/oauth2/v2.0/token"/>
+		<!--SCIM get Id detail by email URL -->
+		<parameter name="SCIM_EmailUrl" value="https://oneidleo.wolterskluwer.eu/scimapi/scim/users?filter=email%20eq%20%22li{subject}@hybridkluwer.nl%22"/>
+		<!--SCIM clientId -->
+		<parameter name="SCIM_ClientId" value="{scim.clientid}"/>
+		<!--SCIM client secret -->
+		<parameter name="SCIM_ClientSecret" value="{scim.clientsecret}"/>
+		<!--SCIM scope -->
+		<parameter name="SCIM_Scope" value="https://EUOneID.onmicrosoft.com/apis/.default"/>
+		
+		<!--Source autocomplete parameters-->
+		<parameter name="SourceAutoCompleteParams" value="requestType=SOURCE,SERIES&amp;maximumSuggestions=20&amp;lithGroupLimit=8&amp;sortFields=score+desc,Freq+desc,AutoComplete+asc&amp;groupField=Type&amp;fields=AutoComplete,ID,Freq,SearchBehavior"/>
+
+		<!--New relic api URL -->
+		<parameter name="NewRelicApiBaseUrl" value="https://api.newrelic.com/" />
+		<!--New relic GraphQL endpoint -->
+		<parameter name="GraphQLEndpoint" value="graphql" />
+		<!--New relic account identifier -->
+		<parameter name="NewRelicAccountId" value="{newRelic.accountId}" />
+		<!--New relic user key -->
+		<parameter name="NewRelicApiUserKey" value="{newRelic.apiUserKey}" />
+
+		<!--Old Navigator URL collection -->
+		<parameter name="OldNavigatorUrlCollection" value="https://www.navigator.nl/#|http://www.navigator.nl/#|https://www.navigator.nl|http://www.navigator.nl|https://navigator.nl|http://navigator.nl"/>
+		<!--New Navigator URL -->
+		<parameter name="NewNavigatorUrl" value="https://new.navigator.nl"/>
+		
+		<!--Old Wolters kluwer platform URL collection -->
+		<parameter name="OldWoltersKluwerPlatformUrlCollection" value="https://www.navigator.nl/#|http://www.navigator.nl/#|https://www.navigator.nl|http://www.navigator.nl|https://navigator.nl|http://navigator.nl|https://new.navigator.nl|https://legal.inview.nl|http://legal.inview.nl"/>
+		<!--New InView URL -->
+		<parameter name="NewInViewUrl" value="https://inview.nl"/>
+		
+		<!--SDU publisher ids (comma separated)-->
+		<parameter name="SDUPublisherIDs" value="4"/>
+
+		<!--Base path of temp directory-->
+		<parameter name="TempDirectoryBasePath" value="D:\Temp"/>
+
+		<!--Intershop e-commerce service root url -->
+		<parameter name="IntershopServiceUrl" value="https://qa-wkli-osa-r53.wkgposvc.cloud/ecommerce.svc/"/>
+
+		<!--Intershop admin token to get order status information -->
+		<parameter name="IntershopOrderStatusServiceAdminToken" value="{intershop.orderStatusServiceAdminToken}"/>
+
+		<!--Library bookshop - SFTP Url  -->
+		<parameter name="LibraryBookshopSftpUrl" value="sftp://sftp.wolterskluwer.nl:22/from_LI/LibraryBookPurchaseReport_TST/"/>
+		<!--Library bookshop - SFTP server user address -->
+		<parameter name="LibraryBookshopSftpUserName" value="{sftp.userName}"/>
+		<!--Library bookshop - SFTP server password -->
+		<parameter name="LibraryBookshopSftpPassword" value="{sftp.password}"/>
+
+		<!--NPS - SFTP Url  -->
+		<parameter name="NPSSftpUrl" value="sftp://sftp.wolterskluwer.nl:22/Legal_Intelligence/DWH_TST/IN/"/>
+		<!--NPS - SFTP server user address -->
+		<parameter name="NPSSftpUserName" value="{sftp.userName}"/>
+		<!--NPS - SFTP server password -->
+		<parameter name="NPSSftpPassword" value="{sftp.password}"/>
+
+		<!--Academic bookshop - SFTP Url  -->
+		<parameter name="AcademicBookshopSftpUrl" value="sftp://sftp.wolterskluwer.nl:22/from_LI/AcademicBookshop_TST/"/>
+		<!--Academic bookshop - SFTP server user address -->
+		<parameter name="AcademicBookshopSftpUserName" value="{sftp.userName}"/>
+		<!--Academic bookshop - SFTP server password -->
+		<parameter name="AcademicBookshopSftpPassword" value="{sftp.password}"/>
+
+		<!--Library Book price update service authorization token -->
+		<parameter name="LibraryBookPriceUpdateServiceAuthorizationToken" value="{be.libraryBookPriceUpdateServiceAuthorizationToken}" />
+
+		<!-- OwnCloud WebDAV Base Path For Batch Job Report  -->
+		<parameter name="OwnCloudWebDAVBasePathForBatchJobReport" value="https://files.legalintelligence.com/remote.php/dav/files/li_fe_batch_t/BATCH_JOB_REPORT/DEV"/>
+		<!-- OwnCloud WebDAV Base Url For Batch Job Report  -->
+		<parameter name="OwnCloudWebBaseUrlForBatchJobReport" value="https://files.legalintelligence.com/remote.php/webdav/BATCH_JOB_REPORT/DEV"/>
+		<!-- OwnCloud Username For Batch Job Report  -->
+		<parameter name="OwnCloudUserNameForBatchJobReport" value="{ownCloud.userNameForBatchJobReport}"/>
+		<!-- OwnCloud Password For Batch Job Report  -->
+		<parameter name="OwnCloudPasswordForBatchJobReport" value="{ownCloud.passwordForBatchJobReport}"/>
+
+		<!--Decaf Token generate URL -->
+		<parameter name="Decaf_TokenUrl" value="https://login-stg.wolterskluwer.eu/as/token.oauth2"/>
+		<!--Decaf clientId -->
+		<parameter name="Decaf_ClientId" value="{decaf.ClientId}"/>
+		<!--Decaf client secret -->
+		<parameter name="Decaf_ClientSecret" value="{decaf.ClientSecret}"/>
+		<!--Decaf scope -->
+		<parameter name="Decaf_Scope" value="openid"/>
+		<!--Decaf request url-->
+		<parameter name="DecafRequestUrl" value="https://legalanalytics-topresults.dev.api.wolterskluwer.cloud/Documents?id={0}"/>
+		<!--In view request url-->
+		<parameter name="InViewRequestUrl" value="https://legal.inview.nl/document/{0}?idp=LegalIntelligence"/>
+
+		<!-- OwnCloud path for file upload  -->
+		<parameter name="OwnCloudPathForFileUpload" value="https://files.legalintelligence.com/remote.php/dav/files/LI_Process_Data_TST/TST_FE_UPLOAD/"/>
+		<!-- OwnCloud user name for file upload  -->
+		<parameter name="OwnCloudUserNameForFileUpload" value="{ownCloud.userNameForFileUpload}"/>
+		<!-- OwnCloud password for file upload  -->
+		<parameter name="OwnCloudPasswordForFileUpload" value="{ownCloud.passwordForFileUpload}"/>
+		
+		<!--Query assistant API URL -->
+		<parameter name="QueryAssistantApiUrl" value="https://genai-dev.wolterskluwer.com/dev-li/deployments/gpt-35-turbo/chat/completions?api-version=2023-08-01-preview"/>
+		<!--Query assistant subscription key -->
+		<parameter name="QueryAssistantSubscriptionKey" value="{queryAssistant.subscriptionKey}"/>
+		<!--Query assistant user identifier -->
+		<parameter name="QueryAssistantUserId" value="{queryAssistant.assistantUserId}"/>
+		<!--Query assistant query regex -->
+		<parameter name="QueryAssistantQueryRegex" value="(?&lt;Query&gt;\([^\n]+\))"/>
+		<!--Query assistant law area regex -->
+		<parameter name="QueryAssistantLawAreaRegex" value="[\n]-\s(?&lt;LawArea&gt;[^\n]+)"/>
+		
+		<!-- Apryse PDF Net License -->
+		<parameter name="AprysePDFNetLicense" value="{aprysePDFNet.license}"/>
+		
+		<!-- Cleanup citation documents before hours -->
+		<parameter name="CleanupCitationDocumentsBeforeHours" value ="72"/>
+		
+	</parameters>
+</configuration>

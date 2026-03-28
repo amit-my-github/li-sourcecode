@@ -1,0 +1,20 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-13.2">
+        <tagDatabase tag="pre-frontend-release-13.2.1"/>
+    </changeSet>
+	<changeSet id="update-Contents-Content-WebsiteTourOverviewIntroduction-Text-fr-BE" author="heta.sheth" context="frontend">	
+		<comment>LEGI-10799</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[
+			<p><span style="font-size:25px;font-family: ''OpenSansBold'', Arial, sans-serif;color:#000;">Bienvenue sur le site visites virtuelles</span></p></br><p>Vous trouverez ci-dessous un aperçu des visites interactives disponibles. Ces visites vous permettent de démarrer avec différentes fonctionnalités et conviennent aux débutants et aux utilisateurs expérimentés.</p></br><p>Cliquez sur une catégorie ci-dessous pour voir les visites de cette catégorie.</p></br> <p>Une visite qui n’a pas encore commencé est marquée en rouge. Lorsqu’une visite a été suivie jusqu’à la fin, elle est marquée d'un pictogramme vert. Si la visite n’est pas terminée, le pictogramme est gris.</p></br><p>Lorsqu’une nouvelle visite est disponible, elle est signalée par une icône à côté du bouton Info dans le menu en haut de l’écran.</p>
+			]]></column>
+			<where>Name = 'WebsiteTourOverviewIntroduction_Text' AND CultureCode='fr-BE'</where>
+		</update>
+		<rollback />
+	</changeSet>	
+</databaseChangeLog>

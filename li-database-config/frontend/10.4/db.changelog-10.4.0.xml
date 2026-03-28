@@ -1,0 +1,48 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+   <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.4">
+        <tagDatabase tag="pre-frontend-release-10.4.0"/>
+    </changeSet>
+	<changeSet id="insert-feature-cross-reference-nsp" author="jaimin.patel" context="frontend">
+        <comment>LEGI-7072</comment>
+        <insert tableName="Feature">
+            <column name="Code" value="NSP_CRS"/>
+            <column name="Name" value="New cross reference search page"/>
+            <column name="Remarks" value="Feature for new cross reference search page"/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+        </insert>
+        <rollback>
+            <delete tableName="Feature">
+                <where>Code='NSP_CRS'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="drop-column-EnableNewsletter-remove-dependency" author="moon.verma" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="EnableNewsletter"/>
+        </preConditions>
+		<comment>LEGI-7690</comment>
+		 <sql>
+            Exec usp_RemoveColumnStatistic 'Company','EnableNewsletter';
+            Exec usp_RemoveIndex 'Company','EnableNewsletter';
+            Exec usp_RemoveColumnConstraint 'Company','EnableNewsletter';
+            Exec usp_RemoveForeignKeyConstraint 'Company','EnableNewsletter';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-EnableNewsletter" author="moon.verma" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="EnableNewsletter"/>
+        </preConditions>
+        <comment>LEGI-7690</comment>
+        <dropColumn tableName="Company" columnName="EnableNewsletter"/>
+        <rollback/>
+    </changeSet>
+</databaseChangeLog>

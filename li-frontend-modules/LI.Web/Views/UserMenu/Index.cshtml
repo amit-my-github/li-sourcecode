@@ -1,0 +1,33 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.UserMenuViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <ul>
+      @if (Model.SubSiteInformationList != null && Model.SubSiteInformationList.Count > 0)
+      {
+        foreach (var subSites in Model.SubSiteInformationList)
+        {
+              <li><a class="bg-primary-link" href="javascript:updateSiteSelection('@subSites.Code', '@Url.Action("UpdateSiteSelection", "UserMenu")');">@subSites.Name</a></li>
+        }
+      }
+      @if (Model.ShowUserProfileLink)
+      {
+	      <li>@Html.ActionLink(TextResources.Settings, "Index", "UserProfile", null, new {@class = "bg-primary-link"})</li>
+      }
+      @if (Model.ShowPublicLibraryCatalogHomeLink)
+      {
+          <li><a class="bg-primary-link" href="@Model.PublicLibraryCatalogHomeLink" target="_blank">@TextResources.LibraryCatalogPublicHomepage</a></li>
+      }
+      @if (Model.ShowAdministratorLink)
+      {
+          <li><a class="bg-primary-link" href="@Model.AdministratorLink" target="_blank" data-bdd="administrator-link">@TextResources.Administrator</a></li>
+      }
+      <li>@Html.ActionLink(TextResources.FrontEndSettingsSettingsLogOff, "LogOff", "UserMenu", new { logoff = LogOffType.LogOffAction }, new { @class = "bg-primary-link" })</li>
+
+    </ul>
+}

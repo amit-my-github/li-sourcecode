@@ -1,0 +1,141 @@
+<section class="main-wrapper p-3 p-lg-3">
+  <div class="row">
+    <div class="col">
+      <h5 class="text-secondary mb-0">
+        {{
+          editMode ? appConstants.EDIT_PUBLISHER : appConstants.CREATE_PUBLISHER
+        }}
+      </h5>
+      <nav class="wk-breadcrumb wk-breadcrumb-default" aria-label="create-publisher-breadcrumb">
+      <app-breadcrumb></app-breadcrumb>
+      </nav>
+    </div>
+  </div>
+  <div class="mt-3 border p-3">
+    <form [formGroup]="publisherForm" (ngSubmit)="savePublisher()">
+      <div class="row mb-3 mt-3">
+        <div class="col-sm-4 text-md-end">
+          <label for="publisher-input" class="form-label">{{
+            appConstants.PUBLISHER
+          }}</label>
+        </div>
+        <div class="col-sm-3">
+          <input
+            type="text"
+            class="form-control"
+            id="publisher-input"
+            formControlName="name"
+            aria-label="Name"
+          />
+          <div
+            *ngIf="submitted && publisherForm.controls['name'].errors"
+            class="text-danger"
+          >
+            {{ appMessages.PUBLISHER_NAME_REQUIRED }}
+          </div>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <div class="col-sm-4 text-md-end">
+          <label for="notes-input" class="form-label">{{
+            appConstants.NOTES
+          }}</label>
+        </div>
+        <div class="col-sm-3">
+          <textarea
+            rows="3"
+            type="text"
+            class="form-control"
+            id="notes-input"
+            formControlName="notes"
+            aria-label="notes"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-sm-4 text-md-end">
+          <label for="isFree-checkbox" class="form-label">{{
+            appConstants.STATUS
+          }}</label>
+        </div>
+        <div class="col-sm-3">
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              id="radio-active"
+              value="Active"
+              formControlName="status"
+            />
+            <label class="form-check-label" for="radio-active">Active</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              id="radio-inactive"
+              value="InActive"
+              formControlName="status"
+            />
+            <label class="form-check-label" for="radio-inactive"
+              >Inactive</label
+            >
+          </div>
+        </div>
+      </div>
+      <div class="row mb-3 justify-content-center">
+        <div class="col-md-4 d-flex gap-2 offset">
+          <button type="submit" class="btn btn-secondary">
+            {{ editMode ? appConstants.UPDATE : appConstants.SAVE }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            routerLink="/backoffice/publishers"
+          >
+            {{ appConstants.CANCEL }}
+          </button>
+          <button
+            *ngIf="editMode"
+            type="button"
+            class="btn btn-secondary"
+            (click)="openModal()"
+          >
+            {{ appConstants.DELETE }}
+          </button>
+        </div>
+        <modal [isOpen]="this.isOpen">
+          <modal-header (click)="onCancel('header')"
+            >{{ appConstants.DELETE_PUBLISHER }}?</modal-header
+          >
+          <modal-body
+            >{{ appMessages.DELETE_CONFIRMATION_MESSAGE }} .
+          </modal-body>
+          <modal-footer>
+            <button-group mode="static">
+              <button-group-item *buttonGroupItem>
+                <button
+                  class="btn btn-secondary"
+                  type="button"
+                  (click)="onCancel('cancelBtn')"
+                >
+                  {{ appConstants.CANCEL }}
+                </button>
+              </button-group-item>
+              <button-group-item *buttonGroupItem>
+                <button
+                  class="btn btn-secondary"
+                  type="button"
+                  (click)="deletePublisher()"
+                >
+                  {{ appConstants.DELETE }}
+                </button>
+              </button-group-item>
+            </button-group>
+          </modal-footer>
+        </modal>
+      </div>
+    </form>
+  </div>
+</section>

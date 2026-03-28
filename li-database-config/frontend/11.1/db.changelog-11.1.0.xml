@@ -1,0 +1,46 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-11.1">
+        <tagDatabase tag="pre-frontend-release-11.1.0"/>
+    </changeSet>
+		<changeSet id="insert-event-238" author="bhavesh.sadhu" context="frontend" dbms="mssql">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=238</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8920</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="238"/>
+            <column name="Name" value="HelpCenterDetailViewed"/>
+            <column name="Description" value="Event log for Helpcenter detail"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=238</where>
+            </delete>
+        </rollback>
+		</changeSet>
+		<changeSet id="insert-event-239" author="bhavesh.sadhu" context="frontend" dbms="mssql">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=239</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8920</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="239"/>
+            <column name="Name" value="HelpCenterEmailRequested"/>
+            <column name="Description" value="Event log for Helpcenter email request"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=239</where>
+            </delete>
+        </rollback>
+		</changeSet>
+</databaseChangeLog>

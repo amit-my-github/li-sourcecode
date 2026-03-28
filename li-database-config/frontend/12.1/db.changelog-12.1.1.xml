@@ -1,0 +1,80 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.1">
+        <tagDatabase tag="pre-frontend-release-12.1.1"/>
+    </changeSet>
+	<changeSet id="insert-securityrole-ROLE_LI_DEVELOPER" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM SecurityRole WHERE code='ROLE_LI_DEVELOPER'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9875</comment>
+		<insert tableName="SecurityRole">
+            <column name="Name" value="LI developer"/>
+            <column name="Code" value="ROLE_LI_DEVELOPER"/>
+            <column name="Description" value="This role is used for LI developer to access some functionality."/>
+		</insert>
+        <rollback>
+            <delete tableName="SecurityRole">
+                <where>Code='ROLE_LI_DEVELOPER'</where>
+            </delete>
+        </rollback>
+	</changeSet>	
+	<changeSet id="insert-feature-comprehensive-search-boolean-wild-card-search" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE code='CS_BOOLEAN_WILDCARD_SEARCH'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9755</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="CS_BOOLEAN_WILDCARD_SEARCH"/>
+			<column name="Name" value="Comprehensive search - Boolean wildcard search"/>
+			<column name="Remarks" value="Feature used for performing boolean wildcard search from comprehensive search page."/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+                <where>Code='CS_BOOLEAN_WILDCARD_SEARCH'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="add-column-Depot-table-LibraryCatalogInformation" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="LibraryCatalogInformation" columnName="Depot"/>
+			</not>			
+		</preConditions>
+        <comment>LEGI-9924</comment>
+        <addColumn tableName="LibraryCatalogInformation">
+			<column name="Depot" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="LibraryCatalogInformation" columnName="Depot"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="insert-feature-new-library-content-viewer" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE code='NEW_LIBRARY_CONTENT_VIEWER'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9641</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="NEW_LIBRARY_CONTENT_VIEWER"/>
+			<column name="Name" value="New Library Content Viewer"/>
+			<column name="Remarks" value="Feature used for New Library Content Viewer"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+                <where>Code='NEW_LIBRARY_CONTENT_VIEWER'</where>
+			</delete>
+		</rollback>
+	</changeSet>	
+</databaseChangeLog>

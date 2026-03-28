@@ -1,0 +1,295 @@
+﻿@using System.Globalization
+@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.ViewModel.ShareDossierAccessViewModel
+@{
+  Layout = null;
+}
+@Scripts.Render(ScriptBundleConfig.AutoCompleteBundle)
+@Scripts.Render(ScriptBundleConfig.ShareDossierBundle)
+<script type="text/javascript">
+  autocompleteUserDepartmentServiceUrl = "@Url.Action("AutoCompleteUserDepartmentList", "SearchResults")";
+  saveShareDossierAccessActionUrl = "@Url.Action("SaveShareDossierAccess", "Dossiers")";
+  validateBulkUserEmails = '@Url.Action("ValidateBulkUsersEmails", "SearchResults")';
+  dossierType = '@Model.DossierType';
+  externalDossierSharingApprovalAwaited = '@ExternalDossierSharingApprovalStatus.Awaited';
+  var externalDossierSharingApprovalAccepted = '@ExternalDossierSharingApprovalStatus.Accepted';
+  var dossierResultsShareSharingChangedMessage = '@TextResources.DossierResultsShareSharingChanged'
+  function initSharingData() {
+    shareDossierVM.sharingType('@Model.SharingType.ToString(CultureInfo.InvariantCulture)');
+    shareDossierVM.isPublicDossier(@Model.IsPublicDossier.ToString().ToLower());
+    shareDossierVM.isSendNotificationEmailToUser(@Model.IsSendNotificationEmailToUser.ToString().ToLower());
+    shareDossierVM.dossierType('@Model.DossierType');
+    shareDossierVM.isUniversity(@Model.IsUniversity.ToString().ToLower());
+    shareDossierVM.isGovernmentCompany(@Model.IsGovernmentCompany.ToString().ToLower());
+    shareDossierVM.isEmailVerified(@Model.IsEmailVerified.ToString().ToLower());
+    @if (Model.IsExternalCompanySharing.HasValue)
+    {
+      @: shareDossierVM.isExternalCompanySharing(@Model.IsExternalCompanySharing.Value.ToString().ToLower());
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.CompanyAccessType))
+    {
+      @: shareDossierVM.companyAccessType('@Model.CompanyAccessType');
+    }
+    var jsonSharingList = '@Html.Raw(JsonConvert.SerializeObject(Model.SharingList).JavaScriptEscapeSingleQuote())';
+    if (jsonSharingList != 'null') {
+      shareDossierVM.sharingList(JSON.parse(jsonSharingList));
+    }
+  }
+
+  $("#sharingTypeExternalCompany").change(function() {
+    var companySharing = $('#sharingTypeCompany').is(':checked');
+    if(this.checked && !companySharing) {
+      $("#sharingTypeGroup").prop("checked", true);
+      shareDossierVM.sharingType(SharingTypeObj.groupSharing.toString());
+    }
+  });
+</script>
+@using (Html.BeginForm(null, null, null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.DossierResultsShareHeader, (!string.IsNullOrWhiteSpace(Model.DossierType) && Model.DossierType.Equals(DossierType.Dossier)) ? "popup-icon-mailing-list" : "popup-icon-share")
+  @Html.CustomAntiForgeryToken()
+  @Html.ValidationSummary(false, string.Empty)
+  <div id="actionMessages">
+    <div id="successActionMessageBar" class="message-bar" style="display: none">
+      <img src="@Url.Content(CommonFunction.GetCommonImageRelativePath("message-ok.png"))" alt="" />
+      <span id="successActionMessage"></span>
+    </div>
+    <div id="errorActionMessageBar" class="message-bar" style="display: none">
+      <img src="@Url.Content(CommonFunction.GetCommonImageRelativePath("error.png"))" alt="" />
+      <span id="errorActionMessage"></span>
+    </div>
+  </div>
+  <div id="sharing-container">
+    <!-- ko ifnot: (invalidEmails().length > 0 || validEmails().length > 0 ) -->
+    <div class="popup-data">
+      @if (Model.ShowPartialSaveMessage)
+      {
+        <div id="show-error" class="validation-summary-errors">
+          @TextResources.DossierResultsShareSharingChanged
+        </div>
+      }
+      <div class="popup-row-border-share">
+        <strong>
+          <label>@((!string.IsNullOrWhiteSpace(Model.DossierType) && Model.DossierType.Equals(DossierType.Collection)) ? TextResources.CollectionName : TextResources.DossierResultsShareDossierName)</label>
+        </strong>&nbsp;@Model.DossierName
+      </div>
+      <div class="popup-row-border sharing-type">
+        <div class="form-data-row">
+          <p class="checkboxradio">
+            <input type="radio" name="sharingType" id="sharingTypeNon" value="2501" data-bind="checked: sharingType" />
+            <label for="sharingTypeNon">@TextResources.SharingTypeNoSharing</label>
+          </p>
+          <div class="clear"></div>
+          <p class="checkboxradio">
+            <input type="radio" name="sharingType" id="sharingTypeGroup" value="2502" data-bind="checked: sharingType" />
+            <label for="sharingTypeGroup">@TextResources.SharingTypeGroupSharing</label>
+          </p>
+          <div class="clear"></div>
+          <p class="checkboxradio">
+            <input type="radio" name="sharingType" id="sharingTypeCompany" value="2504" data-bind="checked: sharingType" />
+            <label for="sharingTypeCompany">@TextResources.SharingTypeCompanySharing</label>
+          </p>
+          <div class="clear"></div>
+          @if (Model.AllowExternalSharing.HasValue && Model.AllowExternalSharing.Value)
+          {
+            <p class="checkboxradio">
+              <input type="checkbox" name="sharingType" id="sharingTypeExternalCompany" data-bind="checked: isExternalCompanySharing" />
+              <label for="sharingTypeExternalCompany">@TextResources.SharingTypeExternalCompanySharing</label>
+            </p>
+            <div class="clear"></div>
+          }
+        </div>
+      </div>
+      <div class="access-list-area">
+        <!-- ko if: sharingType() == SharingTypeObj.groupSharing.toString()-->
+
+        <div id="access-list">
+          <div class="popup-row-border">
+            <p class="normal-desc">@TextResources.SharingDossierSearchHelpText</p>
+            <p class="popup-autosearchobj">
+              <input type="text" class="textbox" id="txtUserDeptAutocomplete" placeholder="@TextResources.SharePlaceholder" onkeypress="javscript:preventDefaultBehavior(event);">
+              <input type="hidden" id="SelectedData" name="SelectedData" />
+              <span>
+                <input type="button" id="Add-Bulk-User" class="button bg-secondary c-secondary" value="@TextResources.Add" data-bind="click: $root.addBulkUsersInSharingList" />
+              </span>
+            </p>
+            <p class="gray-normal-desc">@TextResources.SharingAccessAutoCompleteNameHelp</p>
+            <div class="clear"></div>
+          </div>
+          <div id="popup-scroll" class="popup-scroll-container-sharing-dossier" data-bind="foreach: sharingList">
+            <!-- ko if: ItemType == 'User' || ItemType == 'Department' -->
+            <div class="share-row-item">
+              <div class="tag-desc-share">
+                <!-- ko if: ItemType == 'User' -->
+                <span class="singleuser" data-bind="text: UserName"></span> - <span data-bind="text: trimText(Email,46), attr: { title: Email }"></span>
+                <!-- /ko -->
+                <!-- ko if: ItemType == 'Department' -->
+                <span class="singleuser" data-bind="text: DisplayText"></span>
+                <!-- /ko -->
+                <div class="clear"></div>
+                <div class="share-right-section">
+                  <p class="checkboxradio width130">
+                    <input type="radio" value="L" data-bind="attr: { 'id': 'indAllowAccessL_' + $index(), 'name': 'indAllowAccess_' + $index() }, checked: AccessType" />
+                    <label data-bind="attr: { 'for': 'indAllowAccessL_' + $index() }">@TextResources.ShareReadOnly</label>
+                  </p>
+                  <p class="checkboxradio width130">
+                    <input type="radio" value="W" data-bind="attr: { 'id': 'indAllowAccessW_' + $index(), 'name': 'indAllowAccess_' + $index() }, checked: AccessType" />
+                    <label data-bind="attr: { 'for': 'indAllowAccessW_' + $index() }">@TextResources.ChangeText</label>
+                  </p>
+                  <div class="clear"></div>
+                </div>
+              </div>
+              <p class="tag-delete">
+                <a href="javascript:void(0)" class="delete-icon" data-bind="click: $parent.removeSharing"></a>
+              </p>
+              <div class="clear"></div>
+            </div>
+            <!-- /ko -->
+          </div>
+          <div class="clear"></div>
+        </div>
+        <!-- /ko -->
+        <!-- ko if:sharingType() == SharingTypeObj.companySharing.toString() -->
+        <div class="popup-row-border">
+          <p class="normal-desc">@TextResources.SharingCompanyAccessTypeHelpText</p>
+          <div class="form-data-row">
+            <p class="checkboxradio width150">
+              <input type="radio" name="companyAccessType" id="companyReadOnlyAccess" value="L" data-bind="checked: companyAccessType" />
+              <label for="companyReadOnlyAccess">@TextResources.ShareReadOnly</label>
+            </p>
+            <p class="checkboxradio width150">
+              <input type="radio" name="companyAccessType" id="companyWriteAccess" value="W" data-bind="checked: companyAccessType" />
+              <label for="companyWriteAccess">@TextResources.ChangeText</label>
+            </p>
+            <div class="clear"></div>
+          </div>
+        </div>
+        <!-- /ko -->
+        <!-- ko if: isExternalCompanySharing() -->
+        <div id="access-list-email">
+          <div class="popup-row-border">
+            <p class="normal-desc">@Html.LabelFor(model => model.Email)</p>
+            <p class="popup-autosearchobj">
+
+              @Html.TextBoxFor(model => model.Email, new { @class = "textbox", @placeholder = TextResources.SharingDossierEmailPlaceholder, @onkeypress = "externalEmailKeyPress(event,'btnSaveExternalCompanyEmail')" })
+              <span>
+                <input type="button" id="btnSaveExternalCompanyEmail" class="button bg-secondary c-secondary" value="@TextResources.SharingDossierAddUser" data-bind="click: $root.addExternalCompanyEmail" style="height: 24px; margin-left: 10px" />
+              </span>
+
+            </p>
+            <p class="gray-normal-desc">@TextResources.SharingDossierWithExistingUserMessage</p>
+            <div class="clear"></div>
+          </div>
+          <div id="popup-scroll-email" class="popup-scroll-container-sharing-dossier" data-bind="foreach: sharingList">
+            <!-- ko if: ItemType == 'Email' -->
+            <div class="share-row-item">
+              <div class="tag-desc-share">
+                <span data-bind=' text: (IsInvitationAccepted == null || ApprovalStatus !== externalDossierSharingApprovalAccepted ) ? Email + "( @TextResources.SharingDossierInvitationAcceptancePending )" : Email , css: { "singleuser" : true, "gray-text" : ((IsInvitationAccepted == null || ApprovalStatus !== externalDossierSharingApprovalAccepted )) }, attr: { "title" : (IsInvitationAccepted == true && ApprovalStatus === externalDossierSharingApprovalAccepted ) ? "@TextResources.SharingDossierConfirmed" : "@TextResources.SharingDossierAwaitingResponse" }'></span>
+                <div class="sharing-right-mode">
+                  <p class="checkboxradio width130">
+                    <input type="radio" value="L" data-bind="attr: { 'id': 'indAllowAccessL_' + $index(), 'name': 'indAllowAccess_' + $index() }, checked: AccessType" />
+                    <label data-bind="attr: { 'for': 'indAllowAccessL_' + $index() }">@TextResources.ShareReadOnly</label>
+                  </p>
+                  <p class="checkboxradio width130">
+                    <input type="radio" value="W" data-bind="attr: { 'id': 'indAllowAccessW_' + $index(), 'name': 'indAllowAccess_' + $index() }, checked: AccessType" />
+                    <label data-bind="attr: { 'for': 'indAllowAccessW_' + $index() }">@TextResources.ChangeText</label>
+                  </p>
+                  <div class="clear"></div>
+                </div>
+              </div>
+              <p class="tag-delete">
+                <a href="javascript:void(0)" class="delete-icon" data-bind="click: $parent.removeSharing"></a>
+              </p>
+              <div class="clear"></div>
+            </div>
+            <!-- /ko -->
+          </div>
+          <div class="clear"></div>
+        </div>
+        <!-- /ko -->
+        <!-- ko if: sharingType() == SharingTypeObj.groupSharing.toString() -->
+        <div class="popup-form-row">
+          <p class="checkboxradio">
+            <input id="IsOpenbarDossier" type="checkbox" value="true" name="IsOpenbarDossier" data-bind="checked: isPublicDossier" />
+            <label for="IsOpenbarDossier">@TextResources.SharingMakePublicDossier</label>
+          </p>
+          <div class="clear"></div>
+        </div>
+        <!-- /ko -->
+      </div>
+      <div class="popup-form-row">
+        <!-- ko if: !(!isEmailVerified() || (sharingType() == SharingTypeObj.companySharing.toString() && (isUniversity() || isGovernmentCompany()))) -->
+        <div id="enableSendEmail">
+          <p class="checkboxradio">
+            <input id="sendAlert" type="checkbox" name="sendAlert" data-bind="checked: isSendNotificationEmailToUser" />
+            <label for="sendAlert">@TextResources.SharingSendAlertMailForModificationInSharing</label>
+          </p>
+        </div>
+        <!-- /ko -->
+        <!-- ko if: (!isEmailVerified() || (sharingType() == SharingTypeObj.companySharing.toString() && (isUniversity() || isGovernmentCompany()))) -->
+        <div id="disableSendEmail">
+          <p class="checkboxradio">
+            <a class="tristatechk checkbox-disabled">&nbsp;&nbsp;@TextResources.SharingSendAlertMailForModificationInSharing</a>
+          </p>
+        </div>
+        <!-- /ko -->
+        <div class="clear"></div>
+      </div>
+      <div class="popup-button">
+        <input type="button" value="@TextResources.Save" class="button bg-secondary c-secondary" id="btnshareDossire" onclick=" saveShareDossierAccess() " />
+        @Html.HiddenFor(model => model.DossierId)
+        @Html.HiddenFor(model => model.Hash)
+      </div>
+    </div>
+    <!-- /ko -->
+    <!--ko if: invalidEmails().length > 0 || validEmails().length > 0 -->
+    <div class="popup-data">
+      <!--ko if: invalidEmails().length > 0 -->
+      <div class="popup-row-border">
+        @TextResources.ShareInvalidEmailsMessage
+      </div>
+      <div class="popup-data-content">
+        <div class="popup-row-border" data-bind="foreach: invalidEmails">
+          <p class="font12">
+            <span data-bind="text: $data"></span>
+          </p>
+          <div class="clear"></div>
+        </div>
+      </div>
+      <!-- /ko -->
+      <!--ko if: validEmails().length > 0 -->
+      <div class="popup-row-border">
+        @TextResources.ShareValidEmailsMessage
+      </div>
+      <div class="popup-data-content">
+        <div class="popup-row-border" data-bind="foreach: validEmails">
+          <p class="font12">
+            <span data-bind="text: $data"></span>
+          </p>
+          <div class="clear"></div>
+        </div>
+      </div>
+      <!-- /ko -->
+      <div class="popup-button">
+        <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Ok" onclick=" invalidEmailsOk() " />
+      </div>
+    </div>
+    <!-- /ko -->
+  </div>
+}
+
+<script type="text/javascript">
+  $(document).ready(function () {
+    var objtxtUserDeptAutocomplete = $('#txtUserDeptAutocomplete');
+    if (objtxtUserDeptAutocomplete.length > 0) {
+      setTimeout(function () { objtxtUserDeptAutocomplete.focus(); }, 500);
+    }
+  });
+</script>

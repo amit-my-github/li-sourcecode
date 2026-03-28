@@ -1,0 +1,55 @@
+---
+# CONFIGURE IIS
+- name: "CONFIGURE_FE_WWW.YML | CREATE WEBSITE DIRECTORIES"
+  win_file:
+    path: "{{ item.path }}"
+    state: directory
+  with_items:
+    - "{{ li_websites }}"
+  tags:
+    - create_website_directories
+
+- name: "CONFIGURE_FE_WWW.YML | CREATE LOG DIRECTORIES"
+  win_file:
+    path: "{{ fe_log_directory }}\\{{ item.name }}"
+    state: directory
+  with_items:
+    - "{{ li_websites }}"
+  tags:
+    - create_log_directories
+
+- name: "CONFIGURE_FE_WWW.YML | REMOVE DEFAULT WEB SITE"
+  win_iis_website:
+    name: "Default Web Site"
+    state: absent
+
+- name: "CONFIGURE_FE_WWW.YML | CREATE/RESTART APPLICATION POOL"
+  win_iis_webapppool:
+    name: "{{ item.webapppool.name }}"
+    state: restarted
+    attributes: "{{ item.webapppool.attributes }}"
+  with_items: "{{ li_websites }}"
+  when: item.webapppool is defined and item.webapppool.name is defined
+
+- name: "CONFIGURE_FE_WWW.YML | ADD WEBSITES"
+  win_iis_website:
+    name: "{{ item.name  }}"
+    state: started
+    port: "{{ item.port }}"
+    ip: "*"
+    hostname: "*" # "{{ item.hostname }}"
+    application_pool: "{{ item.webapppool.name | default('DefaultAppPool') }}"
+    physical_path: "{{ item.path }}"
+    parameters: "logfile.directory:{{ fe_install_drive }}:\\{{ fe_env }}\\Logs\\{{ item.name }}"
+  with_items: "{{ li_websites }}"
+
+- block:
+    - name: "CONFIGURE_FE_WWW.YML | INSTALL IIS REWRITE"
+      win_chocolatey:
+        name: urlrewrite
+        state: present
+      register: urlrewrite_installed
+
+    - name: "CONFIGURE_FE_WWW.YML | RESTART IIS"
+      win_shell: iisreset /restart
+      when: urlrewrite_installed.changed

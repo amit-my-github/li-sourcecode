@@ -1,0 +1,80 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+
+@model LI.Web.ViewModel.ForgotPasswordViewModel
+@{
+  Layout = LayoutPath.LayoutWithoutLogOn;
+}
+@section head
+{
+}
+<div class="inner-container password-active  box-sizing">
+  <div class="container box-sizing">
+    <div class="main-block">
+      <div class="header-block">
+        <header class="section-header">
+          @Html.Partial(PartialViewPath.Breadcrumb, TextResources.ForgotPasswordBreadcrumb)
+        </header>
+      </div>
+      <div class="text-container">
+        @Html.Raw(ViewData[GeneralViewDataKeyName.ForgotPasswordContentMessageKey])
+        <div class="clear"></div>
+      </div>
+      <div class="clear"></div>
+      <div class="form-section box-sizing">
+        <div class="item-left box-sizing">
+          <div class="form-wrapper">
+            @using (Html.BeginForm())
+            {
+              @Html.AntiForgeryToken()
+              if (Model.PublicActionMessage != null)
+              {
+                @Html.Partial(PartialViewPath.ActionMessage, Model.PublicActionMessage)
+              }
+              <div class="new-login-box-validation">@Html.ValidationSummary(false, string.Empty)</div>
+              <div class="form-content">
+                <div>
+                  @if (Model.IsViewHomeButton == false)
+                  {
+                    <div class="item-form-element">
+                      @Html.LabelFor(m => m.Email, TextResources.LostPasswordEmailAddress, new { @class = "form-label" })
+                      @Html.CustomTextBoxFor(m => m.Email, new { @autocomplete = "off", @class = "textbox box-sizing" })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="item-form-capatcha">
+                      @Html.HiddenFor(m => m.Captcha.Page)
+                      @Html.LabelFor(m => m.Captcha.CaptchaCode, new { @class = "form-label" })
+                      @Html.EditorFor(m => m.Captcha)
+                    </div>
+                    <div id="submitbtn">
+                      <button id="reset-password" class="btn btn-red w-100 mt-10 box-sizing prevent_doubleclick" type="submit" value="@TextResources.ResetPasswordButtonSubmit">@TextResources.ResetPasswordButtonSubmit</button>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="clear"></div>
+                    <p class="mt-10 message-text font-family-openSans">
+                      @TextResources.AlreadyRegistered <a href="@Url.Content("~/")" target="">@TextResources.GoToLogOn</a>
+                    </p>
+                  }
+                  else
+                  {
+                    <div class="processmessage">
+                      @Html.ActionLink(TextResources.HomepageLink, "Index", "Home", null, new { @class = "btn btn-red w-100 box-sizing prevent_doubleclick" })
+                    </div>
+                  }
+                  <div class="clear"></div>
+                </div>
+                <div class="clear"></div>@Html.SetFocusTo(m => m.Email)
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="clear"></div>
+@(ViewData.ModelState.ContainsKey(ModelStateErrorKey.InvalidCaptcha) ? Html.SetFocusTo(m => m.Captcha.CaptchaCode) : Html.SetFocusTo(m => m.Email))
+<script type="text/javascript">
+  refreshCaptcha('@Url.Action("RefreshCaptcha", "Captcha",new {pageName=CaptchaCodeSupportPageNames.ForgotPassword})');
+</script>

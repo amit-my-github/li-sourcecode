@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 http://maven.apache.org/xsd/settings-1.0.0.xsd">
+    <servers>
+        <server>
+            <id>nexus-release-repository</id>
+            <username>{{ maven_user }}</username>
+            <password>{{ maven_password }}</password>
+        </server>
+        <server>
+            <id>nexus-snapshot-repository</id>
+            <username>{{ maven_user }}</username>
+            <password>{{ maven_password }}</password>
+        </server>
+        <server>
+            <id>nexus-central</id>
+            <username>{{ maven_user }}</username>
+            <password>{{ maven_password }}</password>
+        </server>
+        <server>
+            <id>wk-plugin</id>
+            <username>{{ maven_user }}</username>
+            <password>{{ maven_password }}</password>
+        </server>
+        <server>
+            <id>wk-plugin-snapshot</id>
+            <username>{{ maven_user }}</username>
+            <password>{{ maven_password }}</password>
+        </server>
+        <server>
+            <id>3rd-party</id>
+            <username>{{ maven_user }}</username>
+            <password>{{ maven_password }}</password>
+        </server>
+        <server>
+            <id>fuse</id>
+            <username>{{ maven_user }}</username>
+            <password>{{ maven_password }}</password>
+        </server>
+    </servers>
+    <profiles>
+        <profile>
+            <id>gpo-nexus-internal</id>
+            <repositories>
+                <repository>
+                    <id>nexus-release-repository</id>
+                    <url>https://repo.wolterskluwer.io/nexus/content/repositories/releases</url>
+                </repository>
+                <repository>
+                    <id>nexus-snapshot-repository</id>
+                    <url>https://repo.wolterskluwer.io/nexus/content/repositories/snapshots</url>
+                    <releases>
+                        <enabled>false</enabled>
+                    </releases>
+                    <snapshots>
+                        <enabled>true</enabled>
+                    </snapshots>
+                </repository>
+                <repository>
+                    <id>nexus-central</id>
+                    <url>https://repo.wolterskluwer.io/nexus/content/repositories/central</url>
+                </repository>
+                <repository>
+                    <id>3rd-party</id>
+                    <url>https://repo.wolterskluwer.io/nexus/content/repositories/thirdparty/</url>
+                </repository>
+                <repository>
+                    <id>fuse</id>
+                    <url>https://repo.wolterskluwer.io/nexus/content/repositories/redhatfus/</url>
+                </repository>
+            </repositories>
+            <pluginRepositories>
+                <pluginRepository>
+                    <id>wk-plugin</id>
+                    <url>https://repo.wolterskluwer.io/nexus/content/repositories/releases</url>
+                </pluginRepository>
+                <pluginRepository>
+                    <id>wk-plugin-snapshot</id>
+                    <url>https://repo.wolterskluwer.io/nexus/content/repositories/snapshots</url>
+                    <releases>
+                        <enabled>false</enabled>
+                    </releases>
+                    <snapshots>
+                        <enabled>true</enabled>
+                    </snapshots>
+                </pluginRepository>
+            </pluginRepositories>
+        </profile>
+    </profiles>
+    <activeProfiles>
+        <activeProfile>gpo-nexus-internal</activeProfile>
+    </activeProfiles>
+    <mirrors>
+        <mirror>
+            <mirrorOf>central</mirrorOf>
+            <id>uk.maven.org</id>
+            <url>https://repo.maven.apache.org/maven2</url>
+        </mirror>
+    </mirrors>
+</settings>

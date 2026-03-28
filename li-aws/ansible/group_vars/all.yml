@@ -1,0 +1,30 @@
+---
+# ETIKETTA
+etiketta_properties: etiketta.properties
+etiketta_server_master: "http://thesaurus.int.{{ aws_env }}:8181"
+# EFS
+efs_mount_options: "_netdev,nfsvers=4.1,rsize=1048576,wsize=1048576,hard,timeo=600,retrans=2,noresvport"
+# AWS
+aws_region: "{{ lookup('env','AWS_REGION') | default('eu-west-1') }}"
+aws_env: "{{ lookup('env','AWS_ENV') }}"
+build_env: "{{ lookup('env','BUILD_ENV') }}"
+fe_env: "LI_{{ aws_env | upper }}"
+s3_install_bucket: "{{ aws_env }}-gbsliterraform"
+build_user: Ansible
+# PDFTRON
+pdftron_password: "{{ lookup('aws_ssm', '/{{ aws_env }}/passwords/all/pdftron-encryption', region=aws_region) }}"
+# NER RELIC
+newrelic_license_key: "{{ lookup('aws_ssm', '/{{ aws_env }}/license/newrelic/li', region=aws_region) }}"
+newrelic_api_token: "{{ lookup('aws_ssm', '/{{ aws_env }}/api/tokens/newrelic', region=aws_region) }}"
+install_newrelic_infra_agent: false
+# OPSRAMP
+opsramp_api_key: "{{ lookup('aws_ssm', '/{{ aws_env }}/opsramp/api_key', region=aws_region) }}"
+opsramp_api_secret: "{{ lookup('aws_ssm', '/{{ aws_env }}/opsramp/api_secret', region=aws_region) }}"
+opsramp_client_id: "{{ lookup('aws_ssm', '/{{ aws_env }}/opsramp/client_id', region=aws_region) }}"
+# FALCON
+falcon_cid: "{{ lookup('aws_ssm', '/{{ aws_env }}/tokens/falcon/cid', region=aws_region) }}"
+# TEMPDIRS
+windows_tmp: C:\Windows\Temp
+# TIMEZONES
+linux_timezone: "Europe/Amsterdam"
+windows_timezone: "W. Europe Standard Time"

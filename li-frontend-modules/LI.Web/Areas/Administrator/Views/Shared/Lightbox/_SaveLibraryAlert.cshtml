@@ -1,0 +1,113 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.Digibieb.LibraryAlertViewModel
+@Scripts.Render(ScriptBundleConfig.LibraryAlertBundle)
+<script type="text/javascript">
+  $(document).ready(function () {
+    var objName = $('#txt-Name');
+    if (objName.length > 0) {
+      setTimeout(function () { objName.focus(); }, 500);
+    }
+  });
+  var navigation = { "sText": '@Html.Raw(Model.SearchText.JavaScriptEscapeDoubleQuote())', "filters": '@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.Filters))' };
+  var dateFields = '@ConfigurationParameter.DateFields';
+</script>
+@using (Html.BeginForm("SaveAlert", "LibraryAlert", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.Alert, "ic-bell popup-icon-add")
+  <div id="lightboxSaveAlert" class="popup-data" onkeypress="javascript:return fireDefaultButtonWithTour(event, '@(Model.IsEdit.HasValue && Model.IsEdit.Value ? "btnEditAlert" : "btnSaveAlert")', false);">
+    <div id="actionMessages">
+      @Html.ValidationSummary(false, string.Empty)
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+    <div id="errormessage" style="display: none;"><span>@TextResources.AlertSelectionMessage</span></div>
+    <div class="popup-form" id="div-SaveAlert">
+      <div class="popup-form-row">
+        <p>@Html.LabelFor(model => model.Name, new { @class = "title" })</p>
+        @Html.CustomTextBoxFor(model => model.Name, new { id = "txt-Name", @class = "textbox", placeholder = Html.DisplayNameFor(x => x.Name) })
+        <div class="clear"></div>
+      </div>
+      <div class="uitgebreide">
+        <div class="popup-form-row">
+          <p>@Html.LabelFor(model => model.Remarks, new { @class = "title" })</p>
+          @Html.CustomTextAreaFor(model => model.Remarks, new { @class = "textareabox", placeholder = Html.DisplayNameFor(x => x.Remarks) })
+          <label class="float-left gray-normal-desc">@ViewBag.RemarksTip</label>
+          <div class="clear"></div>
+        </div>
+        <div class="popup-form-row">
+          <p class="title">@TextResources.SaveAlertAlertingOptions: </p>
+          <p class="checkboxradio">
+            @Html.CheckBoxFor(model => Model.IsEmail, new { @class = "checkbox" })
+            @Html.LabelFor(model => model.IsEmail)
+          </p>
+          <div class="clear"></div>
+          <div style="display: none" class="select-row" id="div-Email">
+            <p>@TextResources.Alert</p>
+            <div class="form-select frequentie-select">
+              <label>
+                @Html.DropDownListFor(model => model.Frequency, (List<SelectListItem>)ViewBag.Frequency)
+              </label>
+            </div>
+            <div style="display: none" class="form-select frequentie-select" id="div-DropDownDays">
+              <label class="mar-top-select">
+                @Html.DropDownListFor(model => model.Day, (List<SelectListItem>)ViewBag.Days)
+              </label>
+            </div>
+            <div class="clear"></div>
+          </div>
+          <div>
+          </div>
+        </div>
+      </div>
+      <div class="popup-form-row">
+        <a href="javascript:void(0)" id="slide-toggle" class="c-primary c-primary-link">@TextResources.SaveAlertAdvancedOptions</a>
+      </div>
+      <div class="clear"></div>
+      <div class="popup-button">
+        @if (Model.IsEdit.HasValue && Model.IsEdit.Value)
+        {
+          <input id="btnEditAlert" type="button" class="button bg-secondary c-secondary" value="@TextResources.SaveAlertButton" onclick="saveAlertRequest(this.id); " />
+        }
+        else
+        {
+          <input id="btnSaveAlert" type="button" class="button bg-secondary c-secondary" value="@TextResources.SaveAlertButton" onclick="saveAlertRequest(this.id);" />
+        }
+      </div>
+      @Html.HiddenFor(model => model.IsAdvanceMode)
+           
+      @if (Model.IsEdit.HasValue && Model.IsEdit.Value)
+      {
+        @Html.HiddenFor(model => model.Id, new { @id = "hdnAlertId" })
+        @Html.HiddenFor(model => model.Frequency, new { @id = "hdnFrequency" })
+      }
+      @if (Model.Frequency == AlertFrequency.Weekly)
+      {
+        @Html.HiddenFor(model => model.Day, new { @id = "hdnDay" })
+      }
+      @Html.HiddenFor(model => model.Sort, new { @id = "library-sort-by" })
+    </div>
+      <div id="div-ConfirmSaveDateFilterPopUp" style="display: none">
+          <div class="popup-data">
+              <div class="popup-row-border">
+                  <p>
+                      @TextResources.SaveAlertAllowDateFilterConfirmationMessage
+                  </p>
+              </div>
+              <div class="popup-button">
+                  <input type="button" class="button bg-secondary c-secondary" id="btnConfirmSaveDateFilter" value="@TextResources.Save" onclick="saveAlertRequest(this.id);" />
+                  <input type="button" class="button bg-secondary c-secondary" id="btnCancel" value="@TextResources.Cancel" onclick="javascript:closeAllLightBoxWithTour();" />
+              </div>
+          </div>
+      </div>
+  </div>
+  <div class="clear"></div>
+  @Html.SetFocusTo(model => model.Name)
+}
+
+

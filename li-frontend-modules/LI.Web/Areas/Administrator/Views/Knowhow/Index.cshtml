@@ -1,0 +1,381 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Areas.Administrator.Models
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.Areas.Administrator.ViewModel.KnowhowViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+
+@section scripts
+{
+
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.KnowhowBundle)
+  <script type="text/javascript">
+    saveKnowhowUrl = "@Url.Action("SaveKnowhow", "Knowhow")";
+    deleteKnowhowUrl = "@Url.Action("DeleteKnowhow", "Knowhow")";
+    sendMailUrl = "@Url.Action("SendMail", "Knowhow")";
+    knowhowUrl = "@Url.Action("Index", "Knowhow")";
+    companylistUrl = "@Url.Action("Index", "Companies")";
+    itemAlreadyExist = '@TextResources.KnowhowItemAlreadyExist';
+    knowhowType = '@KnowhowType.LILibrary';
+
+    function initViewModelWithData() {
+      knowhowVM.name('@Html.Raw(Model.Name.JavaScriptEscapeSingleQuote())');
+      knowhowVM.email('@Html.Raw(Model.Email.JavaScriptEscapeSingleQuote())');
+      knowhowVM.telephone('@Html.Raw(Model.Telephone.JavaScriptEscapeSingleQuote())');
+      knowhowVM.technicalPersonName('@Html.Raw(Model.TechnicalPersonName.JavaScriptEscapeSingleQuote())');
+      knowhowVM.technicalPersonEmail('@Html.Raw(@Model.TechnicalPersonEmail.JavaScriptEscapeSingleQuote())');
+      knowhowVM.technicalPersonTelephone('@Html.Raw(Model.TechnicalPersonTelephone.JavaScriptEscapeSingleQuote())');
+      knowhowVM.syncProgramDownloadPath('@Html.Raw(Model.SyncProgramDownloadPath.JavaScriptEscapeSingleQuote())');
+      knowhowVM.companyId('@Model.CompanyId');
+      knowhowVM.customerId('@Model.CustomerId');
+
+      @if (Model.IntegrationItems != null && Model.IntegrationItems.Count > 0)
+      {
+        @: var jsonIntegartionList = '@Html.Raw(JsonConvert.SerializeObject(Model.IntegrationItems).JavaScriptEscapeSingleQuote())';
+        @: var tempList = JSON.parse(jsonIntegartionList);
+        @: knowhowVM.integrationItems(tempList);
+      }
+      else
+      {
+        @: knowhowVM.changeOperationMode(true);
+      }
+      @if (Model.LibraryItems != null && Model.LibraryItems.Count > 0)
+      {
+        @: var jsonlibraryItems = '@Html.Raw(JsonConvert.SerializeObject(Model.LibraryItems).JavaScriptEscapeSingleQuote())';
+        @: knowhowVM.libraryItems(JSON.parse(jsonlibraryItems));
+      }
+      @if (Model.RegistrationCodes != null && Model.RegistrationCodes.Count > 0)
+      {
+        @:var jsonRegistrationCodes = '@Html.Raw(JsonConvert.SerializeObject(Model.RegistrationCodes).JavaScriptEscapeSingleQuote())';
+        @:knowhowVM.registrationCodes(JSON.parse(jsonRegistrationCodes));
+      }
+      @if (Model.RegistrationCodeId.HasValue)
+      {
+        @:knowhowVM.selectedRegistrationOption(@Model.RegistrationCodeId);
+      }
+
+    }
+
+  </script>
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Customers</span></li>
+        <li class="c-primary"><span>@TextResources.Overview</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.AdministratorCompanySubmenu, new CompanySubmenuData { CompanyId = Model.CompanyId })
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@using (Html.BeginForm(null, null, null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.ValidationSummary(false, string.Empty)
+    <div id="actionMessages">
+        @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id="errorActionMessageBar", @class="message-bar" })
+        @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id="successActionMessageBar", @class="message-bar" })
+    </div>
+  @Html.AntiForgeryToken()
+  <section class="main-container" id="page-content">
+    <div class="admin-wrapper">
+      <div class="admin-container">
+        <div class="legal-Intelligence-block">
+            <div class="page-title c-primary">
+                @Model.CompanyName
+            </div>
+          <div id="accordionGroup">
+            <div class="accordion-block">
+                <div class="accordion-title active c-primary">
+                    <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.KnowhowPanelContact </a>
+                </div>
+              <div id="divactiveform" class="accordion-container active">
+                <!-- Common-row ends -->
+                <div class="common-row">
+                  <div class="half-width">
+                    <div class="title div-margin-top">@TextResources.KnowhowPanelSubtitleContact </div>
+                    <div class="common-form-row">
+                      <span>@Html.LabelFor(model => model.Name)</span>
+                      @Html.TextBoxFor(model => model.Name, new { @class = "textbox knowhow-input", data_bind = "value: name" })
+                    </div>
+                    <div class="common-form-row">
+                      <span>@Html.LabelFor(model => model.Email)</span>
+                      @Html.TextBoxFor(model => model.Email, new { @type = "email", @class = "textbox knowhow-input", @placeholder = TextResources.EmailAddress, data_bind = "value: email" })
+                    </div>
+                    <div class="common-form-row">
+                      <span>@Html.LabelFor(model => model.Telephone)</span>
+                      @Html.TextBoxFor(model => model.Telephone, new { @class = "textbox knowhow-input", data_bind = "value: telephone" })
+                    </div>
+                    <div class="common-form-row">
+                      <span>@Html.LabelFor(model => model.SyncProgramDownloadPath)</span>
+                      @Html.TextBoxFor(model => model.SyncProgramDownloadPath, new { @class = "textbox knowhow-input", data_bind = "value: syncProgramDownloadPath" })
+                    </div>
+                  </div>
+                  <!-- Half width -->
+                  <div class="half-width">
+                    <div class="title div-margin-top">@TextResources.Administrator </div>
+                    <div class="common-form-row">
+                      <span>@Html.LabelFor(model => model.TechnicalPersonName)</span>
+                      @Html.TextBoxFor(model => model.TechnicalPersonName, new { @class = "textbox knowhow-input", data_bind = "textInput: technicalPersonName" })
+                    </div>
+                    <div class="common-form-row">
+                      <span>@Html.LabelFor(model => model.TechnicalPersonEmail)</span>
+                      @Html.TextBoxFor(model => model.TechnicalPersonEmail, new { @type = "email", @class = "textbox knowhow-input", data_bind = "value: technicalPersonEmail" })
+                    </div>
+                    <div class="common-form-row">
+                      <span>@Html.LabelFor(model => model.TechnicalPersonTelephone)</span>
+                      @Html.TextBoxFor(model => model.TechnicalPersonTelephone, new { @class = "textbox knowhow-input", data_bind = "value: technicalPersonTelephone" })
+                    </div>
+                  </div>
+                  <!-- Half width -->
+                </div>
+              </div>
+            </div>
+            <div class="accordion-block">
+              <div class="accordion-title active c-primary" id="LaatsteBekekenKlanten">
+                <a class="c-primary c-primary-link" href="#">@TextResources.KnowhowPanelIntegration </a>
+              </div>
+              <div class="accordion-container active" id="LaatsteContainer">
+                <div class="common-row">
+                  <div class="half-width">
+                    <div class="common-form-row">
+                      <div class=" div-margin-top">
+                        <span>@TextResources.KnowhowAddNewIntegration</span>
+                        <a href="javascript:void(0)" data-bind="click: addIntegrationItem" class="add-link bg-secondary c-secondary common-form-row-a-addlink">@TextResources.Add</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!--ko if: integrationItems != null &&  integrationItems().length > 0  -->
+                <div class="admin-list-table">
+                  <table class="table-normal">
+                    <thead>
+                      <tr>
+                        <th>@TextResources.KnowhowAccountName</th>
+                        <th>@TextResources.KnowhowLibraryName</th>
+                        <th>@TextResources.Active</th>
+                        <th>@TextResources.Action</th>
+                      </tr>
+                    </thead>
+                    <tbody data-bind="foreach: integrationItems">
+                      <tr data-bind="attr: { 'id': 'row_' + $index() }">
+                        <td data-label="@TextResources.KnowhowAccountName" class="company-name-column"><span data-bind="text: AccountName"></span></td>
+                        <td data-label="@TextResources.KnowhowLibraryName" class="company-name-column"><span data-bind="text: LibrarySystemName"></span></td>
+                        <!--ko if: IsActive == true -->
+                        <td data-label="@TextResources.Active" class="company-name-column"><span>Yes </span></td>
+                        <!-- /ko -->
+                        <!--ko if: IsActive == false -->
+                        <td data-label="@TextResources.Active" class="company-name-column"><span>No </span></td>
+                        <!-- /ko -->
+                        <td data-label="@TextResources.Action" class="company-name-column"><span><a href="#" data-bind="  click: $parent.editIntegrationItem.bind($data, $data, $index())">@TextResources.KnowhowEditItem</a> / <a data-bind="  click: $parent.removeIntegartionItem.bind($data, $index())">@TextResources.Delete</a></span></td>
+                        @*<td> </td>*@
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <!-- /ko -->
+              </div>
+            </div>
+            <div class="accordion-block">
+                <div class="accordion-title active c-primary">
+                    <a class="c-primary c-primary-link" href="#">@TextResources.KnowhowPanelSyncProgram </a>
+                </div>
+              <div class="accordion-container active">
+                <div class="common-row">
+                  <div class="half-width">
+                    <div class="common-form-row ">
+                      <span>@TextResources.KnowhowRegistrationCode</span>
+                      <label>
+                        <select style="border: 1px solid #ccc" data-bind="options: registrationCodes, optionsText: function (item) { return ko.unwrap(item.RegistrationName) + ' (' + ko.unwrap(item.RegistrationCode) + ')'; }, optionsValue: 'Id', value: selectedRegistrationOption, optionsCaption: '--Geen--'">
+                        </select>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="common-row">
+              <div class="half-width">
+                <div id="divUserDetails">
+                @if (Model.SendMail)
+                {
+                  <div class="common-form-row">
+                    <span>@Html.LabelFor(model => model.Note)</span>
+                    @Html.TextAreaFor(model => Model.Note, new { @class = "textareabox", data_bind = "value: note" })
+                  </div>
+                }
+                else
+                {
+                  <div class="common-form-row">
+                    <div class="pad-top10">
+                      <p class="checkboxradio width100">
+                        @Html.CheckBoxFor(model => Model.SendMail, new { @class = "checkbox", data_bind = "checked: sendMail" })
+                        @Html.LabelFor(model => model.SendMail)
+                      </p>
+                    </div>
+                    </div>
+                }
+                  </div>
+              </div>
+            </div>
+            <div class="accordion-block">
+              <div class="admin-button-area">
+
+                @if (Model.SendMail)
+                {
+                  <a href="javascript:void(0)" class="add-link bg-secondary c-secondary" data-bind="click: $root.cancelSendMail">@TextResources.Cancel</a>
+                  <a href="javascript:void(0)" class="add-link bg-secondary c-secondary" data-bind="click: $root.knowhowSendMail">@TextResources.KnowhowSendMail</a>
+                }
+                else
+                {
+                  if (!Model.IsNewKnowhowCustomer)
+                  {
+                  <a href="javascript:void(0)" class="add-link bg-secondary c-secondary" data-bind="click: $root.openConfirmationDialog">@TextResources.Delete</a>
+                  }
+                  <a href="javascript:void(0)" class="add-link bg-secondary c-secondary" data-bind="click: $root.saveKnowhowObject">@TextResources.Save</a>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}
+<div id="divdeletelibrary" class="popup" style="display: none" onkeypress="javascript:return fireDefaultButton(event, 'btnDeleteKnowhow', false);">
+  <div class="popup-title bg-primary">
+    <p class="popup-heading">
+      <span class="popup-icon popup-icon-delete"></span>
+      <span class="popup-icon-text">@TextResources.DeleteKnowhowHeader</span>
+    </p>
+    <a href="javascript:void(0); " data-bind="event: { click: $root.closePopupWindow()}" class="popup-close">close</a>
+    <div class="clear"></div>
+  </div>
+  <div class="popup-data">
+    <div class="popup-row-border">
+      @TextResources.KnowhowRemoveItemConfirmation
+    </div>
+    <div class="popup-button">
+      <input type="button" id="btnDeleteKnowhow" class="button bg-secondary c-secondary" value="@TextResources.Delete" data-bind="click: $root.deleteKnowhowObject">
+    </div>
+  </div>
+  <div class="clear"></div>
+</div>
+
+@using (Html.BeginForm(null, null, null, FormMethod.Post, new { @id = "frmLightBox1" }))
+{
+  <div id="divaddEditLibrary" class="popup" style="display: none" onkeypress="javascript:return fireDefaultButton(event, 'btnSaveIntegrationItem', false);">
+    <div class="popup-title bg-primary">
+      <p class="popup-heading">
+        <span class="popup-icon knowhow-icon"></span>
+        <span class="popup-icon-text">@TextResources.KnowhowPanelIntegration</span>
+      </p>
+      <a href="javascript:void(0); " data-bind="event: { click: $root.closePopupWindow()}" class="popup-close">close</a>
+      <div class="clear"></div>
+    </div>
+    <div id="actionMessages1">
+      @Html.ValidationSummary(false, string.Empty)
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id="errorActionMessageBar1", @class="message-bar" })
+     </div>
+    <div class="popup-form" data-bind="with: selectedIntegratedItem">
+      <div class="popup-form-row">
+        <p>
+          <label class="title">@TextResources.KnowhowLibraryType</label>
+        </p>
+        <div class="form-select frequentie-select">
+          <label>
+          <select data-bind="options: $root.libraryItems, optionsText: 'Name', optionsValue: 'Id', value: $root.selectedLibraryItemOption">
+          </select>
+          </label>
+        </div>
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        <p>
+          @Html.LabelFor(model => model.IntegrationData.AccountName, new { @class = "title" })
+        </p>
+        @Html.TextBoxFor(model => model.IntegrationData.AccountName, new { @class = "textbox", data_bind = "value: AccountName" })
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        <p>
+          @Html.LabelFor(model => model.IntegrationData.AccountPassword, new { @class = "title" })
+        </p>
+        <input type="password" class="textbox" data-bind="value: AccountPassword" id="accountPassword">
+        <a class="add-link bg-secondary c-secondary mar-left" onclick="displayPassword()">@TextResources.Show</a>
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        <p>
+          @Html.LabelFor(model => model.IntegrationData.RemotePath, new { @class = "title" })
+        </p>
+        @Html.TextBoxFor(model => model.IntegrationData.RemotePath, new { @class = "textbox", data_bind = "value: RemotePath " })
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        <p>
+          @Html.LabelFor(model => model.IntegrationData.CustomerBaseUrl, new { @class = "title" })
+        </p>
+        @Html.TextBoxFor(model => model.IntegrationData.CustomerBaseUrl, new { @class = "textbox", data_bind = "value: CustomerBaseUrl" })
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        <p>
+          @Html.LabelFor(model => model.IntegrationData.Threshold, new { @class = "title" })
+        </p>
+        @Html.TextBoxFor(model => model.IntegrationData.Threshold, new { @class = "textbox", data_bind = "value: Threshold" })
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        <p>
+          <label class="title">@TextResources.KnowhowPriority</label>
+        </p>
+        <div class="form-select frequentie-select">
+          <label>
+            <select data-bind="options: ['1', '2', '3'], value: $root.selectedPriority">
+            </select>
+          </label>
+        </div>
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        <p>
+          @Html.LabelFor(model => model.IntegrationData.AccessCode, new {@class = "title"})
+        </p>
+        @Html.TextBoxFor(model => model.IntegrationData.AccessCode, new {@class = "textbox", data_bind = "value: AccessCode"})
+        <div class="clear"></div>
+      </div>
+      
+      <div class="popup-form-row">
+        <p class="checkboxradio">
+          <input type="checkbox" data-bind="checked: IsActive">
+          @Html.LabelFor(model => model.IntegrationData.IsActive, new { @class = "title" })
+        </p>
+        <div class="clear"></div>
+      </div>
+    </div>
+    <div class="admin-button-area">
+      <input type="button" class="button margin-right-small bg-secondary c-secondary" value="@TextResources.Cancel" data-bind="event: { click: $root.closePopupWindow()}" />
+      <input type="button" id="btnSaveIntegrationItem" class="button bg-secondary c-secondary margin-right-small" value="@TextResources.Save" data-bind="click: saveIntegrationItem" />
+    </div>
+  </div>
+}
+
+

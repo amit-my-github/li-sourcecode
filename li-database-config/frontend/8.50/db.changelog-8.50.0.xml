@@ -1,0 +1,26 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">	  
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-8.50">
+        <tagDatabase tag="pre-frontend-release-8.50.0"/>
+    </changeSet>
+	<changeSet id="insert-feature-website-tour" author="poonam.vishwakarma" context="frontend">
+        <comment>LEGI-7421</comment>
+        <insert tableName="Feature">
+            <column name="Code" value="WEBSITE_TOUR"/>
+            <column name="Name" value="Website tour"/>
+            <column name="Remarks" value="Feature for website tour"/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+        </insert>
+        <rollback>
+            <delete tableName="Feature">
+                <where>Code='WEBSITE_TOUR'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>  

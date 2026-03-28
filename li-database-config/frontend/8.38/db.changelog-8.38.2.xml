@@ -1,0 +1,41 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-8.38">
+        <tagDatabase tag="pre-frontend-release-8.38.2"/>
+    </changeSet>
+	<changeSet id="drop-view-VW_AccessCodeRights_ForMigrationToolOnly" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<viewExists viewName="VW_AccessCodeRights_ForMigrationToolOnly" />
+		</preConditions>
+		<dropView viewName="VW_AccessCodeRights_ForMigrationToolOnly"/>
+	</changeSet>
+	<changeSet id="drop-view-VW_PublicationTitleParts" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<viewExists viewName="VW_PublicationTitleParts" />
+		</preConditions>
+		<dropView viewName="VW_PublicationTitleParts"/>
+	</changeSet>
+	<changeSet id="drop-sp-usp_CopyDossierStructure" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_CopyDossierStructure'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_CopyDossierStructure"/>
+	</changeSet>
+	<changeSet id="drop-sp-usp_RepairDepartmentLevelSharing" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_RepairDepartmentLevelSharing'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_RepairDepartmentLevelSharing"/>
+	</changeSet>	
+	<changeSet id="drop-sp-usp_UMGetNewsListWithPaging" author="harshad.rathod" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_UMGetNewsListWithPaging'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_UMGetNewsListWithPaging"/>
+	</changeSet>	
+</databaseChangeLog>
+

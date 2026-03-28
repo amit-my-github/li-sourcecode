@@ -1,0 +1,29 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.8">
+        <tagDatabase tag="pre-frontend-release-10.8.0"/>
+    </changeSet>
+    <changeSet id="delete-pri-sec-doc-title-data-feature-user-access" author="amit.gupta" context="frontend">
+		<comment>LEGI-8164</comment>
+		<delete tableName="FeatureUserAccess">
+                <where>FeatureId IN (Select Id from Feature where Code='PRI_SEC_DOC_TITLE')</where>
+        </delete>  
+    </changeSet>
+	<changeSet id="delete-pri-sec-doc-title-data-feature-role-access" author="amit.gupta" context="frontend">
+		<comment>LEGI-8164</comment>
+		<delete tableName="FeatureRoleAccess">
+                <where>FeatureId IN (Select Id from Feature where Code='PRI_SEC_DOC_TITLE')</where>
+        </delete>  
+    </changeSet>
+    <changeSet id="delete-pri-sec-doc-title-feature" author="amit.gupta" context="frontend">
+		<comment>LEGI-8164</comment>
+		<delete tableName="Feature">
+                <where>Code='PRI_SEC_DOC_TITLE'</where>
+        </delete>  
+    </changeSet>
+</databaseChangeLog>

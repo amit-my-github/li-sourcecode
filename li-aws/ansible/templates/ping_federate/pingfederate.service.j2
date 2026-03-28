@@ -1,0 +1,14 @@
+[Unit]
+Description=PingFederate {{ ping_federate_version }}
+Documentation=https://docs.pingidentity.com
+
+[Install]
+WantedBy=multi-user.target
+
+[Service]
+Type=simple
+User={{ ping_federate_user }}
+WorkingDirectory=/data/pingfederate
+Environment='JAVA_HOME=/etc/alternatives/jre'
+ExecStart=/data/pingfederate/bin/run.sh
+ExecStop=/data/pingfederate/sbin/pingfederate-shutdown.sh

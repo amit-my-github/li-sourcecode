@@ -1,0 +1,73 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-11.9">
+        <tagDatabase tag="pre-frontend-release-11.9.1"/>
+    </changeSet>	
+	<changeSet id="create-table-ContentApiPublisherAccess" author="amit.gupta" context="frontend">
+		<comment>LEGI-9441</comment>
+        <createTable tableName="ContentApiPublisherAccess">
+		    <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_ContentApiPublisherAccess"/>
+            </column>
+			<column name="CompanyId" type="${int}">
+				<constraints nullable="false" foreignKeyName="FK_ContentApiPublisherAccess_Company" references="Company(CompID)"/>
+			</column>
+			<column name="Publisher" type="varchar(100)">
+				<constraints nullable="false" />
+			</column>
+        </createTable>
+    </changeSet>
+    <changeSet id="create-table-ContentApiWhitelistedIpAddress" author="amit.gupta" context="frontend">
+		<comment>LEGI-9441</comment>
+        <createTable tableName="ContentApiWhitelistedIpAddress">
+		    <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_ContentApiWhitelistedIpAddress"/>
+            </column>
+			<column name="CompanyId" type="${int}">
+				<constraints nullable="false" foreignKeyName="FK_ContentApiWhitelistedIpAddress_Company" references="Company(CompID)"/>
+			</column>
+			<column name="IpAddress" type="varchar(15)">
+				<constraints nullable="false" />
+			</column>
+        </createTable>
+    </changeSet>
+	<changeSet id="add-column-IsAllowAccessToContentApi-table-Company" author="nikita.mehta" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="Company" columnName="IsAllowAccessToContentApi"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-9440</comment>
+        <addColumn tableName="Company">
+            <column name="IsAllowAccessToContentApi" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="IsAllowAccessToContentApi"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="insert-feature-ECLI_GROUPING" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='ECLI_GROUPING'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9152</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="ECLI_GROUPING"/>
+			<column name="Name" value="ECLI grouping"/>
+			<column name="Remarks" value="This feature enables ECLI grouping"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='ECLI_GROUPING'</where>
+			</delete>
+		</rollback>
+	</changeSet>	
+</databaseChangeLog>

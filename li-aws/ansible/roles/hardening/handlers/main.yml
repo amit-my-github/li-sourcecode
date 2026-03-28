@@ -1,0 +1,52 @@
+---
+- name: Reboot
+  reboot:
+  listen: linux_reboot
+  become: true
+
+- name: Ensure systemd-sysctl restarted
+  service:
+    name: systemd-sysctl
+    state: restarted
+  listen: linux_reboot
+  become: true
+
+- name: Ensure grub.cfg is updated
+  shell: |
+    update-grub
+    chmod og-rwx {{ grub_file }}
+  listen: update_grub
+  become: true
+
+- name: Gathering grub config data
+  slurp:
+    src: /etc/default/grub
+  register: grub_config
+  until: grub_config is succeeded
+  listen: update_grub
+  become: true
+
+- name: Ensure rsyslog restarted
+  service:
+    name: rsyslog
+    state: restarted
+  listen: restart_rsyslog
+  become: true
+
+- name: Ensure sshd restarted
+  service:
+    name: sshd
+    state: restarted
+  listen: restart_sshd
+  become: true
+
+- name: Ensure sugroup exists
+  group:
+    name: sugroup
+    state: present
+  listen: create_sugroup
+  become: true
+
+- name: Ensure nftables rules are loaded
+  shell: nft -f {{ nftables_rules }}
+  listen: load_nftables_rules

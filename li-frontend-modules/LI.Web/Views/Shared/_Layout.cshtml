@@ -1,0 +1,86 @@
+﻿@using LI.Web.Core.Configuration
+@using LI.Web.Core.General
+@using LI.Web.Core.HtmlHelpers
+@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+
+@{
+  Layout = null;
+}
+<!DOCTYPE html>
+<html lang="@CultureManager.GetCurrentTwoLetterIsoLanguageName()">
+<head>
+  <meta charset="utf-8" />
+  <title>@Html.GetSiteName()</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <!--avoid number to change in click to call for blackberry and iphone-->
+  <meta name="format-detection" content="telephone=no" />
+  <meta http-equiv="x-rim-auto-match" content="none" />
+  <link rel="SHORTCUT ICON" href="@Url.Content(string.Format("~/Content/Images/{0}_fav.ico?v={1}", @Html.GetSiteCode(), @AppSettingManager.ContentVersion))" />
+  @RenderSection("css", required: false)
+  @Styles.Render(CssBundleConfig.JqueryUiBundle)
+  @Scripts.Render(ScriptBundleConfig.JqueryBundle)
+  @Scripts.Render(ScriptBundleConfig.ValidateBundle)
+  @Scripts.Render(ScriptBundleConfig.JqueryUiBundle)
+
+  @RenderSection("head", required: false)
+  @RenderSection("scripts", required: false)
+</head>
+<body class="@CommonFunction.BrowserCss @RenderSection("bodycss", required: false)">
+  @Scripts.Render(ScriptBundleConfig.MomentBundle)
+  @Scripts.Render(ScriptBundleConfig.GlobalBundle)
+  <script type="text/javascript">
+    twoLetterISOLanguageName = "@CultureManager.GetCurrentTwoLetterIsoLanguageName()";
+    fullLanguageCode = "@CultureManager.GetCurrentUiCultureCode()";
+    applicationBasePath = "@Url.Content("~/")";
+    websiteBaseUrl = "@WebsiteUrlManager.WebsiteBaseAddress";
+    applicationErrorMessage = "@Html.Raw(TextResources.ClientSideApplicationErrorMessage)";
+    timestamp = "[@Html.Raw(TextResources.Timestamp)]: ";
+    errorIdText = "[@Html.Raw(TextResources.ErrorId)]: ";
+    currentSiteName = "@SubSiteManager.GetSubSiteName()";
+    currentSiteCode = "@SubSiteManager.GetSubSiteCode()";
+    moreDotsValue = "@TextSymbol.MoreDots";
+    unsafeCharacters = "@Html.Raw(string.Join("|",ConfigurationParameter.GetUnsafeCharacters()))";
+    moment.locale(getLanguageCode("@CultureManager.GetCurrentTwoLetterIsoLanguageName()","@CultureManager.GetCurrentUiCultureCode()", false));
+    $.datepicker.setDefaults($.datepicker.regional[getLanguageCode("@CultureManager.GetCurrentTwoLetterIsoLanguageName()", "@CultureManager.GetCurrentUiCultureCode()", true)]);
+  </script>
+  <!-- Header Start -->
+  @RenderSection("header", required: false)
+  <!-- Header End -->
+  <!-- content start -->
+  @RenderBody()
+  <!-- content ends -->
+  <!-- footer start -->
+  @RenderSection("footer", required: false)
+  <!-- footer ends -->
+  <div id="fade"></div>
+  <div id="fadeloader"></div>
+  @Scripts.Render(ScriptBundleConfig.PreventDoubleClickBundle)
+  @Scripts.Render(ScriptBundleConfig.LightBoxBundle)
+  <script type="text/javascript">
+    if (self != top) {
+      top.location = self.location; //Prevent page loading from iFrame container
+    }
+    $(window).scroll(function () {
+      var scroll = $(window).scrollTop();
+      if (scroll >= 10) {
+        $(".header").addClass("fixed");
+      } else {
+        $(".header").removeClass("fixed");
+      }
+    });
+
+    $(document).keyup(function (e) {
+      if (e.keyCode == 27) {
+        if (window.location.href !== null && window.location.href.indexOf("library") > 0) {
+          return;
+        } else {
+          closeAllLightBox();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

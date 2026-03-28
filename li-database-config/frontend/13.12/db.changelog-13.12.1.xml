@@ -1,0 +1,61 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-13.12">
+        <tagDatabase tag="pre-frontend-release-13.12.1"/>
+    </changeSet>		
+	<changeSet id="insert-feature-thumbnail-on-sources-page" author="amit.gupta" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='THUMBNAIL_ON_SOURCES_PAGE'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11396</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="THUMBNAIL_ON_SOURCES_PAGE"/>
+			<column name="Name" value="Thumbnail on sources page"/>
+			<column name="Remarks" value="Feature used for showing thumbnail/cover images on sources page"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='THUMBNAIL_ON_SOURCES_PAGE'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="delete-data-RecentSearches-SearchText" author="pankti.dave" context="frontend">
+		<comment>LEGI-11439</comment>
+		<delete tableName="RecentSearches">
+                <where>LEN(SearchText) > 4000</where>
+        </delete>
+		<rollback/>
+    </changeSet>
+	<changeSet id="Modifydatatype-RecentSearches-SearchText-Column" author="pankti.dave" context="frontend">
+		<comment>LEGI-11439</comment>
+		<modifyDataType columnName="SearchText" newDataType="nvarchar(4000)" tableName="RecentSearches"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="create-index-RecentSearches_UserID_SearchDate_SearchText" author="pankti.dave" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not><indexExists indexName="RecentSearches_UserID_SearchDate_SearchText" tableName="RecentSearches"/></not>
+			<columnExists tableName="RecentSearches" columnName="SearchText"/>
+			<columnExists tableName="RecentSearches" columnName="UserID"/>
+			<columnExists tableName="RecentSearches" columnName="SearchDate"/>
+        </preConditions>
+		<comment>LEGI-11439</comment>
+		<sql>
+			<![CDATA[
+				CREATE NONCLUSTERED INDEX [RecentSearches_UserID_SearchDate_SearchText] ON [dbo].[RecentSearches]
+				(
+					[UserID] ASC,
+					[SearchDate] DESC
+				)
+				INCLUDE([SearchText])
+			]]>
+		</sql>
+		<rollback/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,29 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.HelpCenterFeedbackViewModel
+@using (Html.BeginForm("SaveFeedback", "Steps", FormMethod.Post, new { @id = "frmHelpcenterFeedback" }))
+{
+  <div class="content-row">
+    @Html.CustomAntiForgeryToken()
+    <div id="actionMessage" class="helpcenter-feedback-save">
+      @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+      @Html.ValidationSummary(false, string.Empty)
+    </div>
+    <div>
+      <div class="topic-content help-topic">
+        <div id="feedback-options">
+          <h3>@TextResources.HelpCenterFeedbackTitle</h3>
+          <a href="JavaScript:savePositiveFeedback()" class="btn" id="feedback-yes">@TextResources.Yes</a>
+          <a href="javascript:void(0);" id="feedback-no" class="btn">@TextResources.HelpCenterFeedbackSaveNegative</a>  
+        </div>
+      </div>
+      <div class="topic-content help-form" id="divFeedback" style="display: none">
+        <p class="help-label">@TextResources.HelpCenterFeedbackSaveReason</p>
+        @Html.CustomTextAreaFor(model => model.FeedbackText, new { @class = "help-textarea", @id = "feedback-text"})
+        <button type="button" onclick="saveNegativeFeedback()" class="btn-feedback">@TextResources.HelpCenterFeedbackSendFeedback</button>
+        <div class="clear"></div>
+      </div>
+    </div>
+  </div>
+}

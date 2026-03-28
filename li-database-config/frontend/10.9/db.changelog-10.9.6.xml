@@ -1,0 +1,48 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.9">
+        <tagDatabase tag="pre-frontend-release-10.9.6"/>
+    </changeSet>
+	<changeSet id="insert-feature-search-response-logging" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='SEARCH_RESPONSE_LOGGING'</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8463</comment>
+        <insert tableName="Feature">
+            <column name="Code" value="SEARCH_RESPONSE_LOGGING"/>
+            <column name="Name" value="Search response logging"/>
+            <column name="Remarks" value="Feature to log search response."/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+        </insert>
+        <rollback>
+            <delete tableName="Feature">
+                <where>Code='SEARCH_RESPONSE_LOGGING'</where>
+            </delete>
+        </rollback>
+	</changeSet>
+	<changeSet id="insert-event-232" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=232</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8463</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="232"/>
+            <column name="Name" value="Search response"/>
+            <column name="Description" value="Event is logged with search response when user perform search from basic search."/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=232</where>
+            </delete>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

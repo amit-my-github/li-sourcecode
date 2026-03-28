@@ -1,0 +1,323 @@
+﻿@using System.Globalization
+@using System.Web.Mvc.Html
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using System.Web.Optimization
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.Areas.Administrator.ViewModel.NewsViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+<script type="text/javascript">
+  var CKEDITOR_BASEPATH = "@Url.Content("~/Content/ckeditor/")";
+  var allText = '@TextResources.All';
+  var accessCodeText = "@Html.Raw(TextResources.AccessCode)";
+  $(document).ready(function () {
+    $("#top-navigation .settings").parent().addClass("active");
+    $(".page-navigation #submenu-overview").parent().addClass("active");
+    var ddSelectRoles = $("#SelectedRoles");
+    ddSelectRoles.select2({ placeholder: allText });
+    var roles = @Html.Raw(JsonConvert.SerializeObject(Model.SelectedRoles).JavaScriptEscapeSingleQuote());
+    var selectedAccessCodes = @Html.Raw(JsonConvert.SerializeObject(Model.SelectedAccessCodes));
+    if (roles != null) {
+      ddSelectRoles.val(roles).trigger('change.select2');
+    }
+    $.ajax({
+        type: "GET",
+        url: "@Url.Action("GetAccessCodes", "News")",
+        contentType: "application/json; charset=utf-8",
+        dataType: "json",
+        success: function(response) {
+            if (response !== undefined && response !== null) {
+                var option = '';
+                for (var i = 0; i < response.length; i++) {
+                    option += '<option value="' + response[i].Id + '">' + response[i].AccessCode + '</option>';
+                }
+                var ddSelectedAccessCodes = $("#access-code");
+                ddSelectedAccessCodes.select2({ placeholder: accessCodeText });
+                ddSelectedAccessCodes.html(option);
+                if (selectedAccessCodes !== null) {
+                    ddSelectedAccessCodes.val(selectedAccessCodes).trigger('change.select2');
+                }
+            }
+        }
+    });
+    var ddSelectedSegment = $("#SelectedCustomerSegments");
+    ddSelectedSegment.select2({ placeholder: allText });
+    ddSelectedSegment.val(@Html.Raw(JsonConvert.SerializeObject(Model.SelectedCustomerSegments))).trigger('change.select2');
+    var languageDetails = $("#SelectedLanguageCodes");
+    languageDetails.select2({ placeholder: allText });
+    languageDetails.val(@Html.Raw(JsonConvert.SerializeObject(Model.SelectedLanguageCodes))).trigger('change.select2');
+  });
+</script>
+@Styles.Render(CssBundleConfig.Select2Bundle)
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.CkEditorBundle)
+  @Scripts.Render(ScriptBundleConfig.CkEditorAdapterBundle)
+  @Scripts.Render(ScriptBundleConfig.NewsBundle)
+  @Scripts.Render(ScriptBundleConfig.Select2Bundle)
+
+  <script type="text/javascript">
+    var newsUrl = "@Url.Action("Index", "News")";
+  </script>
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.AdministratorNewsMenuSetting</span></li>
+        <li class="c-primary"><span>@TextResources.AdminNewsItem</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@using (Html.BeginForm("Create", "News", FormMethod.Post, new { enctype = "multipart/form-data", @id = "frmLightBox" }))
+{
+  if (Model.FrontEndActionMessageViewModel != null)
+  {
+    <div id="actionMessages">
+      @{
+        if (Model.FrontEndActionMessageViewModel != null)
+        {
+          @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+        }
+      }
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+  }
+  @Html.ValidationSummary(false, string.Empty)
+  @Html.AntiForgeryToken()
+  <section class="main-container" id="page-content">
+    <div id="newsdiv" class="admin-wrapper">
+      <div class="admin-container">
+        <div class="single-block-ui">
+          <div class="form-title c-primary">
+            @TextResources.AdminNewsItem
+          </div>
+          <div>
+            <div>
+              <div class="form-row">
+                <div class="form-col-left">
+                  <div class="form-data">
+                    <div id="div-newletter-disable">
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.Header)</label>
+                        @Html.TextBoxFor(model => model.Header, new { @class = "textbox", @placeholder = TextResources.News })
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.IsArchive)</label>
+                        <p class="checkboxradio float-left width150">
+                          @Html.CheckBoxFor(m => m.IsArchive)
+                          <label></label>
+                        </p>
+                        <div class="clear"></div>
+                      </div>
+                      @if (Model.Id > 0 && Model.IsUploadMethod)
+                      {
+                        <div class="form-data-row">
+                          <label class="form-caption">@Html.LabelFor(model => model.IsReUploadUsers)</label>
+                          <p class="checkboxradio float-left width150">
+                            @Html.CheckBoxFor(m => m.IsReUploadUsers)
+                            <label></label>
+                          </p>
+                          <div class="clear"></div>
+                        </div>
+                      }
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.IsUploadMethod)</label>
+                        <p class="checkboxradio float-left width150">
+                          @Html.CheckBoxFor(m => m.IsUploadMethod)
+                          <label></label>
+                        </p>
+                        <div class="clear"></div>
+                      </div>
+                      <div id="newsUploadFile" class="form-data-row">
+                        <label class="form-caption"> @TextResources.AdminNewsUploadFile</label>
+                        <p class="checkboxradio float-left width210">
+                          <input type="file" id="News-Users-file" name="File" accept=".xls,.xlsx" disabled="disabled" />
+                          <a href="@Url.Content(@"~/Content/Sample/UserDetailsSampleFile.xlsx")" class="form-link c-primary c-primary-link">@TextResources.AdminNewsDownloadSampleFile</a>
+                        </p>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.SubSiteId)</label>
+                        <div class="form-select">
+                          <label>
+                            @Html.DropDownListFor(x => x.SubSiteId, new SelectList(Model.SubSiteInformation, "Id", "Name", Model.SubSiteId))
+                          </label>
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.CompanyType)</label>
+                        @if (Model.CompanyTypeInformation != null)
+                        {
+                          <div class="form-select">
+                            <label>
+                              @Html.DropDownListFor(model => model.CompanyType, Model.CompanyTypeInformation.Select(x => new SelectListItem
+                              {
+                                Text = x.Value,
+                                Value = x.Key.ToString(CultureInfo.InvariantCulture)
+                              }))
+                            </label>
+                          </div>
+                          <div class="clear"></div>
+                        }
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.SelectedAccessCodes)</label>
+                        <div class="form-select">
+                            <label>
+                                <select id="access-code" multiple="multiple" name="SelectedAccessCodes"></select>
+                            </label>
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.SelectedRoles)</label>
+                        <div class="form-select">
+                          <label>
+                            @Html.DropDownListFor(model => model.SelectedRoles, new SelectList(Model.SecurityRoles, "Code", "Name"), new { multiple = "true" })
+                          </label>
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.SelectedCustomerSegments)</label>
+                        <div class="form-select">
+                          <label>
+                            @Html.DropDownListFor(model => model.SelectedCustomerSegments, new SelectList(Model.CustomerSegments, "Id", "Name"), new { multiple = "true" })
+                          </label>
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.SelectedLanguageCodes)</label>
+                        <div class="form-select">
+                          <label>
+                            @Html.DropDownListFor(model => model.SelectedLanguageCodes, new SelectList(Model.LanguageDetails, "Id", "Name"), new { multiple = "true" })
+                          </label>
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.IsEnable)</label>
+                        <p class="checkboxradio float-left width150">
+                          @Html.CheckBoxFor(m => m.IsEnable)
+                          <label></label>
+                        </p>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.IsSendEmail)</label>
+                        <p id="SendEmail" class="checkboxradio float-left width600">
+                          @if (Model.IsEnable)
+                          {
+                            @Html.CheckBoxFor(m => m.IsSendEmail)
+                          }
+                          else
+                          {
+                            if (Model.Id != null && Model.IsEnable)
+                            {
+                              @Html.CheckBoxFor(m => m.IsSendEmail)
+                            }
+                            else
+                            {
+                              @Html.CheckBoxFor(m => m.IsSendEmail, new { disabled = "disabled" })
+                            }
+                          }
+                          <label for="IsSendEmail">@TextResources.AdminNewsSendEmailInformationMessage</label>
+                        </p>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.DateAdded)</label>
+                        @if (Model.DateAdded != null)
+                        {
+                          <label>@Model.DateAdded</label>
+                        }
+                        else
+                        {
+                          <label>@CultureManager.GetShortDate(DateTime.Now)</label>
+                        }
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.Category)</label>
+                        @if (Model.Categories != null)
+                        {
+                          <div class="form-select">
+                            <label>
+                              @Html.DropDownListFor(x => x.Category, new SelectList(Model.Categories, "Value", "Text", Model.Category))
+                            </label>
+                          </div>
+                          <div class="clear"></div>
+                        }
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@TextResources.AdminNewsExpiryDays</label>
+                        <p class="checkboxradio float-left width150">
+                          @(Model.ExpiryDays.ToString() == "0" ? Html.RadioButtonFor(model => model.ExpiryDays, 0, new { id = "one-day", @checked = "checked" }) : Html.RadioButtonFor(model => model.ExpiryDays, 0, new { id = "one-day" }))
+                          <label for="@TextResources.AdminNewsExpiryDaysOneDay">@TextResources.AdminNewsExpiryDaysOneDay</label>
+                        </p>
+                        <p class="checkboxradio float-left width150">
+                          @(Model.ExpiryDays.ToString() == "28" ? Html.RadioButtonFor(model => model.ExpiryDays, 28, new { id = "one-month", @checked = "checked" }) : Html.RadioButtonFor(model => model.ExpiryDays, 28, new { id = "one-month" }))
+                          <label for="@TextResources.AdminNewsExpiryDaysOneMonth">@TextResources.AdminNewsExpiryDaysOneMonth</label>
+                        </p>
+                        <p class="checkboxradio float-left width150">
+                          @(Model.ExpiryDays == null ? Html.RadioButtonFor(model => model.ExpiryDays, -1, new { id = "no-disable", @checked = "checked" }) : Html.RadioButtonFor(model => model.ExpiryDays, -1, new { id = "no-disable" }))
+                          <label for="@TextResources.AdminNewsExpiryDaysDisable">@TextResources.AdminNewsExpiryDaysDisable</label>
+                        </p>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.EditorContent)</label>
+                        @Html.CKEditorFor(model => model.EditorContent, new { @placeholder = TextResources.AdminNewsContent, Name = "EditorContent" }, "{ \"enterMode\": 2, \"format_tags\": \"p;h2\", \"height\": \"251\", \"language\": \"" + CultureManager.GetCurrentTwoLetterIsoLanguageName() + "\" }")
+                        @Html.ValidationMessageFor(model => model.EditorContent)
+                        <div class="clear"></div>
+                      </div>
+                    </div>
+                    @if (Model.Id != null)
+                    {
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.IsExpired)</label>
+                        <label>@(Model.IsExpired ? TextResources.AdminNewsStatusExpired : TextResources.AdminNewsStatusNotExpired) </label>
+                        <div class="clear"></div>
+                      </div>
+                    }
+                    @Html.HiddenFor(x => x.Id, new { id = "NewsId" })
+                  </div>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div id="news-button-block">
+                <div class="admin-button-area">
+                  <input type="button" id="btnBack" class="button bg-secondary c-secondary" value="@TextResources.Back" />
+                  &nbsp;
+                  <input type="submit" id="btnSave" class="button bg-secondary c-secondary prevent_doubleclick_nopg" value="@TextResources.Save" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}
+
+
+

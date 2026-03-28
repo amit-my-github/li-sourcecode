@@ -1,0 +1,159 @@
+﻿@model LI.Web.Areas.Administrator.ViewModel.FallbackSettingViewModel
+@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+<script type="text/javascript">
+  $(document).ready(function() {
+    $("#top-navigation .settings").parent().addClass("active");
+    $(".page-navigation #submenu-overview").parent().addClass("active bg-primary-active");
+    fallbackSettingListVM.getFallbackSettingList();
+    openFallbackSettingListPanel();
+    fallbackSettingHideShow(false);
+  });
+  var companies = @Html.Raw(JsonConvert.SerializeObject(Model.CompaniesData));
+  var fallbackSettingNotFound = "@TextResources.AdminFallbackSettingListFallbackSettingNotFound";
+  var fallbackTurnOnSuccessMessage = "@TextResources.AdminFallbackSettingSuccessfullyTurnedOnMessage";
+  var fallbackTurnedOffMessage = "@TextResources.AdminFallbackSettingSuccessfullyTurnedOffMessage";
+  var invalidSelection = "@TextResources.AdminFallbackSettingListInvalidSelection";
+  var invalidPresentationTypeMessage = "@TextResources.AdminFallbackSettingInvalidSelectionPresentationTypeMessage";
+  var presentationTypeOptions = @Html.Raw(JsonConvert.SerializeObject(Model.PresentationTypes).JavaScriptEscapeSingleQuote());
+  var alreadyExistsStatus = "@ResponseStatus.AlreadyExist";
+  var successStatus = "@ResponseStatus.Success";
+  var noFoundMessage = "@ResponseStatus.NotFound";
+  var invalidPresentationType = "@ResponseStatus.InvalidPresentationType";
+  var fallbackExistsStatus = "@TextResources.AdminFallbackSettingListAlreadyExists";
+  var allSourcesText = "@TextResources.AdminFallbackSettingAllPublications";
+  var sourcesByPublisherUrl = "@Url.Action("GetSourcesByPublisher", "FallbackSettings")";
+  var deleteFallbackSettingUrl = "@Url.Action("RemoveFallbackSettings", "FallbackSettings")";
+  var saveFallbackSettingUrl = "@Url.Action("Save", "FallbackSettings")";
+</script>
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.FallbackSettingListViewModelBundle)
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Settings</span></li>
+        <li class="c-primary"><span>@TextResources.AdministratorMenuFallbackSetting</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.AntiForgeryToken()
+<div id="actionMessages">
+  @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+  @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+</div>
+<section class="main-container" id="page-content">
+  <div class="single-block-ui">
+    <div class="accordion-block" id="divFakllbackSettingCriteria">
+      <div class="accordion-title active c-primary">
+        <a class="c-primary c-primary-link" href="#">@TextResources.AdminFallbackSettingHeader</a>
+      </div>
+      <div class="accordion-container active">
+        <div class="form-data-row">
+          <label class="form-caption">@TextResources.Publisher</label>
+          <div class="form-select">
+            <label>
+              @Html.DropDownListFor(model => model.Publisher, new SelectList(Model.Publishers, "Value", "Name", Model.Publisher), new { @Id = "publisher", Onchange = "return getSources();" })
+            </label>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div class="form-data-row">
+          <label class="form-caption">@TextResources.Publications</label>
+          <div class="form-select">
+            <label>
+              <select id="fallback-setting-source" data-bind="options: sources, optionsText: 'Text', optionsValue: 'Value', value: selectedSource">
+              </select>
+            </label>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div class="form-data-row">
+          <label class="form-caption">@TextResources.AdminFallbackSettingPresentationType</label>
+          <div class="form-select">
+            <label>
+              @Html.DropDownListFor(model => model.PresentationType, new SelectList(Model.PresentationTypes, "Value", "Text", Model.PresentationType))
+            </label>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div class="form-data-row">
+          <label class="form-caption">@TextResources.Customer</label>
+          <div class="form-select">
+            <label>
+              @Html.DropDownListFor(x => x.CompaniesData, new SelectList(Model.CompaniesData, "CompanyId", "CompanyName"), new {id = "company-list", data_bind = "options: companies, optionsText: 'CompanyName', optionsValue: 'CompanyId', value: selectedCompany"})
+            </label>
+            @Html.HiddenFor(x => x.CompanyId, new {data_bind = "value: selectedCompany"})
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div class="admin-button-area">
+          <input type="submit" id="btnSave" class="button margin-right-small bg-secondary c-secondary" value="@TextResources.Save" onclick="saveFallbackSetting()" />
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="admin-wrapper">
+    <div id="divFallbackSetting" class="admin-container">
+      <div class="single-block-ui">
+        <div class="admin-list-table">
+          <label class="default-text-display">@TextResources.AdminFallbackSettingHeaderMessage</label>
+          <table class="table-normal">
+            <thead>
+              <tr>
+                <th>@TextResources.Publisher</th>
+                <th>@TextResources.Publications</th>
+                <th>@TextResources.AdminFallbackSettingPresentationType</th>
+                <th>@TextResources.Customer</th>
+                <th>@TextResources.AdminFallbackSettingActivationDate</th>
+                <th>@TextResources.AdminFallbackSettingDeleteLink</th>
+              </tr>
+            </thead>
+            <tbody data-bind="foreach: fallbackSettingList">
+              <tr>
+                <td class="company-name-column" data-label="@TextResources.Publisher">
+                  <label data-bind="text: Publisher "></label>
+                </td>
+                <td class="company-name-column" data-label="@TextResources.Publications">
+                  <label data-bind="text: Source == null ? '@TextResources.AdminFallbackSettingAllPublications' : Source"></label>
+                </td>
+                <td class="company-name-column" data-label="@TextResources.AdminFallbackSettingPresentationType">
+                  <label data-bind="text: GetPresentationTypeValue(PresentationType)"></label>
+                </td>
+                <td class="company-name-column" data-label="@TextResources.Customer">
+                  <label data-bind="text: CompanyName == null ? '@TextResources.AdminFallbackSettingCompanySelect' : CompanyName"></label>
+                </td>
+                <td class="company-name-column" data-label="@TextResources.AdminFallbackSettingActivationDate">
+                  <span data-bind="text: ActivationDate != null ? getMomentFullDateTime(ActivationDate) : ' '"></span>
+                </td>
+                <td class="company-name-column" data-label="@TextResources.AdminFallbackSettingDeleteLink">
+                  <a title="@TextResources.AdminFallbackSettingDeleteLink" class="c-primary" data-label="@TextResources.AdminFallbackSettingDeleteLink" data-bind="click: $root.deleteFallbackSetting.bind($data)">@TextResources.AdminFallbackSettingDeleteLink</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

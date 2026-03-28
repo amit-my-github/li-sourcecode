@@ -1,0 +1,147 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-13.10">
+        <tagDatabase tag="pre-frontend-release-13.10.0"/>
+    </changeSet>
+	<changeSet id="insert-BatchJob-jobcode-NOTIFICATION_CLEANUP_SERVICE" author="heta.sheth" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='NOTIFICATION_CLEANUP_SERVICE'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-11195</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="NOTIFICATION_CLEANUP_SERVICE"/>
+            <column name="Description" value="Service to cleanup 24 hours old notifications."/>			
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='NOTIFICATION_CLEANUP_SERVICE'</where>
+            </delete>
+        </rollback>
+	</changeSet>	
+	<changeSet id="delete-CITATION_ACKNOWLEDGMENT-BatchJobRunDetail" author="manish.solanki" context="frontend" dbms="mssql">
+		<comment>LEGI-11354</comment>
+		<delete tableName="BatchJobRunDetail">
+			<where>BatchJobId = (SELECT TOP 1 ID FROM BatchJob WHERE JobCode = 'CITATION_ACKNOWLEDGMENT')</where>
+		</delete>	
+		<rollback/>
+	</changeSet>	
+	<changeSet id="delete-CITATION_ACKNOWLEDGMENT-BatchJob" author="manish.solanki" context="frontend" dbms="mssql">
+        <comment>LEGI-11354</comment>
+		<delete tableName="BatchJob">
+			<where>JobCode = 'CITATION_ACKNOWLEDGMENT'</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="insert-event-284" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=284</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11300</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="284"/>
+			<column name="Name" value="Document preview button - Click"/>
+			<column name="Description" value="Event logged when document preview button is clicked"/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=284</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-285" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=285</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11300</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="285"/>
+			<column name="Name" value="Source preview button - Click"/>
+			<column name="Description" value="Event logged when source preview button is clicked"/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=285</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-286" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=286</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11300</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="286"/>
+			<column name="Name" value="Dossier preview button - Click"/>
+			<column name="Description" value="Event logged when dossier preview button is clicked"/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=286</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-287" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=287</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11300</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="287"/>
+			<column name="Name" value="Alert preview button - Click"/>
+			<column name="Description" value="Event logged when alert preview button is clicked"/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=287</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-288" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=288</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11300</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="288"/>
+			<column name="Name" value="Custom filter preview button - Click"/>
+			<column name="Description" value="Event logged when custom filter preview button is clicked"/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=288</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+	<changeSet id="insert-event-289" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=289</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11300</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="289"/>
+			<column name="Name" value="SubDossier preview button - Click"/>
+			<column name="Description" value="Event logged when subdossier preview button is clicked"/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=289</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+</databaseChangeLog>

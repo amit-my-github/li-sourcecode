@@ -1,0 +1,273 @@
+﻿@using System.Globalization
+@using LI.Resources.Localization
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.General
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.Search.ProfileResponseViewModel
+@{
+    Layout = null;
+}
+@Html.LightBoxHeader(TextResources.SearchProfileHeader, "popup-icon-searchprofile")
+<div id="searchProfile">
+  <div class="popup-data">
+    <div class="search-profile-darkgray-bg">
+      <div class="search-profile">
+        @if (!string.IsNullOrWhiteSpace(Model.SearchText))
+        {
+            <div>
+              <div class="search-profile-label">@TextResources.SearchText</div>
+              <div class="search-profile-nerrow-item">@Model.SearchText</div>
+              <div class="clear"></div>
+            </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.NegativeSearchText))
+        {
+            <div>
+              <div class="search-profile-label">@TextResources.NotText</div>
+              <div class="search-profile-nerrow-item">@Model.NegativeSearchText</div>
+              <div class="clear"></div>
+            </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.Breadcrumb))
+        {
+            <div>
+              <div class="search-profile-label">@TextResources.SearchProfileFiltersUsed</div>
+              <div class="search-profile-nerrow-item">@Model.Breadcrumb</div>
+              <div class="clear"></div>
+            </div>
+        }
+        @if (Model.IsAdvanceSearch)
+        {
+            <div>
+              <div class="search-profile-label">@TextResources.SearchProfileAdvanceSearchHeader</div>
+              @if (Model.IsBooleanWildcardSearch)
+              {
+                <div class="search-profile-nerrow-item">@TextResources.SearchProfileAdvanceSearchWithBooleanWildcardSearchMessage</div>
+              }
+              else
+              {
+                <div class="search-profile-nerrow-item">@TextResources.SearchProfileAdvanceSearchMessage</div>
+              }
+              <div class="clear"></div>
+            </div>
+        }
+      </div>
+    </div>
+    <div class="search-profile">
+      @if (Model.ProfileData != null)
+      {
+        if (Model.ProfileData.ThesaurusTerms != null && Model.ProfileData.ThesaurusTerms.Count > 0)
+        {
+          var conceptIndex = 1;
+          <div class="search-profile-type">
+            <p class="font14red c-primary">@TextResources.SearchProfileThesaurusTerms</p>
+          </div>
+          <div class="clear"></div>
+          foreach (var thesaurusTerm in Model.ProfileData.ThesaurusTerms)
+          {
+            <div class="search-profile-concepts">
+              <div class="search-profile-concepts-name">
+                <span class="font12red">@thesaurusTerm.Term</span>
+              </div>
+              <div class="search-profile-concepts-values"></div>
+              <div class="clear"></div>
+            </div>
+            if (thesaurusTerm.NarrowTerms != null && thesaurusTerm.NarrowTerms.Count > 0)
+            {
+              var maxThresholdNarrowTermCount = ConfigurationParameter.MaxThresholdNarrowTerm;
+              <div>
+                <div class="font12 search-profile-term-type">@TextResources.SearchProfileUnderlyingTerms</div>
+                <div class="search-profile-nerrow-item">
+                  <div class="font12" id="nt_@conceptIndex">
+                    @for (var i = 0; i < @thesaurusTerm.NarrowTerms.Count; i++)
+                    {
+                      if (i >= maxThresholdNarrowTermCount)
+                      {
+                        <span class="search-profile-meer">@thesaurusTerm.NarrowTerms.ElementAt(i).Term,</span>
+                      }
+                      else if (i == maxThresholdNarrowTermCount - 1 || i == thesaurusTerm.NarrowTerms.Count - 1)
+                      {
+                        <span>@thesaurusTerm.NarrowTerms.ElementAt(i).Term</span>
+                      }
+                      else
+                      {
+                        <span>@thesaurusTerm.NarrowTerms.ElementAt(i).Term,</span>
+                      }
+                    }
+                    @if (thesaurusTerm.NarrowTerms.Count > maxThresholdNarrowTermCount)
+                    {
+                      <span><a class="search-profile-red-link c-primary" id="meernt_@conceptIndex" onclick="makeNTsVisible(@thesaurusTerm.NarrowTerms.Count, @conceptIndex); ">&nbsp;@TextResources.MoreOptions<span class="breadcrumb-arrow-style">&#8250;</span></a></span>
+                    }
+                    @{
+                      conceptIndex = conceptIndex + 1;
+                    }
+                  </div>
+                </div>
+                <div class="clear"></div>
+              </div>
+            }
+          }
+          var isSynonym = false;
+          foreach (var thesaurusTerm in Model.ProfileData.ThesaurusTerms)
+          {
+            var thesaurusTermSynonym = string.Join(", ", thesaurusTerm.Synonyms);
+            thesaurusTermSynonym = (!string.IsNullOrWhiteSpace(thesaurusTermSynonym)) ? thesaurusTermSynonym + " " : string.Empty;
+            isSynonym = !string.IsNullOrWhiteSpace(@thesaurusTermSynonym);
+            if (!isSynonym && thesaurusTerm.NarrowTerms != null && thesaurusTerm.NarrowTerms.Count > 0)
+            {
+              if (@thesaurusTerm.NarrowTerms.Select((t, i) => thesaurusTerm.NarrowTerms.ElementAt(i).Synonyms.Count).Any(synonymCount => synonymCount > 0))
+              {
+                isSynonym = true;
+              }
+            }
+          }
+          if (isSynonym)
+          {
+            <div class="search-profile-type">
+              <p class="font14red c-primary">@TextResources.SearchProfileThesaurusSynonyms</p>
+            </div>
+            <div class="clear"></div>
+            foreach (var thesaurusTerm in Model.ProfileData.ThesaurusTerms)
+            {
+              var thesaurusTermSynonym = string.Join(", ", thesaurusTerm.Synonyms);
+              thesaurusTermSynonym = (!string.IsNullOrWhiteSpace(thesaurusTermSynonym)) ? thesaurusTermSynonym + " " : string.Empty;
+              <div class="search-profile-concepts">
+                <div class="search-profile-concepts-name">
+                  <span class="font12red">@thesaurusTerm.Term</span>
+                </div>
+              </div>
+              if (thesaurusTerm.NarrowTerms != null && thesaurusTerm.NarrowTerms.Count > 0 || !string.IsNullOrWhiteSpace(@thesaurusTermSynonym))
+              {
+                var maxThresholdNarrowTermCount = ConfigurationParameter.MaxThresholdNarrowTerm;
+	              <div>
+		              @if(!string.IsNullOrWhiteSpace(thesaurusTermSynonym))
+                  {
+		              <div class="font12 search-profile-term-type">@TextResources.SearchProfileSearchTermSynonym:</div>
+		              <div class="search-profile-nerrow-item ">
+			              <div class="font12" id="nt_@conceptIndex">
+				              <span>@thesaurusTermSynonym</span>
+			              </div>
+		              </div>
+		              <div class="clear"></div>
+                  }
+                  @if (thesaurusTerm.NarrowTerms != null && thesaurusTerm.NarrowTerms.Count > 0)
+                  {
+		              <div class="font12 search-profile-term-type">@TextResources.SearchProfileTermsSynonym:</div>
+		              <div class="search-profile-nerrow-item ">
+			              <div class="font12" id="nt_@conceptIndex">
+				              @for (var i = 0; i < @thesaurusTerm.NarrowTerms.Count; i++)
+				              {
+					              var synonym = string.Join(", ", thesaurusTerm.NarrowTerms.ElementAt(i).Synonyms);
+					              synonym = (!string.IsNullOrWhiteSpace(synonym)) ? " (" + synonym + ")" : string.Empty;
+					              if (i >= maxThresholdNarrowTermCount)
+					              {
+						              if (i == @thesaurusTerm.NarrowTerms.Count - 1)
+						              {
+							              <span class="search-profile-meer">@thesaurusTerm.NarrowTerms.ElementAt(i).Term@synonym</span>
+						              }
+						              else
+						              {
+							              <span class="search-profile-meer">@thesaurusTerm.NarrowTerms.ElementAt(i).Term@synonym,</span>
+						              }
+					              }
+					              else if (i == maxThresholdNarrowTermCount - 1 || i == thesaurusTerm.NarrowTerms.Count - 1)
+					              {
+						              <span>@thesaurusTerm.NarrowTerms.ElementAt(i).Term@synonym</span>
+					              }
+					              else
+					              {
+						              <span>@thesaurusTerm.NarrowTerms.ElementAt(i).Term@synonym,</span>
+					              }
+				              }
+				              @if (thesaurusTerm.NarrowTerms.Count > maxThresholdNarrowTermCount)
+				              {
+					              <span><a class="search-profile-red-link c-primary" id="meernt_@conceptIndex" onclick="makeNTsVisible(@thesaurusTerm.NarrowTerms.Count, @conceptIndex); ">&nbsp;@TextResources.MoreOptions<span class="breadcrumb-arrow-style">&#8250;</span></a></span>
+				              }
+				              @{ conceptIndex = conceptIndex + 1; }
+			              </div>
+		              </div>}
+
+
+		              <div class="clear"></div>
+	              </div>
+              }
+            }
+          }
+        }
+        if (Model.ProfileData.References != null && Model.ProfileData.References.Count > 0)
+          {
+          <div class="search-profile-type"><p class="font14red c-primary">@TextResources.References</p></div>
+          <div class="clear"></div>
+          foreach (var referenceTerm in Model.ProfileData.References)
+          {
+            <div class="search-profile-concepts">
+              <div class="search-profile-concepts-name"><span class="font12red">@referenceTerm.Term</span></div>
+              <div class="clear"></div>
+            </div>
+          }
+        }
+
+        if (Model.ProfileData.PowerFilters != null && Model.ProfileData.PowerFilters.Count > 0)
+        {
+          <div class="search-profile-type"><p class="font14red c-primary">@TextResources.SearchProfilePowerFilter</p></div>
+          <div class="clear"></div>
+          foreach (var powerFilterTerm in Model.ProfileData.PowerFilters)
+          {
+            <div class="search-profile-concepts">
+              <div class="search-profile-concepts-name"><span class="font12red">@powerFilterTerm</span></div>
+              <div class="clear"></div>
+            </div>
+          }
+        }
+
+        if (Model.ProfileData.AutoFilters != null && Model.ProfileData.AutoFilters.Count > 0)
+        {
+          <div class="search-profile-type"><p class="font14red c-primary">@TextResources.SearchProfileAutoFilter</p></div>
+          <div class="clear"></div>
+          foreach (var autoFilterTerm in Model.ProfileData.AutoFilters)
+          {
+            <div class="search-profile-concepts">
+              <div class="search-profile-concepts-name"><span class="font12red">@autoFilterTerm.Text</span>
+              @if (autoFilterTerm.IsNegative)
+              {
+                <span> (@TextResources.SearchProfileNotTextData)</span>
+              }
+              </div>
+              <div class="clear"></div>
+            </div>
+          }
+        }
+
+        if (Model.ProfileData.OtherTerms != null && Model.ProfileData.OtherTerms.Count > 0)
+        {
+          <div class="search-profile-type"><p class="font14red c-primary">@TextResources.SearchProfileOtherSearchTerms</p></div>
+          <div class="clear"></div>
+          foreach (var otherTerm in Model.ProfileData.OtherTerms)
+          {
+            <div class="search-profile-concepts">
+              <div class="search-profile-concepts-name">
+                <span class="font12red">@otherTerm.Value</span>
+                @if (otherTerm.IsNegative)
+                {
+                  <span> (@TextResources.SearchProfileNotTextData)</span>
+                }
+                else if (!string.IsNullOrWhiteSpace(otherTerm.Field))
+                {
+                  var resourceKey = string.Format(CultureInfo.InvariantCulture, "SearchProfile_{0}", otherTerm.Field);
+                  var resourceValue = TextResourceManager.GetResource(resourceKey, CultureManager.GetCurrentUiCultureCode());
+                  if (!string.Equals(resourceKey, resourceValue, StringComparison.OrdinalIgnoreCase))
+                  {
+                    <span>(@resourceValue)</span>           
+                  }
+                }
+              </div>  
+              <div class="clear"></div>
+            </div>
+          }
+        }
+      }
+    </div>
+    <div class="search-profile-emptyarea"></div>
+  </div>
+</div>

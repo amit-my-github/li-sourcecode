@@ -1,0 +1,96 @@
+map $http_user_agent $ignore_user_agents {
+    default                 0;
+    "ELB-HealthChecker/2.0" 1;
+}
+
+server {
+  listen       80 default_server;
+  listen       [::]:80 default_server;
+
+  server_name {{ nginx_server_name }};
+  root {{ nginx_server_root }}/;
+
+	client_max_body_size 64M;
+
+  # Deny access to any files with a .php extension in the uploads directory
+  location ~* /(?:uploads|files)/.*\.php$ {
+          deny all;
+  }
+  # Deny access to any files with a .php extension in the uploads directory
+  location ~* /(?:uploads|files)/.*\.php\$ {
+    deny all;
+  }
+
+  location ~ /(wp-config.php|wp-settings.php|wp-links-opml.php) {
+        deny all;
+  }
+
+  # secure login page
+  location /nl/wp-login.php {
+        allow 10.10.12.0/23;     # L&R VPN
+        allow 10.10.10.0/23;     # WK VPN
+        deny all;
+  }
+
+  location / {
+          # Ignore some UserAgents from logging
+          if ($ignore_user_agents) {
+              access_log off;
+              return 200;
+          }
+
+          index index.php;
+          try_files $uri $uri/ /index.php?q=$uri&$args; 
+
+  }
+
+  location /nl/ {
+          # Ignore some UserAgents from logging
+          if ($ignore_user_agents) {
+              access_log off;
+              return 200;
+          }
+
+          index index.php;
+          try_files $uri $uri/ /index.php?q=$uri&$args; 
+
+  }
+
+  location ~* \.(gif|jpg|jpeg|png|css|js)$ {
+          expires max;
+  }
+
+  location ~ \.php$ {
+          #
+          # Start page for these headers settings https://gist.github.com/plentz/6737338
+          # Comments copied from: https://www.owasp.org/index.php/OWASP_Secure_Headers_Project
+          #
+          # Setting X-Content-Type-Options will prevent the browser from interpreting files as something else than declared by the content type in the HTTP headers.
+          #
+          add_header X-Content-Type-Options nosniff;
+          #
+          # HTTP Strict Transport Security (HSTS) is a web security policy mechanism which helps to protect websites against protocol downgrade attacks and cookie hijacking. It allows web servers to declare that web browsers (or other complying user agents) should only interact with it using secure HTTPS connections, and never via the insecure HTTP protocol. HSTS is an IETF standards track protocol and is specified in RFC 6797. A server implements an HSTS policy by supplying a header (Strict-Transport-Security) over an HTTPS connection (HSTS headers over HTTP are ignored).
+          #
+          add_header Strict-Transport-Security "max-age=31536000; includeSubdomains; preload";
+          #
+          add_header X-Frame-Options "SAMEORIGIN";
+          #
+          # The Referrer-Policy HTTP header governs which referrer information, sent in the Referer header, should be included with requests made.
+          #
+          add_header Referrer-Policy "no-referrer";
+          #
+          # A Content Security Policy (CSP) requires careful tuning and precise definition of the policy. If enabled, CSP has significant impact on the way browsers render pages (e.g., inline JavaScript disabled by default and must be explicitly allowed in policy). CSP prevents a wide range of attacks, including Cross-site scripting and other cross-site injections.
+          #
+          # add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'  https://cdn.userdatatrust.com  https://googleads.g.doubleclick.net https://www.googleadservices.com  https://sjs.bizographics.com  https://www.googleadservices.com https://eb2bl.com https://trackcmp.net  https://static.addtoany.com https://www.googletagmanager.com https://v2.zopim.com https://static.zdassets.com https://www.google-analytics.com  https://img06.en25.com; img-src 'self' https://extremeb2bleads.com  https://www.google.com  https://www.google.nl https://googleads.g.doubleclick.net https://cdn.userdatatrust.com https://*.linkedin.com https://www.google-analytics.com https://v2.zopim.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src 'self' data: https://unpkg.com https://v2.zopim.com https://fonts.gstatic.com; object-src 'none'; connect-src 'self' wss://widget-mediator.zopim.com https://ekr.zdassets.com https://www.google-analytics.com https://stats.g.doubleclick.net;";
+          # add_header Feature-Policy "geolocation none;midi none;notifications none;push none;sync-xhr none;microphone none;camera none;magnetometer none;gyroscope none;speaker self;vibrate none;fullscreen self;payment none;";
+          #
+          # PHP-FPM settings
+          #
+          try_files $uri =404;
+          fastcgi_index index.php;
+          fastcgi_split_path_info ^(.+\.php)(/.+)$;
+          fastcgi_pass unix:/var/run/php-fpm/wordpress.sock;
+          include fastcgi_params;
+          fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+  }
+}

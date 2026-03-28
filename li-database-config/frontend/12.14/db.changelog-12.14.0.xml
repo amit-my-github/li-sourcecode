@@ -1,0 +1,89 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.14">
+        <tagDatabase tag="pre-frontend-release-12.14.0"/>
+    </changeSet>
+	<changeSet id="insert-table-Language-Dutch-nl-BE" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(*) FROM Language WHERE CultureCode='nl-BE'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-10650</comment>	
+		<insert tableName="Language">
+            <column name="CultureCode" value="nl-BE"/>
+            <column name="Name" value="Dutch (Belgium)"/>
+        </insert>
+		<rollback>
+			<delete tableName="Language">
+				<where>CultureCode='nl-BE'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+    <changeSet id="add-column-LogOnSession-AppUser" author="amit.gupta" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="AppUser" columnName="LogOnSession" />
+			</not>
+        </preConditions>
+		<comment>LEGI-10487</comment>
+        <addColumn tableName="AppUser">
+            <column name="LogOnSession" type="varchar(150)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="AppUser" columnName="LogOnSession"/>
+		</rollback>
+    </changeSet>	
+	<changeSet id="update-PerformanceMetric-Query-NewRelic-Search" author="manish.solanki" context="frontend">
+        <comment>LEGI-10698</comment>
+        <update tableName="PerformanceMetric">
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/SearchController/searchdocuments' AND host IN ('li-www-p03', 'li-www-p04', 'AIENEPRDLIWEB01', 'AIENEPRDLIWEB02') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+            <where>Category='SEARCH_PERFORMANCE' AND Code = 'SEARCH' AND Source = 'NEW_RELIC'</where>
+        </update>
+        <rollback/>		
+	</changeSet>
+	<changeSet id="update-PerformanceMetric-Query-NewRelic-Dossier-Search" author="manish.solanki" context="frontend">
+        <comment>LEGI-10698</comment>
+        <update tableName="PerformanceMetric">
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/DossierResultsController/search' AND host IN ('li-www-p03', 'li-www-p04', 'AIENEPRDLIWEB01', 'AIENEPRDLIWEB02') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+            <where>Category='SEARCH_PERFORMANCE' AND Code = 'DOSSIER_SEARCH' AND Source = 'NEW_RELIC'</where>
+        </update>
+        <rollback/>
+	</changeSet>
+	<changeSet id="update-PerformanceMetric-Query-NewRelic-Source-Search" author="manish.solanki" context="frontend">
+        <comment>LEGI-10698</comment>
+        <update tableName="PerformanceMetric">
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/SourcesController/searchsource' AND host IN ('li-www-p03', 'li-www-p04', 'AIENEPRDLIWEB01', 'AIENEPRDLIWEB02') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+            <where>Category='SEARCH_PERFORMANCE' AND Code = 'SOURCE_SEARCH' AND Source = 'NEW_RELIC'</where>
+        </update>
+        <rollback/>
+	</changeSet>
+	<changeSet id="update-PerformanceMetric-Query-NewRelic-Snippet" author="manish.solanki" context="frontend">
+        <comment>LEGI-10698</comment>
+        <update tableName="PerformanceMetric">
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/SearchController/getdocumentsnippets' AND host IN ('li-www-p03', 'li-www-p04', 'AIENEPRDLIWEB01', 'AIENEPRDLIWEB02') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+            <where>Category='SEARCH_PERFORMANCE' AND Code = 'SNIPPETS' AND Source = 'NEW_RELIC'</where>
+        </update>
+        <rollback/>
+	</changeSet>
+	<changeSet id="update-PerformanceMetric-Query-NewRelic-AutoComplete-Primary-Search" author="manish.solanki" context="frontend">
+        <comment>LEGI-10698</comment>
+        <update tableName="PerformanceMetric">
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/SearchResultsController/TextSearchAutoCompleteSuggestions' AND host IN ('li-www-p03', 'li-www-p04', 'AIENEPRDLIWEB01', 'AIENEPRDLIWEB02') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+            <where>Category='AUTOCOMPLETE_PERFORMANCE' AND Code = 'PRIMARY_SEARCH' AND Source = 'NEW_RELIC'</where>
+        </update>
+        <rollback/>
+	</changeSet>
+	<changeSet id="update-PerformanceMetric-Query-NewRelic-AutoComplete-Source-Search" author="manish.solanki" context="frontend">
+        <comment>LEGI-10698</comment>
+        <update tableName="PerformanceMetric">
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/SourcesController/sourceautocompletesuggestions' AND host IN ('li-www-p03', 'li-www-p04', 'AIENEPRDLIWEB01', 'AIENEPRDLIWEB02') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+            <where>Category='AUTOCOMPLETE_PERFORMANCE' AND Code = 'SOURCE_SEARCH' AND Source = 'NEW_RELIC'</where>
+        </update>
+        <rollback/>
+	</changeSet>
+</databaseChangeLog>

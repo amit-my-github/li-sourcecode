@@ -1,0 +1,652 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Core.Common.Constants.FeedbackCampaign
+@using LI.Core.Search.Navigation
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.Extension
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using LI.Web.ViewModel
+@using Newtonsoft.Json
+@using System.Globalization
+@using System.Web.Optimization
+
+@using SearchType = LI.Core.Common.Constants.SearchType
+
+@model LI.Web.ViewModel.AwarenessListViewModel
+@{
+	Layout = LayoutPath.LayoutAfterLogOn;	
+	var isCompanyAdmin = SessionManager.UserRoles.Contains(UserRole.CompanyAdministrator);
+	var isNpsFeedbackCampaignsEnable = Model.IsTriggeredManually || CommonFunction.IsNpsFeedbackCampaignsEnable();
+}
+<script type="text/javascript">
+	var subscribeUnsubscribeAlertUrl = '@Url.Action("LoadSubscribeUnsubscribeAlert", "Awareness")';
+	$(document).ready(function () {
+		var awaerenessModel = '@Html.Raw(JsonConvert.SerializeObject(Model).JavaScriptEscapeSingleQuote())';
+		var awarenessListViewModel = JSON.parse(awaerenessModel);
+		if (awarenessListViewModel.SubscribeUnsubscribeAlertViewModel != null) {
+			openUnsubscribeAlert(awarenessListViewModel.SubscribeUnsubscribeAlertViewModel);
+				}
+				setSortBy("@Model.SortBy");
+		awarenessListVM.awarenessListRequestViewModel.PageSize = '@ConfigurationParameter.FrontEndPageSize';
+		awarenessListVM.totalCount(-1);
+		awarenessListVM.searchAwareness();
+		$("#menu-awareness").parent().addClass("active");
+		resetScrollProperties();
+		});
+		navigationMoreThreshold = parseInt('@ConfigurationParameter.NavigationMoreLinkThreshold');
+	navigationAllThreshold = parseInt('@ConfigurationParameter.NavigationAllLinkThreshold');
+	navigationIncreaseByLimit = parseInt('@ConfigurationParameter.NavigationIncreaseByLimit');
+	var deleteAlertUrl = "@Url.Action("LoadDeleteAlert", "Awareness")";
+	var deleteCustomFilterUrl = "@Url.Action("LoadDeleteCustomFilter", "Awareness")";
+	var changeAlertOwnerUrl = "@Url.Action("LoadChangeAlertOwner", "Awareness")";
+	var changeAlertOwnerUrlPost = "@Url.Action("SaveChangeAlertOwner", "Awareness")";
+	var tagAlertUrl = "@Url.Action("LoadTagAlert","Awareness")";
+	var subscribeUnsubscribeAlertPostUrl = '@Url.Action("SaveSubscribeUnsubscribeAlert", "Awareness")';
+	var editCustomFilterUrl = "@Url.Action("LoadCustomFilter", "Awareness")";
+	var itemTypeCustomFilter = "@AwarenessFixFilterType.CustomFilter";
+	var editSaveAlertUrl = "@Url.Action("GetAlertInformation", "Awareness")";
+	var dossierResultsUrl = "@Url.Action("Index", "DossierResults")";
+	var MaxResultsAllowedToMultipleSelection = parseInt("@ConfigurationParameter.MaxResultsAllowedToMultipleSelection");
+	var multiSelectMaxResultsAllowedLimitReachedMessage = '@TextResources.MultipleSelectMaxResultsAllowedLimitReachedMessage.Replace(CommonConstants.MaxRecordsSelectedCount, ConfigurationParameter.MaxResultsAllowedToMultipleSelection.ToString(CultureInfo.InvariantCulture))';
+	var awarenessListNoResultFound = '@TextResources.AwarenessListNoResultFound';
+	var sourcesUrl = '@Url.Action("Index", "Sources")';
+	customFilterOwnerUrl = "@Url.Action("LoadCustomFilterChangeOwner", "Awareness")";
+	customFilterChangeOwnerUrl = "@Url.Action("SaveChangeOwnerCustomFilter", "Awareness")";
+	var newSearchResultUrl = "@Url.Action("Index", "Search")";
+	var alertName = '@TextResources.Name';
+	var createdDate = '@TextResources.Date';
+	var addCustomFilterOnHomepageUrl = '@Url.Action("AddSelectedCustomFiltersOnHomepage", "Awareness")';
+	var loadAddCustomFiltersOnHomePageUrl = '@Url.Action("LoadAddCustomFiltersOnHomepage", "Awareness")';
+	var loadRemoveCustomFiltersFromHomepageUrl = "@Url.Action("LoadRemoveCustomFiltersFromHomepage", "Awareness")";
+	var removeCustomFiltersFromHomepageUrl = "@Url.Action("RemoveCustomFiltersFromHomepage", "Awareness")";
+	var breadCrumbStartText = "@TextResources.AlertsBreadcrumbStartText";
+	var searchBreadcrumbText = "@TextResources.SearchBreadcrumbText" + " : ";
+	var navigationToPersonalFilter = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(new { Name = TextResources.PersonalFilters, NavigationType = AlertNavigationType.FixFilter, Value = AwarenessFixFilterType.CustomFilter}).JavaScriptEscapeSingleQuote())');
+	var getLastSendDatesUrl = "@Url.Action("GetLastSendDates", "Awareness")";
+	var lastSendDateInapplicable = "@TextResources.AlertPreviewInapplicable.ToLower()";
+	var addUnpinnedCustomFilterOnHomepageUrl = "@Url.Action("AddUnpinnedCustomFilterOnHomepage", "Awareness")";
+	var isDossierCollectionTypeUrl = "@Url.Action("IsDossierCollectionType", "Awareness")";
+	var autocompleteAlertDataServiceUrl = "@Url.Action("AutoCompleteAlertList", "Awareness")";
+	sourceAndCatalogAlertSearchType = "@LI.Web.Core.General.WebConstants.SearchType.SourceAndCatalog";
+	var addAlertsOnHomepageUrl = '@Url.Action("AddSelectedAlertsOnHomepage", "Awareness")';
+	var loadAddAlertsOnHomePageUrl = '@Url.Action("LoadAddAlertsOnHomepage", "Awareness")';
+	var loadRemoveAlertFromHomepageUrl = "@Url.Action("LoadRemoveAlertFromHomepage", "Awareness")";
+	var removeAlertFromHomepageUrl = "@Url.Action("RemoveAlertFromHomepage", "Awareness")";
+	var alertDeleteSuccessMessage = '@TextResources.AlertDeleteSuccessMessage';
+	var addAlertOnPersonalHomepageSuccessMessage = '@TextResources.AddAlertOnPersonalHomepageSuccessMessage';
+	var removeAlertFromPersonalHomepageMessage = '@TextResources.RemoveAlertFromPersonalHomepageMessage';
+	var customFilterSharingSuccessMessage = '@TextResources.CustomFilterSharingSuccessMessage';
+</script>
+
+@section scripts
+{
+	@Scripts.Render(ScriptBundleConfig.InfiniteScrollBundle)
+	@Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+	@Scripts.Render(ScriptBundleConfig.AwarenessListViewModelBundle)
+	@Scripts.Render(ScriptBundleConfig.AwarenessListBundle)
+	@Scripts.Render(ScriptBundleConfig.CustomFilterBundle)
+	@Scripts.Render(ScriptBundleConfig.HistoryBundle)
+	@Scripts.Render(ScriptBundleConfig.NumeralBundle)
+	<script type="text/javascript">
+				var personalFilterNavigation = '@ViewBag.IsNavigateToPersonalFilter' === 'True';
+				shareAlertAccessActionUrl = "@Url.Action("LoadShareAlertAccess", "Awareness")";
+				shareCustomFilterAccessActionUrl = "@Url.Action("LoadShareCustomFilterAccess", "Awareness")";
+				customFilterField = "@CustomNavigations.CustomFilters";
+				autocompleteAlertSearch();
+				awarenessSearchTypes.BasicSearch = "@SearchType.Basic";
+				awarenessSearchTypes.ComprehensiveSearch = "@SearchType.Comprehensive";
+				awarenessSearchTypes.DocumentBrowserWithSource = "@SearchType.DocumentBrowserWithBron";
+				awarenessSearchTypes.CurrentContent = "@SearchType.CurrentContent";
+	</script>
+	@if (isNpsFeedbackCampaignsEnable)
+	{
+		Html.RenderPartial(PartialViewPath.NpsFeedbackCampaign, new NpsFeedbackViewModel { TriggeredFrom = NpsTriggerType.Alert, IsTriggeredManually = Model.IsTriggeredManually, UsageType = Model.NpsUsageType, IsNpsStored = Model.IsNpsStored });
+	} 
+}
+
+@if (isNpsFeedbackCampaignsEnable)
+{
+	@section header
+		{
+		@Styles.Render(CssBundleConfig.NpsSurveyBundle)
+	}
+}
+
+@section headerbottom{
+	<!--ko if:isRecordLoad()-->
+	<div id="dummy-div2"></div>
+	<!-- /ko -->
+	<article class="container-fluid" id="top-content" style="display: none">
+		<div class="filtered-info">
+			<div class="navigation-top">
+				<ul class="profile-search" data-bind="foreach: breadCrumbArray">
+					<li data-bind="css:{'all-results' : type == 'ALL', 'ic-chevron-right-thick':type != 'ALL' }">
+						<span class="delete-container">
+							<!--ko if: $index() == $parent.breadCrumbArray().length-1 -->
+							<span data-bind="text: name"></span>
+							<!-- /ko -->
+							<!--ko if:$index() != $parent.breadCrumbArray().length-1 -->
+							<a data-bind="text: name, click: $parent.searchFromBreadcrumb" href="javascript:void(0);" class="c-primary"></a>
+							<!-- /ko -->
+						</span>
+					</li>
+				</ul>
+				<div class="clear"></div>
+			</div>
+		</div>
+	</article>
+}
+
+<div data-valmsg-summary="true" class="validation-summary-valid">
+	<ul></ul>
+</div>
+
+@Html.CustomAntiForgeryToken()
+<section class="container-fluid" id="page-content" style="display: none">
+	<aside class="aside-filter" id="filter-block">
+		<div class="filter-for-device bg-primary-mobile">
+			<h2><span class="ic-funnel"></span>@TextResources.Filter.ToUpper()</h2>
+			<a href="javascript:filterClose();" class="hide-filter"><span class="ic-cross"></span></a>
+		</div>
+		<div class="filter-container">
+			<div>
+				<!-- ko if: isAlertRecords() && showSearchArea() -->
+				<div class="search-outer">
+					<div class="search-inner">
+						<input type="text" id="txtAlertSearch" onkeypress="searchTextAwarenessKeyPress(event);" placeholder="@TextResources.Search" />
+						<button type="button" data-bind="click: searchTextAwareness" class="search-icon bg-secondary-imp c-secondary"><span class="ic-search"></span><span class="hide-in-device">@TextResources.Search</span></button>
+						<div class="clear"></div>
+					</div>
+				</div>
+				<!-- /ko -->
+				<!--ko if: displayAwarenessNavigationGroup() == null || displayAwarenessNavigationGroup().length == 0 -->
+				<span class="no-filter-msg">@TextResources.AwarenessListNoFilterFound </span>
+				<!-- /ko -->
+			</div>
+			<div>
+				<div data-bind="foreach: displayAwarenessNavigationGroup">
+					<div class="filter-group">
+						<h2>
+							<span data-bind="text: Name"></span>
+							<span class="clear"></span>
+						</h2>
+						<ul data-bind="foreach: AwarenessNavigationItems" class="filter-list">
+							<li class="negative-filter-block">
+								<a href="javascript:void(0)">
+									<span class="item-title" data-bind="text: Name, attr: { href: 'javascript:void(0)' }, click: $root.filterAwarenessNavigationItems.bind($data, $parent)"></span>
+									<span class="item-count" data-bind="if: Count > 0">
+										<span class="item-count" data-bind="text: formatNumber(Count)"></span>
+									</span>
+								</a>
+								<div class="clear"></div>
+							</li>
+						</ul>
+						<!--ko if:DisplayMoreLink -->
+						<a class="c-primary-imp view-more-filter" data-bind="click: $parent.navigationMoreItems" href="javascript:void(0)">@TextResources.MoreOptions</a>
+						<div class="clear"></div>
+						<!-- /ko -->
+						<!--ko if:DisplayAllLink -->
+						<a class="c-primary-imp" data-bind="click: $parent.navigationAllItems" href="javascript:void(0)">@TextResources.NavigationLinkAll</a>
+						<div class="clear"></div>
+						<!-- /ko -->
+					</div>
+				</div>
+			</div>
+		</div>
+	</aside>
+	<div class="filter-output" id="result-list">
+		<div class="result-filter-section">
+			<div class="navigation-bottom">
+				<div class="results-filter">
+					<div class="result-value-area" id="resultInfo">
+						<p class="result-value c-primary">
+							<!-- ko if:totalCount() == 1 -->
+							<span data-bind="text: totalCount"></span>&nbsp;@TextResources.AwarenessListSingleItemSortBy
+							<!-- /ko -->
+							<!-- ko if:totalCount() > 1 -->
+							<span data-bind="text: formatNumber(totalCount())"></span>&nbsp;@TextResources.AwarenessListMultipleItemSortBy
+							<!-- /ko -->
+						</p>
+						<div class="relevant-dropdown-container" data-bind="if:totalCount() > 0">
+							<span class="relevant-info" onclick="displaySortBy()">
+								<a data-bind="text: sortBy" id="sort-by" class="c-primary c-primary-link"></a>
+								<span class="ic-arrow-point-to-down"></span>
+							</span>
+							<div class="relevant-dropdown brdc-primary">
+								<ul data-bind="foreach: sortOptions">
+									<li><a data-bind="text: name, attr: { href: 'javascript:void(0)' }, click: $parent.sorting" class="c-primary bg-primary-link"></a></li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+				<ul class="multiple-result-action">
+					<li class="filter-for-device">
+						<input type="button" class="bg-primary c-secondary btn-primary show-filter" value="@TextResources.Filter" title="@TextResources.Filter" onclick="filterOpen()" aria-label="@TextResources.Filter"/>
+					</li>
+					<li>
+						<!-- ko if:totalCount() > 0 -->
+						<div>
+							<!--ko if: isCheckAllResult() == true -->
+							<button type="button" id="check-all" onclick="toggleQuickActionTool()" class="c-secondary btn-primary btn-new-design btn-icon" data-bind="css:'bg-primary', attr:{title : '@TextResources.SearchResultCloseMultipleSelect'}" aria-label="@TextResources.SearchResultCloseMultipleSelect">
+								<span class="ic-multi-check"></span>
+							</button>
+							<!-- /ko -->
+							<!--ko if: isCheckAllResult() != true -->
+							<button type="button" id="check-all" onclick="toggleQuickActionTool()" class="c-secondary btn-primary btn-new-design btn-icon" data-bind="css:'bg-secondary', attr:{title : '@TextResources.AlertSelectMultiple'}" aria-label="@TextResources.AlertSelectMultiple">
+								<span class="ic-multi-check"></span>
+							</button>
+							<!-- /ko -->
+						</div>
+						<!-- /ko -->
+					</li>
+				</ul>
+				<div class="clear"></div>
+			</div>
+			<!-- ko if: isCheckAllResult() -->
+			<div class="selected-category-outer" style="display: none">
+				<ul class="selected-category-inner">
+					<li>
+						<!-- ko if: checkedDocumentCount() == 0 -->
+						<p>@TextResources.SearchResultNoDocumentSelected</p>
+						<!-- /ko -->
+						<!-- ko if: checkedDocumentCount() == 1 -->
+						<p><span data-bind="text: checkedDocumentCount()"></span>&nbsp;@TextResources.SearchResultSingleDocumentSelectedSuffix</p>
+						<!-- /ko -->
+						<!-- ko if: checkedDocumentCount() > 1 -->
+						<p><span data-bind="text: checkedDocumentCount()"></span>&nbsp;@TextResources.SearchResultMultipleDocumentSelectedSuffix</p>
+						<!-- /ko -->
+					</li>
+					<li>@TextResources.SearchResultOptionHelpText</li>
+					<li class="multiple-selection">
+						<!--ko if: selectedRecordState()==1 && !IsMaximumMultiSelectRecordLimitReached() -->
+						<a href="javascript:selectAllResult()" class="select-ico" title="@TextResources.CheckBoxSelectAll" aria-label="@TextResources.CheckBoxSelectAll"><span class="select-partial"><span class="ic-multi-check"></span></span></a>
+						<!-- /ko -->
+						<!--ko if: selectedRecordState()==1 && IsMaximumMultiSelectRecordLimitReached() -->
+						<a href="javascript:deSelectAllResult()" title="@TextResources.CheckBoxSelectAll" class="select-ico" aria-label="@TextResources.CheckBoxSelectAll"><span class="select-partial"><span class="ic-multi-check"></span></span></a>
+						<!-- /ko -->
+						<!--ko if: selectedRecordState()==0 -->
+						<a href="javascript: selectAllResult();" title="@TextResources.CheckBoxSelectAll" class="select-ico" aria-label="@TextResources.CheckBoxSelectAll"><span class="select-none"><span class="ic-multi-uncheck"></span></span></a>
+						<!-- /ko -->
+						<!--ko if:selectedRecordState()==2 -->
+						<a href="javascript:deSelectAllResult()" title="@TextResources.CheckBoxSelectNone" class="select-ico" aria-label="@TextResources.CheckBoxSelectNone"><span class="select-all"><span class="ic-multi-check"></span></span></a>
+						<!-- /ko -->
+					</li>
+					<!-- ko if: isCheckAllChecked() -->
+					<!-- ko if: isAlertRecords() -->
+					<li><a href="javascript:void(0)" onclick="openAddMultipleAlertsOnHomepage()" title="@TextResources.AddToHomepageTooltip" aria-label="@TextResources.AddToHomepageTooltip"><span class="ic-home"></span></a></li>
+					@if (!string.Equals(CompanyType.Alumni, SessionManager.CompanyType, StringComparison.OrdinalIgnoreCase))
+					{
+						<li><a href="javascript:void(0)" onclick="changeMultipleAlertOwner()" title="@TextResources.ChangeOwnerTooltip" aria-label="@TextResources.ChangeOwnerTooltip"><span class="ic-man"></span></a></li>
+					}
+					<li><a href="javascript:void(0)" onclick="openDeleteMultipleAlert()" title="@TextResources.Delete" aria-label="@TextResources.Delete"><span class="ic-trash"></span></a></li>
+					<!-- /ko -->
+					<!-- ko if: !isAlertRecords() -->
+					<li><a href="javascript:void(0)" onclick="openAddMultipleCustomFilterOnHomepage()" title="@TextResources.AddItemsOnPersonalHomepage" aria-label="@TextResources.AddItemsOnPersonalHomepage"><span class="ic-home"></span></a></li>
+					@if (!string.Equals(CompanyType.Alumni, SessionManager.CompanyType, StringComparison.OrdinalIgnoreCase))
+					{
+						<li><a href="javascript:void(0)" onclick="customFilterOwner(true)" title="@TextResources.ChangeOwnerTooltip" aria-label="@TextResources.ChangeOwnerTooltip"><span class="ic-man"></span></a></li>
+					}
+					<li><a href="javascript:void(0)" onclick="openDeleteMultipleCustomFilter()" title="@TextResources.Delete" aria-label="@TextResources.Delete"><span class="ic-trash"></span></a></li>
+					<!-- /ko -->
+					<!-- /ko -->
+					<!-- ko if: !isCheckAllChecked() -->
+					<li><a href="javascript:void(0)" class="disable-action" title="@TextResources.AddToHomepageTooltip" aria-label="@TextResources.AddToHomepageTooltip"><span class="ic-home"></span></a></li>
+					@if (!string.Equals(CompanyType.Alumni, SessionManager.CompanyType, StringComparison.OrdinalIgnoreCase))
+					{
+						<li><a href="javascript:void(0)" class="disable-action" title="@TextResources.ChangeOwnerTooltip" aria-label="@TextResources.ChangeOwnerTooltip"><span class="ic-man"></span></a></li>
+					}
+					<li><a href="javascript:void(0)" class="disable-action" title="@TextResources.Delete" aria-label="@TextResources.Delete"><span class="ic-trash"></span></a></li>
+					<!-- /ko -->
+				</ul>
+				<a onclick="javascript: toggleQuickActionTool();" class="remove-category"><span class="ic-cross"></span></a>
+			</div>
+			<!-- /ko -->
+			<div class="clear"></div>
+		</div>
+		<!-- Column two start -->
+		<!--ko if:totalCount() > 0 -->
+		<div class="search-items" data-bind="foreach: resultAwareness">
+			<!--ko if:ItemType == '@AwarenessFixFilterType.Alert' -->
+			<div class="search-item-outer">
+				<div class="custom-checkbox" data-bind="if: $parent.isCheckAllResult()">
+					<input class="check-input checkbox " type="checkbox" value="true" name="resultList" data-bind="attr: { id: 'c_' + $index() }" onclick="checkResult(this)">
+					<label class="check-label" data-bind="attr: { for: 'c_' + $index() }">
+						<span class="checkbox-icon ic-check-square-unchecked"></span>
+					</label>
+					<input type="hidden" value="false" name="resultList">
+				</div>
+				<div class="dummy-detail-loader"></div>
+				<div class="search-item-inner">
+					<h2>
+						<a class="c-primary-link document-not-visited" data-bind="text: Name,click: $parent.openAlertOrReplayAlert.bind($data)" href="javascript:void(0);"></a>
+					</h2>
+					<div class="clear"></div>
+					<p class="document-sub-title">
+						<!--ko if: LastUpdateDate != null && LastUpdateDate != '' -->
+						<span data-bind="text: getMomentShortDate(LastUpdateDate)"></span>&nbsp;/&nbsp;
+						<!-- /ko -->
+						<!--ko if: SearchType != null && SearchType != '' -->
+						<span data-bind="text: SearchType"></span>&nbsp;/&nbsp;
+						<!-- /ko -->
+						<span>@TextResources.AwarenessListLastEmail&nbsp;</span><span class="awareness-last-date-loading" data-bind="attr: { id: 'lsd_' + $data.Id }"></span>
+					</p>
+					<div class="clear"></div>
+					<div class="tags-outer">
+						<ul class="tags-inner-left"></ul>
+						<div class="document-link-loading" data-bind="attr : {id: 'tags-inner-loader' + $index()}"></div>
+						<ul class="tags-inner-right">
+							<!--ko if: ShowChangeOwner() == true -->
+							<li><a data-bind="attr:{ href: 'javascript:void(0)'},click: $root.openNewChangeAlertOwner.bind($data)" class="ic-man c-primary" title="@TextResources.AlertPreviewLinkChangeOwner" aria-label="@TextResources.AlertPreviewLinkChangeOwner"></a></li>
+							<!-- /ko -->
+							<!--ko if: IsEditableNote() == true -->
+							<li><a data-bind="attr:{ href: 'javascript:void(0)'},click: $root.openEditNewAlert.bind($data)" class="ic-pencil  c-primary" title="@TextResources.AlertPreviewLinkChangeFeatures" aria-label="@TextResources.AlertPreviewLinkChangeFeatures"></a></li>
+							<!-- /ko -->
+							<!--ko if: ShowChangeSearchLink() == true && IsEditProfileSearchVisible() == true -->
+							<li><a data-bind="attr:{ href: 'javascript:void(0)'},click: $root.getNewChangeSearch.bind($data)" class="ic-search c-primary" title="@TextResources.AlertPreviewLinkChangeSearch" aria-label="@TextResources.AlertPreviewLinkChangeSearch"></a></li>
+							<!-- /ko -->
+							<!--ko if: ShowSharingLink() == true -->
+							<li><a data-bind="attr:{ href: 'javascript:void(0)'},click: $root.getNewShareAlertAccess.bind($data), css: IsShared() == true ? 'ic-filled-users c-primary' : 'ic-users c-primary'" title="@TextResources.AlertPreviewLinkSharing" aria-label="@TextResources.AlertPreviewLinkSharing"></a></li>
+							<!-- /ko -->
+							<!--ko if: IsSendAlertEmail() == true && IsSubscribedForEmail() != null && IsSubscribedForEmail() == true && IsSharedAlert() == true -->
+							<li><a data-bind="attr:{ href: 'javascript:void(0)'},click: $root.openNewSubscribeUnsubscribeAlert.bind($data,false)" class="ic-mail-envelope-open c-primary" title="@TextResources.AlertPreviewLinkWrite" aria-label="@TextResources.AlertPreviewLinkWrite"></a></li>
+							<!-- /ko -->
+							<!--ko if:IsSendAlertEmail() == true && (IsSubscribedForEmail() == null || (IsSubscribedForEmail() != null && IsSubscribedForEmail() == false)) && IsSharedAlert()== true -->
+							<li><a data-bind="attr:{ href: 'javascript:void(0)'},click: $root.openNewSubscribeUnsubscribeAlert.bind($data,true)" class="ic-mail-envelope-open c-primary" title="@TextResources.AlertPreviewLinkEmailSubscribe" aria-label="@TextResources.AlertPreviewLinkEmailSubscribe"></a></li>
+							<!-- /ko -->
+							<!--ko if: ShowEditTag() == true -->
+							<li><a data-bind="attr:{ href: 'javascript:void(0)'},click: $root.openNewTagAlert.bind($data)" class="ic-tag c-primary" title="@TextResources.ManageTags" aria-label="@TextResources.ManageTags"></a></li>
+							<!-- /ko -->
+							<!--ko if: ShowHomepageLink() == true -->
+							<li>
+								<!--ko if: IsAlertOnHomepage() == true -->
+								<a data-bind='attr: {href: "javascript:void(0)",id: "ah_" + $index(), title:"@TextResources.RemoveFromHomepageToolTip"}, click: $root.openRemoveAlertFromHomepage.bind($data)' class="ic-home c-primary" aria-label="@TextResources.RemoveFromHomepageToolTip"></a>
+								<!-- /ko -->
+								<!--ko if: IsAlertOnHomepage() != true -->
+								<a data-bind='attr: {href: "javascript:void(0)",id: "ah_" + $index(), title:"@TextResources.AddToHomepageTooltip"}, click: $root.openAddNewAlertOnHomepage.bind($data)' class="ic-home c-primary" aria-label="@TextResources.AddToHomepageTooltip"></a>
+								<!-- /ko -->
+							</li>
+							<!-- /ko -->
+							<!--ko if: ShowDeleteAlertLink() == true -->
+							<li><a data-bind="attr:{ href: 'javascript:void(0)'},click: $root.openNewDeleteAlert.bind($data)" class="ic-trash c-primary" title="@TextResources.Delete" aria-label="@TextResources.Delete"></a></li>
+							<!-- /ko -->
+						</ul>
+						<div class="clear"></div>
+					</div>
+					<div class="clear"></div>
+					<!-- Preview of alter start -->
+					<!-- ko if:IsDisplayPreview() -->
+					<div class="search-detail" data-bind="attr:{'id' : 'result_' + $index()}">
+						<!--ko if:$data.AlertPreview().ItemType == '@AwarenessFixFilterType.Alert' -->
+						<div class="display-document-detail">
+							<div class="clear"></div>
+							<!--ko if:$data.AlertPreview().AlertInfo != null && $data.AlertPreview().ShowAlertInfo == true -->
+							<div class="detail-part">
+								<h2>@TextResources.CustomFilterPreviewAdvancePreSelectionFilters</h2>
+								<ul class="arrow-listing" data-bind="template: { foreach: $data.AlertPreview().AlertInfo, as: 'info' }">
+									<li data-bind="text: info"></li>
+								</ul>
+								<div class="clear"></div>
+							</div>
+							<!-- /ko -->
+							<!--ko if: $data.AlertPreview().ShowAllResults == true || $data.AlertPreview().ShowNewResults == true || $data.AlertPreview().ShowNewSinceLastAlertSent == true -->
+							<div class="detail-part">
+								<h2>@TextResources.AlertPreviewAlertOptions</h2>
+								<ul class="arrow-listing">
+									<!--ko if:$data.AlertPreview().ShowAllResults == true -->
+									<li> <a class="c-primary" href="javascript:void(0)" onclick="showSearchResults()">@TextResources.AlertPreviewLinkAllResults</a></li>
+									<!-- /ko -->
+									<!--ko if:$data.AlertPreview().ShowNewResults == true -->
+									<li><a class="c-primary" href="javascript:void(0)" onclick="showSearchResults('new')">@TextResources.AlertPreviewLinkNewResults</a></li>
+									<!-- /ko -->
+									<!--ko if:$data.AlertPreview().ShowNewSinceLastAlertSent == true -->
+									<li><a class="c-primary" href="javascript:void(0)" onclick="showSearchResults('newsincelastalertsent')">@TextResources.AlertPreviewLinkMostRecentSinceLastAlert</a></li>
+									<!-- /ko -->
+								</ul>
+								<div class="clear"></div>
+							</div>
+							<!-- /ko -->
+							<!--ko if:$data.AlertPreview().Remarks != null && $data.AlertPreview().Remarks.length > 0 -->
+							<div class="detail-part">
+								<p data-bind="text: $data.AlertPreview().Remarks"></p>
+							</div>
+							<div class="clear"></div>
+							<!-- /ko -->
+
+							<div class="detail-part">
+								<h2>@TextResources.Properties</h2>
+								<ul class="arrow-listing">
+									<!--ko if:$data.AlertPreview().SharingType != null -->
+									<li><span data-bind="text: $data.AlertPreview().SharingType"></span>&nbsp;(@TextResources.Type)</li>
+									<!-- /ko -->
+									<!--ko if:$data.AlertPreview().Sharing != null -->
+									<li><span data-bind="text: $data.AlertPreview().Sharing"></span></li>
+									<!-- /ko -->
+									<!--ko if:$data.AlertPreview().Owner != null -->
+									<li><span data-bind="text: $data.AlertPreview().Owner"></span></li>
+									<!-- /ko -->
+									<!--ko if:$data.AlertPreview().Frequency != null -->
+									<li><span data-bind="text: $data.AlertPreview().Frequency"></span>&nbsp;(@TextResources.Frequency)</li>
+									<!-- /ko -->
+									<!--ko if:$data.AlertPreview().TotalMailSent != null && $data.AlertPreview().TotalMailSent != "0" -->
+									<li><span data-bind="text: $data.AlertPreview().TotalMailSent"></span>&nbsp;(@TextResources.AlertPreviewTotalMailSent)</li>
+									<!-- /ko -->
+								</ul>
+							</div>
+							<div class="clear"></div>
+							<!--ko if:$data.AlertPreview().SharedUsers != null && $data.AlertPreview().SharedUsers != '' -->
+							<div class="detail-part">
+								<h2>@TextResources.SharedWith</h2>
+								<ul class="arrow-listing">
+									<li data-bind="text: $data.AlertPreview().SharedUsers"></li>
+								</ul>
+								<div class="clear"></div>
+							</div>
+							<!-- /ko -->
+							<div class="clear"></div>
+							<!--ko if:$data.AlertPreview().AdvanceFilters != null && $data.AlertPreview().AdvanceFilters.length > 0 -->
+							<div class="detail-part">
+								<h2> @TextResources.Filters</h2>
+								<ul class="arrow-listing" data-bind="template: { foreach: $data.AlertPreview().AdvanceFilters, as: 'AdvanceFilter' }">
+									<li>
+										<span>@Html.Raw(TextResources.ComprehensiveSearchBreadcrumbAllResultText + " > ")</span>
+										<span data-bind="text: AdvanceFilter"></span>
+									</li>
+								</ul>
+							</div>
+							<div class="clear"></div>
+							<!-- /ko -->
+							<!--ko if:$data.AlertPreview().SentAlertsInfo.length > 0 -->
+							<div class="detail-part" id="sent-alert-list">
+								<h2> @TextResources.AlertPreviewEmailTitle</h2>
+								<ul class="arrow-listing multiple-row" data-bind="template: { foreach: $data.AlertPreview().SentAlertsInfo, as: 'item' }">
+									<li class="alert-email">
+										<span><a data-bind="attr: { href: item.ReplayAlertUrl }, text : item.Info"></a> </span>
+									</li>
+								</ul>
+								<div class="clear"></div>
+								<!--ko if: $data.AlertSentTotalCount() > 0 -->
+								<div class="right-arrows">
+									<!--ko if: $data.AlertSentPageIndex() > 1 -->
+									<a class="left c-primary" href="javascript:void(0)" data-bind="click: $parent.getPreviousSentAlterPreviewItem.bind($data)" title="@TextResources.Previous" aria-label="@TextResources.Previous">
+										@TextResources.Previous
+										<span class="ic-chevron-left-thick c-primary"></span>
+									</a>
+									<!-- /ko -->
+									<!--ko if: $data.AlertSentPageIndex() < ( $data.AlertSentTotalCount() / 12 ) -->
+									<a class="right c-primary" href="javascript:void(0)" data-bind="click: $parent.getNextSentAlterPreviewItem.bind($data)" title="@TextResources.Next" aria-label="@TextResources.Next">
+										@TextResources.Next
+										<span class="ic-chevron-right-thick c-primary"></span>
+									</a>
+									<!-- /ko -->
+								</div>
+								<!-- /ko -->
+							</div>
+							<div class="clear"></div>
+							<!-- /ko -->
+						</div>
+						<!-- /ko -->
+						<div class="clear"></div>
+					</div>
+					<!-- /ko -->
+					<!-- Preview of alter End -->
+					<div class="clear"></div>
+				</div>
+				<div class="view-more">
+					<a data-bind="attr:{'href': 'javascript:void(0)','data-related' : 'result_' + $index(),'id': 'pr_' + $index() }, click: $parent.viewAlertPreview">
+						<span class="mobile-view" data-bind='text:IsDisplayPreview() ? "@TextResources.SearchResultDocPreviewClose" : "@TextResources.SearchResultMoreFeatures"'></span>
+						<span class="arrow-icon">
+							<em data-bind="visible: IsDisplayPreview()" class="ic-chevron-up"></em>
+							<em data-bind="visible: !IsDisplayPreview()" class="ic-chevron-down"></em>
+						</span>
+					</a>
+				</div>
+			</div>
+			<!-- /ko -->
+			<!--ko if:ItemType == '@AwarenessFixFilterType.CustomFilter' -->
+			<div class="search-item-outer">
+				<div class="custom-checkbox" data-bind="if: $parent.isCheckAllResult()">
+					<input class="check-input checkbox " type="checkbox" value="true" name="resultList" data-bind="attr: { id: 'c_' + $index() }" onclick="checkResult(this)">
+					<label class="check-label" data-bind="attr: { for: 'c_' + $index() }">
+						<span class="checkbox-icon ic-check-square-unchecked"></span>
+					</label>
+					<input type="hidden" value="false" name="resultList">
+				</div>
+				<div class="dummy-detail-loader"></div>
+				<div class="search-item-inner">
+					<h2>
+						<a class="c-primary-link document-not-visited" data-bind="text: Name,click: $parent.openCustomFilter.bind($data)" href="javascript:void(0);"></a>
+					</h2>
+					<div class="clear"></div>
+					<p class="document-sub-title">
+						<!--ko if: LastUpdateDate != null && LastUpdateDate != '' -->
+						<span data-bind="text: getMomentShortDate(LastUpdateDate)"></span>&nbsp;/&nbsp;
+						<!-- /ko -->
+						<!--ko if: SearchType != null && SearchType != '' -->
+						<span data-bind="text: SearchType"></span>&nbsp;/&nbsp;
+						<!-- /ko -->
+						<!--ko if: SharingType != null && SharingType != '' -->
+						<span data-bind="text: SharingType"></span>&nbsp;/&nbsp;
+						<!-- /ko -->
+						<!--ko if: ShareTo != null && ShareTo != '' -->
+						<span data-bind="text: ShareTo"></span>&nbsp;
+						<!-- /ko -->
+					</p>
+					<div class="tags-outer">
+						<ul class="tags-inner-left"></ul>
+						<div class="document-link-loading" data-bind="attr : {id: 'tags-inner-loader' + $index()}"></div>
+						<ul class="tags-inner-right">
+							<!--ko if: ShowChangeOwnerLink() == true -->
+							<li><a data-bind="attr:{ href: 'javascript:void(0)'},click: $root.newCustomFilterOwner.bind($data,false)" class="ic-man c-primary" title="@TextResources.CustomFilterPreviewChangeOwnerLink" aria-label="@TextResources.CustomFilterPreviewChangeOwnerLink"></a></li>
+							<!-- /ko -->
+							<!--ko if: ShowEditProfileName() == true -->
+							<li><a data-bind="attr:{ href: 'javascript:void(0)'},click: $root.openEditNewCustomFilter.bind($data)" class="ic-pencil c-primary" title="@TextResources.CustomFilterPreviewLinkChangeProfile" aria-label="@TextResources.CustomFilterPreviewLinkChangeProfile"></a></li>
+							<!-- /ko -->
+							<!--ko if: ShowEditProfile() == true -->
+							<li><a data-bind="attr:{ href: 'javascript:void(0)'},click: $root.redirectToEditCustomFilterProfile.bind($data)" class="ic-search c-primary" title="@TextResources.CustomFilterPreviewLinkChangePreSelection" aria-label="@TextResources.CustomFilterPreviewLinkChangePreSelection"></a></li>
+							<!-- /ko -->
+							<!--ko if: ShowSharingLink() == true -->
+							<li><a data-bind="attr:{ href: 'javascript:void(0)'},click: $root.shareNewCustomFilterAccess.bind($data), css: IsShared() == true ? 'ic-filled-users c-primary' : 'ic-users c-primary'" title="@TextResources.CustomFilterPreviewLinkSharing" aria-label="@TextResources.CustomFilterPreviewLinkSharing"></a></li>
+							<!-- /ko -->
+							<li class="static-link">
+								<a data-bind='attr:{ href: "javascript:void(0)",id: "cf_" + $index(), title: IsCustomFilterOnHomepage()? "@TextResources.RemoveFromHomepageToolTip":"@TextResources.AddToHomepageTooltip"},click: IsCustomFilterOnHomepage() ? $root.openRemoveCustomFilterFromHomepage.bind($data) : $root.openAddNewCustomFilterOnHomepage.bind($data)' class="ic-home c-primary"></a>
+							</li>
+							<li class="static-link"><a data-bind="attr:{ href: 'javascript:void(0)'},click: $root.openDeleteNewCustomFilter.bind($data)" class="ic-trash c-primary" title="@TextResources.Delete" aria-label="@TextResources.Delete"></a></li>
+						</ul>
+					</div>
+					<div class="clear"></div>
+					<!-- Custom Preview start -->
+					<!-- ko if:IsDisplayPreview() -->
+					<div class="search-detail" data-bind="attr:{'id' : 'result_' + $index()}">
+						<!--ko if:$data.CustomFilterPreview().ItemType == '@AwarenessFixFilterType.CustomFilter' -->
+						<div class="display-document-detail">
+							<!--ko if:$data.CustomFilterPreview().Remarks != null && $data.CustomFilterPreview().Remarks.length > 0 -->
+							<div class="detail-part">
+								<p data-bind="text: $data.CustomFilterPreview().Remarks"></p>
+							</div>
+							<!-- /ko -->
+							<!--ko if:$data.CustomFilterPreview().MainFilters != null && $data.CustomFilterPreview().MainFilters.length > 0 -->
+							<div class="detail-part">
+								<h2>@TextResources.CustomFilterPreviewMainFilters</h2>
+								<ul class="arrow-listing" data-bind="template: { foreach: $data.CustomFilterPreview().MainFilters, as: 'filter' }">
+									<li data-bind="text: filter.replace('@TextSymbol.CustomFilterExcludedImage','&nbsp;-&nbsp;')"></li>
+								</ul>
+							</div>
+							<!-- /ko -->
+							<!--ko if:$data.CustomFilterPreview().AdvancePreSelectionFilters != null && $data.CustomFilterPreview().AdvancePreSelectionFilters.length > 0 -->
+							<div class="detail-part">
+								<h2>@TextResources.CustomFilterPreviewAdvancePreSelectionFilters</h2>
+								<div class="arrow-listing" data-bind="foreach: $data.CustomFilterPreview().AdvancePreSelectionFilters">
+									<ul>
+										<li>
+											<span data-bind="text: Value "></span>&nbsp;<span data-bind="if: ShowFilterWithOptionText == true ">@TextResources.CustomFilterPreviewAdvancePreSelectionFiltersWithOptions</span>
+										</li>
+									</ul>
+								</div>
+							</div>
+							<!-- /ko -->
+							<div class="clear"></div>
+							<!--ko if:$data.CustomFilterPreview().Sharing != null || $data.CustomFilterPreview().Owner != null -->
+							<div class="detail-part">
+								<h2>@TextResources.Properties</h2>
+								<ul class="arrow-listing">
+									<li><span data-bind="text: $data.CustomFilterPreview().Sharing"></span></li>
+									<!--ko if:$data.CustomFilterPreview().Owner != null && $data.CustomFilterPreview.Owner != '' -->
+									<li><span data-bind="text: $data.CustomFilterPreview().Owner"></span></li>
+									<!--/ko-->
+								</ul>
+								<div class="clear"></div>
+							</div>
+							<!-- /ko -->
+							<!--ko if:$data.CustomFilterPreview().SharedUsers != null && $data.CustomFilterPreview().SharedUsers != '' -->
+							<div class="detail-part">
+								<h2>@TextResources.SharedWith</h2>
+								<ul class="arrow-listing">
+									<li data-bind="text: $data.CustomFilterPreview().SharedUsers"></li>
+								</ul>
+								<div class="clear"></div>
+							</div>
+							<div class="clear"></div>
+							<!-- /ko -->
+						</div>
+						<div class="clear"></div>
+						<!-- /ko -->
+					</div>
+					<!-- /ko -->
+					<!-- Custom Preview End -->
+					<div class="clear"></div>
+				</div>
+				<div class="view-more">
+					<a data-bind="attr:{'href': 'javascript:void(0)','data-related' : 'result_' + $index(),'id': 'pr_' + $index() }, click: $parent.viewCustomFilterPreview">
+						<span class="mobile-view" data-bind='text:IsDisplayPreview() ? "@TextResources.SearchResultDocPreviewClose" : "@TextResources.SearchResultMoreFeatures"'></span>
+						<span class="arrow-icon">
+							<em data-bind="visible: IsDisplayPreview()" class="ic-chevron-up"></em>
+							<em data-bind="visible: !IsDisplayPreview()" class="ic-chevron-down"></em>
+						</span>
+					</a>
+				</div>
+			</div>
+			<!-- /ko -->
+		</div>
+		<!-- /ko -->
+		<!-- Column two end -->
+		<div id="dummy-height-on-scroll"></div>
+	</div>
+	<div class="clear"></div>
+</section>
+
+@section beforebodyclose
+{
+	@if (Model != null && Model.AutoLaunchAlertPageTour)
+	{
+		<script type="text/javascript">
+			alertPageIntroTour.autoStart = true;
+		</script>
+	}
+	<script type="text/javascript">
+			infoPanelTopic = "@InformationPanelTopic.Alert"
+	</script>
+}

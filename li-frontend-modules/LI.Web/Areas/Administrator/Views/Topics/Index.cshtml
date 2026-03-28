@@ -1,0 +1,114 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.HelpCenterTopicsViewModel
+
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+<script type="text/javascript">
+  var AddTopicUrl = "@Url.Action("Create", "Topics")";
+  window.getViewTopicsUrl = "@Url.Action("GetTopics", "Topics")";;
+  var topicsUrl = "@Url.Action("Index", "Topics")";
+  var deleteTopicsUrl = '@Url.Action("LoadDeleteLightBox", "Topics")';
+  var subtopicsUrl = "@Url.Action("Index", "Subtopics")";
+  var noTopicsFound = '@TextResources.AdminTopicsNotFound';
+  $(document).ready(function () {
+    $("#top-navigation .settings").parent().addClass("active");
+    $(".page-navigation #submenu-overview").parent().addClass("active bg-primary-active");
+    helpCenterTopicsVM.getTopics();
+  });
+</script>
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.TopicListViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.HistoryBundle)
+  @Scripts.Render(ScriptBundleConfig.PagingBundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Settings</span></li>
+        <li><span>@TextResources.AdministratorMenuHelpCenter</span></li>
+        <li class="c-primary"><span>@TextResources.HelpCenterTopic</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+<section class="main-container content-auto" id="page-content">
+  <div class="admin-wrapper">
+    <div id="divtopics" class="admin-container">
+      <div class="single-block-ui" id="result-list">
+        <div data-valmsg-summary="true" class="validation-summary-valid validation-summary-errors-administrator">
+          <ul></ul>
+        </div>
+        <div class="client-details-block">
+          <div class="add-client-block">
+            <span>@TextResources.AdministratorMenuHelpCenter</span>
+          </div>
+          <span class="admin-button-area"><a href="javascript:void(0);" class="redBtn add-link bg-secondary c-secondary" onclick="return addTopicButton();">@TextResources.AddTopic</a></span>
+        </div>
+        <div class="accordion-block">
+          <div class="accordion-title active c-primary">
+            <a class="c-primary c-primary-link" href="#">@TextResources.HelpCenterTopic</a>
+          </div>
+          <div class="accordion-container active">
+            <div class="half-width">
+              <div class="common-form-row">
+                <div class="form-data-row">
+                  <label class="form-caption language-label">@TextResources.Language</label>
+                  <div class="form-select">
+                    <label>
+                      @Html.DropDownListFor(model => model.CultureCode, new SelectList(Model.Languages, "CultureCode", "Name"), new {Onchange = "return changeCultureCodeCriteria();", @class = "language-dropdown"})
+                    </label>
+                  </div>
+                  <div class="clear"></div>
+                </div>
+              </div>
+            </div>
+            <div class="admin-list-table">
+              <table class="table-normal">
+                <thead>
+                <tr>
+                  <th>@TextResources.HelpCenterTopicsTitle</th>
+                  <th>@TextResources.HelpCenterSubtopicCount</th>
+                  <th>@TextResources.HelpCenterPublished</th>
+                  <th>@TextResources.CultureCode</th>
+                  <th colspan="2">@TextResources.Action </th>
+                </tr>
+                </thead>
+                <tbody data-bind="foreach: $root.topics">
+                <tr data-bind="">
+                  <td class="topics-title-column" data-label="Title"><a data-bind="text: Title, attr: { href: topicsUrl + '/' + $data.Id }"></a></td>
+                  <td class="topics-totalsubtopic-count " id="topics-publisher-column" data-label="Count"><span data-bind="text: formatNumber(Count)"></span></td>
+                  <td class="topics-totaltopic-publish" id="topics-subtopiccount-column" data-label="Published"><span data-bind="text: IsEnabled ? '@TextResources.Yes' : '@TextResources.No'"></span></td>
+                  <td class="topics-culturecode-column" id="topics-culturecode-column" data-label="@TextResources.CultureCode"><span data-bind="text: CultureCode"></span></td>
+                  <td class="topics-delete" data-label="@TextResources.Delete">
+                    <a data-bind="attr:{ href: topicsUrl + '/' + $data.Id + '/' + 'subtopics' }" title="@TextResources.HelpCenterGotoSubtopics" class="ic-layout-list topics-left"></a>
+                    &nbsp;
+                    <a data-bind="click: $root.deleteTopic.bind($data)" title="@TextResources.Delete" href="javascript:void(0)" class="ic-trash topics-left"></a>
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="paging-area" class="noprint"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="dummyLoad" style="display: none;"></div>

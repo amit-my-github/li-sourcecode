@@ -1,0 +1,82 @@
+﻿@model LI.Web.ViewModel.AddSelectedDossiersOnHomepageViewModel
+@using LI.Core.Common.Constants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using (Html.BeginForm("AddSelectedDossiersOnHomepage", "Dossier", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.AddItemsOnPersonalHomepage, "popup-icon-add-to-home")
+  <div class="popup-data">
+    <div class="add-homepage-item-popup-data">
+      @Html.AntiForgeryToken()
+      @if (Model != null && Model.Status.Contains(ResponseStatus.MaxLimitReached))
+      {
+         @Html.MessageBar(MessageType.Error, TextResources.AddItemsOnHomepageMaxLimitReach, new { @id="errorActionMessageBar" , @class="message-bar"})
+      }
+      else
+      {
+        if (Model != null && @Model.AllReadyAddedDossierItems != null && @Model.AllReadyAddedDossierItems.Count > 0)
+        {
+          if (@Model.Status.Contains(ResponseStatus.MultipleSelectedItemsAlreadyOnPersonalHomepage))
+          {
+               @Html.MessageBar(MessageType.Error, TextResources.AddItemsOnHomepageAlreadyAdded, new { @id="errorActionMessageBar1", @class="popup-row-border" })
+          }
+          foreach (var item in @Model.AllReadyAddedDossierItems)
+          {
+        <div class="popup-row-border">
+          <p class="font12">
+            @{
+              var selectedItem = item;
+            }
+            @Html.DisplayFor(model => selectedItem.Value)
+          </p>
+          <div class="clear"></div>
+        </div>
+          }
+        }
+        <div class="clear"></div>
+        <div>
+          @if (Model != null && @Model.NewDossierItems != null && @Model.NewDossierItems.Count > 0)
+          {
+              if (@Model.AllReadyAddedDossierItems != null && @Model.AllReadyAddedDossierItems.Count > 0)
+              {
+            <div class="pad-top10"></div>
+              }
+              if (@Model.Status.Contains(ResponseStatus.MultipleAddItemsOnHomepageConfirmation))
+              {
+                @Html.MessageBar(MessageType.Error, TextResources.AddItemsOnHomepageConfirmation, new { @id = "errorActionMessageBar2", @class="popup-row-border" })
+              }
+              foreach (var item in @Model.NewDossierItems)
+              {
+            <div id="addNewAwarenessItems" style="display: none;">
+              @{
+                  var addItem = item;
+              }
+              @Html.HiddenFor(model => addItem.Key)
+              </div>
+            <div class="popup-row-border">
+              <p class="font12">
+                @{
+                  var selectedItem = item;
+                }
+                @Html.DisplayFor(model => selectedItem.Value)
+              </p>
+              <div class="clear"></div>
+            </div>
+              }
+          }
+          <div class="clear"></div>
+        </div>
+      }
+    </div>
+    @if (Model != null && !Model.Status.Contains(ResponseStatus.MaxLimitReached) && @Model.NewDossierItems != null && @Model.NewDossierItems.Count > 0)
+    {
+      <div class="popup-button">
+        <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Save" onclick="AddSelectedDossiersOnHomepage()" />
+      </div>
+    }
+  </div>
+  <div class="clear"></div>
+}
+
+

@@ -1,0 +1,252 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-13.9">
+        <tagDatabase tag="pre-frontend-release-13.9.0"/>
+    </changeSet>
+	<changeSet id="insert-PerformanceMetric-DOSSIER_PERFORMANCE-OVERVIEW-NEW_RELIC" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM PerformanceMetric WHERE Category = 'DOSSIER_PERFORMANCE' AND Code = 'OVERVIEW' AND Source = 'NEW_RELIC'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11202</comment>
+		 <insert tableName="PerformanceMetric">
+			<column name="Category" value="DOSSIER_PERFORMANCE"/>
+			<column name="Code" value="OVERVIEW"/>
+			<column name="Source" value="NEW_RELIC"/>			
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/DossiersController/searchDossier' AND host IN ('AIENEPRDLIWEB01', 'AIENEPRDLIWEB02') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+		 </insert>
+		 <rollback>
+			<delete tableName="PerformanceMetric">
+				<where>Category = 'DOSSIER_PERFORMANCE' AND Code = 'OVERVIEW' AND Source = 'NEW_RELIC'</where>
+			</delete>
+		 </rollback>
+	</changeSet>
+	<changeSet id="insert-PerformanceMetric-ALERT_PERFORMANCE-OVERVIEW-NEW_RELIC" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM PerformanceMetric WHERE Category = 'ALERT_PERFORMANCE' AND Code = 'OVERVIEW' AND Source = 'NEW_RELIC'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11202</comment>
+		 <insert tableName="PerformanceMetric">
+			<column name="Category" value="ALERT_PERFORMANCE"/>
+			<column name="Code" value="OVERVIEW"/>
+			<column name="Source" value="NEW_RELIC"/>			
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/AwarenessController/searchawareness' AND host IN ('AIENEPRDLIWEB01', 'AIENEPRDLIWEB02') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+		 </insert>
+		 <rollback>
+			<delete tableName="PerformanceMetric">
+				<where>Category = 'ALERT_PERFORMANCE' AND Code = 'OVERVIEW' AND Source = 'NEW_RELIC'</where>
+			</delete>
+		 </rollback>
+	</changeSet>
+	<changeSet id="insert-PerformanceMetric-PHP_WIDGET_PERFORMANCE-RECENT_SEARCHES-NEW_RELIC" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM PerformanceMetric WHERE Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'RECENT_SEARCHES' AND Source = 'NEW_RELIC'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11202</comment>
+		 <insert tableName="PerformanceMetric">
+			<column name="Category" value="PHP_WIDGET_PERFORMANCE"/>
+			<column name="Code" value="RECENT_SEARCHES"/>
+			<column name="Source" value="NEW_RELIC"/>			
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/PersonalHomeController/gethomepagesuggestionlist' AND host IN ('AIENEPRDLIWEB01', 'AIENEPRDLIWEB02') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+		 </insert>
+		 <rollback>
+			<delete tableName="PerformanceMetric">
+				<where>Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'RECENT_SEARCHES' AND Source = 'NEW_RELIC'</where>
+			</delete>
+		 </rollback>
+	</changeSet>
+	<changeSet id="insert-PerformanceMetric-PHP_WIDGET_PERFORMANCE-NEWS-NEW_RELIC" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM PerformanceMetric WHERE Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'NEWS' AND Source = 'NEW_RELIC'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11202</comment>
+		 <insert tableName="PerformanceMetric">
+			<column name="Category" value="PHP_WIDGET_PERFORMANCE"/>
+			<column name="Code" value="NEWS"/>
+			<column name="Source" value="NEW_RELIC"/>			
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name IN ('WebTransaction/MVC/PersonalHomeController/getcompanynewslist', 'WebTransaction/MVC/PersonalHomeController/getnewslist') AND host IN ('AIENEPRDLIWEB01', 'AIENEPRDLIWEB02') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+		 </insert>
+		 <rollback>
+			<delete tableName="PerformanceMetric">
+				<where>Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'NEWS' AND Source = 'NEW_RELIC'</where>
+			</delete>
+		 </rollback>
+	</changeSet>
+	<changeSet id="insert-PerformanceMetric-PHP_WIDGET_PERFORMANCE-INTERNAL_CONTENTS-NEW_RELIC" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM PerformanceMetric WHERE Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'INTERNAL_CONTENTS' AND Source = 'NEW_RELIC'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11202</comment>
+		 <insert tableName="PerformanceMetric">
+			<column name="Category" value="PHP_WIDGET_PERFORMANCE"/>
+			<column name="Code" value="INTERNAL_CONTENTS"/>
+			<column name="Source" value="NEW_RELIC"/>			
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/PersonalHomeController/getuserknowhowfilters' AND host IN ('AIENEPRDLIWEB01', 'AIENEPRDLIWEB02') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+		 </insert>
+		 <rollback>
+			<delete tableName="PerformanceMetric">
+				<where>Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'INTERNAL_CONTENTS' AND Source = 'NEW_RELIC'</where>
+			</delete>
+		 </rollback>
+	</changeSet>
+	<changeSet id="insert-PerformanceMetric-PHP_WIDGET_PERFORMANCE-SOURCES-NEW_RELIC" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM PerformanceMetric WHERE Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'SOURCES' AND Source = 'NEW_RELIC'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11202</comment>
+		 <insert tableName="PerformanceMetric">
+			<column name="Category" value="PHP_WIDGET_PERFORMANCE"/>
+			<column name="Code" value="SOURCES"/>
+			<column name="Source" value="NEW_RELIC"/>			
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/PersonalHomeController/getsourcelistforhomepage' AND host IN ('AIENEPRDLIWEB01', 'AIENEPRDLIWEB02') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+		 </insert>
+		 <rollback>
+			<delete tableName="PerformanceMetric">
+				<where>Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'SOURCES' AND Source = 'NEW_RELIC'</where>
+			</delete>
+		 </rollback>
+	</changeSet>
+	<changeSet id="insert-PerformanceMetric-PHP_WIDGET_PERFORMANCE-RSS_FEEDS-NEW_RELIC" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM PerformanceMetric WHERE Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'RSS_FEEDS' AND Source = 'NEW_RELIC'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11202</comment>
+		 <insert tableName="PerformanceMetric">
+			<column name="Category" value="PHP_WIDGET_PERFORMANCE"/>
+			<column name="Code" value="RSS_FEEDS"/>
+			<column name="Source" value="NEW_RELIC"/>			
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/PersonalHomeController/getrssfeedlist' AND host IN ('AIENEPRDLIWEB01', 'AIENEPRDLIWEB02') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+		 </insert>
+		 <rollback>
+			<delete tableName="PerformanceMetric">
+				<where>Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'RSS_FEEDS' AND Source = 'NEW_RELIC'</where>
+			</delete>
+		 </rollback>
+	</changeSet>
+	<changeSet id="insert-PerformanceMetric-PHP_WIDGET_PERFORMANCE-DOSSIERS-NEW_RELIC" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM PerformanceMetric WHERE Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'DOSSIERS' AND Source = 'NEW_RELIC'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11202</comment>
+		 <insert tableName="PerformanceMetric">
+			<column name="Category" value="PHP_WIDGET_PERFORMANCE"/>
+			<column name="Code" value="DOSSIERS"/>
+			<column name="Source" value="NEW_RELIC"/>			
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/PersonalHomeController/gethomepagedossiers' AND host IN ('AIENEPRDLIWEB01', 'AIENEPRDLIWEB02') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+		 </insert>
+		 <rollback>
+			<delete tableName="PerformanceMetric">
+				<where>Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'DOSSIERS' AND Source = 'NEW_RELIC'</where>
+			</delete>
+		 </rollback>
+	</changeSet>
+	<changeSet id="insert-PerformanceMetric-PHP_WIDGET_PERFORMANCE-ALERTS-NEW_RELIC" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM PerformanceMetric WHERE Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'ALERTS' AND Source = 'NEW_RELIC'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11202</comment>
+		 <insert tableName="PerformanceMetric">
+			<column name="Category" value="PHP_WIDGET_PERFORMANCE"/>
+			<column name="Code" value="ALERTS"/>
+			<column name="Source" value="NEW_RELIC"/>			
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/PersonalHomeController/gethomepageawareness' AND host IN ('AIENEPRDLIWEB01', 'AIENEPRDLIWEB02') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+		 </insert>
+		 <rollback>
+			<delete tableName="PerformanceMetric">
+				<where>Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'ALERTS' AND Source = 'NEW_RELIC'</where>
+			</delete>
+		 </rollback>
+	</changeSet>
+	<changeSet id="insert-PerformanceMetric-PHP_WIDGET_PERFORMANCE-PERSONAL_FILTERS-NEW_RELIC" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM PerformanceMetric WHERE Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'PERSONAL_FILTERS' AND Source = 'NEW_RELIC'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11202</comment>
+		 <insert tableName="PerformanceMetric">
+			<column name="Category" value="PHP_WIDGET_PERFORMANCE"/>
+			<column name="Code" value="PERSONAL_FILTERS"/>
+			<column name="Source" value="NEW_RELIC"/>			
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/PersonalHomeController/gethomepagecustomfilters' AND host IN ('AIENEPRDLIWEB01', 'AIENEPRDLIWEB02') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+		 </insert>
+		 <rollback>
+			<delete tableName="PerformanceMetric">
+				<where>Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'PERSONAL_FILTERS' AND Source = 'NEW_RELIC'</where>
+			</delete>
+		 </rollback>
+	</changeSet>
+	<changeSet id="insert-PerformanceMetric-PHP_WIDGET_PERFORMANCE-CUSTOM_LINKS-NEW_RELIC" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM PerformanceMetric WHERE Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'CUSTOM_LINKS' AND Source = 'NEW_RELIC'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11202</comment>
+		 <insert tableName="PerformanceMetric">
+			<column name="Category" value="PHP_WIDGET_PERFORMANCE"/>
+			<column name="Code" value="CUSTOM_LINKS"/>
+			<column name="Source" value="NEW_RELIC"/>			
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/PersonalHomeController/getcustomlinks' AND host IN ('AIENEPRDLIWEB01', 'AIENEPRDLIWEB02') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+		 </insert>
+		 <rollback>
+			<delete tableName="PerformanceMetric">
+				<where>Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'CUSTOM_LINKS' AND Source = 'NEW_RELIC'</where>
+			</delete>
+		 </rollback>
+	</changeSet>
+	<changeSet id="insert-PerformanceMetric-PHP_WIDGET_PERFORMANCE-CATALOG_SOURCES-NEW_RELIC" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM PerformanceMetric WHERE Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'CATALOG_SOURCES' AND Source = 'NEW_RELIC'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11202</comment>
+		 <insert tableName="PerformanceMetric">
+			<column name="Category" value="PHP_WIDGET_PERFORMANCE"/>
+			<column name="Code" value="CATALOG_SOURCES"/>
+			<column name="Source" value="NEW_RELIC"/>			
+			<column name="Query"><![CDATA[SELECT average(duration), percentile(duration,80) AS P80 FROM Transaction WHERE name = 'WebTransaction/MVC/PersonalHomeController/getcataloglistforhomepage' AND host IN ('AIENEPRDLIWEB01', 'AIENEPRDLIWEB02') SINCE '{0}' UNTIL '{1}' WITH TIMEZONE 'Europe/Amsterdam']]></column>
+		 </insert>
+		 <rollback>
+			<delete tableName="PerformanceMetric">
+				<where>Category = 'PHP_WIDGET_PERFORMANCE' AND Code = 'CATALOG_SOURCES' AND Source = 'NEW_RELIC'</where>
+			</delete>
+		 </rollback>
+	</changeSet>
+	<changeSet id="insert-feature-law-conversion-table" author="yesha.shah" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='LAW_CONVERSION_TABLE'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11299</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="LAW_CONVERSION_TABLE"/>
+			<column name="Name" value="Law conversion table"/>
+			<column name="Remarks" value="Feature used for Law conversion table"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='LAW_CONVERSION_TABLE'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-feature-citation-extraction" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='CITATION_EXTRACTION'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11304</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="CITATION_EXTRACTION"/>
+			<column name="Name" value="Citation Extraction"/>
+			<column name="Remarks" value="Feature used for citation extraction"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='CITATION_EXTRACTION'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+</databaseChangeLog>

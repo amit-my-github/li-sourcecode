@@ -1,0 +1,58 @@
+﻿@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model List<LI.Web.ViewModel.AddAwarenessOnPersonalHomepageViewModel>
+@{
+  Layout = null;
+}
+@using (Html.BeginForm("", "", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.AddAwarenessOnPersonalHomepageHeader, "ic-bell popup-icon-add")
+    <div class="popup-data popup-scroll" id="divAddAwarness">
+         @if (!(Model != null && Model.Count > 0))
+         {
+             @Html.MessageBar(MessageType.Error, TextResources.HomepageNoAlertFoundMessage, new { @id="errorActionMessageBar1", @class="message-bar" })
+         }
+        @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id="errorActionMessageBar", @class="message-bar" })
+        @if (ViewBag.SubSiteList != null )
+        {
+            <div class="clear"></div>
+            <div class="form-select site-select">
+                <label>
+                    @Html.DropDownList("SiteId", (List<SelectListItem>)ViewBag.SubSiteList,  new { @onchange="loadAddAwarenessOnTemplateBySite(this.value)" })
+                </label>
+            </div>
+        }
+        <div class="clear"></div>
+        @if (Model != null && Model.Count > 0)
+         {
+        @Html.AntiForgeryToken()
+        foreach (var awareness in Model)
+        {
+        <div class="popup-row">
+            <a class="advance-filter-link c-primary" id="@awareness.Id"></a>
+            <a href="javascript:void(0)"  onclick="AddAwarenessOnHomePage('@awareness.Id','@awareness.AwarenessType')" class="advance-filter-link c-primary">@awareness.Name</a>
+            <p>
+                @if (awareness.CustomFilterInfo != null && awareness.CustomFilterInfo.Count > 0)
+                {
+                    foreach (var customFilterInfo in awareness.CustomFilterInfo)
+                    {
+                        <label>@customFilterInfo</label>
+                        <br />
+                    }
+                }
+                @if (awareness.AlertInfo != null && awareness.AlertInfo.Count > 0)
+                {
+                    foreach (var alertInfo in awareness.AlertInfo)
+                    {
+                        <label>@alertInfo</label>
+                        <br />
+                    }
+                }
+            </p>
+        </div>
+        }  
+      }
+    </div>
+}
+

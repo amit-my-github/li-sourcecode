@@ -1,0 +1,237 @@
+---
+# DEPLOYMENT DIRECTORIES
+deployment_instance_directories:
+  - { path: "{{ fe_appserver_directory }}\\Config\\iText" }
+# WEB SERVER EXPIRY CACHE SETTINGS
+batch_webserver_expiry_cache_urls: "['http://li-www-{{ build_env }}01.int.{{ aws_env }}:81/ExpiryCache?token={{ aws_env }}', 'http://li-www-{{ build_env }}02.int.{{ aws_env }}:81/ExpiryCache?token={{ aws_env }}']"
+batch_enable_webserver_cache_expiry: "True"
+# RabbitMQ
+rabbit_mq_endpoint: "{{ lookup('aws_ssm', '/{{ aws_env }}/endpoints/fe/rabbitmq', region=aws_region) }}"
+rabbit_mq_apibaseurl: "{{ lookup('aws_ssm', '/{{ aws_env }}/endpoints/fe/rabbitmq/apibaseurl', region=aws_region) }}"
+rabbit_mq_username: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/fe/rabbitmq/name', region=aws_region) }}"
+rabbit_mq_password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/fe/rabbitmq/password', region=aws_region) }}"
+# SFTP FOR LIBRARY BOOKSHOP
+sftp_url_library_bookshop: "{{ lookup('aws_ssm', '/{{ aws_env }}/sftp/fe/librarybookshop/url', region=aws_region) }}"
+sftp_username_library_bookshop: "{{ lookup('aws_ssm', '/{{ aws_env }}/sftp/fe/librarybookshop/username', region=aws_region) }}"
+sftp_password_library_bookshop: "{{ lookup('aws_ssm', '/{{ aws_env }}/sftp/fe/librarybookshop/password', region=aws_region) }}"
+# SFTP FOR NPS
+sftp_url_nps: "{{ lookup('aws_ssm', '/{{ aws_env }}/sftp/fe/nps/url', region=aws_region) }}"
+sftp_username_nps: "{{ lookup('aws_ssm', '/{{ aws_env }}/sftp/fe/nps/username', region=aws_region) }}"
+sftp_password_nps: "{{ lookup('aws_ssm', '/{{ aws_env }}/sftp/fe/nps/password', region=aws_region) }}"
+# SFTP FOR ACADEMIC BOOKSHOP
+sftp_url_academic_bookshop: "{{ lookup('aws_ssm', '/{{ aws_env }}/sftp/fe/academicbookshop/url', region=aws_region) }}"
+sftp_username_academic_bookshop: "{{ lookup('aws_ssm', '/{{ aws_env }}/sftp/fe/academicbookshop/username', region=aws_region) }}"
+sftp_password_academic_bookshop: "{{ lookup('aws_ssm', '/{{ aws_env }}/sftp/fe/academicbookshop/password', region=aws_region) }}"
+# SCIM
+scim_clientid: "{{ lookup('aws_ssm', '/{{ aws_env }}/scim/fe/wk/SCIM_ClientId', region=aws_region) }}"
+scim_clientsecret: "{{ lookup('aws_ssm', '/{{ aws_env }}/scim/fe/wk/SCIM_ClientSecret', region=aws_region) }}"
+# SMTP
+ses_servername: "email-smtp.{{ aws_region }}.amazonaws.com"
+ses_server_port: 587
+ses_user: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/fe/ses/user', region=aws_region) }}"
+ses_password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/fe/ses/password', region=aws_region) }}"
+# INTERSHOP
+intershop_order_status_endpoint_admin_token: "{{ lookup('aws_ssm', '/{{ aws_env }}/intershop/fe/admintoken', region=aws_region) }}"
+# DECAF
+decaf_clientid: "{{ lookup('aws_ssm', '/{{ aws_env }}/decaf/fe/clientid', region=aws_region) }}"
+decaf_clientsecret: "{{ lookup('aws_ssm', '/{{ aws_env }}/decaf/fe/clientsecret', region=aws_region) }}"
+# BACKEND SERVICES
+library_book_price_update_service_authorization_token: "{{ lookup('aws_ssm', '/{{ aws_env }}/backendservice/fe/bookpriceupdateservice/authorizationtoken', region=aws_region) }}"
+# OWNCLOUD
+owncloud_username_for_batchjob_report: "{{ lookup('aws_ssm', '/{{ aws_env }}/owncloud/fe/batchjobreport/username', region=aws_region) }}"
+owncloud_password_for_batchjob_report: "{{ lookup('aws_ssm', '/{{ aws_env }}/owncloud/fe/batchjobreport/password', region=aws_region) }}"
+# iText
+itext_core_license_signature: "{{ lookup('aws_ssm', '/{{ aws_env }}/itext/fe/corelicensesignature', region=aws_region) }}"
+itext_pdfhtml_license_signature: "{{ lookup('aws_ssm', '/{{ aws_env }}/itext/fe/pdfhtmllicensesignature', region=aws_region) }}"
+# QUERY ASSISTANT
+query_assistant_subscription_key: "{{ lookup('aws_ssm', '/{{ aws_env }}/queryassistant/fe/subscriptionkey', region=aws_region) }}"
+query_assistant_user_id: "{{ lookup('aws_ssm', '/{{ aws_env }}/queryassistant/fe/userid', region=aws_region) }}"
+# APRYSE LICENSE
+apryse_pdfnet_license: "{{ lookup('aws_ssm', '/{{ aws_env }}/apryse/fe/pdfnetlicense', region=aws_region) }}"
+# INSTALL NEWRELIC .NET
+nr_extensions:
+newrelic_dotnet_agent: true
+newrelic_dotnet_appname: "Application Services (AWS)"
+newrelic_dotnet_agent_install_arguments: "ADDLOCAL=InstrumentAllNETFramework"
+# WINDOWS FEATURES TO INSTALL
+win_features:
+  - {
+      name: "NET-WCF-TCP-Activation45",
+      include_sub_features: "True",
+      include_management_tools: "False",
+    }
+  - {
+      name: "NET-Non-HTTP-Activ",
+      include_sub_features: "True",
+      include_management_tools: "False",
+    }
+  - {
+      name: "MSMQ",
+      include_sub_features: "no",
+      include_management_tools: "False",
+    }
+  - {
+      name: "Telnet-Client",
+      include_sub_features: "False",
+      include_management_tools: "False",
+    }
+# SHORTCUTS
+windows_desktop_shortcuts:
+  - Logoff.lnk
+  - NotepadPlusPlus.lnk
+  - PowerShell.lnk
+  - services.lnk
+# FIREWALL RULES
+firewall_rules:
+  - {
+      name: "API Services inbound 9100",
+      protocol: "tcp",
+      localport: "9100",
+      direction: "in",
+      action: "allow",
+      profiles: ["public", "domain"],
+      state: "present",
+      enabled: "yes",
+    }
+  - {
+      name: "LI Services inbound 9900 ",
+      protocol: "tcp",
+      localport: "9900",
+      direction: "in",
+      action: "allow",
+      profiles: ["public", "domain"],
+      state: "present",
+      enabled: "yes",
+    }
+  - {
+      name: "WCF Services inbound 9901",
+      protocol: "tcp",
+      localport: "9901",
+      direction: "in",
+      action: "allow",
+      profiles: ["public", "domain"],
+      state: "present",
+      enabled: "yes",
+    }
+# CHOCOLATEY PACKAGES
+win_chocolatey_packages:
+  - { name: "dotnetfx", state: "present", package_params: "" }
+  - { name: "notepadplusplus.install", state: "latest", package_params: "" }
+  - { name: "firefox", state: "latest", package_params: "" }
+  - { name: "jre8", state: "absent", package_params: "" }
+  - { name: "openjdk8", state: "latest", package_params: "" }
+  - { name: "jdk8", state: "absent", package_params: "" }
+  - { name: "newrelic-infra", state: "latest", package_params: "" }
+  # - { name: "azure-data-studio", state: "latest", package_params: "" }
+# LI CONFIG
+# fe_cloud_watch_log_files:
+#   - { name: "applicationlog", file_name: "{{ fe_log_directory }}\API\ApplicationLog.txt" }
+# RELEASE AND LOG DIRECTORIES
+sysprep_windows_instance_directories:
+  - { path: "{{ fe_release_upload_path }}" }
+  - { path: "{{ fe_release_unpack_path }}" }
+  - { path: "{{ fe_appserver_directory }}\\Config" }
+  - { path: "{{ fe_log_directory }}" }
+  - { path: "{{ fe_temp_dir }}" }
+  - {
+      path: "{{ fe_install_drive }}:\\{{ fe_env }}\\FrontEnd\\PublisherSSOProxyClasses",
+    }
+# # CONFIG FILES
+fe_files_path: "files/fe/app/"
+# TEMPLATES
+fe_template_path: "templates/fe/app/"
+# LIQUIBASE
+# liquibase_version: 4.8.0
+liquibase_version: 3.10.3
+liquibase_archive_name: "liquibase-{{ liquibase_version }}.zip"
+liquibase_changelog_path: "{{ liquibase_unpack_path }}"
+liquibase_changelog_source_path: "{{ git_dir }}/li-database-config"
+liquibase_windows_s3_file: "/install/liquibase/liquibase-{{ liquibase_version }}.zip"
+liquibase_windows_install_file: "{{ liquibase_unpack_path }}\\liquibase-{{ liquibase_version }}.zip"
+liquibase_main_changelog_file: "db.changelog-master.xml"
+liquibase_unpack_path: "{{ fe_install_drive }}:\\{{ fe_env }}\\LiquiBase"
+liquibase_update_database: false
+liquibase_changelog_files:
+  - "{{ liquibase_main_changelog_file }}"
+  - properties.xml
+  - backend/
+  - frontend/
+liquibase_templates:
+  - {
+      src: "fe/liquibase.properties.j2",
+      dest: "{{ liquibase_unpack_path }}\\liquibase.properties",
+    }
+# SERVICES
+fe_app_services:
+  - {
+      name: "LI_WcfHostService",
+      display_name: "LI WCF Host Service",
+      description: "",
+      path: "{{ fe_appserver_directory }}\\LI.WcfHostService.exe",
+    }
+  - {
+      name: "LI_MQListenerService",
+      display_name: "LI MQ Listerner Service",
+      description: "",
+      path: "{{ fe_appserver_directory }}\\LI.MQListenerService.exe",
+    }
+  - {
+      name: "LI_ApiHostService",
+      display_name: "LI API HostService",
+      description: "",
+      path: "{{ fe_appserver_directory }}\\LI.ApiHostService.exe",
+    }
+# PROCESSES
+fe_new_relic_services:
+  - LI.ApiHostService.exe
+  - LI.MQListenerService.exe
+  - LI.WcfHostService.exe
+  - LI.AlertsSelector.exe
+  - LI.AlertsSender.exe
+  - LI.NewsletterSender.exe
+  - LI.StatisticsAggregator.exe
+# CLEAN-UP
+clean_up_paths:
+  - { path: "{{ fe_install_drive }}:\\{{ fe_env }}\\FrontEnd\\Web" }
+#  - { path: "{{ fe_install_drive }}:\\{{ fe_env }}\\FrontEnd\\WebAdmin" }
+# CLEAN-UP DURING DEPLOYMENT
+fe_release_delete_directories:
+  - { path: "{{ fe_release_unpack_path }}\\Api\\bin" }
+  - { path: "{{ fe_release_unpack_path }}\\Api\\AppResources" }
+# TEMPLATES
+newrelic_infra_agent_windows_template_files:
+  - {
+      src: "newrelic/logging/fe_app.yml.j2",
+      dest: "C:\\Program Files\\New\ Relic\\newrelic-infra\\logging.d\\fe_app.yml",
+    }
+newrelic_dotnet_agent_template_files:
+  - {
+      src: "newrelic/newrelic-dotnet.yml.j2",
+      dest: "C:\\ProgramData\\New Relic\\.NET Agent\\newrelic.config",
+    }
+# NR TEMPLATES
+new_relic_fe_app_logs:
+  - {
+      name: ApiHostService,
+      file: "{{ fe_log_directory }}\\newrelic\\ApiHostService\\ApiHostServiceLog.json",
+      application: ApiHostService,
+      logtype: json,
+    }
+  - {
+      name: SolrClient,
+      file: "{{ fe_log_directory }}\\newrelic\\SolrClient\\SolrClientLog.json",
+      application: SolrClient,
+      logtype: json,
+    }
+  - {
+      name: WcfHostService,
+      file: "{{ fe_log_directory }}\\newrelic\\WcfHostService\\WcfHostServiceLog.json",
+      application: WcfHostService,
+      logtype: json,
+    }
+  - {
+      name: MQListenerService,
+      file: "{{ fe_log_directory }}\\newrelic\\MQListenerService\\MQListenerServiceLog.json",
+      application: MQListenerService,
+      logtype: json,
+    }

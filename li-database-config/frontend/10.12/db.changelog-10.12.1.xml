@@ -1,0 +1,161 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.12">
+        <tagDatabase tag="pre-frontend-release-10.12.1"/>
+    </changeSet>
+	<changeSet id="update-CustomerSegment-name-Reprorights" author="nilesh.bhadane" context="frontend">
+        <comment>LEGI-8646</comment>
+        <update tableName="CustomerSegment">
+			<column name="Name" value="Reprorights" />        
+            <where>Name='Reprorecht en VAK'</where>
+        </update>
+        <rollback>
+            <update tableName="CustomerSegment">
+				<column name="Name" value="Reprorecht en VAK" />        
+				<where>Name='Reprorights'</where>
+			</update>
+        </rollback>
+	</changeSet>
+	<changeSet id="update-CustomerSegment-name-schools" author="nilesh.bhadane" context="frontend">
+        <comment>LEGI-8646</comment>
+        <update tableName="CustomerSegment">
+			<column name="Name" value="Schools" />        
+            <where>Name='School'</where>
+        </update>
+        <rollback>
+            <update tableName="CustomerSegment">
+				<column name="Name" value="School" />        
+				<where>Name='Schools'</where>
+			</update>
+        </rollback>
+	</changeSet>
+	<changeSet id="update-CustomerSegment-name-Provinces" author="nilesh.bhadane" context="frontend">
+        <comment>LEGI-8646</comment>
+        <update tableName="CustomerSegment">
+			<column name="Name" value="Provinces" />        
+            <where>Name='Central Public'</where>
+        </update>
+        <rollback>
+            <update tableName="CustomerSegment">
+				<column name="Name" value="Central Public" />        
+				<where>Name='Provinces'</where>
+			</update>
+        </rollback>
+	</changeSet>
+	<changeSet id="update-CustomerSegment-name-Environmental-Services" author="nilesh.bhadane" context="frontend">
+        <comment>LEGI-8646</comment>
+        <update tableName="CustomerSegment">
+			<column name="Name" value="Environmental Services" />        
+            <where>Name='Local Public'</where>
+        </update>
+        <rollback>
+            <update tableName="CustomerSegment">
+				<column name="Name" value="Local Public" />        
+				<where>Name='Environmental Services'</where>
+			</update>
+        </rollback>
+	</changeSet>
+	<changeSet id="update-CustomerSegment-name-Public-Other" author="nilesh.bhadane" context="frontend">
+        <comment>LEGI-8646</comment>
+        <update tableName="CustomerSegment">
+			<column name="Name" value="Public Other" />        
+            <where>Name='Sector org'</where>
+        </update>
+        <rollback>
+            <update tableName="CustomerSegment">
+				<column name="Name" value="Sector org" />        
+				<where>Name='Public Other'</where>
+			</update>
+        </rollback>
+	</changeSet>
+	<changeSet id="insert-CustomerSegment-Law-Other" author="nilesh.bhadane" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Law Other' AND CustomerSegmentUnitId IN(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Legal')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8646</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Legal')"/>
+            <column name="Name" value="Law Other"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Law Other' AND CustomerSegmentUnitId IN(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Legal')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Municipalities" author="nilesh.bhadane" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Municipalities' AND CustomerSegmentUnitId IN(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Public')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8646</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Public')"/>
+            <column name="Name" value="Municipalities"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Municipalities' AND CustomerSegmentUnitId IN(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Public')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Pilot" author="nilesh.bhadane" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Pilot' AND CustomerSegmentUnitId IN(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Other')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8646</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Other')"/>
+            <column name="Name" value="Pilot"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Pilot' AND CustomerSegmentUnitId IN(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Other')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Publisher" author="nilesh.bhadane" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Publisher' AND CustomerSegmentUnitId IN(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Other')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8646</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Other')"/>
+            <column name="Name" value="Publisher"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Publisher' AND CustomerSegmentUnitId IN(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Other')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Central-Government" author="nilesh.bhadane" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Central Government' AND CustomerSegmentUnitId IN(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Public')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8646</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Public')"/>
+            <column name="Name" value="Central Government"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Central Government' AND CustomerSegmentUnitId IN(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Public')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="add-column-IsAllowLibraryBooksViaAPI-table-Company" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="Company" columnName="IsAllowLibraryBooksViaAPI"/></not>
+        </preConditions>
+        <comment>LEGI-8581</comment>
+        <addColumn tableName="Company">
+            <column name="IsAllowLibraryBooksViaAPI" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

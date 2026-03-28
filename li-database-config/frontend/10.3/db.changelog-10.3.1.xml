@@ -1,0 +1,72 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+   <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.3">
+        <tagDatabase tag="pre-frontend-release-10.3.1"/>
+    </changeSet>
+	<changeSet id="delete-NSP_DOSSIER-feature-flag-FeatureRoleAccess" author="moon.verma" context="frontend" dbms="mssql">
+        <comment>LEGI-7839</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='NSP_DOSSIER')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-NSP_DOSSIER-feature-flag-FeatureUserAccess" author="moon.verma" context="frontend" dbms="mssql">
+        <comment>LEGI-7839</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='NSP_DOSSIER')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-NSP_DOSSIER-feature-flag" author="moon.verma" context="frontend" dbms="mssql">
+		<comment>LEGI-7839</comment>
+		<delete tableName="Feature">
+			<where>Code='NSP_DOSSIER'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="NSP_DOSSIER"/>
+				<column name="Name" value="Dossier new search page"/>
+				<column name="Remarks" value="Feature for dossier new search page"/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_true}"/>
+			</insert>
+        </rollback>
+    </changeSet>
+	<changeSet id="alter-table-company-add-separatecompanynews" author="nilesh.bhadane" context="frontend">
+        <comment>LI-7728</comment>
+          <addColumn tableName="Company">
+			 <column name="IsShowSeparateWidgetForCompanyInternalNews" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+          </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="IsShowSeparateWidgetForCompanyInternalNews"/>
+		</rollback>
+    </changeSet>
+    <changeSet id="alter-table-KnowhowCustomerIntegration-add-column-BillingEmailAddress" author="jainik.patel" context="frontend">
+       <comment>LEGI-7782</comment>
+       <addColumn tableName="KnowhowCustomerIntegration">
+            <column name="BillingEmailAddress" type="varchar(100)">
+            </column>
+       </addColumn>
+	   <rollback>
+            <dropColumn tableName="KnowhowCustomerIntegration" columnName="BillingEmailAddress"/>
+       </rollback>
+	</changeSet>
+	<changeSet id="alter-table-KnowhowCustomerIntegration-add-column-BillingMethod" author="jainik.patel" context="frontend">
+       <comment>LEGI-7782</comment>
+       <addColumn tableName="KnowhowCustomerIntegration">
+            <column name="BillingMethod" type="varchar(150)">
+            </column>
+       </addColumn>
+	   <rollback>
+            <dropColumn tableName="KnowhowCustomerIntegration" columnName="BillingMethod"/>
+       </rollback>
+	</changeSet> 		
+</databaseChangeLog>

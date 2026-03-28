@@ -1,0 +1,78 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet id="BEST-3248-AccessCodes" author="Varduhi Karapetyan" failOnError="true" context="backend">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="AccessCodes" schemaName="backend"/>
+            </not>
+        </preConditions>
+        <comment>Create AccessCodes table in backend schema.</comment>
+        <createTable tableName="AccessCodes" schemaName="backend">
+            <column name="AccessCodeID" type="${smallid}" autoIncrement="true" startWith="24500">
+                <constraints primaryKey="true" primaryKeyName="PK_ACodes"/>
+            </column>
+            <column name="AccessCode" type="varchar(350)"/>
+            <column name="Description" type="varchar(1000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="URL_Prifix" type="varchar(100)"/>
+            <column name="CompID" type="${smallid}"/>
+            <column name="IsFree" type="${bool}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DateCreated" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LastModified" type="${datetime}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint constraintName="Constraint_ACodes_AccessCode" columnNames="AccessCode" schemaName="backend"
+                             tableName="AccessCodes"/>
+    </changeSet>
+
+    <changeSet id="BEST-3248-AccessCodes-Trigger" author="Varduhi Karapetyan" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="AccessCodes" schemaName="backend"/>
+        </preConditions>
+
+        <sql>
+            <![CDATA[
+            CREATE TRIGGER [backend].[TRG_PaidAccessCodeSiteMapping]
+                ON [backend].[AccessCodes]
+                AFTER INSERT AS
+            BEGIN
+                DECLARE @AccessCodeID INT=0
+                DECLARE @IsFree BIT=0
+                DECLARE	@SiteID INT=0
+                SET @SiteID=(SELECT TOP 1 ID FROM SiteInformation WHERE IsDefault=1)
+
+                DECLARE SaveAccessCodeMapping CURSOR FOR
+                    SELECT AccessCodeID,IsFree FROM INSERTED
+                OPEN SaveAccessCodeMapping
+                FETCH NEXT FROM SaveAccessCodeMapping INTO @AccessCodeID, @IsFree
+                WHILE @@FETCH_STATUS = 0
+                    BEGIN
+                        IF @IsFree=0 AND @AccessCodeID>0 AND @SiteID>0
+                            BEGIN
+                                INSERT INTO SiteAccessCodeMapping (AccessCodeID, SiteID) VALUES (@AccessCodeID, @SiteID)
+                            END
+                        FETCH NEXT FROM SaveAccessCodeMapping INTO @AccessCodeID, @IsFree
+                    END
+                CLOSE SaveAccessCodeMapping
+                DEALLOCATE	SaveAccessCodeMapping
+            END
+            ]]>
+        </sql>
+
+        <sql>
+            <![CDATA[
+            ALTER TABLE [backend].[AccessCodes] ENABLE TRIGGER [TRG_PaidAccessCodeSiteMapping]
+            ]]>
+        </sql>
+    </changeSet>
+</databaseChangeLog>

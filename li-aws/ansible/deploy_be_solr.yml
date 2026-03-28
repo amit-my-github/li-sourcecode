@@ -1,0 +1,350 @@
+---
+# SOLR DEPLOYMENT
+- hosts:
+    - tag_be_solr_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+
+  tasks:
+    - name: "DEPLOY_SOLR.YML | WAITING FOR CONNECTION"
+      wait_for_connection:
+        timeout: 300
+
+    - name: "DEPLOY_SOLR.YML | CREATE SOLR DIRECTORIES"
+      file:
+        path: "{{ item }}"
+        state: directory
+        owner: solr
+        group: solr
+        mode: 0755
+      with_items:
+        - "{{ solr_home }}"
+        - "{{ solr_home }}/lib"
+        - "{{ solr_languageDir }}"
+        - "{{ solr_log_dir }}"
+      become: true
+
+    - name: "DEPLOY_SOLR.YML | TEMPLATE SOLR FILES"
+      template:
+        dest: "{{ item.dest }}"
+        group: "{{ item.group }}"
+        mode: "{{ item.mode }}"
+        owner: "{{ item.owner }}"
+        src: "{{ item.src }}"
+      register: solr_templates
+      with_items:
+        - {
+            src: "be/solr/systemd/sysconfig-solr.j2",
+            dest: "/etc/sysconfig/solr",
+            mode: "0644",
+            owner: "root",
+            group: "root",
+          }
+        - {
+            src: "be/solr/log4j2.xml",
+            dest: "{{ solr_home }}/log4j2.xml",
+            mode: "0644",
+            owner: "solr",
+            group: "solr",
+          }
+      become: true
+      tags:
+        - template_config_files
+
+    - name: "DEPLOY_SOLR.YML | FIND ALL CUSTOM JAR FILES"
+      find:
+        path: "{{ solr_home }}/lib/"
+        file_type: file
+        recurse: true
+        pattern: "*.jar"
+      register: custom_jar_files
+      tags:
+        - jar_files
+
+    - name: "DEPLOY_SOLR.YML | REMOVE UNUSED JAR FILES"
+      file:
+        path: "{{ solr_home }}/lib/{{ item }}"
+        state: absent
+      register: remove_unused_jars
+      with_items: "{{ custom_jar_files.files | map(attribute='path') | map('basename') | list }}"
+      when: (item not in solr_extra_home_jars | map('basename') and 'newrelic' not in item)
+      become: true
+      tags:
+        - jar_files
+
+    - name: "DEPLOY_SOLR.YML | DOWNLOAD EXTRA JARS FROM OWNCLOUD/NEXUS"
+      get_url:
+        url: "{{ item }}"
+        dest: "{{ solr_home }}/lib/{{ item | basename }}"
+        owner: root
+        group: root
+        mode: 0644
+        url_username: "{{ nexus_user }}"
+        url_password: "{{ nexus_password }}"
+        # validate_certs: no
+      register: download_extra_jars
+      with_items: "{{ solr_extra_home_jars }}"
+      become: true
+      tags:
+        - jar_files
+
+    - name: "DEPLOY_SOLR.YML | COPY FILES"
+      copy:
+        src: "{{ item.src }}"
+        dest: "{{ item.dest }}"
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+      with_items:
+        - {
+            src: "be/solr/collections/",
+            dest: "{{ solr_data }}/collections",
+            owner: "solr",
+            group: "solr",
+          }
+      register: collections_are
+      become: true
+      tags:
+        - copy_files
+        - upload_to_zookeeper
+
+    - name: "DEPLOY_SOLR.YML | ETIKETTA_PROPERTIES"
+      template:
+        dest: "{{ item.dest }}"
+        group: "{{ item.group }}"
+        mode: "{{ item.mode }}"
+        owner: "{{ item.owner }}"
+        src: "{{ item.src }}"
+      register: etiketta_properties
+      with_items:
+        - {
+            src: "be/solr/{{ etiketta_properties }}",
+            dest: "{{ solr_data }}/collections/Legal/conf/{{ etiketta_properties }}",
+            mode: "0644",
+            owner: "solr",
+            group: "solr",
+          }
+        - {
+          src: "be/solr/{{ etiketta_properties }}",
+          dest: "{{ solr_data }}/collections/Citation/conf/{{ etiketta_properties }}",
+          mode: "0644",
+          owner: "solr",
+          group: "solr",
+        }
+      become: true
+
+    - name: "DEPLOY_SOLR.YML | CHECK IF SOLR IS STARTED"
+      service:
+        name: solr
+        state: started
+      become: true
+
+    - name: "DEPLOY_SOLR.YML | CHECK IF SOLR IS UP"
+      wait_for:
+        timeout: 30
+        port: 8983
+
+    - name: "DEPLOY_SOLR.YML | DEPLOY SOLR"
+      block:
+        - name: "DEPLOY_SOLR.YML | GET ZOOKEEPER STAT"
+          shell: for i in `seq 1 {{ solr_node_count }}` ; do echo "li-zk-{{ build_env }}0$i mode $(echo stat | nc li-zk-{{ build_env }}0$i.int.{{ aws_env }} 2181 | grep ^Mode | awk '{print $2}')"; done
+          register: get_zk_leader
+          check_mode: no
+          tags:
+            - get_zk_leader
+
+        - name: "DEPLOY_SOLR.YML | GET CURRENT ZOOKEEPER LEADER"
+          set_fact:
+            zk_leader: "{{ item | replace(' mode leader','')}}"
+          when: '"leader" in item'
+          with_items:
+            - "{{ get_zk_leader.stdout_lines }}"
+          tags:
+            - get_zk_leader
+
+        - name: "DEPLOY_SOLR.YML | GET CURRENT ZOOKEEPER LEADER"
+          set_fact:
+            zk_leader: "{{ item | replace(' mode standalone','')}}"
+          when: '"standalone" in item'
+          with_items:
+            - "{{ get_zk_leader.stdout_lines }}"
+          tags:
+            - get_zk_leader
+
+        - name: "DEPLOY_SOLR.YML | CHECK SOLR_XML_UPLOADED"
+          stat:
+            path: "/data/solr/.solr_xml_uploaded"
+          register: solr_xml_uploaded
+          tags:
+            - get_zk_leader
+
+        - name: "DEPLOY_SOLR.YML | UPLOAD SOLR.XML TO ZOOKEEPER"
+          shell: "bin/solr zk cp file:/usr/local/solr/server/solr/solr.xml zk:/solr.xml -z {{ zk_leader }}:2181"
+          args:
+            chdir: /usr/local/solr
+          register: upload_solr_xml_to_zookeeper
+          when: zk_leader is defined and (not solr_xml_uploaded.stat.exists or force_upload_solr_xml)
+          tags:
+            - get_zk_leader
+            - upload_solr_xml
+
+        - name: "DEPLOY_SOLR.YML | SET SOLR_XML_UPLOADED"
+          file:
+            path: "/data/solr/.solr_xml_uploaded"
+            state: touch
+            owner: solr
+            group: solr
+            mode: 0644
+          register: solr_xml_uploaded
+          when: upload_solr_xml_to_zookeeper.changed
+          become: true
+          tags:
+            - get_zk_leader
+
+        - name: "DEPLOY_SOLR.YML | ZOOKEEPER"
+          block:
+            - name: "DEPLOY_SOLR.YML | UPLOAD CONFIG TO ZOOKEEPER "
+              shell: "./zkcli.sh -zkhost {{ zk_leader }}:2181 -cmd upconfig -confname {{ item.name }} -confdir {{ solr_data }}/collections/{{ item.name }}/conf"
+              args:
+                chdir: /usr/local/solr/server/scripts/cloud-scripts
+              with_items:
+                - "{{ solr_collections }}"
+              register: upload_config
+              become_user: solr
+
+          when: collections_are.changed or force_collections and zk_leader is defined
+          become: true
+          tags:
+            - upload_to_zookeeper
+
+        - name: "DEPLOY_SOLR.YML | CREATE COLLECTIONS"
+          block:
+            - name: "DEPLOY_SOLR.YML | CREATE .system COLLECTION"
+              uri:
+                url: "http://localhost:8983/solr/admin/collections?action=CREATE&name=.system&replicationFactor=1&autoAddReplicas=false"
+                method: GET
+                status_code: ["200", "400"]
+                return_content: yes
+              retries: 3
+              delay: 5
+              register: create_system_collection
+              until: create_system_collection.status == 200 or create_system_collection.status == 400
+              ignore_errors: yes
+              tags:
+                - create_system_collection
+
+            - name: "DEPLOY_SOLR.YML | CREATE COLLECTIONS"
+              uri:
+                url: "http://localhost:8983/solr/admin/collections?action=CREATE&name={{ item.name }}&numShards={{ item.shards }}&replicationFactor={{ item.replicas }}&collection.configName={{ item.name }}&autoAddReplicas=false"
+                method: GET
+                status_code: ["200", "400"]
+                return_content: yes
+              retries: 3
+              delay: 5
+              register: create_collections
+              until: create_collections.status == 200 or create_collections.status == 400
+              with_items:
+                - "{{ solr_collections }}"
+              ignore_errors: yes
+              tags:
+                - create_li_collections
+
+          when: force_collections
+          become: true
+          tags:
+            - create_colletions
+
+      run_once: true
+      tags:
+        - upload_to_zookeeper
+
+    - name: "DEPLOY_SOLR.YML | RELOAD COLLECTIONS"
+      block:
+        - name: "DEPLOY_SOLR.YML | RELOAD COLLECTIONS"
+          uri:
+            url: "http://localhost:8983/solr/admin/collections?action=RELOAD&name={{ item.name }}"
+            method: GET
+            status_code: ["200", "400"]
+            return_content: yes
+          retries: 3
+          delay: 5
+          register: collection_reload
+          until: collection_reload.status == 200 or collection_reload.status == 400
+          with_items:
+            - "{{ solr_collections }}"
+          run_once: yes
+          ignore_errors: yes
+
+        - name: "DEBUG | RELOAD COLLECTIONS"
+          debug:
+            msg: "{{ collection_reload }}"
+            verbosity: 2
+
+      when:
+        - collections_are.changed or force_collections
+        - zk_leader is defined
+      run_once: true
+      tags:
+        - reload_collections
+
+- hosts:
+    - tag_be_solr_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+  serial: 1
+
+  tasks:
+    - name: "DEPLOY_SOLR.YML | WAITING FOR CONNECTION"
+      wait_for_connection:
+        timeout: 300
+
+    - name: "DEPLOY_SOLR.YML | FORCE RESTART SOLR"
+      block:
+        - name: "DEPLOY_SOLR.YML | DEREGISTER SOLR FROM TG"
+          community.aws.elb_target:
+            target_group_name: TG-BE-SOLR
+            target_id: "{{ instance_id }}"
+            state: absent
+            target_status: unused
+            target_status_timeout: 300
+          delegate_to: localhost
+          tags:
+            - deregister_solr_from_tg
+
+        - name: "DEPLOY_SOLR.YML | RESTART SOLR"
+          service:
+            name: solr
+            state: restarted
+            enabled: true
+          become: true
+          tags:
+            - restart_solr
+
+        - name: "DEPLOY_SOLR.YML | REGISTER SOLR TO TG"
+          community.aws.elb_target:
+            target_group_name: TG-BE-SOLR
+            target_id: "{{ instance_id }}"
+            state: present
+            target_status: healthy
+            target_status_timeout: 300
+          delegate_to: localhost
+          tags:
+            - register_solr_to_tg
+
+      when: force_restart is defined
+      tags:
+        - restart_solr
+
+# NEW RELIC DEPLOYMENT MARKERS
+- hosts:
+    - tag_be_bastion_{{ lookup('env', 'BUILD_ENV') }}
+  tasks:
+    - name: "DEPLOY_SOLR.YML | UPDATE NEWRELIC DEPLOYMENT"
+      newrelic_deployment:
+        token: "{{ newrelic_api_token }}"
+        app_name: "{{ item }}"
+        user: "{{ build_user }}"
+        revision: "{{ solr_version }}"
+      with_items:
+        - "{{ aws_env | upper }} - Solr (AWS)"
+      ignore_errors: true
+      when: create_newrelic_deployment is defined
+      tags:
+        - newrelic_deployment

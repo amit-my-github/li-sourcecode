@@ -1,0 +1,85 @@
+---
+# BASELINE AMAZON LINUX CONFIG
+baseline_authorized_keys:
+  - {
+      state: "present",
+      user: "ec2-user",
+      realname: "ec2-user",
+      key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDBVAgC8efL6ywmJloi/eJmtsJlN+XAEboRfX3ewIWmF0zYyh5S80/tGYk1Kzig8L3DmBlKgMupwybhfABuvTHDnYZPq48Yhzob0ifCZirTfnsmJ1ynHA5wJaVe9WLABp+uCOUx4eRr8BW/+xKWCbipPPXZXB4L5YMTMQpfd1jlu3y2qGe5ijbyddbD/7vtwKMijQWbytSS2PUTgBQFTytO+nJDpTufqaX+gadbmOvsLJGUkXTY3L18LeG8ltkvYOl5Ayp8rPuycavDj6tPk6MGCRv+pHPEsAhQAZs8GYRkCZUpQklHENq7z/dOyndcUjmBiIQF5E2pvqYHLJy6h7g/ ndevreede@ncc-1301.starfleet",
+    }
+# UPDATE ALL PACKAGES
+yum_update_all: true
+# BASELINE PACKAGES
+linux_baseline_packages:
+  - tree
+  - jq
+  - amazon-efs-utils
+  - nmap-ncat
+  - htop
+  - libnl
+  - newrelic-infra
+  - aide
+
+# DIRECTORIES
+baseline_linux_directories:
+  - {
+      path: "{{ newrelic_agent_dir }}/logging.d",
+      state: "directory",
+      mode: "0755",
+      owner: "root",
+      group: "root",
+    }
+  - {
+      path: "{{ newrelic_log_dir }}",
+      state: "directory",
+      mode: "0755",
+      owner: "root",
+      group: "root",
+    }
+  - {
+      path: "{{ newrelic_java_agent_dir }}",
+      state: "directory",
+      mode: "0755",
+      owner: "root",
+      group: "root",
+    }
+  # - {
+  #     path: "{{ newrelic_agent_dir }}",
+  #     state: "directory",
+  #     mode: "0755",
+  #     owner: "root",
+  #     group: "root",
+  #   }
+  # - { path: "{{ newrelic_infra_dir }}", mode: "0755" }
+# FILES
+baseline_linux_files:
+  - {
+      src: "all/dircolors",
+      dest: "/etc/dircolors",
+      mode: "0644",
+      owner: "root",
+      group: "root",
+    }
+# TEMPLATES
+baseline_linux_templates:
+  - {
+      src: "all/rsyslog.conf.j2",
+      dest: "/etc/rsyslog.conf",
+      mode: "0644",
+      owner: "root",
+      group: "root",
+    }
+  - {
+      src: "all/bashrc.etc.j2",
+      dest: "/etc/bashrc",
+      mode: "0644",
+      owner: "root",
+      group: "root",
+    }
+  - {
+      src: "newrelic/newrelic-infra.yml.j2",
+      dest: "/etc/newrelic-infra.yml",
+      mode: "0640",
+      owner: "root",
+      group: "root",
+    }

@@ -1,0 +1,100 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-12.13">
+        <tagDatabase tag="pre-frontend-release-12.13-cleanup"/>
+    </changeSet>
+    <changeSet id="delete-AUTOCOMPLETE_SOURCES-feature-flag-FeatureRoleAccess" author="nemish.sheth" context="frontend" dbms="mssql">
+        <comment>LEGI-10557</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='AUTOCOMPLETE_SOURCES')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-AUTOCOMPLETE_SOURCES-feature-flag-FeatureUserAccess" author="nemish.sheth" context="frontend" dbms="mssql">
+        <comment>LEGI-10557</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='AUTOCOMPLETE_SOURCES')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-AUTOCOMPLETE_SOURCES-feature-flag" author="nemish.sheth" context="frontend" dbms="mssql">
+        <comment>LEGI-10557</comment>
+		<delete tableName="Feature">
+			<where>Code='AUTOCOMPLETE_SOURCES'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="AUTOCOMPLETE_SOURCES"/>
+				<column name="Name" value="Autocomplete on source page"/>
+				<column name="Remarks" value="Feature used for autocomplete on source page"/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_true}"/>
+			</insert>
+        </rollback>
+	</changeSet>
+	<changeSet id="delete-RECENT_SEARCHES_AUTOCOMPLETE-feature-flag-FeatureRoleAccess" author="nemish.sheth" context="frontend" dbms="mssql">
+        <comment>LEGI-10536</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='SHOW_RECENT_SEARCHES_IN_AUTOCOMPLETE')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-RECENT_SEARCHES_AUTOCOMPLETE-feature-flag-FeatureUserAccess" author="nemish.sheth" context="frontend" dbms="mssql">
+        <comment>LEGI-10536</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='SHOW_RECENT_SEARCHES_IN_AUTOCOMPLETE')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-RECENT_SEARCHES_AUTOCOMPLETE-feature-flag" author="nemish.sheth" context="frontend" dbms="mssql">
+        <comment>LEGI-10536</comment>
+		<delete tableName="Feature">
+			<where>Code='SHOW_RECENT_SEARCHES_IN_AUTOCOMPLETE'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="SHOW_RECENT_SEARCHES_IN_AUTOCOMPLETE"/>
+				<column name="Name" value="Show recent searches in primary search autocomplete"/>
+				<column name="Remarks" value="Feature used to show recent searches in primary search autocomplete"/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_false}"/>
+			</insert>
+        </rollback>
+	</changeSet>
+	<changeSet id="delete-MULTILANGUAGE_SUPPORT-feature-flag-FeatureRoleAccess" author="kiranjeet.damana" context="frontend" dbms="mssql">
+        <comment>LEGI-10556</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='MULTILANGUAGE_SUPPORT')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-MULTILANGUAGE_SUPPORT-feature-flag-FeatureUserAccess" author="kiranjeet.damana" context="frontend" dbms="mssql">
+        <comment>LEGI-10556</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='MULTILANGUAGE_SUPPORT')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-MULTILANGUAGE_SUPPORT-feature-flag" author="kiranjeet.damana" context="frontend" dbms="mssql">
+        <comment>LEGI-10556</comment>
+		<delete tableName="Feature">
+			<where>Code='MULTILANGUAGE_SUPPORT'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="MULTILANGUAGE_SUPPORT"/>
+				<column name="Name" value="Multiple Language Support"/>
+				<column name="Remarks" value="Feature used for Multiple language support"/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_true}"/>
+			</insert>
+        </rollback>
+	</changeSet>
+</databaseChangeLog>

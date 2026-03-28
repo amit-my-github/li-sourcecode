@@ -1,0 +1,82 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-12.12">
+        <tagDatabase tag="pre-frontend-release-12.12-cleanup"/>
+    </changeSet>
+	<changeSet id="drop-column-Company-DefaultLanguage-remove-dependency" author="yesha.shah" dbms="mssql" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="DefaultLanguage"/>
+        </preConditions>
+		<comment>LEGI-10379</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','DefaultLanguage';
+            Exec usp_RemoveIndex 'Company','DefaultLanguage';
+            Exec usp_RemoveColumnConstraint 'Company','DefaultLanguage';
+            Exec usp_RemoveForeignKeyConstraint 'Company','DefaultLanguage';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Company-DefaultLanguage" author="yesha.shah" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="DefaultLanguage"/>
+        </preConditions>
+        <comment>LEGI-10379</comment>
+        <dropColumn tableName="Company" columnName="DefaultLanguage"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-MOUSE_HOVER_BUTTON_BEHAVIOR-feature-flag-FeatureRoleAccess" author="kiranjeet.damana" context="frontend" dbms="mssql">
+        <comment>LEGI-10424</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='MOUSE_HOVER_BUTTON_BEHAVIOR')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-MOUSE_HOVER_BUTTON_BEHAVIOR-feature-flag-FeatureUserAccess" author="kiranjeet.damana" context="frontend" dbms="mssql">
+        <comment>LEGI-10424</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='MOUSE_HOVER_BUTTON_BEHAVIOR')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-MOUSE_HOVER_BUTTON_BEHAVIOR-feature-flag" author="kiranjeet.damana" context="frontend" dbms="mssql">
+        <comment>LEGI-10424</comment>
+		<delete tableName="Feature">
+			<where>Code='MOUSE_HOVER_BUTTON_BEHAVIOR'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="MOUSE_HOVER_BUTTON_BEHAVIOR"/>
+				<column name="Name" value="Mouse hover button behavior"/>
+				<column name="Remarks" value="Feature is used for mouse hover behavior of button"/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_false}"/>
+			</insert>
+        </rollback>
+	</changeSet>
+	<changeSet id="drop-column-LibraryCatalog-LawArea-remove-dependency" author="yesha.shah" dbms="mssql" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <columnExists tableName="LibraryCatalog" columnName="LawArea"/>
+        </preConditions>
+		<comment>LEGI-10473</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'LibraryCatalog','LawArea';
+            Exec usp_RemoveIndex 'LibraryCatalog','LawArea';
+            Exec usp_RemoveColumnConstraint 'LibraryCatalog','LawArea';
+            Exec usp_RemoveForeignKeyConstraint 'LibraryCatalog','LawArea';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-LibraryCatalog-LawArea" author="yesha.shah" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="LibraryCatalog" columnName="LawArea"/>
+        </preConditions>
+        <comment>LEGI-10473</comment>
+        <dropColumn tableName="LibraryCatalog" columnName="LawArea"/>
+        <rollback/>
+    </changeSet>
+</databaseChangeLog>

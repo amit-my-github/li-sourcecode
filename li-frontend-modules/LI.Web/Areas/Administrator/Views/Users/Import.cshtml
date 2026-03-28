@@ -1,0 +1,176 @@
+﻿@using LI.Web.Areas.Administrator.ViewModel
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.Resources
+@model ImportUsersViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+@section scripts
+{
+  <script type="text/javascript">
+    $(document).ready(function () {
+      $("#top-navigation .users").parent().addClass("active");
+      $(".page-navigation #submenu-import").parent().addClass("active bg-primary-active");
+      $(".accordion-block .accordion-title a").click(function (e) {
+        e.preventDefault();
+        $(this).parent(".accordion-title").toggleClass("active");
+        $(this).parent(".accordion-title").parent(".accordion-block").find(".accordion-container").toggleClass("active");
+      });
+
+      $("#btnImportBack, #btnConfirmBack").click(function () {
+        var userListUrl = "@Url.Action("Index", "Users")";
+        window.location = userListUrl;
+      });
+
+    });
+  </script>
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Users</span></li>
+        <li class="c-primary"><span>@TextResources.AdminUserImportSubmenu</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.AdministratorUserSubmenu, new UserSubmenuViewModel { CompanyId = Model.CompanyId, ShowImport = true })
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@using (Html.BeginForm("Import", "Users", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+  @Html.AntiForgeryToken()
+  <div id="actionMessage">
+    @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+    {
+      @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+    }
+  </div>
+  <section class="main-container">
+    <div id="divFileImport" class="admin-wrapper">
+      <div class="admin-container">
+        <div class="single-block-ui">
+          <div class="form-title c-primary">
+                @Model.CompanyName
+          </div>
+          <div class="form-row">
+            <div class="form-col-left">
+              <div class="form-data">
+                <div class="form-data-row">
+                  <input type="file" id="File" name="File" />
+                </div>
+              </div>
+              <div class="form-data">
+                  <div class="form-data-row">
+                    @if (Model.UserDetails != null && Model.UserDetails.Count > 0 && @Model.File != null)
+                      {
+                          var importMessage = @Model.File.FileName + " " + TextResources.AdminUserImportSuccessImport;
+                          <label>@importMessage</label>
+                      }
+                  </div>
+              </div>
+            </div>
+            <div>
+              <div class="admin-button-area">
+                <input type="button" id="btnImportBack" class="button bg-secondary c-secondary" value="@TextResources.Cancel"/>
+                &nbsp;
+                <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.AdminUserImportImport" name="submit" />
+              </div>
+              <div class="form-data">
+                <div class="form-data-row">
+                    <label>@TextResources.AdminUserImportFileSupported</label>
+                </div>
+                <div><a href="@Url.Content("~/Content/Sample/Import_Users.csv")" class="form-link c-primary c-primary-link">@TextResources.AdminCsvSample</a></div> 
+                <div><a href="@Url.Content("~/Content/Sample/Import_Users.txt")" target="_new" class="form-link c-primary c-primary-link">@TextResources.AdminUserImportTxtSample</a></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}
+@using (Html.BeginForm("Confirm", "Users", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+  @Html.AntiForgeryToken()
+  <section class="main-container" id="page-content">
+    <div id="divImportUser" class="admin-wrapper">
+      <div class="admin-container">
+        <div class="single-block-ui">
+          @if (Model.UserDetails != null && Model.UserDetails.Count > 0)
+          {
+            <div>
+              <div>
+                <div class="form-row">
+                  <div class="form-col-left">
+                    <div class="form-data">
+                      <div class="form-data-row">
+                        <label>@TextResources.AdminUserImportHeaderText</label>
+                      </div>
+                    </div>
+                    <div class="admin-list-table">
+                      <table class="table-normal">
+                        <thead>
+                          <tr>
+                            <th>@TextResources.EmailAddress</th>
+                            <th>@TextResources.Name</th>
+                            <th>@TextResources.AdminUserImportStatus</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (var i = 0; i < Model.UserDetails.Count; i++)
+                          {
+                            var item = i;
+                            <tr>
+                              <td data-label="@TextResources.EmailAddress" class="company-name-column"><span>@Model.UserDetails[item].Email</span></td>
+                              <td data-label="@TextResources.Name" class="company-name-column"><span>@Model.UserDetails[item].FullName</span></td>
+                              <td data-label="@TextResources.AdminUserImportStatus" class="company-name-column"><span>@Model.UserDetails[item].ImportUserDetailStatus</span></td>
+                            </tr>
+                            @Html.HiddenFor(model => model.UserDetails[item].FullName)
+                            @Html.HiddenFor(model => model.UserDetails[item].Email)
+                            @Html.HiddenFor(model => model.UserDetails[item].Telephone)
+                            @Html.HiddenFor(model => model.UserDetails[item].IsFree)
+                            @Html.HiddenFor(model => model.UserDetails[item].StartDate)
+                            @Html.HiddenFor(model => model.UserDetails[item].EndDate)
+                            @Html.HiddenFor(model => model.UserDetails[item].Department)
+                            @Html.HiddenFor(model => model.UserDetails[item].FunctionArea)
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="form-data">
+                      <div class="form-data-row">
+                        <label>@TextResources.AdminUserImportBottomText</label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="clear"></div>
+                  <div>
+                    <div class="admin-button-area">
+                      <input type="button" id="btnConfirmBack" class="button bg-secondary c-secondary" value="@TextResources.Cancel"/>
+                      &nbsp;
+                    @if (Model.IsShowSaveButton)
+                    {
+                      <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.AdminUserImportConfirm" name="submit" />
+                    }
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+}
+
+
+

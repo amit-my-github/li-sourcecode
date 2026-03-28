@@ -1,0 +1,33 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">	  
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-8.46">
+        <tagDatabase tag="pre-frontend-release-8.46.0"/>
+    </changeSet>	
+	<changeSet id="update-Alert-NULL-SearchType-2" author="jaimin.patel" context="frontend" dbms="mssql">
+        <comment>LI-7145,LI-7235</comment>
+        <update tableName="Alert">
+			<column name="MarkDeleted" valueBoolean="true" />			        
+            <where>SearchType IS NULL AND MarkDeleted=${bool_false}</where>
+        </update>
+        <rollback/> 
+    </changeSet>
+    <changeSet id="insert-feature-new-content-viewer" author="amit.gupta" context="frontend">
+        <comment>LI-7159</comment>
+        <insert tableName="Feature">
+            <column name="Code" value="NCV"/>
+            <column name="Name" value="New content viewer"/>
+            <column name="Remarks" value="Feature for new content viewer"/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+        </insert>
+        <rollback>
+            <delete tableName="Feature">
+                <where>Code='NCV'</where>
+            </delete>
+        </rollback>
+    </changeSet>	
+</databaseChangeLog>  

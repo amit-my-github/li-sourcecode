@@ -1,0 +1,41 @@
+---
+# DIRECTORIES
+sysprep_windows_directories:
+  - { path: "C:\\ProgramData\\New Relic\\.NET Agent" }
+#
+# GBS AGENTS
+#
+# FALCON WINDOWS
+falcon_windows_s3_filename: install/falcon/WindowsSensor.exe
+falcon_windows_download_file: //tmp/WindowsSensor.exe
+falcon_windows_install_file: "{{ windows_tmp }}\\Falcon_WindowsSensor.exe"
+falcon_windows_install_log: "{{ fe_temp_dir }}\\falcon_windows_install_log.txt"
+# SNOW WINDOWS
+snowagent_windows_s3_filename: install/snow/snowagent-5.3.0.msi
+snowagent_windows_download_file: //tmp/snowagent-5.3.0.msi
+snowagent_windows_install_file: "{{ windows_tmp }}\\snowagent-5.3.0.msi"
+snowagent_windows_product_id: "{4390F106-CEE0-732F-CF56-86C984029A8F}"
+snowagent_windows_install_log: "{{ fe_temp_dir }}\\snowagent_install_log.txt"
+# OPSRAMP
+opsramp_windows_install_file: "{{ windows_tmp }}\\OpsRampAgent.msi"
+opsramp_windows_download_file: //tmp/OpsRampAgent.msi
+opsramp_windows_s3_file: /install/opsramp/OpsRampAgent.msi
+# RAPID7 AGENT
+rapid7_windows_install_file: "{{ windows_tmp }}\\windows__Insight_Agent_01_12_2021.zip"
+rapid7_windows_download_file: /tmp/windows__Insight_Agent_01_12_2021.zip
+rapid7_windows_s3_file: /install/rapid7/windows__Insight_Agent_01_12_2021.zip
+rapid7_unpack_path: "{{ windows_tmp }}\\windowsInsight_Agent"
+# MCAFEE AGENT
+mcafee_windows_install_file: "{{ windows_tmp }}\\MA-Win-574.zip"
+mcafee_windows_download_file: //tmp/MA-Win-574.zip
+mcafee_windows_s3_file: /install/MCAFEE/MA-Win-574.zip
+mcafee_unpack_path: "{{ windows_tmp }}\\McAfee"
+psexec_s3_file: /install/MCAFEE/psexec.exe
+psexec_windows_download_file: /tmp/psexec.exe
+psexec_windows_install_file: "{{ windows_tmp }}\\psexec.exe"
+
+windows_admin_user:
+  - {
+      name: "Administrator",
+      password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/admin/password', region=aws_region) }}",
+    }

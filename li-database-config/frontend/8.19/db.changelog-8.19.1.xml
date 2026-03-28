@@ -1,0 +1,220 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-8.19" context="frontend">
+        <tagDatabase tag="pre-frontend-release-8.19.1"/>
+    </changeSet>
+    <changeSet id="delete-event-177" author="ankita.shah" context="frontend">
+        <comment>LI-5697</comment>
+        <delete tableName="Event">
+            <where>EventID=177</where>
+        </delete>
+        <rollback>
+            <insert tableName="Event">
+                <column name="EventID" valueNumeric="177"/>
+                <column name="Name" value="Document opened with search text"/>
+                <column name="Description" value="When document opened after searching with text"/>
+                <column name="Type" value="U"/>
+                <column name="AppID" valueNumeric="2"/>
+            </insert>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-178" author="bhavesh.gohel" context="frontend">
+        <comment>LI-5606</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="178"/>
+            <column name="Name" value="External portal add folder failed"/>
+            <column name="Description" value="When external portal api call for add folder failed"/>
+            <column name="Type" value="E"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=178</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-179" author="bhavesh.gohel" context="frontend">
+        <comment>LI-5606</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="179"/>
+            <column name="Name" value="External portal delete folder failed"/>
+            <column name="Description" value="When external portal api call for delete folder failed"/>
+            <column name="Type" value="E"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=179</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-180" author="bhavesh.gohel" context="frontend">
+        <comment>LI-5606</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="180"/>
+            <column name="Name" value="External portal add file failed"/>
+            <column name="Description" value="When external portal api for add file failed"/>
+            <column name="Type" value="E"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=180</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-181" author="bhavesh.gohel" context="frontend">
+        <comment>LI-5606</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="181"/>
+            <column name="Name" value="External portal delete file failed"/>
+            <column name="Description" value="When external portal api for delete file failed"/>
+            <column name="Type" value="E"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=181</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-182" author="bhavesh.gohel" context="frontend">
+        <comment>LI-5606</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="182"/>
+            <column name="Name" value="External portal refresh token failed"/>
+            <column name="Description" value="When external portal api for refresh token failed"/>
+            <column name="Type" value="E"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=182</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-183" author="bhavesh.gohel" context="frontend">
+        <comment>LI-5606</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="183"/>
+            <column name="Name" value="External portal get folderlist failed"/>
+            <column name="Description" value="When external portal api for get folderlist failed"/>
+            <column name="Type" value="E"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=183</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-184" author="bhavesh.gohel" context="frontend">
+        <comment>LI-5606</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="184"/>
+            <column name="Name" value="External portal rename folder failed"/>
+            <column name="Description" value="When external portal api for rename folder failed"/>
+            <column name="Type" value="E"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=184</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-185" author="bhavesh.gohel" context="frontend">
+        <comment>LI-5606</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="185"/>
+            <column name="Name" value="Dossier pushed to external portal"/>
+            <column name="Description" value="When dossier pushed to external portal sucessfully"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=185</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-186" author="bhavesh.gohel" context="frontend">
+        <comment>LI-5606</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="186"/>
+            <column name="Name" value="Document pushed to external portal"/>
+            <column name="Description" value="When document pushed to external portal sucessfully"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=186</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-187" author="bhavesh.gohel" context="frontend">
+        <comment>LI-5606</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="187"/>
+            <column name="Name" value="Document removed from external portal"/>
+            <column name="Description" value="When document removed from external portal successfully"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=187</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-188" author="bhavesh.gohel" context="frontend">
+        <comment>LI-5606</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="188"/>
+            <column name="Name" value="Dossier deleted from external portal"/>
+            <column name="Description" value="When dossier deleted from external portal successfully"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=188</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-189" author="bhavesh.gohel" context="frontend">
+        <comment>LI-5606</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="189"/>
+            <column name="Name" value="User role management"/>
+            <column name="Description" value="When user role is granted oo revoked"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=189</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="insert-event-190" author="bhavesh.gohel" context="frontend">
+        <comment>LI-5606</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="190"/>
+            <column name="Name" value="Rename dossier in external portal"/>
+            <column name="Description" value="When rename dossier in external portal done successfully"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=190</where>
+            </delete>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

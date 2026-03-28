@@ -1,0 +1,91 @@
+﻿@using LI.Core.Database.Tables
+@using LI.Web.Core.Extension
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model ICollection<LI.Web.Areas.Administrator.ViewModel.CompanySsoSamlDataViewModel>
+
+<script type="text/javascript">
+  var saveCompanyPublisherSsoSamlDetailsUrl = "@Url.Action("SaveSsoSamlDetails", "PublisherSsoSetting")";
+  var savePublisherSsoSamlDetailsUrl = "@Url.Action("GetDefaultSsoSaml", "PublisherSsoSetting")";
+  var validateSamlUrl = "@Url.Action("ValidateSamlValue","PublisherSsoSetting")";
+  var redirectUrl = "@Url.Action("Index", "PublisherSsoSetting")";
+  ko.applyBindings(companyPublisherSsoDetailVM, document.getElementById("divSsoSaml"));
+  var ssoSamlDetail = '@Html.Raw(JsonConvert.SerializeObject(Model).JavaScriptEscapeSingleQuote())';
+  if (ssoSamlDetail != 'null') {
+    companyPublisherSsoDetailVM.ssoSamlDetail(JSON.parse(ssoSamlDetail));
+  }
+  var alreadyExists = "@TextResources.AdminPublisherSsoAlreadyExists";
+  var samlParameterRequiredMessage = "@TextResources.AdminPublisherSsoSamlParameterRequiredMessage";
+  var heading = "@TextResources.AdminPublisherSsoSamlFieldDefinition";
+  var inputValidationPattern = "@Html.Raw(LI.Core.Common.RegularExpressions.HtmlRegex.HtmlTag)";
+  var samlParameterNameRequiredMessage = "@TextResources.AdminPublisherSsoSamlParameterNameRequired";
+  var samlParameterValueRequiredMessage = "@TextResources.AdminPublisherSsoSamlParameterValueRequired";
+  var samlParameterInvalidMessage = "@TextResources.AdminPublisherSsoSamlParameterValueInvalid";
+  var publisherSsoViewmodel = window.companyPublisherSsoDetailVM;
+  if (typeof publisherSsoViewmodel !== "undefined" && publisherSsoViewmodel.hasOwnProperty("deletedSsoSaml") && typeof publisherSsoViewmodel.deletedSsoSaml === "function") {
+    publisherSsoViewmodel.deletedSsoSaml([]);
+  }
+</script>
+@Html.CustomAntiForgeryToken()
+@Html.LightBoxHeader(TextResources.AdminPublisherSsoSamlFieldDefinition, "popup-icon-text")
+<div class="popup-data">
+  <div class="display-error-message">
+      @Html.ValidationSummary(false, string.Empty)
+  </div>
+  <div  id="company-publishersso-saml-details">
+    <div id="sso-saml-data" >
+      <div id="saml-pname" class="form-data-row" >
+        <label class="form-caption">@TextResources.AdminPublisherSsoSamlParameterName</label>
+        <input id="param-name" type="text" maxlength="@SsoSamlData.ParameterName" class="textbox" placeholder="@TextResources.AdminPublisherSsoSamlParameterName" /> 
+        <div class="clear"></div>
+      </div>
+      <div id="saml-pvalue" class="form-data-row">
+        <label class="form-caption">@TextResources.AdminPublisherSsoSamlParameterValue</label>
+        <input id="param-value" type="text" maxlength="@SsoSamlData.ParameterValue"  class="textbox" placeholder="@TextResources.AdminPublisherSsoSamlParameterValue"/>
+        <div class="clear"></div>
+      </div>
+      <div id="add-ssosaml"><a href="javascript:void(0);" class="redBtn add-link bg-secondary c-secondary"  data-bind="click: $root.savePublisherSsoSaml">@TextResources.AddText</a></div>
+      <div class="clear"></div>
+       <!-- ko if: companyPublisherSsoDetailVM.ssoSamlDetail().length > 0 -->
+      <div class="form-data-row">
+        <div class="add-companypublisherssosamlheader-block" >
+          <label>@TextResources.AdminPublisherSsoSamlParameterName</label>
+          <label>@TextResources.AdminPublisherSsoSamlParameterValue</label>
+        </div>
+      </div>
+      <div class="clear"></div>
+      <div id="line-saperator"></div>
+      <div data-bind="foreach: companyPublisherSsoDetailVM.ssoSamlDetail()">
+        <div class="add-saml-block" >
+          <div class="line">
+            <div class="saml-data-align admin-default-column">
+              <label data-bind=" text: ParameterName , attr: { id: 'l-name_' + $index() }"></label> 
+              <label  data-bind=" text: ParameterValue, attr: { id: 'l-value_' + $index() }"></label> 
+              <input type="text" maxlength="@SsoSamlData.ParameterName" class="textbox value-textbox" data-bind=" text: ParameterName, attr: { id: 't-name_' + $index() }"  style="display: none;"/> 
+              <input type="text" maxlength="@SsoSamlData.ParameterValue" class="textbox" data-bind=" text: ParameterValue, attr: { id: 't-value_' + $index() }"  style="display: none;"/>
+            </div>
+            <div class="action-button">
+              <a class="delete-publishersso-saml" href="javascript:void(0)" data-bind="click: $root.removePublisherSsoSaml" title="@TextResources.Delete"></a>
+              <a class="edit-publishersso-saml " href="javascript:void(0)" title="@TextResources.UpdateButtonTooltip" data-bind="attr: { id: 'e-smal_' + $index() }" onclick="editPublisherSsoSmal(this)"></a>
+              <a class="cancel-publishersso-saml" href="javascript:void(0)" title="@TextResources.Cancel" data-bind="attr: { id: 'c-smal_' + $index() }" onclick="cancelPublisherSsoSaml(this)" style="display: none;"></a>
+              <a class="save-publishersso-saml" href="javascript:void(0)" title="@TextResources.SaveText" data-bind="attr: { id: 'u-smal_' + $index() }" onclick="updatePublisherSsoSmal(this)" style="display: none;"></a>
+            </div>
+          </div>
+        </div>
+        <div class="clear"></div>
+      </div>
+      <!-- /ko -->
+      <div id="sso-saml-button">
+        <span><a href="javascript:void(0);" class="redBtn add-link bg-secondary c-secondary" onclick="cancel()">@TextResources.Cancel</a></span>
+        <span><a href="javascript:void(0);" class="redBtn add-link bg-secondary c-secondary" onclick="getDefaultSsoSamlDetails()">@TextResources.AdminCompanyPublisherSsoButtonStandardSettings</a></span>
+        <span><a href="javascript:void(0);" class="redBtn add-link bg-secondary c-secondary" onclick="saveCompanyPublisherSsoSamlDetails()" >@TextResources.Save</a></span>
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+</div>
+
+
+
+

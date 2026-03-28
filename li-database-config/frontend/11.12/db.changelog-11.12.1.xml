@@ -1,0 +1,67 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-11.12">
+        <tagDatabase tag="pre-frontend-release-11.12.1"/>
+    </changeSet>			
+	<changeSet id="create-awarenesssenthistory-table" author="manish.solanki" context="frontend">
+		<comment>LEGI-9537</comment>
+		<createTable tableName="AwarenessSentHistory">
+			<column name="Id" type="${id}">
+				<constraints primaryKey="true" primaryKeyName="PK_AwarenessSentHistory"/>
+			</column>
+			<column name="ViewId" type="varchar(100)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="UserId" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="AlertId" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+			<column name="TimeSent" type="${datetime}">
+				<constraints nullable="true"/>
+			</column>
+			<column name="Source" type="varchar(300)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="DateCreated" type="${datetime}" defaultValueComputed="${current_date}">
+				<constraints nullable="true"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="insert-BatchJob-jobcode-UPDATE_DOCUMENTIDS_SERVICE" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='UPDATE_DOCUMENTIDS_SERVICE'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-9183</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="UPDATE_DOCUMENTIDS_SERVICE"/>
+            <column name="Description" value="Service to update document IDs in various FE tables."/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='UPDATE_DOCUMENTIDS_SERVICE'</where>
+            </delete>
+        </rollback>	
+    </changeSet>
+	<changeSet id="Contents-table-update-WebsiteTourOverviewIntroduction_Text-nl" author="yesha.shah" dbms="mssql" context="frontend">		
+		<comment>LEGI-9614</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<p><span style="font-size:25px;font-family: 'OpenSansBold', Arial, sans-serif;color:#000;">Welkom bij de Website Tours</span></p></br><p>Hieronder is een overzicht te vinden van de beschikbare interactieve website tours. Deze tours helpen u op weg met verschillende functionaliteiten en zijn geschikt voor zowel beginners als ervaren gebruikers.</p></br><p>Klik op een categorie hieronder om de tours te bekijken van die categorie.</p></br><p>Een tour die nog niet gestart is, staat gemarkeerd in het rood. Wanneer een tour gevolgd is tot het einde, dan wordt dit aaangegeven met een groen vinkje. Indien de tour niet is afgerond, dan is het vinkje grijs.</p></br><p>Wanneer een nieuwe tour beschikbaar is, dan wordt dit aangegeven via een icoon bij de Info-knop in het menu boven in het scherm.</p>]]></column>        
+            <where>Name='WebsiteTourOverviewIntroduction_Text' AND CultureCode='nl-NL'</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="Contents-table-update-WebsiteTourOverviewIntroduction_Text-en" author="yesha.shah" dbms="mssql" context="frontend">		
+		<comment>LEGI-9614</comment>
+		<update tableName="Contents">
+			<column name="Content"><![CDATA[<p><span style="font-size:25px;font-family: 'OpenSansBold', Arial, sans-serif;color:#000;">Welcome to the Website Tours</span></p></br><p>Below is an overview of the available interactive website tours. These tours get you started with different functionalities and are suitable for both beginners and experienced users.</p></br><p>Click on a category below to view the tours of that category.</p></br><p>A tour that has not yet started is marked in red. When a tour has been followed to the end, this is indicated with a green tick. If the tour has not been completed, the check mark is gray.</p></br><p>When a new tour is available, this is indicated by an icon next to the Info button in the menu at the top of the screen.</p>]]></column>        
+            <where>Name='WebsiteTourOverviewIntroduction_Text' AND CultureCode='en-US'</where>
+        </update>		
+		<rollback />
+	</changeSet>
+</databaseChangeLog>

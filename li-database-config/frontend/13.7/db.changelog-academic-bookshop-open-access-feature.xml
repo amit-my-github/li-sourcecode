@@ -1,0 +1,145 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-13.7">
+        <tagDatabase tag="pre-frontend-release-academic-bookshop-open-access-feature"/>
+    </changeSet>	
+	<changeSet id="create-table-OpenAccessBook" author="heta.sheth" context="frontend">
+		<preConditions onFail="MARK_RAN">		
+			<not>
+				<tableExists tableName="OpenAccessBook"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-11170</comment>
+		<createTable tableName="OpenAccessBook">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_OpenAccessBook"/>
+			</column>	
+			<column name="Isbn" type="varchar(50)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="AccessType" type="varchar(20)">
+				<constraints nullable="false"/>
+			</column>			
+			<column name="DateAdded" type="${datetime}" defaultValue="${current_date}">
+				<constraints nullable="false"/>
+			</column>			
+		</createTable>
+	</changeSet>	
+	<changeSet id="add-column-AffiliationType-AppUser" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="AppUser" columnName="AffiliationType" />
+			</not>
+        </preConditions>
+		<comment>LEGI-11168</comment>
+        <addColumn tableName="AppUser">
+            <column name="AffiliationType" type="varchar(50)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="AppUser" columnName="AffiliationType"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-OrderType-BookshopOrder" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="BookshopOrder" columnName="OrderType" />
+			</not>
+        </preConditions>
+		<comment>LEGI-11168</comment>
+        <addColumn tableName="BookshopOrder">
+            <column name="OrderType" type="varchar(50)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="BookshopOrder" columnName="OrderType"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="update-OrderType-BookshopOrder" author="manish.solanki" context="frontend">	
+		<comment>LEGI-11168</comment>
+		<update tableName="BookshopOrder">
+			<column name="OrderType"><![CDATA[INTERSHOP_ORDER]]></column>
+			<where>IntershopOrderId IS NOT NULL</where>
+        </update>		
+		<rollback />
+	</changeSet>
+	<changeSet id="add-column-IntershopOrderStatus-BookshopOrder" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="BookshopOrder" columnName="IntershopOrderStatus" />
+			</not>
+        </preConditions>
+		<comment>LEGI-11168</comment>
+        <addColumn tableName="BookshopOrder">
+            <column name="IntershopOrderStatus" type="varchar(50)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="BookshopOrder" columnName="IntershopOrderStatus"/>
+		</rollback>
+    </changeSet>		
+	<changeSet id="drop_NotNullable_Constraint_BookshopOrder_IntershopOrderId" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="BookshopOrder" columnName="IntershopOrderId"/>
+        </preConditions>
+		<comment>LEGI-11168</comment>
+		<dropNotNullConstraint tableName="BookshopOrder" columnName="IntershopOrderId" columnDataType="varchar(100)"/>	
+	</changeSet>
+	<changeSet id="drop_NotNullable_Constraint_BookshopOrder_PaymentProviderId" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="BookshopOrder" columnName="PaymentProviderId"/>
+        </preConditions>
+		<comment>LEGI-11168</comment>
+		<dropNotNullConstraint tableName="BookshopOrder" columnName="PaymentProviderId" columnDataType="varchar(50)"/>	
+	</changeSet>
+	<changeSet id="drop_NotNullable_Constraint_BookshopOrder_PaymentProviderName" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="BookshopOrder" columnName="PaymentProviderName"/>
+        </preConditions>
+		<comment>LEGI-11168</comment>
+		<dropNotNullConstraint tableName="BookshopOrder" columnName="PaymentProviderName" columnDataType="varchar(100)"/>	
+	</changeSet>
+	<changeSet id="insert-table-Event-Open-Access-Book-Added" author="heta.sheth" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(*) FROM Event WHERE EventID='280'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11170</comment>	
+		<insert tableName="Event">
+            <column name="EventID" value="280"/>            
+            <column name="Name" value="Open access book added"/>
+            <column name="Description" value="Event logged when open access book has been added."/>
+            <column name="Type" value="U"/>
+            <column name="AppID" value="1"/>
+        </insert>
+		<rollback>
+			<delete tableName="Event">
+				<where>EventID='280'</where>				
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-table-Event-Open-Access-Book-Deleted" author="heta.sheth" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(*) FROM Event WHERE EventID='281'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11170</comment>	
+		<insert tableName="Event">
+            <column name="EventID" value="281"/>            
+            <column name="Name" value="Open access book deleted"/>
+            <column name="Description" value="Event logged when open access book has been deleted."/>
+            <column name="Type" value="U"/>
+            <column name="AppID" value="1"/>
+        </insert>
+		<rollback>
+			<delete tableName="Event">
+				<where>EventID='281'</where>				
+			</delete>
+		</rollback>
+	</changeSet>		
+</databaseChangeLog>

@@ -1,0 +1,193 @@
+---
+# LIQUIBASE
+# SET THIS TO TRUE TO PERFORM LIQUIBASE UPDATES DURING DEPLOYMENTS
+liquibase_update_database: true
+# NR TEMPLATES
+new_relic_fe_app_logs:
+  - {
+      name: AlertsSender,
+      file: "{{ fe_log_directory }}\\newrelic\\AlertsSender\\AlertsSenderLog.json",
+      application: AlertsSender,
+      logtype: json,
+    }
+  - {
+      name: AlertsSelector,
+      file: "{{ fe_log_directory }}\\newrelic\\AlertsSelector\\AlertsSelectorLog.json",
+      application: AlertsSelector,
+      logtype: json,
+    }
+  - {
+      name: ApiHostService,
+      file: "{{ fe_log_directory }}\\newrelic\\ApiHostService\\ApiHostServiceLog.json",
+      application: ApiHostService,
+      logtype: json,
+    }
+  - {
+      name: AwarenessBoxCleaner,
+      file: "{{ fe_log_directory }}\\newrelic\\AwarenessBoxCleaner\\AwarenessBoxCleanerLog.json",
+      application: AwarenessBoxCleaner,
+      logtype: json,
+    }
+  - {
+      name: MQListenerService,
+      file: "{{ fe_log_directory }}\\newrelic\\MQListenerService\\MQListenerServiceLog.json",
+      application: MQListenerService,
+      logtype: json,
+    }
+  - {
+      name: NewsletterSender,
+      file: "{{ fe_log_directory }}\\newrelic\\NewsletterSender\\NewsletterSenderLog.json",
+      application: NewsletterSender,
+      logtype: json,
+    }
+  - {
+      name: PerformanceMetricDataCollector,
+      file: "{{ fe_log_directory }}\\newrelic\\PerformanceMetricDataCollector\\PerformanceMetricDataCollectorLog.json",
+      application: PerformanceMetricDataCollector,
+      logtype: json,
+    }
+  - {
+      name: SolrClient,
+      file: "{{ fe_log_directory }}\\newrelic\\SolrClient\\SolrClientLog.json",
+      application: SolrClient,
+      logtype: json,
+    }
+  - {
+      name: StatisticsAggregator,
+      file: "{{ fe_log_directory }}\\newrelic\\StatisticsAggregator\\StatisticsAggregatorLog.json",
+      application: StatisticsAggregator,
+      logtype: json,
+    }
+  - {
+      name: WcfHostService,
+      file: "{{ fe_log_directory }}\\newrelic\\WcfHostService\\WcfHostServiceLog.json",
+      application: WcfHostService,
+      logtype: json,
+    }
+# BATCH SCRIPTS
+batch_files:
+  - AlertsSelectorAndSender.ps1
+  - IgnoreCertificateCheckFix.ps1
+  - AlertsSelectorComposerAndSender.ps1
+  - InactiveUserEmailCampaign.ps1
+  - CleanupLogs.ps1
+  - AcademicBookshopOrderStatusSynchronizer.ps1
+  - Logger.ps1
+  - RunBatch.ps1
+  - DailyRun.ps1
+  - StartOfMonth.ps1
+  - GraylogLogger.ps1
+  - StartOfWeek.ps1
+batch_appserver_folder_path: "{{ fe_release_unpack_path }}\\LIAppServer"
+batch_awarenessbox_slaves: ["http://alb.int.{{ aws_env }}/solr/AwarenessBox"]
+batch_tasks_dir: "{{ fe_release_unpack_path }}\\Batch"
+batch_webserver_expiry_cache_request_host: "{{ fe_web_domain }}"
+# LI WCF SERVICE SETTINGS
+batch_service_base_url: "http://localhost:9901/LIServices"
+# AWARENESSBOX SOLR INDEX REPLICATION SETTINGS
+batch_enable_awarenessbox_replicication: "False"
+batch_awarenessbox: "http://alb.int.{{ aws_env }}/solr/AwarenessBox"
+# PATH SETTINGS
+batch_log_folder_path: "{{ fe_log_directory }}\\Batch"
+# WEB REQUEST SETTINGS
+batch_webrequest_timeout: 10800 # In seconds
+# BATCH WINDOWS PROCESSES
+batch_processes:
+  - LI.PerformanceMetricDataCollector
+  - LI.AlertsSelector
+  - LI.AlertsSender
+  - LI.AwarenessBoxCleaner
+  - LI.NewsletterSender
+  - LI.StatisticsAggregator
+#
+li_fe_conf:
+  - {
+      src: "{{ git_checkout_dir }}/li-infra-config/LI_General/FrontEnd/",
+      dest: "{{ li_release_unpack_path }}",
+    }
+  - {
+      src: "{{ git_checkout_dir }}/li-infra-config/{{ fe_env_conf }}/FrontEnd/",
+      dest: "{{ li_release_unpack_path }}",
+    }
+# SCD-7712 SRU-1020486
+li_config_placeholder_files:
+  - {
+      path: "{{ li_release_unpack_path }}\\LIAppServer\\Config\\Placeholders.xml",
+    }
+# Defined tasks
+li_scheduled_tasks:
+  - {
+      name: "LI - AlertsSelectorAndSender - Intraday",
+      description: "Selects and sends alerts",
+      action_path: "powershell.exe",
+      action_arguments: "{{ batch_tasks_dir }}\\AlertsSelectorAndSender.ps1 -Intraday",
+      trigger_enabled: "$true",
+      triggers:
+        [     
+          { type: "Daily", at: "07:00:00" },
+          { type: "Daily", at: "12:00:00" },
+          { type: "Daily", at: "15:00:00" },
+          { type: "Daily", at: "17:30:00" }         
+        ]
+    }
+  - {
+      name: "LI - AlertsSelectorAndSender",
+      description: "Selects and sends alerts",
+      action_path: "powershell.exe",
+      action_arguments: "{{ batch_tasks_dir }}\\AlertsSelectorAndSender.ps1",
+      trigger_enabled: "$true",
+      triggers:
+        [
+          { type: "Daily", at: "03:00:00" },          
+          { type: "Daily", at: "21:00:00" }
+        ]
+    }
+  - {
+      name: "LI - DailyRun",
+      description: "",
+      action_path: "powershell.exe",
+      action_arguments: "{{ batch_tasks_dir }}\\RunBatch.ps1 -BatchJob DailyRun",
+      trigger_enabled: "$true",
+      triggers: [{ type: "Daily", at: "02:00:00" }],
+    }
+  - {
+      name: "LI - StartOfMonth",
+      description: "#136119",
+      action_path: "powershell.exe",
+      action_arguments: "{{ batch_tasks_dir }}\\RunBatch.ps1 -BatchJob StartOfMonth",
+      trigger_enabled: "$true",
+      triggers: [{ type: "Monthly", at: "10:00:00", daysOfMonth: "1" }],
+    }
+  - {
+      name: "LI - StartOfWeek",
+      description: "",
+      action_path: "powershell.exe",
+      action_arguments: "{{ batch_tasks_dir }}\\RunBatch.ps1 -BatchJob StartOfWeek",
+      trigger_enabled: "$true",
+      triggers: [{ type: "Weekly", at: "01:00:00", daysOfWeek: "Monday" }],
+    }
+  - {
+      name: "LI - CleanupLogs",
+      description: "Clean (Old) Usage logs",
+      action_path: "powershell.exe",
+      action_arguments: "{{ batch_tasks_dir }}\\RunBatch.ps1 -BatchJob CleanupLogs",
+      trigger_enabled: "$true",
+      triggers: [{ type: "Weekly", at: "23:00:00", daysOfWeek: "Saturday" }],
+    }
+  - {
+      name: "LI - AcademicBookshopOrderStatusSynchronizer",
+      description: "Synchronize Academic Bookshop Order Status",
+      action_path: "powershell.exe",
+      action_arguments: "{{ batch_tasks_dir }}\\RunBatch.ps1 -BatchJob AcademicBookshopOrderStatusSynchronizer",
+      trigger_enabled: "$true",
+      triggers:
+        [
+          { type: "Daily", at: "10:00:00" },
+          { type: "Daily", at: "12:00:00" },
+          { type: "Daily", at: "14:00:00" },
+          { type: "Daily", at: "16:00:00" },
+          { type: "Daily", at: "17:00:00" },
+          { type: "Daily", at: "18:00:00" },
+          { type: "Daily", at: "21:00:00" }
+        ],
+    }

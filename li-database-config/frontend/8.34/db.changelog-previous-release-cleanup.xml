@@ -1,0 +1,220 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet id="drop-column-iPadUDID" author="devanshi.upadhyay" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="AppUser" columnName="iPadUDID"/>
+        </preConditions>
+        <comment>LI-6035</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'AppUser','iPadUDID';
+            Exec usp_RemoveIndex 'AppUser','iPadUDID';
+            Exec usp_RemoveColumnConstraint 'AppUser','iPadUDID';
+        </sql>
+        <rollback/>
+    </changeSet>
+    <changeSet id="alter-table-AppUser-dropColumn-iPadUDID" author="devanshi.upadhyay" context="frontend">
+        <comment>LI-6035</comment>
+        <dropColumn columnName="iPadUDID" tableName="AppUser"/>
+        <rollback>
+            <addColumn tableName="AppUser">
+                <column name="iPadUDID" type="varchar(100)"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+    <changeSet id="drop-column-iPadActivationStatus" author="devanshi.upadhyay" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="AppUser" columnName="iPadActivationStatus"/>
+        </preConditions>
+        <comment>LI-6035</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'AppUser','iPadActivationStatus';
+            Exec usp_RemoveIndex 'AppUser','iPadActivationStatus';
+            Exec usp_RemoveColumnConstraint 'AppUser','iPadActivationStatus';
+        </sql>
+        <rollback/>
+    </changeSet>
+    <changeSet id="alter-table-AppUser-dropColumn-iPadActivationStatus" author="devanshi.upadhyay" context="frontend">
+        <comment>LI-6035</comment>
+        <dropColumn columnName="iPadActivationStatus" tableName="AppUser"/>
+        <rollback>
+            <addColumn tableName="AppUser">
+                <column name="iPadActivationStatus" type="varchar(1)">
+                    <constraints nullable="false"/>
+                </column>
+            </addColumn>
+        </rollback>
+    </changeSet>
+    <changeSet id="drop-column-IsiPadContent" author="devanshi.upadhyay" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Contents" columnName="IsiPadContent"/>
+        </preConditions>
+        <comment>LI-6035</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'Contents','IsiPadContent';
+            Exec usp_RemoveIndex 'Contents','IsiPadContent';
+            Exec usp_RemoveColumnConstraint 'Contents','IsiPadContent';
+        </sql>
+        <rollback/>
+    </changeSet>
+    <changeSet id="alter-table-Contents-dropColumn-IsiPadContent" author="devanshi.upadhyay" context="frontend">
+        <comment>LI-6035</comment>
+        <dropColumn columnName="IsiPadContent" tableName="Contents"/>
+        <rollback>
+            <addColumn tableName="Contents">
+                <column name="IsiPadContent" type="${bool}">
+                        <constraints nullable="false"/>
+                </column>
+            </addColumn>
+        </rollback>
+    </changeSet>
+    <changeSet id="drop-column-LastSearchDateIPad" author="devanshi.upadhyay" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="LastSearchDateIPad"/>
+        </preConditions>
+        <comment>LI-6035</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'Alert','LastSearchDateIPad';
+            Exec usp_RemoveIndex 'Alert','LastSearchDateIPad';
+            Exec usp_RemoveColumnConstraint 'Alert','LastSearchDateIPad';
+        </sql>
+        <rollback/>
+    </changeSet>
+    <changeSet id="alter-table-Alert-dropColumn-LastSearchDateIPad" author="devanshi.upadhyay" context="frontend">
+        <comment>LI-6035</comment>
+        <dropColumn columnName="LastSearchDateIPad" tableName="Alert"/>
+        <rollback>
+            <addColumn tableName="Alert">
+                <column name="LastSearchDateIPad" type="${datetime}"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+    <changeSet id="drop-column-iPadActivationKey" author="devanshi.upadhyay" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="AppUser" columnName="iPadActivationKey"/>
+        </preConditions>
+        <comment>LI-6035</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'AppUser','iPadActivationKey';
+            Exec usp_RemoveIndex 'AppUser','iPadActivationKey';
+            Exec usp_RemoveColumnConstraint 'AppUser','iPadActivationKey';
+        </sql>
+        <rollback/>
+    </changeSet>
+    <changeSet id="alter-table-AppUser-dropColumn-iPadActivationKey" author="devanshi.upadhyay" context="frontend">
+        <comment>LI-6035</comment>
+        <dropColumn columnName="iPadActivationKey" tableName="AppUser"/>
+        <rollback>
+            <addColumn tableName="AppUser">
+                <column name="iPadActivationKey" type="varchar(20)"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+    <changeSet id="drop-SharedAlerts-column-LastSearchDateIPad" author="devanshi.upadhyay" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="SharedAlerts" columnName="LastSearchDateIPad"/>
+        </preConditions>
+        <comment>LI-6035</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'SharedAlerts','LastSearchDateIPad';
+            Exec usp_RemoveIndex 'SharedAlerts','LastSearchDateIPad';
+            Exec usp_RemoveColumnConstraint 'SharedAlerts','LastSearchDateIPad';
+        </sql>
+        <rollback/>
+    </changeSet>
+    <changeSet id="alter-table-SharedAlerts-dropColumn-LastSearchDateIPad" author="devanshi.upadhyay" context="frontend">
+        <comment>LI-6035</comment>
+        <dropColumn columnName="LastSearchDateIPad" tableName="SharedAlerts"/>
+        <rollback>
+            <addColumn tableName="SharedAlerts">
+                <column name="LastSearchDateIPad" type="${datetime}"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+    <changeSet id="drop-column-IPadLastVisitedSiteID" author="devanshi.upadhyay" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="UserPreferences" columnName="IPadLastVisitedSiteID"/>
+        </preConditions>
+        <comment>LI-6035</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'UserPreferences','IPadLastVisitedSiteID';
+            Exec usp_RemoveIndex 'UserPreferences','IPadLastVisitedSiteID';
+            Exec usp_RemoveColumnConstraint 'UserPreferences','IPadLastVisitedSiteID';
+            Exec usp_RemoveForeignKeyConstraint 'UserPreferences','IPadLastVisitedSiteID';
+        </sql>
+        <rollback/>
+    </changeSet>
+    <changeSet id="alter-table-UserPreferences-dropColumn-IPadLastVisitedSiteID" author="devanshi.upadhyay" context="frontend">
+        <comment>LI-6035</comment>
+        <dropColumn columnName="IPadLastVisitedSiteID" tableName="UserPreferences"/>
+        <rollback>
+            <addColumn tableName="UserPreferences">
+                <column name="IPadLastVisitedSiteID" type="${int}"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+    <changeSet id="drop-column-APNSDeviceToken" author="devanshi.upadhyay" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="AppUser" columnName="APNSDeviceToken"/>
+        </preConditions>
+        <comment>LI-6035</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'AppUser','APNSDeviceToken';
+            Exec usp_RemoveIndex 'AppUser','APNSDeviceToken';
+            Exec usp_RemoveColumnConstraint 'AppUser','APNSDeviceToken';
+        </sql>
+        <rollback/>
+    </changeSet>
+    <changeSet id="alter-table-AppUser-dropColumn-APNSDeviceToken" author="devanshi.upadhyay" context="frontend">
+        <comment>LI-6035</comment>
+        <dropColumn columnName="APNSDeviceToken" tableName="AppUser"/>
+        <rollback>
+            <addColumn tableName="AppUser">
+                <column name="APNSDeviceToken" type="varchar(150)"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+    <changeSet id="drop-column-APNSTokenRegisteredOn" author="devanshi.upadhyay" dbms="mssql" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="AppUser" columnName="APNSTokenRegisteredOn"/>
+        </preConditions>
+        <comment>LI-6035</comment>
+        <sql>
+            Exec usp_RemoveColumnStatistic 'AppUser','APNSTokenRegisteredOn';
+            Exec usp_RemoveIndex 'AppUser','APNSTokenRegisteredOn';
+            Exec usp_RemoveColumnConstraint 'AppUser','APNSTokenRegisteredOn';
+        </sql>
+        <rollback/>
+    </changeSet>
+    <changeSet id="alter-table-AppUser-dropColumn-APNSTokenRegisteredOn" author="devanshi.upadhyay" context="frontend">
+    <comment>LI-6035</comment>
+        <dropColumn columnName="APNSTokenRegisteredOn" tableName="AppUser"/>
+        <rollback>
+            <addColumn tableName="AppUser">
+                <column name="APNSTokenRegisteredOn" type="${datetime}"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+    <changeSet id="drop-table-DocumentToken" author="devanshi.upadhyay" context="frontend">
+    <comment>LI-6035</comment>
+        <dropTable tableName="DocumentToken"/>
+        <rollback>
+            <createTable tableName="DocumentToken">
+                <column autoIncrement="true" name="Id" type="${id}">
+                    <constraints primaryKey="true" primaryKeyName="PK_DocumentToken"/>
+                </column>
+                <column name="iPadUDID" type="varchar(100)">
+                    <constraints nullable="false"/>
+                </column>
+                <column name="Token" type="varchar(100)">
+                    <constraints nullable="false"/>
+                </column>
+                <column name="DateAdded" type="${datetime}">
+                    <constraints nullable="false"/>
+                </column>
+            </createTable>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,547 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using LI.Web.Model
+
+@model LI.Web.ViewModel.UserProfileViewModel
+@{
+  Layout = LayoutPath.LayoutAfterLogOn;
+}
+@Styles.Render(CssBundleConfig.Select2Bundle)
+@section scripts{
+  @Scripts.Render(ScriptBundleConfig.Select2Bundle)
+  @if (TempData[GeneralTempDataKeyName.MoveToAlumniCompanySuccess] != null && Convert.ToBoolean(TempData[GeneralTempDataKeyName.MoveToAlumniCompanySuccess]))
+  {
+    <script type="text/javascript">
+      customToastr.success(window.moveToAlumniSuccessMessage, null, {
+        timeOut: 7000,
+      });
+    </script>
+  }
+  @if (TempData[GeneralTempDataKeyName.CancelMoveToAlumniCompanySuccess] != null && Convert.ToBoolean(TempData[GeneralTempDataKeyName.CancelMoveToAlumniCompanySuccess]))
+  {
+    <script type="text/javascript">
+      customToastr.success(window.cancelMoveToAlumniSuccessMessage, null, {
+        timeOut: 7000,
+      });
+    </script>
+  }
+}
+@using (Html.BeginForm())
+{
+  <div>@Html.ValidationSummary(false, string.Empty)</div>
+  <div id="actionMessage">
+    @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+    {
+      @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+    }
+  </div>
+  @Html.AntiForgeryToken()
+  @Html.CustomAntiForgeryToken()
+  <section class="form-container user-profile-section">
+    <h1>@TextResources.UserProfileBreadcrumb</h1>
+    <div class="form-row">
+      <div class="form-col50-left">
+        <div class="form-col-title">@TextResources.UserProfilePersonalInformation</div>
+        <div class="form-data">
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.CompanyName)</label>
+            <label class="form-value">@Html.DisplayFor(model => model.CompanyName)</label>
+            <div class="clear"></div>
+          </div>
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.FullName)</label>
+            @Html.TextBoxFor(model => model.FullName, new { @class = "textbox", @placeholder = TextResources.UserProfilePlaceholderValueFullName })
+            <div class="clear"></div>
+          </div>
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.Email)</label>
+            @if (CommonFunction.IsAlternateUserIdOn)
+            {
+              @Html.TextBoxFor(model => model.Email, new { @type = "email", @class = "textbox", @placeholder = TextResources.EmailAddress })
+            }
+            else
+            {
+              <label class="form-value">@Html.DisplayFor(model => model.Email)</label>
+            }
+            <div class="clear"></div>
+          </div>
+          @if (CommonFunction.IsAlternateUserIdOn)
+          {
+            <div class="form-data-row">
+              <label class="form-caption">&nbsp;</label>
+              @if (CommonFunction.GetEmailVerificationStatus(SessionManager.UserId ?? 0))
+              {
+                <label class="form-caption">@TextResources.UseProfileEmailConfirmationPopConfirmed</label>
+              }
+              else
+              {
+                <a class="form-link c-primary c-primary-link" onclick="openEmailVerificationLightBox(false)" href="javascript:void(0)">@TextResources.UserProfileEmailConfirmationPopNotConfirmed</a><br />
+              }
+              <div class="clear"></div>
+            </div>
+          }
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.PhoneNo)</label>
+            @Html.TextBoxFor(model => model.PhoneNo, new { @class = "textbox", @placeholder = TextResources.TelephoneNumber })
+            <div class="clear"></div>
+          </div>
+          @if ((SessionManager.IsSsoLogOn == null) || !Convert.ToBoolean(SessionManager.IsSsoLogOn))
+          {
+            <div class="form-data-row">
+              <label class="form-caption">&nbsp;</label>
+              @Html.LightBoxLink(new LightBoxLinkRequest { LightBoxId = "light-box", LinkText = TextResources.ChangePassword, LightBoxUrl = @Url.Action("UserPassword", "UserProfile"), LightBoxWidth = 0, ParentId = "form-caption", ModelData = null, HtmlAttributes = new { @class = "form-link popup-open c-primary c-primary-link" }, AllowHtml = false })
+              <div class="clear"></div>
+            </div>
+          }
+          @if (CommonFunction.AllowForgotAndChangePasswordForSsoUser())
+          {
+            <div class="form-data-row">
+              <label class="form-caption">&nbsp;</label>
+              @Html.LightBoxLink(new LightBoxLinkRequest { LightBoxId = "light-box", LinkText = TextResources.ChangePassword, LightBoxUrl = @Url.Action("UserPassword", "UserProfile"), LightBoxWidth = 0, ParentId = "form-caption", ModelData = null, HtmlAttributes = new { @class = "form-link popup-open c-primary c-primary-link" }, AllowHtml = false })
+              <div class="clear"></div>
+            </div>
+            <div class="form-data-row">
+              <label class="form-caption">&nbsp;</label>
+              <a class="form-link c-primary c-primary-link" onclick="loadForgotPassword()" href="javascript:void(0)">@TextResources.HomeLogOnLinkForgotPassword</a>
+              <div class="clear"></div>
+            </div>
+          }
+          @if (CommonFunction.ShowGeneratePasswordForSsoUser())
+          {
+            <div class="form-data-row">
+              <label class="form-caption">&nbsp;</label>
+              <input type="button" value="@TextResources.SsoUserPasswordGenerationPopHeader" id="generatePassword" class="button bg-secondary c-secondary" onclick="openSsoUserPasswordGeneration();" />
+              <div class="clear"></div>
+            </div>
+          }
+          <div class="form-data-row">
+            <label class="form-caption">@TextResources.AdminUserDetailApiSecretKey</label>
+            <span class="form-value">
+              <a class="form-link c-primary c-primary-link" onclick="openGenerateApiLightBox()" href="javascript:void(0)">@TextResources.Create</a><br />
+              <label>@TextResources.UserProfileGenerateApiKeyMessage</label>
+            </span>
+            <div class="clear"></div>
+          </div>
+          @if (string.Equals(Model.CompanyType, CompanyType.University, StringComparison.OrdinalIgnoreCase) && string.Equals(Model.AffiliationType, UniversityAffiliationType.Employee, StringComparison.OrdinalIgnoreCase))
+          {
+            <div class="form-data-row">
+              <label class="form-caption">@TextResources.UserDetailRegisterAsTeacher</label>
+              <span class="form-value">
+                @if (string.Equals(Model.UniversityEmployeeType, UniversityEmployeeType.Teacher, StringComparison.OrdinalIgnoreCase))
+                {
+                  <label><em>@TextResources.UserDetailAlreadyRegisteredAsTeacherMessage</em></label>
+                }
+                else if (CommonFunction.GetEmailVerificationStatus(SessionManager.UserId ?? 0))
+                {
+                  <a class="form-link c-primary c-primary-link" onclick="openRegisterAsTeacherLightBox()" href="javascript:void(0)">@TextResources.Registration</a>
+                }
+                else
+                {
+                  <a class="form-link c-primary c-primary-link" onclick="openEmailVerificationLightBox(true)" href="javascript:void(0)">@TextResources.Registration</a>
+                }
+                <br />
+                <label>@string.Format(TextResources.UserDetailRegisterAsTeacherMessage, Model.CompanyName)</label>
+              </span>
+              <div class="clear"></div>
+            </div>
+          }
+          @if (Model.IsShowMoveToAlumniOption)
+          {
+            <div class="form-data-row">
+              <label class="form-caption">@TextResources.UserProfileMoveToAlumniCompany</label>
+              <span class="form-value">
+                @if (Model.IsShowMoveToAlumniCancelOption)
+                {
+                  @Html.LightBoxLink(new LightBoxLinkRequest { LightBoxId = "mta-light-box", LinkText = TextResources.UserProfileMoveAccount, LightBoxUrl = @Url.Action("MoveToAlumniCompany", "UserProfile"), LightBoxWidth = 0, ParentId = "form-caption", ModelData = null, HtmlAttributes = new { @class = "form-link popup-open c-primary c-primary-link" }, AllowHtml = false })
+                }
+                else
+                {
+                  @TextResources.MoveToAlumniCompanyPendingVerification<br />
+                  @Html.Raw(string.Format(TextResources.MoveToAlumniCompanyCancelMessage, "javascript:openCancelMoveToAlumniCompanyLightBox();"))
+                }
+              </span>
+              <div class="clear"></div>
+            </div>
+          }
+        </div>
+      </div>
+      <div class="form-col50-right">
+        <div class="form-col-title">@TextResources.UserProfilePersonalPreferences</div>
+        <div class="form-data">
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.SortResultsBy)</label>
+            <div class="form-select">
+              <label>
+                @Html.DropDownListFor(m => m.SortResultsBy, (List<SelectListItem>)ViewBag.GetShortByResultList)
+              </label>
+            </div>
+            <div class="clear"></div>
+          </div>
+          @if (CommonFunction.IsEnableLawDocumentOpenPreference())
+          {
+            <div class="form-data-row">
+              <label class="form-caption">@Html.LabelFor(model => model.WettenDocumentOpenPreference)</label>
+              <div class="form-select">
+                <label>
+                  @Html.DropDownListFor(m => m.WettenDocumentOpenPreference, (List<SelectListItem>)ViewBag.LawDocumentOpenOptions)
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+          }
+          @if (CommonFunction.IsEnableJurisprudenceDocumentOpenPreference())
+          {
+            <div class="form-data-row">
+              <label class="form-caption">@Html.LabelFor(model => model.RechtspraakDocumentOpenPreference)</label>
+              <div class="form-select">
+                <label>
+                  @Html.DropDownListFor(m => m.RechtspraakDocumentOpenPreference, (List<SelectListItem>)ViewBag.JurisprudenceDocumentOpenOptions)
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+          }
+          <div class="form-data-row alert-option-row">
+            <label class="form-caption">@TextResources.UserProfileSearchResultOptions</label>
+            <div class="form-value group-partition-space">
+              <p class="checkboxradio">
+                @Html.CheckBoxFor(model => model.IsShowResultNumber, new { @checked = @Model.IsShowResultNumber })
+                @Html.LabelFor(model => model.IsShowResultNumber)
+              </p>
+            </div>
+          </div> <hr id="group-part" />
+          <div class="form-data-row alert-option-row group-part">
+            <label class="form-caption">@TextResources.UserProfileAlertingOptions</label>
+            <div class="form-value">
+              @if (CommonFunction.IsNonVerifiedEmailAddress)
+              {
+                <p class="checkboxradio">
+                  <a class="tristatechk filter-group-tristate checkbox-disabled">@Html.LabelFor(model => model.IsAlertSummary)</a>
+                </p>
+              }
+              else
+              {
+                <p class="checkboxradio">
+                  @Html.CheckBoxFor(model => model.IsAlertSummary, new { @checked = @Model.IsAlertSummary })
+                  @Html.LabelFor(model => model.IsAlertSummary)
+                </p>
+              }
+            </div> <hr class="group-partition" />
+            <div class="clear"></div>
+            <label class="form-caption">@TextResources.SendEmailForNewsCategories</label>
+            <div class="form-value">
+              @if (CommonFunction.IsNonVerifiedEmailAddress || !Model.NotifyInternalNews)
+              {
+                <p class="checkboxradio">
+                  <a class="tristatechk filter-group-tristate checkbox-disabled news-detail">@Html.LabelFor(model => model.SendInternalNewsEmailForNewsCategory)</a>
+                </p>
+              }
+              else
+              {
+                <p class="checkboxradio">
+                  @Html.CheckBoxFor(model => model.SendInternalNewsEmailForNewsCategory, new { @checked = @Model.SendInternalNewsEmailForNewsCategory })
+                  @Html.LabelFor(model => model.SendInternalNewsEmailForNewsCategory)
+                </p>
+              }
+              @if (CommonFunction.IsNonVerifiedEmailAddress || !Model.NotifyInternalNews)
+              {
+                <p class="checkboxradio">
+                  <a class="tristatechk filter-group-tristate checkbox-disabled news-detail">@Html.LabelFor(model => model.SendInternalNewsEmailForContentCategory)</a>
+                </p>
+              }
+              else
+              {
+                <p class="checkboxradio">
+                  @Html.CheckBoxFor(model => model.SendInternalNewsEmailForContentCategory, new { @checked = @Model.SendInternalNewsEmailForContentCategory })
+                  @Html.LabelFor(model => model.SendInternalNewsEmailForContentCategory)
+                </p>
+              }
+              @if (CommonFunction.IsNonVerifiedEmailAddress || !Model.NotifyInternalNews)
+              {
+                <p class="checkboxradio">
+                  <a class="tristatechk filter-group-tristate checkbox-disabled news-detail">@Html.LabelFor(model => model.SendInternalNewsEmailForWebsiteCategory)</a>
+                </p>
+              }
+              else
+              {
+                <p class="checkboxradio">
+                  @Html.CheckBoxFor(model => model.SendInternalNewsEmailForWebsiteCategory, new { @checked = @Model.SendInternalNewsEmailForWebsiteCategory })
+                  @Html.LabelFor(model => model.SendInternalNewsEmailForWebsiteCategory)
+                </p>
+              }
+              @if (CommonFunction.IsNonVerifiedEmailAddress || !Model.NotifyInternalNews)
+              {
+                <p class="checkboxradio">
+                  <a class="tristatechk filter-group-tristate checkbox-disabled news-detail">@Html.LabelFor(model => model.SendInternalNewsEmailForReleaseCategory)</a>
+                </p>
+              }
+              else
+              {
+                <p class="checkboxradio">
+                  @Html.CheckBoxFor(model => model.SendInternalNewsEmailForReleaseCategory, new { @checked = @Model.SendInternalNewsEmailForReleaseCategory })
+                  @Html.LabelFor(model => model.SendInternalNewsEmailForReleaseCategory)
+                </p>
+              }
+            </div> <hr class="group-partition" />
+            <div class="clear"></div>
+            <label class="form-caption">@TextResources.PersonalHomepage</label>
+            <div class="form-value">
+              <p class="checkboxradio">
+                @Html.CheckBoxFor(model => model.IsShowPhpSuggestion, new { @checked = @Model.IsShowPhpSuggestion })
+                @Html.LabelFor(model => model.IsShowPhpSuggestion)
+              </p>
+            </div>
+            <div class="clear"></div>
+            <div class="clear"></div>
+            <div>
+              <label class="form-caption">&nbsp;</label>
+              <div class="form-value" id="div-radio-button">
+                <label class="form-caption">@Html.LabelFor(model => model.IsShowThreeColumnsOnPhp)</label>
+                <p class="checkboxradio float-left">
+                  @Html.RadioButtonFor(model => model.IsShowThreeColumnsOnPhp, "false", new { id = "rb-two-column", name = "phpColumns" })
+                  <label for="rb-two-column">@TextResources.UserProfileShowTwoColumns</label>
+                </p>
+                <p class="checkboxradio float-left">
+                  @Html.RadioButtonFor(model => model.IsShowThreeColumnsOnPhp, "true", new { id = "rb-three-column", name = "phpColumns" })
+                  <label for="rb-three-column">@TextResources.UserProfileShowThreeColumns</label>
+                </p>
+              </div>
+              <div class="clear"></div>
+              <label class="form-caption">&nbsp;</label>
+              <div class="form-value layout-message">
+                <span>@TextResources.UserProfileChangeLayoutMessage</span>
+              </div>
+              <div class="clear"></div>
+              @if (Model.DisplayKnowhowOnPhp)
+              {
+                <div class="clear"></div>
+                <label class="form-caption">&nbsp;</label>
+                <div class="form-value">
+                  <p class="checkboxradio">
+                    @Html.CheckBoxFor(model => model.IsShowInternalKnowhowWidgetOnPhp, new { @checked = @Model.IsShowInternalKnowhowWidgetOnPhp })
+                    @Html.LabelFor(model => model.IsShowInternalKnowhowWidgetOnPhp)
+                  </p>
+                </div>
+              }
+              <div id="personalHomePagesettings">
+                <div class="clear"></div>
+                <label class="form-caption">&nbsp;</label>
+                <div class="form-value">
+                  <p class="checkboxradio">
+                    @Html.CheckBoxFor(model => model.IsShowSourceWidgetOnPhp, new { @checked = @Model.IsShowSourceWidgetOnPhp })
+                    @Html.LabelFor(model => model.IsShowSourceWidgetOnPhp)
+                  </p>
+                </div>
+                <div class="clear"></div>
+                <label class="form-caption">&nbsp;</label>
+                <div class="form-value">
+                  <p class="checkboxradio" id="isShowAlertWidgetOnPhpFortour">
+                    @Html.CheckBoxFor(model => model.IsShowAlertWidgetOnPhp, new { @checked = @Model.IsShowAlertWidgetOnPhp })
+                    @Html.LabelFor(model => model.IsShowAlertWidgetOnPhp)
+                  </p>
+                </div>
+                <div class="clear"></div>
+                <label class="form-caption">&nbsp;</label>
+                <div class="form-value">
+                  <p class="checkboxradio">
+                    @Html.CheckBoxFor(model => model.IsShowDossierWidgetOnPhp, new { @checked = @Model.IsShowDossierWidgetOnPhp })
+                    @Html.LabelFor(model => model.IsShowDossierWidgetOnPhp)
+                  </p>
+                </div>
+                <div class="clear"></div>
+                <label class="form-caption">&nbsp;</label>
+                <div class="form-value">
+                  <p class="checkboxradio">
+                    @Html.CheckBoxFor(model => model.IsShowLastSearchWidgetOnPhp, new { @checked = @Model.IsShowLastSearchWidgetOnPhp })
+                    @Html.LabelFor(model => model.IsShowLastSearchWidgetOnPhp)
+                  </p>
+                </div>
+                <div class="clear"></div>
+                <label class="form-caption">&nbsp;</label>
+                <div class="form-value">
+                  <p class="checkboxradio">
+                    @Html.CheckBoxFor(model => model.IsShowCustomFilterWidgetOnPhp, new { @checked = @Model.IsShowCustomFilterWidgetOnPhp })
+                    @Html.LabelFor(model => model.IsShowCustomFilterWidgetOnPhp)
+                  </p>
+                </div>
+                <div class="clear"></div>
+                <label class="form-caption">&nbsp;</label>
+                <div class="form-value">
+                  <p class="checkboxradio">
+                    @Html.CheckBoxFor(model => model.IsShowCustomLinkWidgetOnPhp, new { @checked = @Model.IsShowCustomLinkWidgetOnPhp })
+                    @Html.LabelFor(model => model.IsShowCustomLinkWidgetOnPhp)
+                  </p>
+                </div>
+                <div class="clear"></div>
+                <label class="form-caption">&nbsp;</label>
+                <div class="form-value">
+                  <p class="checkboxradio">
+                    @Html.CheckBoxFor(model => model.IsShowRssFeedWidgetOnPhp, new { @checked = @Model.IsShowRssFeedWidgetOnPhp })
+                    @Html.LabelFor(model => model.IsShowRssFeedWidgetOnPhp)
+                  </p>
+                </div>
+                <div class="clear"></div>
+                <label class="form-caption">&nbsp;</label>
+                <div class="form-value">
+                  <p class="checkboxradio">
+                    @Html.CheckBoxFor(model => model.IsShowLastVisitedDocumentsOnPhp, new { @checked = @Model.IsShowLastVisitedDocumentsOnPhp })
+                    @Html.LabelFor(model => model.IsShowLastVisitedDocumentsOnPhp)
+                  </p>
+                </div>
+                <div class="clear"></div>
+                @if (SessionManager.IsAllowAccessToLibraryCatalog.HasValue && SessionManager.IsAllowAccessToLibraryCatalog.Value)
+                {
+                  <label class="form-caption">&nbsp;</label>
+                  <div class="form-value">
+                    <p class="checkboxradio">
+                      @Html.CheckBoxFor(model => model.IsShowLibraryCatalogOnPhp, new { @checked = @Model.IsShowLibraryCatalogOnPhp })
+                      @Html.LabelFor(model => model.IsShowLibraryCatalogOnPhp)
+                    </p>
+                  </div>
+                }
+                @if (Model.Languages != null && Model.Languages.Count > 1)
+                {
+                  <hr class="group-partition" />
+                  <div class="clear"></div>
+                  <label class="form-caption">@TextResources.UserProfileLanguageSelection</label>
+                  <div class="form-select">
+                    <label>
+                      @Html.DropDownListFor(model => model.DefaultLanguage, new SelectList(Model.Languages, "CultureCode", "Name"))
+                    </label>
+                    <div class="clear"></div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="clear"></div>
+    </div>
+    <div class="submit-button">
+      <input type="submit" value="@TextResources.UserProfileButtonSaveSettings" id="submitForm" class="button bg-secondary c-secondary">
+    </div>
+  </section>
+  @Html.HiddenFor(model => model.Email)
+  @Html.HiddenFor(model => model.CompanyName)
+  @Html.HiddenFor(model => model.NotifyInternalNews)
+  @Html.HiddenFor(model => model.DisplayKnowhowOnPhp)
+  @Html.SetFocusTo(m => m.FullName)
+  @Html.HiddenFor(model => model.DefaultLanguage)
+}
+<script type="text/javascript">
+  $("#submitForm").click(function () {
+    var postUrl;
+    if (typeof (alertPageIntroTour) !== "undefined" && alertPageIntroTour.isRunning && alertPageIntroTour.currentStep() === 14) {
+      postUrl = $("form:eq(1)").attr("action") + "&step=16";
+      $("form").attr("action", postUrl);
+    }
+    if (typeof (window.personalHomepageIntroTour) !== "undefined" && window.personalHomepageIntroTour.isRunning && window.personalHomepageIntroTour.currentStep() === 3) {
+      postUrl = $("form:eq(1)").attr("action") + "&step=5";
+      $("form").attr("action", postUrl);
+    }
+    $("#actionMessage").hide();
+  });
+  var openSsoUserPasswordGenerationUrl = "@Url.Action("SsoUserPasswordGeneration", "UserProfile")";
+  var addSsoUserPasswordUrl = "@Url.Action("AddSsoUserPassword", "UserProfile")";
+  var forgotPasswordUrl = '@Url.Action("Index", "ForgotPassword")';
+  var cancelMoveToAlumniCompanyUrl = "@Url.Action("CancelMoveToAlumniCompany", "UserProfile")";
+  var moveToAlumniSuccessMessage = '@TextResources.MoveToAlumniCompanySuccessMessage';
+  var cancelMoveToAlumniSuccessMessage = '@TextResources.MoveToAlumniCompanyCancelSuccessMessage';
+  var cancelMoveToAlumniFailMessage = '@TextResources.MoveToAlumniCompanyCancelFailMessage';
+  $(document).ready(function () {
+    if ('@Model.IsOpenGenerateApiLightBox' === "True") {
+      openGenerateApiLightBox();
+    }
+    var tourQueryString = getParameterByName("tour");
+    var stepQueryString = getParameterByName("step");
+    if (typeof (window.alertPageIntroTour) !== "undefined" && tourQueryString.toUpperCase() === tourCode.AlertPage.toUpperCase() && !alertPageIntroTour.isRunning && stepQueryString === "16"  ) {
+      $(window).scroll(function () {
+        onWindowScroll($(window).scrollTop());
+      });
+      window.alertPageIntroTour.goToStepId = 16;
+      window.alertPageIntroTour.start();
+    } else if (typeof (window.alertPageIntroTour) !== "undefined" && tourQueryString.toUpperCase() === tourCode.AlertPage.toUpperCase() && !alertPageIntroTour.isRunning && stepQueryString === ""  ) {
+      window.alertPageIntroTour.goToStepId = 14;
+      window.alertPageIntroTour.start();
+    } else if (typeof (window.personalHomepageIntroTour) !== "undefined" && tourQueryString.toUpperCase() === tourCode.PersonalHomepage.toUpperCase() && !personalHomepageIntroTour.isRunning && stepQueryString === "" ) {
+      window.personalHomepageIntroTour.goToStepId = 3;
+      window.personalHomepageIntroTour.start();
+    }else if (typeof (window.personalHomepageIntroTour) !== "undefined" && tourQueryString.toUpperCase() === tourCode.PersonalHomepage.toUpperCase() && !personalHomepageIntroTour.isRunning && stepQueryString === "5" ) {
+      window.location = personalHomeUrl.toLowerCase() + "?tour=" + encodeURIComponent(tourCode.PersonalHomepage.toUpperCase()) + "&step=5";;
+    }
+    $("input[type='checkbox']").change(function () {
+      if (typeof (window.personalHomepageIntroTour) !== "undefined" && window.personalHomepageIntroTour.isRunning && window.personalHomepageIntroTour.currentStep() === 2) {
+        if ($("#IsShowSourceWidgetOnPhp").is(":checked") && $("#IsShowAlertWidgetOnPhp").is(":checked") && $("#IsShowDossierWidgetOnPhp").is(":checked") && $("#IsShowLastSearchWidgetOnPhp").is(":checked") &&
+          $("#IsShowCustomFilterWidgetOnPhp").is(":checked") && $("#IsShowCustomLinkWidgetOnPhp").is(":checked") && $("#IsShowRssFeedWidgetOnPhp").is(":checked")) {
+          window.personalHomepageIntroTour.nextStep();
+        }
+      }
+      if (typeof (window.alertPageIntroTour) !== "undefined" && window.alertPageIntroTour.isRunning && window.alertPageIntroTour.currentStep() === 13) {
+        if ($("#IsShowAlertWidgetOnPhp").is(":checked") ) {
+          window.alertPageIntroTour.nextStep();
+        }
+      }
+    });
+  });
+
+  function openGenerateApiLightBox() {
+    displayLoader();
+    var userDetailsViewModel = {
+      FullName: '@Html.Raw(Model.FullName.JavaScriptEscapeSingleQuote())'
+    };
+    openLightBox("lightboxApiSecretKey", 0, "@Url.Action("LoadApiSecretKey", "UserProfile")", "", addRequestVerificationToken(JSON.stringify({ userDetailViewModel: userDetailsViewModel })));
+  }
+
+  function openEmailVerificationLightBox(isLoadFromRegisterAsTeacher) {
+    displayLoader();
+    openLightBox("light-box-email-confirm", null, "@Url.Action("LoadEmailVerification", "UserProfile")", "", addRequestVerificationToken(JSON.stringify({ isLoadFromRegisterAsTeacher: isLoadFromRegisterAsTeacher })));
+  }
+
+  function openRegisterAsTeacherLightBox() {
+    displayLoader();
+    var userDetailsViewModel = {
+      FullName: '@Html.Raw(Model.FullName.JavaScriptEscapeSingleQuote())',
+      Telephone: '@Html.Raw(Model.PhoneNo.JavaScriptEscapeSingleQuote())',
+      CompanyName: '@Html.Raw(Model.CompanyName.JavaScriptEscapeSingleQuote())'
+    };
+    openLightBox("lightboxRegisterAsTeacher", null, "@Url.Action("LoadRegisterAsTeacher", "UserProfile")", "", addRequestVerificationToken(JSON.stringify({ userDetailViewModel: userDetailsViewModel })));
+  }
+
+  function openCancelMoveToAlumniCompanyLightBox() {
+    displayLoader();
+    openLightBox("lightboxCancelMoveToAlumniCompany", null, "@Url.Action("LoadCancelMoveToAlumniCompany", "UserProfile")", "");
+  }
+
+  function cancelMoveToAlumniCompany() {
+    $.ajax({
+      type: 'POST',
+      url: cancelMoveToAlumniCompanyUrl,
+      cache: false,
+      data: addRequestVerificationToken({}),
+      dataType: 'json',
+      success: function (result) {
+        if (result.success) {
+          closeAllLightBox();
+          window.location.reload();
+        }
+        else {
+          closeAllLightBox();
+          customToastr.warning(window.cancelMoveToAlumniFailMessage);
+        }
+      },
+      error: function (xhr) {
+        if (!sessionTimeOutErrorHandler(xhr)) {
+          showErrorMessage(applicationErrorMessage);
+        }
+      }
+    });
+  }
+</script>
+@Scripts.Render(ScriptBundleConfig.SsoUserPasswordBundle)

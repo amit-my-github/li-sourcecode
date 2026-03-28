@@ -1,0 +1,98 @@
+---
+# SIEM
+gbs_siem_server: 10.236.23.122
+# ANSIBLE
+ansible_user: ec2-user
+# NEWRELIC INFRASTRUCTURE AGENT
+newrelic_log_dir: /var/log/newrelic
+newrelic_log_file: "{{ newrelic_log_dir }}/infrastructure_agent.log"
+newrelic_agent_dir: /etc/newrelic-infra
+# NEWRELIC JAVA AGENT
+newrelic_java_agent_dir: /etc/newrelic-java
+newrelic_java_agent_version: 7.11.1
+newrelic_java_agent_url: "https://download.newrelic.com/newrelic/java-agent/newrelic-agent/{{ newrelic_java_agent_version }}/newrelic-agent-{{ newrelic_java_agent_version }}.jar"
+newrelic_java_agent_checksum: "sha256:a6e418ce099b73243a648db2c0f75e31bc4f1175c1f5299c6fb0533826272176"
+# LINUX USERS
+linux_users:
+  - {
+      comment: pietro.fiore@wolterskluwer.com,
+      groups: "wheel",
+      key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC5FuZzoEmmrLUGiSM64MI39nO6at1I230EL49uKqd64CAsMkPdR+LD0ACuPTt/rWlFs04Ppq04nTLa096FoUHkrthK6cUuFiVCbykz1IKf3aXxdrTrQMvlrN7HAN5XOda0X6X3BLdcnl324YZtHZW0DiLDDWdJQ1H0LNHZcVOcS25gLCpp96E/O6una8gFIpWwcuF7mGr/N9fZprQBsV38OEgaD5FyETc6yFZjjaqREI296lxId2YnJyzktL6gynMJKZ1etpyJfCytWwD7alde4nAJeZLEaB4rdcKpNOeZX4zTLb3omsjHmpcfx+exyBAjpMPsBlDzf1uUiJCwq7oyMVV7viLf4tz49GVX2gmCrAOvU7cDNcYzYFO5eaqLYyp7pTwNIjaD/ve060vafS0iKdi+i+KPjidkR6DZULjnSGVHPvZFU3dV3OB2FwRG3gKjm+oNnHaoovTjimH4HQOIaydTeJ0S0mA3ijlTg8eez0ax9X2tM57T0gq32HgkKWc= pierofio@EUIT08LRLP39653",
+      name: pfiore,
+      state: present,
+    }
+  - {
+      comment: norbert.de.vreede@wolterskluwer.com,
+      groups: "wheel",
+      key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDBVAgC8efL6ywmJloi/eJmtsJlN+XAEboRfX3ewIWmF0zYyh5S80/tGYk1Kzig8L3DmBlKgMupwybhfABuvTHDnYZPq48Yhzob0ifCZirTfnsmJ1ynHA5wJaVe9WLABp+uCOUx4eRr8BW/+xKWCbipPPXZXB4L5YMTMQpfd1jlu3y2qGe5ijbyddbD/7vtwKMijQWbytSS2PUTgBQFTytO+nJDpTufqaX+gadbmOvsLJGUkXTY3L18LeG8ltkvYOl5Ayp8rPuycavDj6tPk6MGCRv+pHPEsAhQAZs8GYRkCZUpQklHENq7z/dOyndcUjmBiIQF5E2pvqYHLJy6h7g/ ndevreede@ncc-1301.starfleet",
+      name: ndevreede,
+      state: present,
+    }
+  - {
+      comment: "giuseppe.chiedi@wolterskluwer.com",
+      groups: "wheel",
+      key: "ssh-rsa AAAAB3NzaC1yc2EAAAABJQAAAQEAu5ZzZt3Ux91KXUNAXrATDcccJ0v6XpaK8fRyhMBPMN4a8vSVwCJgX7AgVViT/nK92UqmZPQMQhYBXDtH6T7Jrwojq6BKP8E2bDlL6StcQVc3LfM2/GiyfBmj0WEcYDAs8JgHuc4xc3CiJUWHgKRMU79TKXaHFFEbty3aROD8EXgLUdrqOl8ZB/KlvDXPUegnBuXMCj2EhPfP+gC8sN6HYxVTYnLF+G1Cu2SnPE7FpRfXTOFucrjZ/L9WxBvdOH99oR5uhOYdcNc7XeKHmiG8PC6x9epFsmcV7gYLEuKw++OdtpFcgAZO8fehcN8FR4v1OMbaig8ophnTAmK87an3Mw== giuseppe.chiedi@wolterskluwer.com",
+      name: gchiedi,
+      state: present,
+    }
+  - {
+      comment: "francesco.porro@wolterskluwer.com",
+      groups: "wheel",
+      key: "ssh-rsa AAAAB3NzaC1yc2EAAAABJQAAAQEAjrCTck+dZlvzxTDa8qE6QaIPZ1aphNRD0ILsC0X+XwoFq9yi6/+VMFg6plyrmLqGD83K9bvFVSfDF70lnZ06ZH2jymSRhWMRo36p2JQ6McQVeaq/3FDAT8Ng8ESUDAlSmxfxOUCx1id5lxC4aPoVtLY0EYvLQxml0KOFJ1RLZ0J1Qa71fi8Df8jRQzMW0wxG3ENULVxrAMlx5E3ljR+8PcyQCMSQ4j1Emu3XiHc1CFBaeEuIl1ZU6gjv9bC3thWd7VcIKMifMhNrPtWHchwBOO1eG2XM+Be3r8TuTm/9fR7XTKCOc5fuvsFbIS07OoFm9FhmS8G6eVoLJHYGVhcYgQ== Francesco.Porro@wolterskluwer.com",
+      name: "fporro",
+      state: "present",
+    }
+  - {
+      comment: "rosario.vecchi@wolterskluwer.com",
+      groups: "wheel",
+      key: "ssh-rsa AAAAB3NzaC1yc2EAAAABJQAAAQEAmICr7LhDrfdMRVhii6c8Wvk5kzNGCrcfVCz2Zmc8kaOep7AFlNdSbRJTuz9uKuQfHf79a8YDZOG56eLXuwngImACZae2shCChwAlkMRYCW9DfNz6501v2P1FLAN4T9yqsSdp/KT9JyGkwvaJnQV7dIHHiJSUSrE74Hn9ReWi3fkfurAjVvIAgNo16MEO2Jo1+bSevt5RsX8OFPN2UNDfGq/l8zCH6Z6BbTGzeBH0Nnv8i/Amd7V/tsHa5hNif3vyuYHi79wkwHgybk6uaWRGdEMC4L/MJwqe4/L6l00eFT/HLPeuUc4wNM8wglEivh9LnMeJsnxy/r2kenJLQJYRKw== rosario.vecchi@wolterskluwer.com",
+      name: "rvecchi",
+      state: present,
+    }
+  - {
+      comment: ramesh.reddy@wolterskluwer.com,
+      groups: "wheel",
+      key: "ssh-rsa AAAAB3NzaC1yc2EAAAABJQAAAQEApB8edzTMgvIAv2mI66+T3NYd83PAN3aH0mWk319ViQmmswkjGa1Rc+C+gMw1AniV5cmxFmxYx3EVsiwDYcw1F08aubULuHktO8xebIESy2+yE75NWx8TaAr2Z1EKXWmgRgvSo6Gtbert7oSBHBeIg5YuiAvbmh50tZ6QRnuIqao4Xe67eykhz4yxhqI6VabJ4pQ0IB+wBClShctgR2/8RtKoufDOxrz7SR4O9j56zKUEyYB7QJ2zCKsU1/LjblGuHGb3I5I1j2tW9LJwC30A9yUUH+xpJBgpUbe2fSZKQsVw/inJsmZuuO/Xe3kUsdYuBfxHCvV3QqIAq/nBfWkISQ== rsa-key-20211130",
+      name: rreddy,
+      state: present,
+    }
+  - {
+      comment: "mahesh.shabad@wolterskluwer.com",
+      groups: "wheel",
+      key: "ssh-rsa AAAAB3NzaC1yc2EAAAABJQAAAQEA3alQ699ZiEqQ8I8it0MKVy7ofQykME755ZhVw2dYpPBlarLpHaRlweuTtqlAtSzKFjaD1gILCqcTR0VS4wP6G60bVhxUOW6hgHJ/IJ1BxjU8EUFyzlIh+GjyzV7x6csxagEz4ujjolyw8CNqi1ECdzD4bQs7VgCrwOPZF1e7LyApiOePK0fkMrg7ZPqlrr8neDifPSbqsYVlfqoJ6C2Qt+ThWAEV1khH8P3t9eQYLjWdfUxHsw9XDWNWYOoPR0hnSKRkHr5z8uizkYbYBQF9wGmGC0vJbvvRfISaRxgeKYJinuxoKDHlHf4ZA/QvbDWK5z7zis3Hnrf6kozbZt0L7w==",
+      name: mshabad,
+      state: present,
+    }
+  # - {
+  #     comment: ramesh.reddy@wolterskluwer.com,
+  #     groups: "wheel",
+  #     key: "ssh-rsa AAAAB3NzaC1yc2EAAAABJQAAAQEAlFbnKOZCvSYq2oCRxs7gKk0ajbzP9qrbbCwf6q89MECzAlO/aV9N2+cjv42V7XxmRVwxtDJrBAxnlApyi0xVXlxFtxtzOOvAMMYOpL72i0avnpD6V9E7Id+SKOxC/5ka9/IjZDbUjj3HtWD7a7ZYKYjSugE8k2oRsWfCQosvqsRK1QgWW9KihS4BkKaxsujnM+2pyxvKCEIGuD5Z9ZYKFfv2hOMoNFJ0eAfeowj8zOwYQ5uFTjy/SvFmBvq7A5agLh32V5V8GNxS2pHtxOHTAVYOpKTLCQoYSuiNY057otg6NcF4sc1G//HuWrgnG5pUEg2x/Xu8dwflnW3dTxsQ6Q==",
+  #     name: rreddy,
+  #     state: present,
+  #   }
+#
+# GBS AGENTS
+#
+# FALCON LINUX
+falcon_linux_version: 6.40.0-13707
+falcon_linux_s3_path: /install/falcon
+falcon_linux_s3_filename: "falcon-sensor-{{ falcon_linux_version }}.amzn2.x86_64.rpm"
+falcon_linux_install_file: "/var/tmp/{{ falcon_linux_s3_filename }}"
+# SNOW LINUX
+snowagent_linux_version: 6.2.1-1
+snowagent_linux_s3_path: /install/snow
+snowagent_linux_s3_filename: "wolterskluwer_snowagent-sios-{{ snowagent_linux_version }}.x86_64.rpm"
+snowagent_linux_install_file: "/var/tmp/{{ snowagent_linux_s3_filename }}"
+# OPSRAMP LINUX
+opsramp_linux_version: 12.0.0-1.x86_64_AL
+#11.0.0-1.x86_64 # FOR AMAZON LINUX
+opsramp_linux_s3_path: /install/opsramp
+opsramp_linux_s3_filename: "opsramp-agent-{{ opsramp_linux_version }}.rpm"
+opsramp_linux_install_file: "/var/tmp/{{ opsramp_linux_s3_filename }}"
+# opsramp-agent-12.0.0-1.x86_64_AL
+# RAPID7
+rapid7_linux_version: "01_12_2021"
+rapid7_linux_s3_path: /install/rapid7
+rapid7_linux_s3_filename: "linux__Insight_Agent_{{ rapid7_linux_version }}.zip"
+rapid7_linux_install_file: "/var/tmp/{{ rapid7_linux_s3_filename }}"
+rapid7_linux_unpack_path: "/var/tmp/rapid7/"

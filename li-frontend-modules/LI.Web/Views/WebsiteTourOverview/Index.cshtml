@@ -1,0 +1,42 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.Resources
+
+@model LI.Web.ViewModel.WebsiteTourPageViewModel
+@{
+    Layout = LayoutPath.LayoutAfterLogOn;
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('body').addClass('tour-gray-bg');
+    });
+</script>
+<section class="content tour-gray-bg">
+    <section class="content-container page-info-center" data-section="content-section">
+        <div class="tour-page-content">
+            <span id="website-tour-description">@Html.Raw(Model.Content)</span>
+        </div>
+        <div id="tour-category-list" class="content-row">
+            <div class="tour-content">
+                <ul class="tour-boxes">
+                    @{
+                        var previousText = "";
+                    }
+                    @foreach (var item in Model.Tours)
+                     {
+                         if (!string.Equals(previousText, item.Category))
+                         {
+                             <li>
+                                 <a href="@Url.Action("GetToursByCategory", "WebsiteTourOverview", new {category = item.MainCategory})" class="brdc-primary c-primary">
+                                 <span>@item.Category</span>
+                                 <em><span class="@(WebsiteTourCategoryIconProvider.GetIconByMainCategory(item.MainCategory)) tour-icon"></span></em>
+                                 </a>
+                             </li>
+                         }
+                         previousText = item.Category;
+                     }
+                </ul>
+                <div class="clear"></div>
+            </div>
+        </div>
+    </section>
+</section>

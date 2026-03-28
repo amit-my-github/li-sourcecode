@@ -1,0 +1,99 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">	  
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-8.47">
+        <tagDatabase tag="pre-frontend-release-8.47.1"/>
+    </changeSet>
+	<changeSet id="alter-table-News" author="poonam.vishwakarma" context="frontend">
+        <comment>LI-7239</comment>
+        <addColumn tableName="News">
+			<column name="Category" type="varchar(20)" />
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="News" columnName="Category"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="alter-table-UserPreferences-add-SendInternalNewsEmailForNewsCategory" author="poonam.vishwakarma" context="frontend">
+        <comment>LI-7239</comment>
+        <addColumn tableName="UserPreferences">
+			<column name="SendInternalNewsEmailForNewsCategory" type="${bool}" defaultValue="${bool_true}">
+				<constraints nullable="false" />
+			</column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="UserPreferences" columnName="SendInternalNewsEmailForNewsCategory"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="alter-table-UserPreferences-add-SendInternalNewsEmailForContentCategory" author="poonam.vishwakarma" context="frontend">
+        <comment>LI-7239</comment>
+        <addColumn tableName="UserPreferences">
+			<column name="SendInternalNewsEmailForContentCategory" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="UserPreferences" columnName="SendInternalNewsEmailForContentCategory"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="alter-table-UserPreferences-add-SendInternalNewsEmailForWebsiteCategory" author="poonam.vishwakarma" context="frontend">
+        <comment>LI-7239</comment>
+        <addColumn tableName="UserPreferences">
+			<column name="SendInternalNewsEmailForWebsiteCategory" type="${bool}" defaultValue="${bool_true}">
+				<constraints nullable="false"/>
+			</column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="UserPreferences" columnName="SendInternalNewsEmailForWebsiteCategory"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="alter-table-UserPreferences-add-SendInternalNewsEmailForReleaseCategory" author="poonam.vishwakarma" context="frontend">
+        <comment>LI-7239</comment>
+        <addColumn tableName="UserPreferences">
+			<column name="SendInternalNewsEmailForReleaseCategory" type="${bool}" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="UserPreferences" columnName="SendInternalNewsEmailForReleaseCategory" />
+		</rollback>
+    </changeSet>
+	<changeSet id="Update-NewsCategory-UserPreferences-SendInternalNewsEmailOn" author="poonam.vishwakarma" dbms="mssql" context="frontend">
+        <comment>LI-7239</comment>
+        <update tableName="UserPreferences">
+            <column name="SendInternalNewsEmailForNewsCategory" type="${bool}" value="${bool_true}"/>
+			<column name="SendInternalNewsEmailForContentCategory" type="${bool}" value="${bool_true}"/>
+			<column name="SendInternalNewsEmailForWebsiteCategory" type="${bool}" value="${bool_true}"/>
+			<column name="SendInternalNewsEmailForReleaseCategory" type="${bool}" value="${bool_false}"/>
+            <where>
+              SendInternalNewsEmail=${bool_true}
+            </where>
+		</update>
+		<rollback/>
+    </changeSet>
+	<changeSet id="Update-NewsCategory-UserPreferences-SendInternalNewsEmailOff" author="poonam.vishwakarma" dbms="mssql" context="frontend">
+        <comment>LI-7239</comment>
+        <update tableName="UserPreferences">
+            <column name="SendInternalNewsEmailForNewsCategory" type="${bool}" value="${bool_false}"/>
+			<column name="SendInternalNewsEmailForContentCategory" type="${bool}" value="${bool_false}"/>
+			<column name="SendInternalNewsEmailForWebsiteCategory" type="${bool}" value="${bool_true}"/>
+			<column name="SendInternalNewsEmailForReleaseCategory" type="${bool}" value="${bool_false}"/>
+            <where>
+              SendInternalNewsEmail=${bool_false} OR SendInternalNewsEmail IS NULL
+            </where>
+		</update>
+		<rollback/>
+    </changeSet>
+	<changeSet id="Update-News-Category" author="poonam.vishwakarma" context="frontend">
+		<comment>LI-7239</comment>
+		<update tableName="News">
+            <column name="Category" type="varchar(20)" value="NEWS"/>			
+            <where>
+              IsInternalNews=${bool_true}
+            </where>
+		</update>
+		<rollback/>
+	</changeSet>
+</databaseChangeLog>  

@@ -1,0 +1,44 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet id="BEST-3248-PublicationTitles-migrate" author="Varduhi Karapetyan" failOnError="true" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PublicationTitles" schemaName="backend"/>
+        </preConditions>
+        <comment>Migrate PublicationTitles data from dbo to backend schema.</comment>
+
+        <sql>
+            <![CDATA[
+            SET IDENTITY_INSERT [backend].[PublicationTitles] ON;
+
+            INSERT INTO [backend].[PublicationTitles] (ID, PublisherID, Name, Displaycode, SearchCode, Status, IssueNumber,
+                                                   PublicationDate, IsInCC, IsInPB, AccessCode, InSourcePage, InBasicService,
+                                                   PublicationStart, PubAvailibilityLI, PubAvailibilityBS, PubDesc, PubOrderInfo,
+                                                   IsInNS, PublicationEnd, IsinNsUitgave, ManageContent, FileNamePrefix,
+                                                   PubSpecFeatures, IsNaslagwerk, IsOverAllTitle, HasParts, PartOf, ContentsURL,
+                                                   IsOptionalYearNo, MappingCode, URL_2, PublisherCode, ThumbnailImageURL,
+                                                   IsDisplayOnCompanyPortal, IsSummaryDocuments, IsCheckAllIn,
+                                                   IsHiddenOnAccessRights, PublisherCode2, AccessCodeID, dateCreated, lastmodified,
+                                                   NotIndexed, IsScannedContent, ShowOnExplicitAccess, ExternalCode, AllowFallback,
+                                                   ExcludeFromAllInSubscription, Type, MonitorLimit, FeedURL, PowerFilter, IsbnIssn,
+                                                   Embargo, SuccessorID, SuccessorAddedDate, SortPrio)
+            SELECT ID, PublisherID, Name, Displaycode, SearchCode, Status, IssueNumber,
+                   PublicationDate, IsInCC, IsInPB, AccessCode, InSourcePage, InBasicService,
+                   PublicationStart, PubAvailibilityLI, PubAvailibilityBS, PubDesc, PubOrderInfo,
+                   IsInNS, PublicationEnd, IsinNsUitgave, ManageContent, FileNamePrefix,
+                   PubSpecFeatures, IsNaslagwerk, IsOverAllTitle, HasParts, PartOf, ContentsURL,
+                   IsOptionalYearNo, MappingCode, URL_2, PublisherCode, ThumbnailImageURL,
+                   IsDisplayOnCompanyPortal, IsSummaryDocuments, IsCheckAllIn,
+                   IsHiddenOnAccessRights, PublisherCode2, AccessCodeID, dateCreated, lastmodified,
+                   NotIndexed, IsScannedContent, ShowOnExplicitAccess, ExternalCode, AllowFallback,
+                   ExcludeFromAllInSubscription, Type, MonitorLimit, FeedURL, PowerFilter, IsbnIssn,
+                   Embargo, SuccessorID, SuccessorAddedDate, SortPrio
+            FROM [dbo].[PublicationTitles];
+
+            SET IDENTITY_INSERT [backend].[PublicationTitles] OFF;
+            ]]>
+        </sql>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,54 @@
+﻿@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.SsoSubscriptionViewModel
+@Html.LightBoxHeader(TextResources.AdministratorCompanyPublisherSsoSubscriptionHeader, "popup-icon-text")
+<div class="popup-data">
+  @if (Model.ErrorMessage != null)
+  {
+    <div id="company-publishersso-subscription-error">
+      <div id="actionMessages">
+           @Html.MessageBar(MessageType.Warning, Model.ErrorMessage, new { @class = "message-bar" })
+      </div>
+    </div>
+  }
+  else 
+  {
+    <div class="popup-data-content" id="company-publishersso-subscription" >
+      <div class="popup-form-row" id="publishersso-subscription">
+        <div class="single-block-ui">
+          <div class="admin-list-table">
+            <table class="table-normal">
+              <thead>
+                <tr>
+                  <th>@TextResources.Code</th>
+                  <th>@TextResources.Title</th>
+                </tr>
+              </thead>
+              <tbody id="sso-subscriptions" >
+                @foreach (var subscription in Model.SsoSubscriptionDetails)
+                {
+                  <tr class="preview-alert">
+                    <td id="subscription-code-block" data-label="@TextResources.Code">
+                      <span class="admin-default-column" >@subscription.Code
+                      </span>
+                    </td>
+                    <td id="subscription-name-block" data-label="@TextResources.Title">
+                      <span class="admin-default-column"> @(!string.IsNullOrWhiteSpace(subscription.Name) ? @subscription.Name  :  "-")
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="btn-group margin-top-bottom-20 float-right">
+        <input type="button" id="cancel-sso-subscription" class="button margin-right-small bg-secondary c-secondary" onclick="cancelSubscription()" value="@TextResources.Cancel"/>
+      </div>
+    </div>
+  }
+</div>
+
+

@@ -1,0 +1,47 @@
+{
+  "variables": {
+    "ami_name": "{{ env `AMI_NAME` }}",
+    "build_env": "{{ env `BUILD_ENV` }}",
+    "aws_env": "{{ env `aws_env` }}",
+    "aws_region": "{{ env `AWS_REGION` }}",
+    "ansible_groups": "{{ env `ANSIBLE_GROUPS_BE_ZK` }}",
+    "packer_ip": "{{ env `PRIVATE_IP` }}/32",
+    "packer_subnet": "{{ env `PACKER_SUBNET` }}",
+    "packer_security_group": "{{ env `PACKER_SECURITY_GROUP` }}"
+  },
+  "builders": [
+    {
+      "region": "{{ user `aws_region` }}",
+      "availability_zone": "{{ user `aws_region` }}a",
+      "subnet_id": "{{ user `packer_subnet` }}",
+      "security_group_ids": [
+        "{{ user `packer_security_group` }}"
+      ],
+      "source_ami": "ami-0f61af304b14f15fb",
+      "ami_description": "aws linux 2 zookeeper node",
+      "ami_name": "{{ user `ami_name` }}",
+      "instance_type": "t2.micro",
+      "type": "amazon-ebs",
+      "communicator": "ssh",
+      "ssh_keypair_name": "bastion-{{ user `build_env` }}",
+      "ssh_private_key_file": "~/.ssh/id_rsa",
+      "ssh_username": "ec2-user",
+      "force_deregister": true,
+      "force_delete_snapshot": true,
+      "temporary_security_group_source_cidrs": "{{ user `packer_ip` }}",
+      "tags": {
+        "role": "packer_zookeeper"
+      }
+    }
+  ],
+  "provisioners": [
+    {
+      "type": "ansible",
+      "playbook_file": "../../ansible/packer_be_zk.yml",
+      "groups": "{{ user `ansible_groups` }}",
+      "extra_arguments": [
+        "-v"
+      ]
+    }
+  ]
+}

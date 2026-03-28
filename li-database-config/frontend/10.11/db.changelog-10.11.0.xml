@@ -1,0 +1,54 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.11">
+        <tagDatabase tag="pre-frontend-release-10.11.0"/>
+    </changeSet>
+    <changeSet id="insert-feature-special-feature-law-cases" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='SPECIAL_FEATURE_LAW_CASES'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8492</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="SPECIAL_FEATURE_LAW_CASES"/>
+			<column name="Name" value="Special feature - Law Cases"/>
+			<column name="Remarks" value="Feature to display LAW_CASES-Jurisprudentie link on document result."/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='SPECIAL_FEATURE_LAW_CASES'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-feature-special-feature-mentions" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='SPECIAL_FEATURE_MENTIONS'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8492</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="SPECIAL_FEATURE_MENTIONS"/>
+			<column name="Name" value="Special feature - Mentions"/>
+			<column name="Remarks" value="Feature to display MENTIONS-Vermeldingen link on document result."/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='SPECIAL_FEATURE_MENTIONS'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="update-defaultValue-column-IsShowThreeColumnsOnPhp" author="deval.dholariya" context="frontend">
+		<comment>LEGI-8464</comment>
+		<dropDefaultValue tableName="UserPreferences" columnName="IsShowThreeColumnsOnPhp" columnDataType="${bool}" />
+		<addDefaultValue tableName="UserPreferences" columnName="IsShowThreeColumnsOnPhp" columnDataType="${bool}" defaultValueBoolean="true" />
+        <rollback/>
+	</changeSet>	
+</databaseChangeLog>

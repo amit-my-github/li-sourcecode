@@ -1,0 +1,42 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-11.9">
+        <tagDatabase tag="pre-frontend-release-11.9.0"/>
+    </changeSet>			      	
+	<changeSet id="insert-securityrole-ROLE_CATALOG_PUBLIC_PAGE_ADMIN" author="kiranjeet.damana" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM SecurityRole WHERE code='ROLE_CATALOG_PUBLIC_PAGE_ADMIN'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9452</comment>
+		<insert tableName="SecurityRole">
+            <column name="Name" value="Library Catalog Public Page Administrator"/>
+            <column name="Code" value="ROLE_CATALOG_PUBLIC_PAGE_ADMIN"/>
+            <column name="Description" value="This user has right to access the public page of Library Catalog"/>
+		</insert>
+        <rollback>
+            <delete tableName="SecurityRole">
+                <where>Code='ROLE_CATALOG_PUBLIC_PAGE_ADMIN'</where>
+            </delete>
+        </rollback>
+	</changeSet>	
+	<changeSet id="insert-securityrole-ROLE_CONTENT_API_USER" author="kiranjeet.damana" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM SecurityRole WHERE code='ROLE_CONTENT_API_USER'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9442</comment>
+		<insert tableName="SecurityRole">
+            <column name="Name" value="Content API User"/>
+            <column name="Code" value="ROLE_CONTENT_API_USER"/>
+            <column name="Description" value="This user has right to access the Content API"/>
+		</insert>
+        <rollback>
+            <delete tableName="SecurityRole">
+                <where>Code='ROLE_CONTENT_API_USER'</where>
+			</delete>
+        </rollback>
+	</changeSet>	
+</databaseChangeLog>

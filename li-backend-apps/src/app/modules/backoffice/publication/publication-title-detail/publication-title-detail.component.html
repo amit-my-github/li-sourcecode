@@ -1,0 +1,230 @@
+<section class="main-wrapper p-3 p-lg-3">
+    <div class="row ">
+        <div class="col">
+            <h5 class="text-secondary mb-0">Amsterdam University Press Publication Title</h5>
+            <nav class="wk-breadcrumb wk-breadcrumb-default" aria-label="You are here">
+                <ol class="wk-breadcrumb-list" role="presentation">
+                    <li class="wk-breadcrumb-item" role="presentation"><a class="wk-breadcrumb-link"
+                            href="javascript:void(0)" title="Home">Back Office</a><span class="wk-icon-chevron-right"
+                            aria-hidden="true"></span></li>
+                    <li class="wk-breadcrumb-item" role="presentation"><a class="wk-breadcrumb-link"
+                            href="publication-overview.html" title="Topics">Publication titles</a><span
+                            class="wk-icon-chevron-right" aria-hidden="true"></span></li>
+                    <li class="wk-breadcrumb-item" role="presentation"><a class="wk-breadcrumb-link"
+                            href="javascript:void(0)" title="Topics">Publication title details</a><span
+                            class="wk-icon-chevron-right" aria-hidden="true"></span></li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    <div class="bg-light p-4">
+        <div class="row g-4 d-flex align-items-end" *ngIf="publicationTitle">
+            <div class="col-3">
+                <label class="text-dark">{{ appConstants.ID }}</label>
+                <div class="text-primary">
+                    {{ publicationTitle.title.id }}
+                </div>
+            </div>
+            <div class="col-3">
+                <label class="text-dark">{{ appConstants.TYPE }}</label>
+                <div class="text-primary">
+                    {{ publicationTitle.title.type }}
+                </div>
+            </div>
+            <div class="col-3">
+                <label class="text-dark">{{ appConstants.DISPLAY_CODE }}</label>
+                <div class="text-primary">
+                    {{ publicationTitle.title.displayCode }}
+                </div>
+            </div>
+            <div class="col-3">
+                <label class="text-dark">{{ appConstants.NAME }}</label>
+                <div class="text-primary">
+                    {{ publicationTitle.title.name}}
+                </div>
+            </div>
+            <div class="col-3">
+                <label class="text-dark">{{ appConstants.ACCESSCODE }}</label>
+                <div class="text-primary">
+                    <a href="#" class="btn-link"> {{ publicationTitle.title.accessCode}}</a>
+                </div>
+            </div>
+            <div class="col-3">
+                <label class="text-dark">{{ appConstants.EXTERNAL_CODE }}</label>
+                <div class="text-primary">
+                    {{ publicationTitle.title.externalCode}}
+                </div>
+            </div>
+            <div class="col-3">
+                <label class="text-dark">{{ appConstants.THESAURUS_SYNONYMS }}</label>
+                <div class="text-primary">
+                    {{ publicationTitle.title.thesaurusSynonyms}}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mt-3">
+        <div class="accordion accordion-common">
+            <div class="accordion-item border mb-2 rounded-0">
+                <h2 class="accordion-header" id="flush-headingOne">
+                    <button class="accordion-button collapsed text-secondary fw-bold" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false"
+                        aria-controls="flush-collapseOne">
+                        1 {{appConstants.MAPPED_CATEGORIES}}
+                    </button>
+                </h2>
+                <div id="flush-collapseOne" class="accordion-collapse collapse show" aria-labelledby="flush-headingOne"
+                    data-bs-parent="#accordionFlushExample">
+                    <div class="accordion-body">
+                        <p class="fw-bold mb-0">{{ appConstants.CATEGORY }}</p>
+                        <div class="mt-2 wk-advanced-table">
+                            <div class="wk-table-permit-overflow ag-root-wrapper">
+                                <table class="wk-table wk-table-small wk-table-striped" aria-describedby="list of categories">
+                                    <thead class="d-flex justify-content-between  my-1 mx-2 ">
+                                        <tr>
+                                            <th scope="col">{{ appConstants.INSTANTIE }}</th>
+                                        </tr>
+                                        <button class="btn btn-outline-primary" (click)="openModal()"
+                                            data-bs-toggle="modal">{{ appConstants.ADD }}</button>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>{{ appMessage.NO_MAPPING_MESSAGE_INSANTIE }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="mt-2 wk-advanced-table">
+                            <div class="wk-table-permit-overflow ag-root-wrapper">
+                                <table class="wk-table wk-table-small wk-table-striped" aria-describedby="list of law area">
+                                    <thead class="d-flex justify-content-between  my-1 mx-2 ">
+                                        <tr>
+                                            <th scope="col">{{appConstants.LAW_AREA}}</th>
+                                        </tr>
+                                        <button class="btn btn-outline-primary" (click)="openModal()"
+                                            data-bs-toggle="modal">{{ appConstants.ADD }}</button>
+                                    </thead>
+                                    <tbody>
+                                        <ng-container
+                                            *ngIf="publicationTitle && publicationTitle.categories && publicationTitle.categories.length > 0; else noLawAreas">
+                                            <tr *ngFor="let lawArea of publicationTitle.categories">
+                                                <td class="d-flex justify-content-between my-1 mx-2 ">
+                                                    {{ lawArea.lawArea }}
+                                                    <a class="btn-link" (click)="deleteLawArea(lawArea.categoryId)">
+                                                        <span title="Delete" class="wk-icon-close fs-5"></span>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </ng-container>
+                                        <ng-template #noLawAreas>
+                                            <tr>
+                                                <td>{{ appMessage.NO_MAPPING_MESSAGE_LAWAREA }}</td>
+                                            </tr>
+                                        </ng-template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item border mb-2">
+                <h2 class="accordion-header" id="flush-headingTwo">
+                    <button class="accordion-button collapsed text-secondary fw-bold" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#flush-collapseTwo" aria-expanded="false"
+                        aria-controls="flush-collapseTwo">
+                        0 {{ appConstants.PUBLICATION_TITLE_RELATIONS }}
+                    </button>
+                </h2>
+                <div id="flush-collapseTwo" class="accordion-collapse collapse" aria-labelledby="flush-headingTwo"
+                    data-bs-parent="#accordionFlushExample">
+                    <div class="accordion-body">
+                        <div class="mt-2 wk-advanced-table">
+                            <div class="wk-table-permit-overflow ag-root-wrapper">
+                                <table class="wk-table wk-table-small wk-table-striped" aria-describedby="publication title">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">{{ appConstants.DISPLAY_CODE }}</th>
+                                            <th scope="col">{{ appConstants.TYPE }}</th>
+                                            <th scope="col">{{ appConstants.ACCESSCODE }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Ruimtelijk Bestuursrecht/Milieurecht/Energierecht</td>
+                                            <td>Energierecht</td>
+                                            <td>Milieurecht/Energierecht</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="3" class="text-end">
+                                                <button class="btn btn-outline-primary" data-bs-toggle="modal"
+                                                    data-bs-target="#modal-add-new-mapping">
+                                                    {{ appConstants.ADD }}
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<modal [isOpen]="this.isOpen">
+    <modal-header>{{ "Add new mapping for TvAR" }}</modal-header>
+    <modal-body>
+        <div class="row align-items-center">
+            <div class="col-md-6 text-end">
+                <label for="new-category" class="form-label">{{ appConstants.CATEGORY }}</label>
+            </div>
+            <div class="col-md-6">
+                <input type="password" class="form-control" id="new-category">
+            </div>
+        </div>
+    </modal-body>
+    <modal-footer>
+        <button-group mode="static">
+            <button-group-item *buttonGroupItem>
+                <button class="btn btn-secondary" type="button" (click)="onCancel('cancelBtn')">
+                    {{ appConstants.CANCEL }}
+                </button>
+            </button-group-item>
+            <button-group-item *buttonGroupItem>
+                <button class="btn btn-secondary" type="button" (click)="addCategory()">
+                    {{ appConstants.ADD }}
+                </button>
+            </button-group-item>
+        </button-group>
+    </modal-footer>
+</modal>
+<div class="modal fade" id="modal-add-new-mapping" data-bs-backdrop="static" data-bs-keyboard="false"
+    aria-labelledby="create-new-password-label">
+    <div class="modal-dialog  modal-dialog-centered modal-fullscreen-md-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="create-new-password-label">{{ appConstants.ADD_NEW_MAPPING }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="fw-bold">Add new mapping for TvAR</p>
+                <div class="row align-items-center">
+                    <div class="col-md-6 text-end">
+                        <label for="new-category" class="form-label">{{ appConstants.CATEGORY }}</label>
+                    </div>
+                    <div class="col-md-6">
+                        <input type="password" class="form-control" id="new-category">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">{{ appConstants.SAVE }}</button>
+                <button type="submit" class="btn btn-outline-primary">{{ appConstants.CANCEL }}</button>
+            </div>
+        </div>
+    </div>
+</div>

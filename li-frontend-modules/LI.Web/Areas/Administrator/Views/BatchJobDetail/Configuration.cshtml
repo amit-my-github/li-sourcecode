@@ -1,0 +1,111 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using System.Web.Optimization
+@model LI.Web.Areas.Administrator.ViewModel.BatchJobDetailViewModel
+
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.BatchJobDetailViewModelBundle)
+  <script type="text/javascript">
+    $(document).ready(function () {
+      $("#top-navigation .settings").parent().addClass("active");
+      $(".page-navigation #submenu-batch").parent().addClass("active bg-primary-active");
+      $("#btnBack").click(function () {
+        window.location = "@Url.Action("Index", "BatchJob")";;
+      });
+    });
+  </script>
+}
+
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Settings</span></li>
+        <li><span>@TextResources.AdminBatchJobPageTitle</span></li>
+        <li class="c-primary"><span>@TextResources.Configuration</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.AdministratorBatchJobDetailSubmenu, new LI.Web.Areas.Administrator.ViewModel.BatchJobDetailViewModel
+      { BatchJobId = Model.BatchJobId, IsShowConfigTab = Model.IsShowConfigTab })
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@using (Html.BeginForm("SaveBatchJobConfigurationDetails", "BatchJobDetail", FormMethod.Post, new { @id = "frmBatchJobConfig" }))
+{
+  @Html.CustomAntiForgeryToken()
+  <div id="actionMessage">
+    @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+    {
+      @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+    }
+    @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+    @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+  </div>
+  @Html.ValidationSummary(false, string.Empty)
+
+  <section class="main-container" id="page-content">
+    <div id="topics-wrapper" class="admin-wrapper">
+      <div class="admin-container">
+        <div class="single-block-ui">
+          <div id="batch-job-detail">
+            <h1>@TextResources.Configuration</h1>
+          </div>
+          <div id="batch-job-run-history">
+            <div class="form-data">
+              <div class="form-data-row">
+                <label class="form-caption"> @Html.LabelFor(model => model.JobCode)</label>
+                @Html.DisplayFor(model => model.JobCode, new { @class = "textbox", @placeholder = TextResources.JobCode })
+                <div class="clear"></div>
+              </div>
+              <div class="form-data-row">
+                <label class="form-caption"> @Html.LabelFor(model => model.Description)</label>
+                @Html.DisplayFor(model => model.Description, new { @class = "textbox", @placeholder = TextResources.Description })
+                <div class="clear"></div>
+              </div>
+              <div class="form-data-row">
+                <label class="form-caption"> @Html.LabelFor(model => model.ToRecipients)</label>
+                @Html.TextBoxFor(model => model.ToRecipients, new { @class = "textbox", @placeholder = TextResources.BatchJobConfigurationEmailToText })
+                <div class="email-message">
+                  @TextResources.BatchJobConfigurationEmailMessage
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div class="form-data-row">
+                <label class="form-caption"> @Html.LabelFor(model => model.CcRecipients)</label>
+                @Html.TextBoxFor(model => model.CcRecipients, new { @class = "textbox", @placeholder = TextResources.BatchJobConfigurationEmailCcText })
+                <div class="email-message">
+                  @TextResources.BatchJobConfigurationEmailMessage
+                </div>
+                <div class="clear"></div>
+              </div>
+            </div>
+          </div>
+          <div class="clear"></div>
+          @Html.HiddenFor(model => model.BatchJobId)
+          @Html.HiddenFor(model => model.JobCode)
+          @Html.HiddenFor(model => model.Description)
+          <div class="admin-button-area">
+            <input type="button" id="btnBack" class="button bg-secondary c-secondary" value="@TextResources.Back" />
+            &nbsp;
+            <input type="button" id="btnSaves" class="button bg-secondary c-secondary" onclick="saveBatchJobConfigurationDetails(this)" value="@TextResources.Save" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}

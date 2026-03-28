@@ -1,0 +1,194 @@
+﻿@using LI.Core.Extensions
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Extension
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.Areas.Administrator.ViewModel.ReleaseBookUserLockViewModel
+
+@Html.LightBoxHeader(TextResources.AdministratorReleaseBookUserLockHeader, "popup-icon-text")
+<div class="popup-data">
+  <div class="popup-data-content" id="release-book-user-lock">
+    <div class="popup-form-row">
+      <div class="single-block-ui">
+        <div class="admin-list-table">
+          @if (Model != null && Model.AppUsers.HasItem())
+          {
+              <div class="admin-list-tabledropdown">
+                <span> @TextResources.AdministratorReleaseBookUserLockMessage</span>
+              </div>
+              <table class="table-normal">
+                <thead>
+                  <tr id="user-list-headers">
+                    <th class="checkbox-column">
+                      <p class="filter-checkboxradio"><a class="checkbox tristatechk filter-group-tristate-groupall checked0" id='chk-all' onclick="clickChk(this); checkSourceGroup(this);"><span></span></a></p>
+                    </th>
+                    <th>
+                      @TextResources.EmailAddress
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @{
+                      foreach (var user in Model.AppUsers)
+                      {
+                          <tr>
+                            <td>
+                              <p class="checkboxradio">
+                                <input type="checkbox" class="checkbox children" onchange="checkSourceCategory(this)" id="@user.UserId" /><label></label>
+                              </p>
+                            </td>
+                            <td>
+                              <span class="user-name">@user.Email</span>
+                            </td>
+                          </tr>
+                      }
+                  }
+                </tbody>
+              </table>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="btn-group margin-top-bottom-20 float-right">
+      <input type="button" id="release-lock" class="button margin-right-small bg-secondary c-secondary" onclick="releaseBookLock()" value="@TextResources.BookReadingLockRelease" />
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+  $(function () {
+    $("#release-lock").addClass('disable-button');
+  });
+  var selectedUserIds = [];
+  function checkSourceGroup(srcGroup) {
+    var status = getChkStatus(srcGroup);
+    var sourceGroupId = $(srcGroup).attr("id");
+    var subGroup;
+    if (status == "0") {
+      if (sourceGroupId == "chk-all" || sourceGroupId == "chk-all-actions") {
+        $("[type='checkbox'][class='checkbox children']").prop("checked", false);
+      } else {
+        $('input[type="checkbox"][group-type="' + $(srcGroup).attr("group-type") + '"]').prop("checked", false);
+      }
+      if ($('a[expandable=true]')) {
+        subGroup = $('a[name=' + sourceGroupId + ']');
+        triStateRemoveClass(subGroup);
+        subGroup.addClass("checked0");
+      }
+    } else {
+      if (sourceGroupId == "chk-all" || sourceGroupId == "chk-all-actions") {
+        $("[type='checkbox'][class='checkbox children']").prop("checked", true);
+      } else {
+        $('input[type="checkbox"][group-type="' + $(srcGroup).attr("group-type") + '"]').prop("checked", true);
+      }
+      if ($('a[expandable="true"]')) {
+        subGroup = $('a[name=' + sourceGroupId + ']');
+        triStateRemoveClass(subGroup);
+        subGroup.addClass("checked1");
+      }
+    }
+    var userIds = [];
+    var users = '@Html.Raw(JsonConvert.SerializeObject(Model).JavaScriptEscapeSingleQuote())';
+    var userList = JSON.parse(users);
+    if ($("#chk-all").attr('value') == 1) {
+      $("[type='checkbox'][class='checkbox children']:checked").each(function (index) {
+        var id = $(this).attr('id');
+        if (userList.length > 0) {
+        userList.forEach(function (result, index) {
+          if (result['UserId'] === id) {
+            userList.splice(index, 1);
+          }
+        });
+}
+        userIds.push($(this).attr('id'));
+        if ($('input[type="checkbox"][class="checkbox children"][UserId=' + userIds[index] + ']:checked').length == 1) {
+          userList.push({ UserId: userIds[index] });
+        } else {
+          if (userList.length > 0) {
+            userList.forEach(function (result, index) {
+              if (result['UserId'] === userIds[index]) {
+                userList.splice(index, 1);
+              }
+            });
+          }
+        }
+      });
+    }
+    selectedUserIds = userIds;
+    enableDisableReleaseButton();
+  }
+
+  function checkSourceCategory(srcCategory) {
+    var groupName = $(srcCategory).attr("group-type");
+    var srcGroup;
+    var checkedChildernCount;
+    var totalChildrenCount;
+    if (groupName != null) {
+      srcGroup = $('.tristatechk[group-type=' + groupName + ']');
+      checkedChildernCount = $('input[type="checkbox"][class="checkbox children"][group-type=' + groupName + ']:checked').length;
+      totalChildrenCount = $('input[type="checkbox"][class="checkbox children"][group-type=' + groupName + ']').length;
+    } else {
+      srcGroup = $('.tristatechk');
+      checkedChildernCount = $('input[type="checkbox"][class="checkbox children"]:checked').length;
+      totalChildrenCount = $('input[type="checkbox"][class="checkbox children"]').length;
+    }
+
+    $(srcGroup).removeClass("checked0");
+    $(srcGroup).removeClass("checked1");
+    $(srcGroup).removeClass("checked2");
+    if (checkedChildernCount == 0) {
+      $(srcGroup).addClass("checked0");
+    } else {
+      if (checkedChildernCount == totalChildrenCount) {
+        $(srcGroup).addClass("checked1");
+      } else {
+        $(srcGroup).addClass("checked2");
+      }
+    }
+    var selectedId = $(srcCategory).attr('id');
+
+    if ($('input[type="checkbox"][class="checkbox children"][id=' + selectedId + ']:checked').length === 1) {
+      selectedUserIds.push(selectedId);
+    } else {
+      if (selectedUserIds.length > 0) {
+        selectedUserIds.forEach(function (result, index) {
+          if (result === selectedId) {
+            selectedUserIds.splice(index, 1);
+          }
+        });
+      }
+    }
+    enableDisableReleaseButton();
+  }
+
+  function enableDisableReleaseButton() {
+    if (selectedUserIds.length > 0) {
+      $("#release-lock").removeClass('disable-button');
+    } else {
+      $("#release-lock").addClass('disable-button');
+    }
+  }
+
+  var releaseBookLockUrl = "@Url.Action("ReleaseBookLock", "Library")";
+
+  function releaseBookLock() {
+    if (selectedUserIds.length > 0) {
+      $.ajax({
+        type: 'POST',
+        cache: false,
+        url: window.releaseBookLockUrl,
+        data: addRequestVerificationToken({ userIds: selectedUserIds, sourceId: @Model.SourceId.Value, companyId: @Model.CompanyId }),
+        dataType: 'json',
+        success: function (result) {
+          if (result.success) {
+            closeLightBox('divReleaseBookUserLock');
+            digibiebBookListVM.getBooks();
+          }
+        },
+        error: function (xhr, textStatus, errorThrown) {
+          showAjaxRequestFailMessage(xhr, errorThrown);
+        }
+      });
+    }
+  }
+
+</script>

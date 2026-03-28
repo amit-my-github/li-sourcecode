@@ -1,0 +1,34 @@
+---
+- hosts:
+    - tag_be_solr_{{ lookup('env', 'BUILD_ENV') }}
+
+  tasks:
+    - name: "PACKER_BE_SOLR.YML | WAITING FOR CONNECTION"
+      wait_for_connection:
+        timeout: 300
+
+    # - name: "PACKER_BE_SOLR.YML | HARDENING"
+    #   include_role:
+    #     name: hardening
+    #   when: aws_env != "tst"
+    #   tags:
+    #     - always
+    #     - hardening
+
+    - name: "PACKER_BE_SOLR.YML | BASELINE"
+      include_role:
+        name: baseline
+      tags:
+        - always
+        - baseline
+    
+    - name: "PACKER_BE_SOLR.YML | SOLR ROLE"
+      include_role:
+        name: solr
+        apply:
+          tags:
+            - always
+      tags:
+        - always
+        - solr
+        - solr_role

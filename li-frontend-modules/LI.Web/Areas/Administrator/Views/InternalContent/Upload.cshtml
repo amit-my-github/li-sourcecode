@@ -1,0 +1,315 @@
+@using LI.Core.Common.Constants.Document
+@using LI.Core.Database.Tables
+@using LI.Core.IO
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using System.Globalization
+@using System.Web.Optimization
+@model LI.Web.Areas.Administrator.ViewModel.Content.InternalContentViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+
+@{
+  var pageTitle = Model != null && Model.Id.HasValue && Model.Id.Value > 0 ? TextResources.EditDocument : TextResources.AddDocument;
+}
+<script type="text/javascript">
+  var CKEDITOR_BASEPATH = "@Url.Content("~/Content/ckeditor/")";
+</script>
+@Styles.Render(CssBundleConfig.Select2Bundle)
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.CkEditorBundle)
+  @Scripts.Render(ScriptBundleConfig.CkEditorAdapterBundle)
+  @Scripts.Render(ScriptBundleConfig.Select2Bundle)
+  @Scripts.Render(ScriptBundleConfig.ContentViewModelBundle)
+<script type="text/javascript">
+    window.internalContentDocumentResultPageUrl = "@Url.Action("Index", "InternalContent", new {@area = "Administrator"})";
+    window.authorSearchAutoCompleteUrl = "@Url.Action("GetAuthors", "InternalContent")";
+    window.lawSearchAutoCompleteUrl = "@Url.Action("GetLaws", "InternalContent")";
+    window.verifyEcliUrl = "@Url.Action("VerifyEcli", "InternalContent")";
+    window.authorsAlternativeText = "@TextResources.AuthorsAlternativeText";
+    window.autoCompleteMinimumLettersBeforeLookup = "@ConfigurationParameter.AutoCompleteMinimumLettersBeforeLookup";
+    window.autoCompleteMinimumCharactersMessage = "@TextResources.AutoCompleteMinimumCharactersMessage";
+    window.lawAlternativeText = "@TextResources.Law";
+    window.documentRelationOptions.None = "@DocumentRelation.None";
+    window.documentRelationOptions.Law = "@DocumentRelation.Law";
+    window.documentRelationOptions.Ecli = "@DocumentRelation.Ecli";
+    window.invalidEcliNumber = "@TextResources.InvalidEcliNumber";
+    window.addInternalContentUrl = "@Url.Action("Add", "InternalContent")";
+    window.inputValidationPattern = "@Html.Raw(LI.Core.Common.RegularExpressions.HtmlRegex.HtmlTag)";
+    window.lawNameInputMaxLength = @InternalContent.Law;
+    window.ecliInputMaxLength = @InternalContent.SearchNumber;
+    window.institutionMaxLength = @InternalContent.Institution;
+    window.inputValidationForHtmlTag = "@TextResources.InputValidationForHtmlTag";
+    window.mandatoryErrorMessage = "@TextResources.MandatoryErrorMessage";
+    window.replaceCharLimit = "@ResourcePlaceholderKey.MaxChar";
+    window.replaceDisplayName = "@ResourcePlaceholderKey.DisplayName";
+    window.maximumLengthErrorMessage = "@TextResources.MaximumLengthErrorMessage";
+    window.selectedModelDocumentRelation = "@Model.RelationType";
+    window.ecliInputValue = "@Model.SearchNumber";
+    window.lawNameInputValue = "@Model.LawName";
+    window.lawNamePlaceholder = "@TextResources.Law";
+    window.documentTypeAlternativeText = "@TextResources.InternalContentType";
+    window.documentTypeAutoCompleteUrl = "@Url.Action("GetDocumentTypes", "InternalContent")";
+    window.documentSubtypeAlternativeText = "@TextResources.InternalContentSubtype";
+    window.documentSubtypeAutoCompleteUrl = "@Url.Action("GetDocumentSubtypes", "InternalContent")";
+    window.noResultFoundPlaceholder = "@TextResources.NoResultFound";
+    window.removePlaceholder = "@TextResources.Remove";
+    window.searchingPlaceholder = "@TextResources.SearchingMessage";
+    window.selectedFileOperation = "@FileOperation.Keep";
+    $("#Keywords").select2({
+      tags: true,
+      allowClear: true,
+      tokenSeparators: ['|'],
+      placeholder: { text: "@Html.Raw(TextResources.AddKeywordInformationMessage)" },
+      language: {
+        noResults: function() { return window.noResultFoundPlaceholder },
+        removeAllItems: function() { return window.removePlaceholder }
+      }
+    });
+    $("#LawAreas").select2({
+      allowClear: true,
+      placeholder: { text: "@TextResources.LawAreaOptionalPluralForm" },
+      language: {
+        noResults: function() { return window.noResultFoundPlaceholder },
+        removeAllItems: function() { return window.removePlaceholder }
+      }
+    });
+    $("#RelationType").select2({
+      placeholder: { text: "@TextResources.DocumentRelation" },
+      minimumResultsForSearch: Infinity
+    });
+    $(document).ready(function() {
+      var vm = internalContentUploadVM;
+      vm.selectedFileOperation(
+        "@(Model.Id.HasValue && Model.Id.Value > 0 && Model.IsFileUploaded)" === "True" ? "@FileOperation.Keep" : "@FileOperation.Upload");
+      vm.isFileUploaded("@Model.IsFileUploaded" === "True");
+    });
+</script>
+}
+
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.AdministratorMenuContent</span></li>
+        <li class="c-primary"><span>@pageTitle</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+
+@using (Html.BeginForm("UploadContent", "InternalContent", FormMethod.Post, new { id = "frmUploadInternalContent", enctype = "multipart/form-data", @class = "user-input-form" }))
+{
+  @Html.AntiForgeryToken()
+  @Html.ValidationSummary(false, string.Empty)
+  if (Model != null && Model.FrontEndActionMessageViewModel != null)
+  {
+    <div id="actionMessages">
+      @{
+        if (Model.FrontEndActionMessageViewModel != null)
+        {
+          @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+        }
+      }
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+  }
+
+  <section class="main-container" id="page-content">
+    <div id="upload-internal-content-form" class="admin-wrapper">
+      <div class="admin-container">
+        <div class="single-block-ui">
+          <div class="form-title c-primary">@pageTitle</div>
+          <div>
+            @if (Model != null)
+            {
+              <div class="form-row">
+                <div class="form-col-left">
+                  <div class="form-data">
+                    <div class="form-data-row">
+                      <label class="form-caption required">@Html.LabelFor(model => model.Title)</label>
+                      @Html.CustomTextBoxFor(model => model.Title, new { @class = "textbox", placeholder = TextResources.Title })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.DocumentType)</label>
+                      <div class="form-select law-area">
+                        <label>
+                          @Html.DropDownListFor(model => model.DocumentType, !string.IsNullOrWhiteSpace(Model.DocumentType) ? new List<SelectListItem> { new SelectListItem { Value = Model.DocumentType, Text = Model.DocumentType, Selected = true } } : new List<SelectListItem>())
+                        </label>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.Topic)</label>
+                      <div class="form-select law-area">
+                        <label>
+                          @Html.DropDownListFor(model => model.Topic, !string.IsNullOrWhiteSpace(Model.DocumentType) ? new List<SelectListItem> { new SelectListItem { Value = Model.Topic, Text = Model.Topic, Selected = true } } : new List<SelectListItem>())
+                        </label>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.PublicationDate)</label>
+                      @Html.CustomTextBoxFor(model => model.PublicationDate, new { @class = "textbox date-box", @placeholder = TextResources.DatePlaceholder })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.EnactmentDate)</label>
+                      @Html.CustomTextBoxFor(model => model.EnactmentDate, new { @class = "textbox date-box", @placeholder = TextResources.DatePlaceholder })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.Authors)</label>
+                      <div class="form-select">
+                        <label class="select2-hide-arrow">
+                          @Html.ListBoxFor(model => model.Authors, new SelectList(Model.Authors.Select(x => new { Value = x, Text = x }), "Value", "Text"))
+                        </label>
+                        <div>
+                          @TextResources.AddAuthorInformationMessage
+                        </div>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.LawAreas)</label>
+                      <div class="form-select">
+                        <label class="select2-hide-arrow">
+                          @Html.ListBoxFor(model => model.LawAreas, new SelectList(Model.LawAreaOptions.Select(x => new { Value = x, Text = x }), "Value", "Text"))
+                        </label>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.Keywords)</label>
+                      <div class="form-select">
+                        <label class="select2-hide-arrow">
+                          @Html.ListBoxFor(model => model.Keywords, new SelectList(Model.Keywords.Select(x => new { Value = x, Text = x }), "Value", "Text"), new { multiple = "true" })
+                        </label>
+                        <div>
+                          @TextResources.AddKeywordInformationMessage
+                        </div>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption">@Html.LabelFor(model => model.Language)</label>
+                      @Html.CustomTextBoxFor(model => model.Language, new { @class = "textbox", placeholder = TextResources.LibraryCatalogLanguage })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      <label class="form-caption required">@Html.LabelFor(model => model.Summary)</label>
+                      @Html.CKEditorFor(model => model.Summary, new { @placeholder = TextResources.Content }, "{ \"enterMode\": 2, \"format_tags\": \"p;h2\", \"height\": \"200\", \"language\": \"" + CultureManager.GetCurrentTwoLetterIsoLanguageName() + "\", \"toolbar\": [[\"Bold\", \"Italic\",\"Underline\",\"Subscript\",\"Superscript\",\"Strike\", \"-\",\"RemoveFormat\", \"NumberedList\", \"BulletedList\",\"-\",\"Outdent\",\"Indent\",\"-\",\"Blockquote\",\"-\",\"JustifyLeft\",\"JustifyCenter\",\"JustifyRight\",\"JustifyBlock\",\"Table\",\"TextColor\",\"BGColor\",\"-\",\"Link\",\"Unlink\",\"Anchor\",\"Format\"]]}")
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.RelationType, new { @class = "form-caption" })
+                      <div class="form-select law-area">
+                        <label>
+                          @Html.DropDownListFor(x => x.RelationType, new SelectList(Model.DocumentRelationOptions, "Value", "Text", Model.RelationType), new { onchange = "documentRelationChanged(this.value)" })
+                        </label>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row" data-bind="visible:displayDocumentRelation('@DocumentRelation.Law')">
+                      <label class="form-caption required">@Html.LabelFor(model => model.LawName)</label>
+                      <div class="form-select">
+                        <label class="select2-hide-arrow">
+                          @Html.DropDownListFor(model => model.LawName, new SelectList(Model.LawOptions.Select(x => new { Value = x, Text = x }), "Value", "Text"), new { required = "required" })
+                        </label>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row" id="document-relation-ecli-section" data-bind="visible:displayDocumentRelation('@DocumentRelation.Ecli')">
+                      <label class="form-caption required">@Html.LabelFor(model => model.SearchNumber)</label>
+                      @Html.CustomTextBoxFor(model => model.SearchNumber, new { @class = "textbox", placeholder = TextResources.Ecli, data_bind = "textInput:ecliText" })
+                      <div>
+                        <button type="button" class="button bg-secondary c-secondary" id="btn-verify-ecli" onclick="verifyEcli()" data-bind="enable:ecliText() !== ''">@TextResources.Verify</button>
+                        <div class="ecli-status-block">
+                          <span class="ecli-status icon" data-bind="css:isEcliFound() ? 'success ic-circle-check' : 'warning ic-warn-round'"></span>
+                          <span class="ecli-status-message" data-bind="visible:!isEcliFound()">@TextResources.EcliNotFoundMessage</span>
+                        </div>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row" data-bind="visible:displayDocumentRelation('@DocumentRelation.Ecli')">
+                      <label class="form-caption required">@Html.LabelFor(model => model.Institution)</label>
+                      @Html.CustomTextBoxFor(model => model.Institution, new { @class = "textbox", placeholder = TextResources.Institution })
+                      <div class="clear"></div>
+                    </div>
+                    <div class="form-data-row">                      
+                      <label class="form-caption">@TextResources.Document</label>
+                      <div class="input-file-section">
+                        <div data-bind="visible:isFileUploaded">
+                          <p class="checkboxradio">
+                            <input name="FileOperation" id="keep-existing-file" type="radio" value="@FileOperation.Keep" data-bind="checked: selectedFileOperation">
+                            <label for="keep-existing-file">Keep existing uploaded file @string.Format(CultureInfo.InvariantCulture, "({0})", Model.UploadedFileName)</label>
+                          </p>
+                          <p class="checkboxradio float-left">
+                            <input name="FileOperation" id="remove-file" type="radio" value="@FileOperation.Remove" data-bind="checked: selectedFileOperation">
+                            <label for="remove-file">Remove file</label>
+                          </p>
+                          <p class="checkboxradio float-left">
+                            <input name="FileOperation" id="upload-file" type="radio" value="@FileOperation.Upload" data-bind="checked: selectedFileOperation">
+                            <label for="upload-file">Upload/Replace file</label>
+                          </p>
+                          <div class="clear"></div>
+                        </div>
+                        <div class="file-upload-section" data-bind="visible: (isFileUploaded() && selectedFileOperation() == '@FileOperation.Upload') || !isFileUploaded()">
+                          <p>@Html.CustomTextBoxFor(model => model.Document, new { type = "file", accept = ".pdf,.docx", @class = "file-upload-control" })</p>
+                          <p>@TextResources.InternalContentMaxSizeFileUploadMessage</p>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(Model.PdfDocumentUrl))
+                        {
+                          <div class="internal-content-pdf message-bar">
+                            <span class="internal-content-pdf-link">@Html.Raw(string.Format(TextResources.InternalContentReuploadOldAttachmentMessage, Model.PdfDocumentUrl))</span>
+                          </div>
+                          <div class="clear"></div>
+                        }
+                        <div class="clear"></div>
+                      </div>
+                      <div class="clear"></div>                       
+                    </div>
+                    <div class="form-data-row">
+                      @Html.LabelFor(model => model.Document, new { @class = "form-caption visible-hidden" })
+                      <div class="check-box-text">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.IsOpenPdfDocument, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.IsOpenPdfDocument)
+                        </p>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="clear"></div>
+              </div>
+            }
+          </div>
+          <div class="user-input-form-button-area">
+            <div class="bottom-button-group">
+              <input type="button" onclick="return cancelUploadInternalContent();" class="button bg-secondary c-secondary" value="@TextResources.Cancel" />
+              <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.Save" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}

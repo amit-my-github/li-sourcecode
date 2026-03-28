@@ -1,0 +1,19 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-8.28" context="frontend">
+        <tagDatabase tag="pre-frontend-release-8.28.1"/>
+    </changeSet>
+    <changeSet id="alter-table-userpreferences" author="amit.gupta" context="frontend">
+        <comment>LI-6195</comment>
+        <addColumn tableName="UserPreferences">
+            <column name="EnableNewSearchPage" type="${bool}"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="UserPreferences" columnName="EnableNewSearchPage"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

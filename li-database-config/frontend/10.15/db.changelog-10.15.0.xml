@@ -1,0 +1,681 @@
+﻿<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-10.15">
+        <tagDatabase tag="pre-frontend-release-10.15.0"/>
+    </changeSet>
+	<changeSet id="create-table-BookContract" author="harshad.rathod" context="frontend">
+		<comment>LEGI-8660</comment>		
+		<createTable tableName="BookContract">
+			<column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_BookContract"/>
+            </column>
+			<column name="CompanyId" type="${int}">
+				<constraints nullable="false" foreignKeyName="FK_BookContract_Company" references="Company(CompID)"/>
+			</column>
+			<column name="Publisher" type="varchar(1000)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="StartDate" type="${datetime}">
+				<constraints nullable="true" /> 
+			</column>	
+			<column name="EndDate" type="${datetime}">
+				<constraints nullable="true" /> 
+			</column>
+			<column name="License" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="insert-BatchJob-jobcode-BOOK_CONTRACT" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM BatchJob WHERE JobCode='BOOK_CONTRACT'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8660</comment>
+         <insert tableName="BatchJob">
+            <column name="JobCode" value="BOOK_CONTRACT"/>
+            <column name="Description" value="Book Contract"/>
+         </insert>
+         <rollback>
+            <delete tableName="BatchJob">
+                <where>JobCode='BOOK_CONTRACT'</where>
+            </delete>
+        </rollback>	
+	</changeSet>		
+	<changeSet id="remove-DocumentLink-dependency" author="manish.solanki" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="DocumentLink"/>
+		</preConditions>
+		<comment>LEGI-8085</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'DocumentLink','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-DocumentLink" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="DocumentLink"/>
+		</preConditions>
+		<comment>LEGI-8085</comment>
+		<dropTable tableName="DocumentLink"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="remove-DocumentLinkType-dependency" author="manish.solanki" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="DocumentLinkType"/>
+		</preConditions>
+		<comment>LEGI-8085</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'DocumentLinkType','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-DocumentLinkType" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="DocumentLinkType"/>
+		</preConditions>
+		<comment>LEGI-8085</comment>
+		<dropTable tableName="DocumentLinkType"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="remove-LJN_Index_Reference-dependency" author="manish.solanki" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="LJN_Index_Reference"/>
+		</preConditions>
+		<comment>LEGI-8085</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'LJN_Index_Reference','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-LJN_Index_Reference" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="LJN_Index_Reference"/>
+		</preConditions>
+		<comment>LEGI-8085</comment>
+		<dropTable tableName="LJN_Index_Reference"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="remove-LJN_Index_Entry-dependency" author="manish.solanki" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="LJN_Index_Entry"/>
+		</preConditions>
+		<comment>LEGI-8085</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'LJN_Index_Entry','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-LJN_Index_Entry" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="LJN_Index_Entry"/>
+		</preConditions>
+		<comment>LEGI-8085</comment>
+		<dropTable tableName="LJN_Index_Entry"/>
+		<rollback/>
+	</changeSet>	
+	<changeSet id="remove-Enactment-dependency" author="manish.solanki" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Enactment"/>
+		</preConditions>
+		<comment>LEGI-8085</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'Enactment','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-Enactment" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Enactment"/>
+		</preConditions>
+		<comment>LEGI-8085</comment>
+		<dropTable tableName="Enactment"/>
+		<rollback/>
+	</changeSet>	
+	<changeSet id="remove-Origination-dependency" author="manish.solanki" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Origination"/>
+		</preConditions>
+		<comment>LEGI-8085</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'Origination','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-Origination" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Origination"/>
+		</preConditions>
+		<comment>LEGI-8085</comment>
+		<dropTable tableName="Origination"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="remove-EnactmentPublication-dependency" author="manish.solanki" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="EnactmentPublication"/>
+		</preConditions>
+		<comment>LEGI-8085</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'EnactmentPublication','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-EnactmentPublication" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="EnactmentPublication"/>
+		</preConditions>
+		<comment>LEGI-8085</comment>
+		<dropTable tableName="EnactmentPublication"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="remove-Topic-dependency" author="manish.solanki" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Topic"/>
+		</preConditions>
+		<comment>LEGI-8085</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'Topic','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-Topic" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Topic"/>
+		</preConditions>
+		<comment>LEGI-8085</comment>
+		<dropTable tableName="Topic"/>
+		<rollback/>
+	</changeSet>	
+	<changeSet id="remove-ParliamentDossier-dependency" author="manish.solanki" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="ParliamentDossier"/>
+		</preConditions>
+		<comment>LEGI-8085</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'ParliamentDossier','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-ParliamentDossier" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="ParliamentDossier"/>
+		</preConditions>
+		<comment>LEGI-8085</comment>
+		<dropTable tableName="ParliamentDossier"/>
+		<rollback/>
+	</changeSet>	
+	<changeSet id="drop-column-Alert-SearchInfo_Backup_V1-remove-dependency" author="manish.solanki" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="SearchInfo_Backup_V1"/>
+        </preConditions>
+		<comment>LEGI-8845</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Alert','SearchInfo_Backup_V1';
+            Exec usp_RemoveIndex 'Alert','SearchInfo_Backup_V1';
+            Exec usp_RemoveColumnConstraint 'Alert','SearchInfo_Backup_V1';
+            Exec usp_RemoveForeignKeyConstraint 'Alert','SearchInfo_Backup_V1';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-Alert-SearchInfo_Backup_V1" author="manish.solanki" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Alert" columnName="SearchInfo_Backup_V1"/>
+        </preConditions>
+        <comment>LEGI-8845</comment>
+        <dropColumn tableName="Alert" columnName="SearchInfo_Backup_V1"/>
+        <rollback/>
+    </changeSet>
+    <changeSet id="alter-storedProcedure-usp_GetUsersAlertListing" author="amit.gupta" dbms="mssql" context="frontend">
+	  <comment>LEGI-8428</comment>
+	  <createProcedure procedureName="usp_GetUsersAlertListing">
+			<![CDATA[
+				ALTER PROCEDURE [dbo].[usp_GetUsersAlertListing]                      
+				@UserId int,
+				@PageIndex INT,
+				@PageSize INT,
+				@strSortBy NVARCHAR(250),
+				@TypeWhereClause VARCHAR(4000),
+				@DelenWhereClause VARCHAR(4000),
+				@EmailWhereClause VARCHAR(4000),
+				@AlertNameClause VARCHAR(500),
+				@SiteID int,
+				@TagNameClause VARCHAR(4000),
+				@OwnerNameClause VARCHAR(500),
+				@ShowPHPAlert bit,
+				@ShowNieuwsBrief bit  
+			AS  
+				DECLARE @SQL1 NVARCHAR(MAX)
+				DECLARE @SQL2 NVARCHAR(MAX)
+				DECLARE @SQL3 NVARCHAR(MAX)
+				DECLARE @SQL4 NVARCHAR(MAX)
+				DECLARE @WhereDeleted NVARCHAR(3250)
+				DECLARE @WhereSiteID NVARCHAR(200)
+				Declare @SQL5 NVARCHAR(200)
+				DECLARE @SQL6 NVARCHAR(4000)
+				DECLARE @TagWhereClause NVARCHAR(Max)
+				DECLARE @PHPWhereClause NVARCHAR(Max)
+				DECLARE @NieuwsBriefWhereClause NVARCHAR(Max)
+				DECLARE @FromRow INT
+				DECLARE @ToRow INT
+				
+				SET @WhereDeleted  = ' AND Alert.markdeleted=0 '
+				SET @WhereSiteID  = ' AND Alert.SiteID=@P_SiteID'
+				SET @FromRow = (@PageIndex - 1) * @PageSize + 1
+				SET @ToRow = @PageSize * @PageIndex
+				
+				IF @ShowPHPAlert = 1  
+				SET @PHPWhereClause = ' AND Alert.ID IN (SELECT AwarenessId FROM HomepageAwareness WHERE UserId=@P_UserId AND AwarenessType=''ALERT'')'           
+				ELSE
+				BEGIN
+				SET @PHPWhereClause = ''
+				END
+				
+				IF @ShowNieuwsBrief = 1
+				SET @NieuwsBriefWhereClause = ' AND Alert.ID IN (SELECT a.ID FROM DossierHeader dh INNER JOIN DossierDoc dd ON dd.DossierHeaderID = dh.ID LEFT OUTER JOIN DossierHeaderAlertMapping dham ON dham.DossierHeaderID = dd.DossierHeaderID and dham.DossierID = dd.DossierID LEFT OUTER JOIN Alert a ON a.ID = dham.AlertID AND a.MarkDeleted = 0  AND a.SearchType <> ''Dossiers'' WHERE dd.DossierID IN (select id from Dossier WHERE UserID=@P_UserId and DossierType =''DOSSIER'' and MarkDeleted = 0) AND dd.DossierHeaderID IS NOT NULL and a.ID IS NOT NULL) '
+				ELSE
+				BEGIN
+				SET @NieuwsBriefWhereClause = ''
+				END
+				
+				IF ISNULL( @TagNameClause,'') <> ''
+				SET @TagWhereClause = '  AND  Alert.ID IN (SELECT AlertID FROM  AlertTag INNER JOIN AlertTagMapping ON AlertTag.ID = AlertTagMapping.AlertTagID WHERE 1=1  '+ @TagNameClause +' ) '
+				ELSE
+				BEGIN
+				SET @TagNameClause='';  
+				SET @TagWhereClause='';
+				END  
+				
+				CREATE TABLE #TempAlert1 (ID INT ,UserID INT ,Name VARCHAR(200) NULL,SaveDate varchar(20) NULL,SaveDateSort datetime NULL,EmailText VARCHAR(3) ,TypeName VARCHAR(1),  ItemID INT NULL,Delen VARCHAR(20) ,Active BIT NULL,SearchType VARCHAR(50) NULL,Remarks VARCHAR(500) NULL,SendAlertEmail BIT ,rownumber INT not NULL,LastSearchDate varchar(20) NULL,LastSearchDateUS datetime NULL,AlertsSent INT NULL,UAccessRights varchar(10) ,ResultCount INT,OwnerName nvarchar(512))  
+				
+				SET @SQL1 = 'SELECT TypeName,COUNT(*)  AS TotalAlert,ItemId FROM
+				(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END) AS Delen,'''' AS TypeName,Type AS ItemId 
+				FROM Alert WHERE Alert.SearchType<>''Library'' AND userid=@P_UserId' + @WhereSiteID + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' '+@TagWhereClause+' '+@OwnerNameClause+''+ @PHPWhereClause +''+ @NieuwsBriefWhereClause +'
+				UNION ALL 
+				SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END  END) AS Delen,'''' AS TypeName,Type AS ItemId FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE Alert.SearchType<>''Library'' AND SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +'  AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+')AS DelenTable ' + @DelenWhereClause + ' GROUP BY TypeName,ItemId'
+				
+				SET @SQL2 = 'SELECT Delen,COUNT(*)  AS TotalAlert FROM
+				(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END) AS Delen FROM Alert WHERE Alert.SearchType<>''Library'' AND userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +'
+				UNION ALL
+				SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE Alert.SearchType<>''Library'' AND SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +') AS DelenTable ' + @DelenWhereClause + ' GROUP BY Delen '
+				
+				SET @SQL3 = 'SELECT id,UserID,Name,SaveDate,SaveDateSort,EmailText,TypeName,ItemID,Delen,Active,SearchType,Remarks,SendAlertEmail,(ROW_NUMBER() OVER(' + @strSortBy + ')) AS ROWNUMBER, LastSearchDate,LastSearchDateUS,AlertsSent,UAccessRights,ISNULL(ResultCount,0) as ResultCount,OwnerName FROM   (SELECT Alert.ID,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,ISNULL(DateModified, DateCreated) AS SaveDateSort,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' ELSE ''Ja'' END) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,(CASE (SELECT count(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END  END) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,Convert(Varchar(20),ISNULL(LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,  ISNULL(Alert.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,Alert.AlertsSent AS AlertsSent,''O'' as UAccessRights,Alert.AlertsSent AS ResultCount,(SELECT FullName FROM AppUser au WHERE au.UserID=Alert.UserID and au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName FROM Alert WHERE Alert.SearchType<>''Library'' AND userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' ' +@TagWhereClause+  ' '+@OwnerNameClause+' ' + @PHPWhereClause +' '+ @NieuwsBriefWhereClause +'
+				UNION ALL
+				SELECT Alert.id,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,ISNULL(DateModified, DateCreated) AS SaveDateSort,        
+				(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' ELSE ''Ja'' END) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,(CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id and  SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,Convert(Varchar(20),ISNULL(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,ISNULL(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,SharedAlerts.AlertsSent AS AlertsSent,ISNULL(SharedAlerts.AccessRights,''L'') AS UAccessRights,SharedAlerts.LastAlertDocumentCount AS ResultCount,(SELECT FullName from AppUser au WHERE au.UserID=alert.UserID AND au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE Alert.SearchType<>''Library'' AND SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause +  @TagWhereClause+ @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause +') AS MyAlert1 ' + @DelenWhereClause + '' 
+				
+				SET @SQL5='SELECT *  FROM   #TempAlert1'
+				IF @PageIndex > 0    
+				SET @SQL5 = @SQL5 + ' WHERE ROWNUMBER BETWEEN @PG1 AND @PG2 '
+				SET @SQL5 = @SQL5 + @strSortBy
+				SET @SQL4 = 'SELECT EmailText,COUNT(*)  AS TotalAlert,SendAlertEmail FROM
+				(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END  END) AS Delen,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' Else ''Ja'' END) AS EmailText,  ISNULL(Alert.SendAlertEmail,1) AS SendAlertEmail FROM Alert WHERE Alert.SearchType<>''Library'' AND userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause+'
+				UNION ALL 
+				SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' Else ''Ja'' END) AS EmailText, ISNULL(SendAlertEmail,1) AS SendAlertEmail FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE Alert.SearchType<>''Library'' AND SharedAlerts.UserID=@P_UserId' + @WhereSiteID +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+') AS EmailTable ' + @DelenWhereClause + 'GROUP BY EmailText,SendAlertEmail'
+				IF ISNULL( @TagNameClause,'') <> '' SET @TagWhereClause =  @TagNameClause  ELSE BEGIN SET @TagNameClause=''; SET @TagWhereClause=''; END  
+
+				SET @SQL6 = 'SELECT ID,Name,Total,''Tag'' AS Type from (SELECT AlertTag.ID AS ID ,TagName AS Name,COUNT(TagName) AS Total FROM AlertTagMapping INNER JOIN  AlertTag ON AlertTagMapping.AlertTagID = AlertTag.ID WHERE  AlertTagMapping.AlertID IN (SELECT ID FROM #TempAlert1  )' + @TagWhereClause + ' GROUP BY TagName,AlertTag.ID) AS TAB1  ORDER BY Name ' 
+				
+				EXEC sp_executesql @SQL1, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+				EXEC sp_executesql @SQL2, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+				INSERT INTO #TempAlert1 EXEC sp_executesql @SQL3, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID  
+				EXEC sp_executesql @SQL5, N'@PG1 int, @PG2 int',@PG1=@FromRow, @PG2=@ToRow  
+				EXEC sp_executesql @SQL4, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID    
+				EXEC sp_executesql @SQL6 
+				SELECT ID,Name,Total,'Owner' as Type FROM (SELECT UserID AS ID,OwnerName as Name ,COUNT(OwnerName) AS Total FROM #TempAlert1 GROUP BY OwnerName,UserID) AS Tmp
+			]]>
+		</createProcedure>
+	<rollback>
+	  <createProcedure procedureName="usp_GetUsersAlertListing">
+	  		<![CDATA[
+				ALTER PROCEDURE [dbo].[usp_GetUsersAlertListing]                      
+				@UserId int,
+				@PageIndex INT,
+				@PageSize INT,
+				@strSortBy NVARCHAR(250),
+				@TypeWhereClause VARCHAR(4000),
+				@DelenWhereClause VARCHAR(4000),
+				@EmailWhereClause VARCHAR(4000),
+				@AlertNameClause VARCHAR(500),
+				@SiteID int,
+				@TagNameClause VARCHAR(4000),
+				@OwnerNameClause VARCHAR(500),
+				@ShowPHPAlert bit,
+				@ShowNieuwsBrief bit  
+			AS  
+				DECLARE @SQL1 NVARCHAR(MAX)
+				DECLARE @SQL2 NVARCHAR(MAX)
+				DECLARE @SQL3 NVARCHAR(MAX)
+				DECLARE @SQL4 NVARCHAR(MAX)
+				DECLARE @WhereDeleted NVARCHAR(3250)
+				DECLARE @WhereSiteID NVARCHAR(200)
+				Declare @SQL5 NVARCHAR(200)
+				DECLARE @SQL6 NVARCHAR(4000)
+				DECLARE @TagWhereClause NVARCHAR(Max)
+				DECLARE @PHPWhereClause NVARCHAR(Max)
+				DECLARE @NieuwsBriefWhereClause NVARCHAR(Max)
+				DECLARE @FromRow INT
+				DECLARE @ToRow INT
+				
+				SET @WhereDeleted  = ' AND Alert.markdeleted=0 '
+				SET @WhereSiteID  = ' AND Alert.SiteID=@P_SiteID'
+				SET @FromRow = (@PageIndex - 1) * @PageSize + 1
+				SET @ToRow = @PageSize * @PageIndex
+				
+				IF @ShowPHPAlert = 1  
+				SET @PHPWhereClause = ' AND Alert.ID IN (SELECT AwarenessId FROM HomepageAwareness WHERE UserId=@P_UserId AND AwarenessType=''ALERT'')'           
+				ELSE
+				BEGIN
+				SET @PHPWhereClause = ''
+				END
+				
+				IF @ShowNieuwsBrief = 1
+				SET @NieuwsBriefWhereClause = ' AND Alert.ID IN (SELECT a.ID FROM DossierHeader dh INNER JOIN DossierDoc dd ON dd.DossierHeaderID = dh.ID LEFT OUTER JOIN DossierHeaderAlertMapping dham ON dham.DossierHeaderID = dd.DossierHeaderID and dham.DossierID = dd.DossierID LEFT OUTER JOIN Alert a ON a.ID = dham.AlertID AND a.MarkDeleted = 0  AND a.SearchType <> ''Dossiers'' WHERE dd.DossierID IN (select id from Dossier WHERE UserID=@P_UserId and DossierType =''DOSSIER'' and MarkDeleted = 0) AND dd.DossierHeaderID IS NOT NULL and a.ID IS NOT NULL) '
+				ELSE
+				BEGIN
+				SET @NieuwsBriefWhereClause = ''
+				END
+				
+				IF ISNULL( @TagNameClause,'') <> ''
+				SET @TagWhereClause = '  AND  Alert.ID IN (SELECT AlertID FROM  AlertTag INNER JOIN AlertTagMapping ON AlertTag.ID = AlertTagMapping.AlertTagID WHERE 1=1  '+ @TagNameClause +' ) '
+				ELSE
+				BEGIN
+				SET @TagNameClause='';  
+				SET @TagWhereClause='';
+				END  
+				
+				CREATE TABLE #TempAlert1 (ID INT ,UserID INT ,Name VARCHAR(200) NULL,SaveDate varchar(20) NULL,SaveDateSort datetime NULL,EmailText VARCHAR(3) ,TypeName VARCHAR(1),  ItemID INT NULL,Delen VARCHAR(20) ,Active BIT NULL,SearchType VARCHAR(50) NULL,Remarks VARCHAR(500) NULL,SendAlertEmail BIT ,rownumber INT not NULL,LastSearchDate varchar(20) NULL,LastSearchDateUS datetime NULL,AlertsSent INT NULL,UAccessRights varchar(10) ,ResultCount INT,OwnerName nvarchar(512))  
+				
+				SET @SQL1 = 'SELECT TypeName,COUNT(*)  AS TotalAlert,ItemId FROM
+				(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END) AS Delen,'''' AS TypeName,Type AS ItemId 
+				FROM Alert WHERE userid=@P_UserId' + @WhereSiteID + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' '+@TagWhereClause+' '+@OwnerNameClause+''+ @PHPWhereClause +''+ @NieuwsBriefWhereClause +'
+				UNION ALL 
+				SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END  END) AS Delen,'''' AS TypeName,Type AS ItemId FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +'  AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+')AS DelenTable ' + @DelenWhereClause + ' GROUP BY TypeName,ItemId'
+				
+				SET @SQL2 = 'SELECT Delen,COUNT(*)  AS TotalAlert FROM
+				(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 then ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END END) AS Delen FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +'
+				UNION ALL
+				SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause +') AS DelenTable ' + @DelenWhereClause + ' GROUP BY Delen '
+				
+				SET @SQL3 = 'SELECT id,UserID,Name,SaveDate,SaveDateSort,EmailText,TypeName,ItemID,Delen,Active,SearchType,Remarks,SendAlertEmail,(ROW_NUMBER() OVER(' + @strSortBy + ')) AS ROWNUMBER, LastSearchDate,LastSearchDateUS,AlertsSent,UAccessRights,ISNULL(ResultCount,0) as ResultCount,OwnerName FROM   (SELECT Alert.ID,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,ISNULL(DateModified, DateCreated) AS SaveDateSort,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' ELSE ''Ja'' END) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,(CASE (SELECT count(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END  END) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,Convert(Varchar(20),ISNULL(LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,  ISNULL(Alert.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,Alert.AlertsSent AS AlertsSent,''O'' as UAccessRights,Alert.AlertsSent AS ResultCount,(SELECT FullName FROM AppUser au WHERE au.UserID=Alert.UserID and au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + ' ' +@TagWhereClause+  ' '+@OwnerNameClause+' ' + @PHPWhereClause +' '+ @NieuwsBriefWhereClause +'
+				UNION ALL
+				SELECT Alert.id,Alert.UserID,Name,Convert(Varchar(20),ISNULL(CriteriaModifiedOn,DateCreated),105) AS SaveDate,ISNULL(DateModified, DateCreated) AS SaveDateSort,        
+				(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' ELSE ''Ja'' END) AS EmailText,'''' AS TypeName,Alert.Type AS ItemId,(CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id and  SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen,Active,SearchType,Remarks,ISNULL(SendAlertEmail,1) AS SendAlertEmail,Convert(Varchar(20),ISNULL(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)),105) AS LastSearchDate,ISNULL(SharedAlerts.LastSearchDate,ISNULL(CriteriaModifiedOn,DateCreated)) AS LastSearchDateUS,SharedAlerts.AlertsSent AS AlertsSent,ISNULL(SharedAlerts.AccessRights,''L'') AS UAccessRights,SharedAlerts.LastAlertDocumentCount AS ResultCount,(SELECT FullName from AppUser au WHERE au.UserID=alert.UserID AND au.UserID IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) AS OwnerName FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID =@P_UserId' + @WhereSiteID  +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause +  @TagWhereClause+ @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause +') AS MyAlert1 ' + @DelenWhereClause + '' 
+				
+				SET @SQL5='SELECT *  FROM   #TempAlert1'
+				IF @PageIndex > 0    
+				SET @SQL5 = @SQL5 + ' WHERE ROWNUMBER BETWEEN @PG1 AND @PG2 '
+				SET @SQL5 = @SQL5 + @strSortBy
+				SET @SQL4 = 'SELECT EmailText,COUNT(*)  AS TotalAlert,SendAlertEmail FROM
+				(SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' ELSE CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld met mij'' ELSE ''Gedeeld door mij'' END  END) AS Delen,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' Else ''Ja'' END) AS EmailText,  ISNULL(Alert.SendAlertEmail,1) AS SendAlertEmail FROM Alert WHERE userid=@P_UserId' + @WhereSiteID  + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause+ @PHPWhereClause + @NieuwsBriefWhereClause+'
+				UNION ALL 
+				SELECT (CASE (SELECT COUNT(*) FROM SharedAlerts SD Where SD.AlertID=Alert.Id AND SD.UserId IN (SELECT userid FROM appuser WHERE markdeleted<>''Y''))  WHEN 0 THEN ''Niet gedeeld'' Else CASE (SELECT COUNT(*) FROM SharedAlerts SD WHERE SD.AlertID=Alert.id AND sd.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'')) WHEN 0 THEN ''Gedeeld door mij'' ELSE ''Gedeeld met mij'' END END) AS Delen,'''' AS TypeName,Type AS ItemId,(CASE ISNULL(Alert.SendAlertEmail,1) WHEN ''0'' THEN ''Nee'' Else ''Ja'' END) AS EmailText, ISNULL(SendAlertEmail,1) AS SendAlertEmail FROM Alert INNER JOIN SharedAlerts ON Alert.ID = SharedAlerts.Alertid WHERE SharedAlerts.UserID=@P_UserId' + @WhereSiteID +' AND Alert.userid IN (SELECT userid FROM appuser WHERE markdeleted<>''Y'') ' + @WhereDeleted + @TypeWhereClause + @EmailWhereClause + @AlertNameClause + @TagWhereClause + @OwnerNameClause + @PHPWhereClause + @NieuwsBriefWhereClause+') AS EmailTable ' + @DelenWhereClause + 'GROUP BY EmailText,SendAlertEmail'
+				IF ISNULL( @TagNameClause,'') <> '' SET @TagWhereClause =  @TagNameClause  ELSE BEGIN SET @TagNameClause=''; SET @TagWhereClause=''; END  
+
+				SET @SQL6 = 'SELECT ID,Name,Total,''Tag'' AS Type from (SELECT AlertTag.ID AS ID ,TagName AS Name,COUNT(TagName) AS Total FROM AlertTagMapping INNER JOIN  AlertTag ON AlertTagMapping.AlertTagID = AlertTag.ID WHERE  AlertTagMapping.AlertID IN (SELECT ID FROM #TempAlert1  )' + @TagWhereClause + ' GROUP BY TagName,AlertTag.ID) AS TAB1  ORDER BY Name ' 
+				
+				EXEC sp_executesql @SQL1, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+				EXEC sp_executesql @SQL2, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID 
+				INSERT INTO #TempAlert1 EXEC sp_executesql @SQL3, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID  
+				EXEC sp_executesql @SQL5, N'@PG1 int, @PG2 int',@PG1=@FromRow, @PG2=@ToRow  
+				EXEC sp_executesql @SQL4, N'@P_UserId int, @P_SiteID int', @P_UserId=@UserId, @P_SiteID=@SiteID    
+				EXEC sp_executesql @SQL6 
+				SELECT ID,Name,Total,'Owner' as Type FROM (SELECT UserID AS ID,OwnerName as Name ,COUNT(OwnerName) AS Total FROM #TempAlert1 GROUP BY OwnerName,UserID) AS Tmp
+			]]>
+	  </createProcedure>
+	</rollback>	  
+	</changeSet>	
+	<changeSet id="remove-CategoryGroup-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="CategoryGroup"/>
+		</preConditions>
+		<comment>LEGI-8839</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'CategoryGroup','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-CategoryGroup" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="CategoryGroup"/>
+		</preConditions>
+		<comment>LEGI-8839</comment>
+		<dropTable tableName="CategoryGroup"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="remove-Facet-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Facet"/>
+		</preConditions>
+		<comment>LEGI-8839</comment>
+		<sql>
+			Exec usp_RemoveAllDependantForeignKeyConstraint 'Facet','ID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-Facet" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Facet"/>
+		</preConditions>
+		<comment>LEGI-8839</comment>
+		<dropTable tableName="Facet"/>
+		<rollback/>
+	</changeSet>		
+	<changeSet id="add-column-IsSendEmail-table-News" author="jainik.patel" context="frontend">
+        <comment>LEGI-8770</comment>
+        <addColumn tableName="News">
+            <column name="IsSendEmail" type="${bool}" defaultValue="${bool_false}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="News" columnName="IsSendEmail"/>
+		</rollback>
+    </changeSet>
+    <changeSet id="Update-IsSendEmail-table-News" author="jainik.patel" dbms="mssql" context="frontend">
+        <comment>LEGI-8770</comment>
+        <update tableName="News">
+            <column name="IsSendEmail" type="${bool}" value="${bool_true}" />          
+        </update>
+		<rollback />
+    </changeSet>	
+	<changeSet id="drop-column-Company-SearchTextLogging-remove-dependency" author="bhavesh.sadhu" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="SearchTextLogging"/>
+        </preConditions>
+		<comment>LEGI-8314</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'Company','SearchTextLogging';
+            Exec usp_RemoveIndex 'Company','SearchTextLogging';
+            Exec usp_RemoveColumnConstraint 'Company','SearchTextLogging';
+            Exec usp_RemoveForeignKeyConstraint 'Company','SearchTextLogging';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="Add-Company_News-EmailTemplate" author="jainik.patel" context="frontend">
+        <comment>LEGI-8768</comment>
+       <insert tableName="EmailTemplates">
+          <column name="Name" value="News_CompanyAdmin_InternalNewsDetails"/>
+          <column name="Value">
+    <![CDATA[ <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">		  
+		  <html>
+   <head>
+      <title></title>
+      <meta charset="utf-8" />
+      <style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }   </style>
+   </head>
+   <body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+      <table border="0" cellpadding="0" cellspacing="0" width="100%">
+         <tbody>    
+		<tr>
+			<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+			<center>
+			<table border="0" cellpadding="0" cellspacing="0" width="560">
+				<tbody>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+					<tr>
+						<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+					</tr>
+					<tr>
+						<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</center>
+			<!-- HEADER ENDS --></td>
+		</tr>
+            <tr>
+               <td valign="top">
+                  <center>
+                     <table border="0" cellpadding="0" cellspacing="0" width="600">
+                        <tbody>
+                           <tr>
+                              <td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+                                 <table border="0" cellpadding="0" cellspacing="0" width="600">
+                                    <tbody>
+                                       <tr>
+                                          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+                                          <td valign="top">
+                                             <!-- CONTENT STARTS -->           
+                                             <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                <tbody>
+                                                   <tr>
+                                                      <td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+                                                   </tr>
+                                                   <tr>
+                                                      <td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+                                                   </tr>
+												   <tr>
+												    <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px;padding-top:21px; line-height: 16px; color: #333333; text-align: left;" valign="top">
+													  <strong> Deze e-mail betreft  een mededeling  binnen legal intelligence verstuurd door {$NewsEmail}.</strong>
+													</td>
+												   </tr>
+                                                   <tr>
+                                                      <td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+                                                   </tr>
+                                                   <tr>
+                                                      <td valign="top">
+                                                         <!-- MAIL CONTENT STARTS -->              
+                                                         <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                            <tbody>
+                                                               <tr>
+                                                                  <td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+                                                                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                                        <tbody>
+                                                                           <tr>
+                                                                              <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+                                                                              <td bgcolor="#f0f0f0" style="background: #f0f0f0;" valign="top">
+                                                                                 <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                                                    <tbody>
+                                                                                       <tr>
+                                                                                          <td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+                                                                                       </tr>
+                                                                                       <tr>
+                                                                                          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%"><strong>Onderwerp</strong></td>
+                                                                                          <td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+                                                                                          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%">{$NewsSubject}</td>
+                                                                                       </tr>
+                                                                                       <tr>
+                                                                                          <td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+                                                                                       </tr>
+                                                                                       <tr>
+                                                                                          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="20%"><strong>Mededeling</strong></td>
+                                                                                          <td valign="top" width="5%"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+                                                                                          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top" width="75%">{$NewsContent}</td>
+                                                                                       </tr>
+                                                                                       <tr>
+                                                                                          <td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+                                                                                       </tr>
+                                                                                    </tbody>
+                                                                                 </table>
+                                                                              </td>
+                                                                              <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+                                                                           </tr>
+                                                                        </tbody>
+                                                                     </table>
+                                                                  </td>
+                                                               </tr>
+                                                            </tbody>
+                                                         </table>
+                                                         <!-- MAIL CONTENT ENDS -->
+                                                      </td>
+                                                   </tr>
+                                                   <tr>
+                                                      <td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+                                                   </tr>
+                                                   <tr>
+                                                      <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top"><strong>Wijzig uw instellingen <a href="https://www.legalintelligence.com/userprofile">hier</a> om deze mededelingen niet meer te ontvangen.</strong><br /><br>              {$REGARDS}</td>
+                                                   </tr>
+                                                   <tr>
+                                                      <td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+                                                   </tr>
+                                                   <tr>
+                                                      <td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+                                                   </tr>
+                                                   <tr>
+                                                      <td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+                                                   </tr>
+                                                   <tr>
+                                                      <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+                                                   </tr>
+                                                   <tr>
+                                                      <td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+                                                   </tr>
+                                                </tbody>
+                                             </table>
+                                             <!-- CONTENT ENDS -->
+                                          </td>
+                                          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+                                       </tr>
+                                       <tr>
+                                          <td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+                                       </tr>
+                                       <tr>
+                                          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+                                          <td valign="top">
+                                             <!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS -->
+                                          </td>
+                                          <td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+                                       </tr>
+                                       <tr>
+                                          <td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+                                       </tr>
+                                    </tbody>
+                                 </table>
+                              </td>
+                           </tr>
+                        </tbody>
+                     </table>
+                  </center>
+               </td>
+            </tr>
+            <tr>
+               <td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+            </tr>
+         </tbody>
+      </table>
+   </body>
+</html>
+ ]]></column>
+          <column name="Description" value="Internal news sent to company admin when created / updated"/>
+          <column name="Subject" value="Mededeling van {$SITE_NAME} - {$NewsSubject}"/>
+        </insert>
+        <rollback>
+          <delete tableName="EmailTemplates">
+            <where>Name='News_CompanyAdmin_InternalNewsDetails'</where>
+          </delete>
+        </rollback>  
+    </changeSet>	
+	<changeSet id="drop-column-Company-SearchTextLogging" author="bhavesh.sadhu" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="Company" columnName="SearchTextLogging"/>
+        </preConditions>
+        <comment>LEGI-8314</comment>
+        <dropColumn tableName="Company" columnName="SearchTextLogging"/>
+        <rollback/>
+    </changeSet>				
+</databaseChangeLog>

@@ -1,0 +1,191 @@
+---
+
+- hosts:
+    - tag_fe_cms_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+
+  tasks:
+
+    - name: "CONFIGURE_WORDPRESS.YML | WAITING FOR CONNECTION"
+      wait_for_connection:
+        timeout: 300
+
+    - name: "CONFIGURE_WORDPRESS.YML | SYSPREP"
+      include_role:
+        name: sysprep
+      tags:
+        - always
+        - sysprep
+
+    - name: "CONFIGURE_WORDPRESS.YML | CONFIGURE DATABASE"
+      block:
+        - name: "CONFIGURE_WORDPRESS.YML | CREATE WORDPRESS DATABASE"
+          community.mysql.mysql_db:
+            login_host: "{{ wp_rds_endpoint }}"
+            login_user: "{{ wp_rds_admin_user }}"
+            login_password: "{{ wp_rds_admin_password }}"
+            name: "{{ wp_database_name }}"
+            state: present
+          run_once: true
+
+        - name: "CONFIGURE_WORDPRESS.YML | REMOVES ANONYMOUS USER ACCOUNT"
+          community.mysql.mysql_user:
+            login_host: "{{ wp_rds_endpoint }}"
+            login_user: "{{ wp_rds_admin_user }}"
+            login_password: "{{ wp_rds_admin_password }}"
+            name: ""
+            state: absent
+          run_once: true
+
+        - name: "CONFIGURE_WORDPRESS.YML | CONFIGURING DB ACCESS FOR DB_WORDPRESS USER"
+          community.mysql.mysql_user:
+            login_host: "{{ wp_rds_endpoint }}"
+            login_user: "{{ wp_rds_admin_user }}"
+            login_password: "{{ wp_rds_admin_password }}"
+            name: "{{ wp_db_user }}"
+            host: "{{ ansible_host }}"
+            password: "{{ wp_db_user_password }}"
+            priv: "*.*:USAGE/{{ wp_database_name }}.*:SELECT,INSERT,UPDATE,DELETE,DROP,ALTER,CREATE,INDEX"
+            state: present
+
+      no_log: true
+      tags:
+        - configure_wordpress_database
+
+    - name: "CONFIGURE_WORDPRESS.YML | CHECK IF WORDPRESS {{ wp_version }} IS ALREADY INSTALLED"
+      stat:
+        path: "{{ wp_installed_file }}"
+      register: wp_installed
+      tags:
+        - install_wordpress
+
+    - name: "CONFIGURE_WORDPRESS.YML | DOWNLOAD AND INSTALL WORDPRESS {{ wp_version }}"
+      block:
+        - name: "CONFIGURE_WORDPRESS.YML | DOWNLOAD WORDPRESS TO INSTANCE"
+          get_url:
+            url: "{{ wp_download_url }}"
+            dest: "/var/tmp/wp_{{ wp_version }}.tar.gz"
+            checksum: "{{ wp_download_checksum }}"
+
+        - name: "CONFIGURE_WORDPRESS.YML | CREATE WORDPRESS EXTRACT PATH"
+          file:
+            path: "{{ wp_unpack_path }}"
+            owner: "wordpress"
+            group: "wordpress"
+            mode: "0755"
+            state: directory
+          become: true
+
+        - name: "CONFIGURE_WORDPRESS.YML | EXTRACT WORDPRESS"
+          unarchive:
+            src: "/var/tmp/wp_{{ wp_version }}.tar.gz"
+            dest: "{{ wp_unpack_path }}/"
+            owner: wordpress
+            group: wordpress
+            remote_src: yes
+          become: true
+
+        - name: "CONFIGURE_WORDPRESS.YML | COPY WP FILES"
+          ansible.builtin.shell:
+            cmd: "cp -r {{ wp_unpack_path }}/wordpress/* {{ wp_path }}"
+          args:
+            creates: "{{ wp_path }}/wp_{{ wp_version }}"
+          become: true
+
+        - name: "CONFIGURE_WORDPRESS.YML | CREATE INSTALLED FILE"
+          file:
+            path: "{{ wp_installed_file }}"
+            state: touch
+            owner: root
+            group: root
+            mode: 0644
+          become: true
+
+      when: not wp_installed.stat.exists
+      tags:
+        - install_wordpress
+
+    - name: "CONFIGURE_WORDPRESS.YML | WP-CLI"
+      block:
+        - name: "CONFIGURE_WORDPRESS.YML | INSTALL WP-CLI"
+          amazon.aws.aws_s3:
+            bucket: "{{ s3_install_bucket }}"
+            object: "{{ wordpress_cli_s3_path }}/{{ wordpress_cli_s3_filename }}"
+            dest: "{{ wordpress_cli_download_file }}"
+            mode: get
+            overwrite: different
+          delegate_to: localhost
+          run_once: true
+
+        - name: "CONFIGURE_WORDPRESS.YML | UPLOAD WP-CLI"
+          ansible.builtin.copy:
+            src: "{{ wordpress_cli_download_file }}"
+            dest: "{{ wordpress_cli_install_file }}"
+            mode: a+x
+            owner: root
+            group: root
+          become: true
+
+      tags:
+        - configure_wp_cli
+
+    - name: "CONFIGURE_WORDPRESS.YML | CLEAN-UP"
+      file:
+        path: "{{ item }}"
+        state: absent
+      with_items:
+        - "/etc/php-fpm.d/www.conf"
+        - "/etc/nginx/conf.d/php-fpm.conf"
+        - "/home/wordpress/.ansible/tmp"
+        - "/etc/nginx/*.default"
+        - "/etc/nginx/default.d/php.conf"
+        - "/var/lib/nginx/*"
+        - "/var/tmp/wp_{{ wp_version }}.tar.gz"
+        - "{{ wp_unpack_path }}"
+        - "{{ wp_path }}/wp_{{ wp_previous_version }}"
+        - "{{ wp_path }}/wp-config-sample.php"
+      become: true
+      tags:
+        - clean_up
+
+    - name: "CONFIGURE_WORDPRESS.YML | FIX NGINX ACCESS"
+      acl:
+        path: /var/lib/nginx
+        entity: wordpress
+        etype: user
+        permissions: rwx
+        state: present
+        recursive: true
+      become: true
+
+    - name: "CONFIGURE_WORDPRESS.YML | FIX ACCESS TO LOG DIRECTORIES"
+      file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+        mode: "{{ item.mode }}"
+      with_items:
+        - {
+            path: "/var/log/nginx",
+            owner: "nginx",
+            group: "nginx",
+            mode: "0755",
+          }
+        - {
+            path: "/var/log/php-fpm",
+            owner: "root",
+            group: "root",
+            mode: "0755",
+          }
+      become: true
+
+    - name: "CONFIGURE_WORDPRESS.YML | ENABLE AND START SERVICES"
+      service:
+        name: "{{ item }}"
+        state: restarted
+        enabled: yes
+      with_items:
+        - php-fpm
+        - nginx
+      become: true

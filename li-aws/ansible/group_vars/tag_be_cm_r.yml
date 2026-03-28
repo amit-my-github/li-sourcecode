@@ -1,0 +1,29 @@
+---
+# BACKEND
+backend_version: 6.0.74
+aws_branch: acceptance
+crab_batch_maxConcurrentJobs: 6
+solr_extra_url:
+# PDFLIB TET
+tet_version: 5.2
+# KARAF
+karaf_version: 4.0.9
+content_data_gen: 12
+content_data_persistence: file
+content_data_s3_access_key:
+content_data_s3_secret_key:
+# EFS
+efs_mount_target: "contentrepos.efs.int.{{ aws_env }}"
+efs_mounts:
+  - {
+      src: "/ContentRepos",
+      path: "{{ content_data_file_share }}",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0755",
+      state: "directory",
+    }
+# NO GBS-AGENT
+install_gbs_agents: false
+#
+etiketta_server_master: "http://thesaurus.int.{{ aws_env }}"

@@ -1,0 +1,152 @@
+﻿@using System.Globalization
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+
+@model LI.Web.ViewModel.CustomFilterViewModel
+
+<script type="text/javascript">
+  fillExistingcustomFilterDataUrl = '@Url.Action("FillExistingCustomFilterData", "Awareness")' + '/';
+  @if (Model.ExistingGroupList != null)
+  {
+    <text> existingGroupsCount = @Model.ExistingGroupList.Count;</text>
+  }
+  @if (Model.SiteSelectionItemsViewModels != null)
+  {
+    <text> customFilterSaveTotalSubsite = @Model.SiteSelectionItemsViewModels.Count;</text>
+  }
+  $(document).ready(function () {
+    var objName = $('#txt_Name');
+    if (objName.length > 0) {
+      setTimeout(function () { objName.focus(); }, 500);
+    }
+  });
+</script>
+@using (Html.BeginForm("SaveCustomFilter", "Awareness", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.PersonalFilters, Model.IsEdit ? "popup-icon-edit" : "ic-funnel popup-icon-add")
+  <div id="lightboxSaveCustomFilter" class="popup-data" onkeypress="javascript:return fireDefaultButton(event, 'btnSaveCustomFilter', false);">
+    <div id="actionMessages">
+       @{
+        if (Model.FrontEndActionMessageViewModel != null)
+        {
+          @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+        }
+      }
+      @Html.ValidationSummary(false, string.Empty)
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar" , @class ="message-bar" })
+    </div>
+    <div class="popup-form">
+      @Html.AntiForgeryToken()
+      @Html.HiddenFor(model => model.IsEdit)
+      @Html.HiddenFor(model => model.Hash)
+      @if (Model.IsEdit)
+      {
+        @Html.HiddenFor(model => model.CustomFilterId)
+        @Html.Hidden("GroupIdDefault", Model.GroupId)
+      }
+      @if (Model.CustomFilterList != null && Model.CustomFilterList.Count > 0 && !Model.IsEdit)
+      {
+       <div class="popup-form-row">
+        <p class="title">@TextResources.PersonalFilters</p>
+        <p class="checkboxradio custom-filter-col">@Html.RadioButton("customFilter", false, new { id = "rb_existingCustomFilter", @class = "rb_CustomFilter" }) <label class="dossier-note-share">@Html.Label("rb_existingCustomFilter", TextResources.CustomFilterRadioButtonExistingCustomFilter)</label></p>
+        <p class="checkboxradio custom-filter-col">@Html.RadioButton("customFilter", true, new { id = "rb_newCustomFilter", @checked = "checked", @class = "rb_CustomFilter" })@Html.Label("rb_newCustomFilter", TextResources.CustomFilterRadioButtonNewCustomFilter)</p>
+        <div class="clear"></div>
+      </div>
+      }
+      <div class="popup-form-row">
+        <p>@Html.LabelFor(model => model.Name, new { @class = "title" })</p>  @Html.CustomTextBoxFor(model => model.Name, new { id = "txt_Name", @class = "textbox", placeholder = Html.DisplayNameFor(x => x.Name) + "..." })
+        <div class="form-select">
+          <label style="display: none" id ="drpdown_Name">
+          @if (Model.CustomFilterList != null)
+          {
+            @Html.DropDownListFor(model => model.CustomFilterId, Model.CustomFilterList.Select(x => new SelectListItem
+              {
+                Text = x.Value,
+                Value = x.Key.ToString(CultureInfo.InvariantCulture)
+              }).OrderBy(x => x.Text), new {onChange = "CustomFilterDropDownSelectionChange()"})
+          }
+          </label> 
+        </div>
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        <p> @Html.LabelFor(model => model.Remarks, new { @class = "title" })</p>  @Html.CustomTextAreaFor(model => model.Remarks, new { @class = "textareabox", placeholder = Html.DisplayNameFor(x => x.Remarks) + "..." })
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+      @if (Model.SiteSelectionItemsViewModels != null)
+      {
+        <p class="title">@TextResources.Sites</p>
+        for (var i = 0; i < Model.SiteSelectionItemsViewModels.Count; i++)
+        {
+          var item = i;
+          if (Model.SiteSelectionItemsViewModels.Count == 1)
+          {
+            <a class="tristatechk filter-group-tristate checked2"> @Html.DisplayFor(model => Model.SiteSelectionItemsViewModels[item].Name)</a>
+            @Html.HiddenFor(model => Model.SiteSelectionItemsViewModels[item].IsSelected)
+          }
+          else
+          {
+            <p class="checkboxradio custom-filter-col">@Html.CheckBoxFor(model => Model.SiteSelectionItemsViewModels[item].IsSelected, new { @class = "checkbox" })
+              <label for="@string.Format("SiteSelectionItemsViewModels_{0}__IsSelected",i)"> @Html.DisplayFor(model => Model.SiteSelectionItemsViewModels[item].Name)</label>
+            </p>
+          }
+          @Html.HiddenFor(model => Model.SiteSelectionItemsViewModels[item].Id)@Html.HiddenFor(model => Model.SiteSelectionItemsViewModels[item].Name)
+        }
+      }
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        <p class="title"> @Html.DisplayNameFor(model => model.SortingPriority)</p>
+        @Html.TextBoxFor(model => model.SortingPriority, new { @class = "textbox spinner" })
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        <p class="title">@TextResources.Group </p>
+        <p class="checkboxradio custom-filter-col">@Html.RadioButton("Group", true, new { id = "rb_NoGroup", @checked = "checked", @class = "rb_group" })@Html.Label("rb_NoGroup", TextResources.None, new { @class = "dossier-note-share" })</p>
+         @if (Model.ExistingGroupList != null && Model.ExistingGroupList.Count > 0)
+         {
+           <p class="checkboxradio custom-filter-col">@Html.RadioButton("Group", false, new { id = "rb_ExistingGroup", @class = "rb_group" })@Html.Label("rb_ExistingGroup", TextResources.CustomFilterRadioButtonExistingGroup, new { @class = "dossier-note-share" })</p>
+         }
+        <p class="checkboxradio custom-filter-col">@Html.RadioButton("Group", false, new { id = "rb_NewGroup", @class = "rb_group" })@Html.Label("rb_NewGroup", TextResources.CustomFilterRadioButtonNewGroup, new { @class = "dossier-note-share" })</p>
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        <p id="lbl_groupName" style="display: none;">@Html.LabelFor(model => model.GroupName, new { @class = "title" })</p>  @Html.CustomTextBoxFor(model => model.GroupName, new { id = "txt_GroupName", @class = "textbox", style = "display:none;", placeholder = Html.DisplayNameFor(x => x.Name) + "..." })
+          @if (Model.ExistingGroupList != null && Model.ExistingGroupList.Count > 0)
+          {
+            <div class="form-select">
+              <label style="display: none;" id="drpDown_GroupName">
+                <select name="GroupId" id="GroupId" onchange="GroupDropdownSelectionChange()">
+                  @foreach (var item in Model.ExistingGroupList)
+                  {
+                    if (Model.GroupId.HasValue && item.Id == Model.GroupId.Value)
+                    {
+                      <option sortingprio="@item.SortingPriority" selected="selected" value="@item.Id"> @item.Name</option>
+                    }
+                    else
+                    {
+                      <option sortingprio="@item.SortingPriority" value="@item.Id"> @item.Name</option>
+                    }
+                  }
+                </select>
+              </label>
+            </div>
+          }
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        <div id="divGroupSorting" style="display:none;">
+          <p class="title"> @Html.DisplayNameFor(model => model.GroupSortingPriority)</p>
+          @Html.TextBoxFor(model => model.GroupSortingPriority, new { @class = "textbox spinner" })
+        </div>
+        <div class="clear"></div>
+      </div>
+     </div>
+    <div class="popup-button">
+      <input id="btnSaveCustomFilter" type="button" class="button bg-secondary c-secondary" value="@TextResources.Save" onclick="saveCustomFilter()" />
+    </div>
+  </div>
+  <div class="clear"></div>
+}

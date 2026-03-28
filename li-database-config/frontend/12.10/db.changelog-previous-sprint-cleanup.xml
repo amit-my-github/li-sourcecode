@@ -1,0 +1,70 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-12.10">
+        <tagDatabase tag="pre-frontend-release-12.10-cleanup"/>
+    </changeSet>	
+	<changeSet id="delete-MULTIVIEW_SERP-feature-flag-FeatureRoleAccess" author="amit.gupta" context="frontend" dbms="mssql">
+        <comment>LEGI-10376</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='MULTIVIEW_SERP')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-MULTIVIEW_SERP-feature-flag-FeatureUserAccess" author="amit.gupta" context="frontend" dbms="mssql">
+        <comment>LEGI-10376</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='MULTIVIEW_SERP')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-MULTIVIEW_SERP-feature-flag" author="amit.gupta" context="frontend" dbms="mssql">
+        <comment>LEGI-10376</comment>
+		<delete tableName="Feature">
+			<where>Code='MULTIVIEW_SERP'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="MULTIVIEW_SERP"/>
+				<column name="Name" value="Multiple view of SERP"/>
+				<column name="Remarks" value="Feature used for Multiple view of search result page."/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_false}"/>
+			</insert>
+        </rollback>
+    </changeSet> 
+	<changeSet id="delete-cs-boolean-wildcard-search-feature-access-from-featureuseraccess" author="deval.dholariya" context="frontend">
+		<comment>LEGI-10375</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (Select ID from feature where code ='CS_BOOLEAN_WILDCARD_SEARCH')</where>
+		</delete>	
+	<rollback/>
+	</changeSet>	
+    <changeSet id="delete-cs-boolean-wildcard-search-feature-access-from-featureroleaccess" author="deval.dholariya" context="frontend">
+		<comment>LEGI-10375</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (Select ID from feature where code ='CS_BOOLEAN_WILDCARD_SEARCH')</where>
+		</delete>	
+	<rollback/>
+	</changeSet>
+	<changeSet id="delete-CS_BOOLEAN_WILDCARD_SEARCH-feature-flag" author="deval.dholariya" context="frontend" dbms="mssql">
+        <comment>LEGI-10375</comment>
+		<delete tableName="Feature">
+			<where>Code='CS_BOOLEAN_WILDCARD_SEARCH'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="CS_BOOLEAN_WILDCARD_SEARCH"/>
+				<column name="Name" value="Comprehensive search - Boolean wildcard search"/>
+				<column name="Remarks" value="Feature used for performing boolean wildcard search from comprehensive search page."/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_false}"/>
+			</insert>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

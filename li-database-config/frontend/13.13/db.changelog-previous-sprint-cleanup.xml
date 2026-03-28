@@ -1,0 +1,40 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-13.13">
+        <tagDatabase tag="pre-frontend-release-13.13-cleanup"/>
+    </changeSet>
+	<changeSet id="delete-ACADEMIC_BOOKSHOP-FeatureUserAccess" author="yesha.shah" context="frontend" dbms="mssql">
+		<comment>LEGI-11419</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code = 'ACADEMIC_BOOKSHOP')</where>
+		</delete>	
+		<rollback/>
+	</changeSet>
+    <changeSet id="delete-ACADEMIC_BOOKSHOP-FeatureRoleAccess" author="yesha.shah" context="frontend" dbms="mssql">
+		<comment>LEGI-11419</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code = 'ACADEMIC_BOOKSHOP')</where>
+		</delete>	
+		<rollback/>
+	</changeSet>
+	<changeSet id="delete-ACADEMIC_BOOKSHOP-feature-flag" author="yesha.shah" context="frontend">
+        <comment>LEGI-11419</comment>
+		<delete tableName="Feature">
+			<where>Code = 'ACADEMIC_BOOKSHOP'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="ACADEMIC_BOOKSHOP"/>
+				<column name="Name" value="Academic Bookshop"/>
+				<column name="Remarks" value="Academic Bookshop for university users."/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_true}"/>
+			</insert>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

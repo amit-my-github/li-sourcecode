@@ -1,0 +1,298 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using System.Web.Optimization
+@using LI.Web.Core.General
+@using LI.Web.Core.Resources
+@{
+    Layout = LayoutPath.Layout;
+    var routeValues = ViewContext.RouteData.Values;
+    var controllerName = routeValues["controller"] as string;
+    var isLoginPage = (!string.IsNullOrWhiteSpace(controllerName) && string.Equals(controllerName.ToLower(), "home", StringComparison.OrdinalIgnoreCase));
+    var isRegistrationPage = (!string.IsNullOrWhiteSpace(controllerName) && string.Equals(controllerName.ToLower(), "registration", StringComparison.OrdinalIgnoreCase));
+}
+@section css
+{
+    @Styles.Render(CssBundleConfig.IconBundle)
+    @Styles.Render(CssBundleConfig.GoogleFontBundle)
+    @Styles.Render(CssBundleConfig.PublicPagesThemeBundle)
+}
+@section head
+{
+    <script>
+        var cultureCodeUrl = '@Url.Action("SetCultureCode", "Home")';
+    </script>
+    @if (ViewBag.IsLogonPage == null)
+    {
+        @Scripts.Render(ScriptBundleConfig.PublicPageBundle)
+        @RenderSection("head", false)
+    }
+    @if(AppSettingManager.EnableWoltersKluwerGtm)
+    {
+      @Html.Raw(Html.GetSiteStatScripts(StatisticsScriptKey.WoltersKluwerGtmScript))
+    }
+    @Html.Raw(Html.GetSiteStatScripts(StatisticsScriptKey.SiteStatisticsScript))
+}
+@Scripts.Render(ScriptBundleConfig.LanguageBundle)
+@Scripts.Render(ScriptBundleConfig.PublicPageMenuBundle)
+<section id="wrapper" class="main-container box-sizing">
+  @section header
+    {
+    <header class="header" id="header">
+      <div class="header-container box-sizing">
+        <div class="brand-logo" id="logo">
+          <a href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/">
+            <img src="~/Content/Themes/Red/Images/logo.svg" alt="" class="brand-logo-img">
+          </a>
+        </div>
+        <div class="header_mainmenu">
+          <nav id="public-page-top-navigation">
+            <ul>
+              <li class="product-dropdown menu-item">
+                <a id="menu-info" href="javascript:void(0);" class="round-product">@TextResources.Product</a>
+                <ul class="product-topnav-dropdown" style="display: none;">
+                  <li><a class="bg-primary-link" href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/features/slim-zoeken/">@TextResources.PublicPageMenuSmartSearchText</a></li>
+                  <li><a class="bg-primary-link" href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/features/een-platform/">@TextResources.PublicPageMenuPlatformText</a></li>
+                  <li><a class="bg-primary-link" href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/features/altijd-up-to-date/">@TextResources.PublicPageMenuSubtitleText</a></li>
+                  <li><a class="bg-primary-link" href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/lp-li-library/">@TextResources.PublicPageMenuLILibraryText</a></li>
+                  <li><a class="bg-primary-link" href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/lp-li-catalog/">@TextResources.PublicPageMenuLICatalogText</a></li>
+                </ul>
+              </li>
+              <li class="menu-item"><a href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/abonnementen/" id="menu-awareness">@TextResources.PublicPageMenuSubscriptionsText</a></li>
+              <li class="menu-dropdown menu-item">
+                <a id="menu-info" href="javascript:void(0);" class="round-menu">@TextResources.PublicPageMenuForWhomText</a>
+                <div class="menu-topnav-dropdown" style="display: none;">
+                  <ul>
+                    <li><a class="bg-primary-link" href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/onze-klanten/">@TextResources.PublicPageMenuLawyersAndJuristsText</a></li>
+                    <li><a class="bg-primary-link" href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/publieke-sector/">@TextResources.PublicPageMenuPublicSectorText</a></li>
+                    <li><a class="bg-primary-link" href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/tax/">@TextResources.PublicPageMenuTaxProfessionalsText</a></li>
+                    <li><a class="bg-primary-link" href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/studenten/">@TextResources.PublicPageMenuStudentsText</a></li>
+                  </ul>
+                </div>
+              </li>
+              <li class="info-dropdown menu-item">
+                <a id="menu-info" href="javascript:void(0);" class="round-info">@TextResources.PublicPageMenuAboutUsText</a>
+                <div class="topnav-dropdown" style="display: none;">
+                  <ul>
+                    <li><a class="bg-primary-link" href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/contact/">@TextResources.Contact</a></li>
+                    <li><a class="bg-primary-link" href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/blog/">@TextResources.PublicPageMenuBlogText</a></li>
+                    <li><a class="bg-primary-link" href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/over-ons/">@TextResources.PublicPageMenuOverLegalIntelligenceText</a></li>
+                    <li><a class="bg-primary-link" href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/over-ons/ons-verhaal/">@TextResources.PublicPageMenuOriginOfLIText</a></li>
+                  </ul>
+                </div>
+              </li>
+            </ul>
+          </nav>
+        </div>
+        <div class="item-right box-sizing">
+          <div class="button-group">
+            @if (isLoginPage)
+            {
+              <a href="@AppSettingManager.WordPressNewDesignNoAccount" class="btn-header-link d-none header-right-link d-md-inline-block">@TextResources.NoAccount</a>
+              <a href="@AppSettingManager.TryNowLinkForWordPressNewDesign" class="btn btn-red box-sizing btn-small">@TextResources.TryNow</a>
+            }
+            else if (isRegistrationPage)
+            {
+              <a href="@Url.Content("~/")" class="btn-header-link d-none header-right-link d-md-inline-block">@TextResources.AlreadyRegistered</a>
+              <a href="@Url.Content("~/")" class="btn btn-red box-sizing btn-small">@TextResources.HomeLogOn</a>
+            }
+            <a href="javascript:void(0);" title="Toggle Button" class="topmenu-mobile">
+              <span></span>
+              <span></span>
+              <span></span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+  }
+  <section>
+    @RenderBody()
+    @if (AppSettingManager.EnableWoltersKluwerGtm)
+    {
+      @Html.Raw(Html.GetSiteStatScripts(StatisticsScriptKey.WoltersKluwerGtmNoScript))
+    }
+    @RenderSection("scripts", required: false)
+    <div id="loading">
+      <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" />
+    </div>
+    <div id="loading-middle">
+      <img alt="" src="@Url.Content("~/Content/Images/loader30.gif")" />
+    </div>
+  </section>
+  @if (isLoginPage)
+  {
+    <section class="public-page-info-container">
+      <div class="inner-info-container">
+        <div class="row">
+          <div class="text-center">
+            <div class="col-md-12">
+              <div class="text-mega">
+                <header class="section-header">
+                  <h1>@TextResources.PublicPageGuidanceText</h1>
+                  <p>@TextResources.PublicPageInformationText</p>
+                  <div class="button-group information-button">
+                    <a href=@AppSettingManager.TryNowLinkForWordPressNewDesign target="_blank" class="btn btn-primary trial-button">@TextResources.PublicPageFreeTrialText</a>
+                    <a id="openVideo" class="btn btn-primary video-button" href=@AppSettingManager.PublicPageVideoLink>
+                      @TextResources.PublicPageVideoText
+                      <img src="~/Content/Images/Play-icon.svg" alt="" class="play-icon">
+                    </a>
+                  </div>
+                  <div class="wrapper">
+                    <div class="popup popup-video">
+                      <div class="main-video-container">
+                        <a id="closeVideo" class="video-close" href="javascript:void(0);">
+                          <span class="ic-cross close-video-icon"></span>
+                        </a>
+                      </div>
+                      <iframe id="video-iframe" title="" src="" class="video-container">
+                      </iframe>
+                    </div>
+                  </div>
+                </header>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="extra-info">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-8">
+            <header class="section-header ">
+              <h2 class="section-text">@TextResources.PublicPageFeaturesText</h2>
+            </header>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-12">
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="text-center content-margin">
+                  <div class="justify-content-center width-100">
+                    <img src="~/Content/Images/slimzoek.svg" alt="">
+                  </div>
+                  <div>
+                    <span class="text-big">
+                      <strong class="bold-text">@TextResources.PublicPageMenuSmartSearchText</strong>
+                    </span>
+                    <div>
+                      <p>@TextResources.PublicPageMenuSmartSearchSubtitle</p>
+                    </div>
+                    <div>
+                      <a href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/features/slim-zoeken/" target="" class="btn btn-tertiary">
+                        @TextResources.ReadMoreText
+                        <span class="ic-chevron-right-thick more-icon"></span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6 ">
+                <div class="text-center content-margin">
+                  <div class="justify-content-center width-100">
+                    <img src="~/Content/Images/platform.svg" alt="">
+                  </div>
+                  <div>
+                    <span class="text-big">
+                      <strong class="bold-text">@TextResources.PublicPageMenuPlatformText</strong>
+                    </span>
+                    <div>
+                      <p>@TextResources.PublicPageMenuPlatformSubtitle</p>
+                    </div>
+                    <div>
+                      <a href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/features/een-platform/" class="btn btn-tertiary">
+                        @TextResources.ReadMoreText
+                        <span class="ic-chevron-right-thick more-icon"></span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="text-center content-margin">
+                  <div class="justify-content-center width-100">
+                    <img src="~/Content/Images/altijd-up-to-date.svg" alt="">
+                  </div>
+                  <div>
+                    <span class="text-big">
+                      <strong class="bold-text">@TextResources.PublicPageMenuSubtitleText</strong>
+                    </span>
+                    <div>
+                      <p>@TextResources.PublicPageMenuUpdatesSubtitle</p>
+                    </div>
+                    <div>
+                      <a href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/features/altijd-up-to-date/" class="btn btn-tertiary">
+                        @TextResources.ReadMoreText
+                        <span class="ic-chevron-right-thick more-icon"></span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="text-center content-margin">
+                  <div class="justify-content-center width-100">
+                    <img src="~/Content/Images/Integratie-2.svg" alt="">
+                  </div>
+                  <div>
+                    <span class="text-big">
+                      <strong class="bold-text">@TextResources.PublicPageMenuLILibraryText</strong>
+                    </span>
+                    <div>
+                      <p>@TextResources.PublicPageMenuLibrarySubtitle</p>
+                    </div>
+                    <div>
+                      <a href="@AppSettingManager.WordPressBaseUrl.TrimEnd('/')/lp-li-library/" class="btn btn-tertiary">
+                        @TextResources.ReadMoreText
+                        <span class="ic-chevron-right-thick more-icon"></span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+  @section footer
+    {
+    <footer class="footer bg-dark-gray ptb-50 box-sizing">
+      <div class="footer-container box-sizing">
+        @if (!SessionManager.UserId.HasValue)
+        {
+          <div class="form-select float-l">
+            @if (BrowserManager.IsInternetExplorer)
+            {
+              <label class="culturecode-IE">
+                @Html.DropDownList("CultureCode", CommonFunction.GetLanguages(), new { onchange = "cultureCodeFunction();" })
+              </label>
+            }
+            else
+            {
+              <label>
+                @Html.DropDownList("CultureCode", CommonFunction.GetLanguages(), new { onchange = "cultureCodeFunction();" })
+              </label>
+            }
+          </div>
+        }
+        <div class="footer-widget mb-0 float-r box-sizing">
+          <span class="d-block text-tag text-uppercase"> @TextResources.HelpRequired</span>
+          @TextResources.ServiceAvailability
+          <div class="d-block">
+            <a href="tel:@TextResources.OrganizationTelephone.Replace(" ", "")">@TextResources.OrganizationTelephone</a>
+          </div>
+          <div class="d-block">
+            <a href="mailto:@AppSettingManager.OrganizationInfoEmailAddress">@AppSettingManager.OrganizationInfoEmailAddress</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  }
+</section>

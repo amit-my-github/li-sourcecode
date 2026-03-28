@@ -1,0 +1,144 @@
+﻿@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+@using System.Web.Optimization
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.Library.LibraryCatalogCheckoutViewModel
+
+@Scripts.Render(ScriptBundleConfig.LibraryCatalogViewerBundle)
+<script type="text/javascript">
+    var autocompleteUserUrl = "@Url.Action("AutoCompleteUserCatalogList", "PublicLibraryCatalogCheckOut")";
+    $(".page-navigation #submenu-public-library-catalog-checkout").parent().addClass("active bg-primary-active");
+    $(document).ready(function () {
+      var userAutocomplete = $('#txtUserAutocomplete');
+      $(".dummy-div").addClass("dummy-div-fix")
+      if (userAutocomplete.length > 0) {
+        setTimeout(function () { autocompleteUser(); }, 1000);
+      }
+    });
+</script>
+@section header
+{
+  <article class="public-catalog-page top-bar2 remove-top" id="top-content-header">
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.PublicLibraryCatalogAdministratorSubmenu)
+    </div>
+  </article>
+}
+  <section class="main-container catalog-main" id="divCatalogPublicPage">
+    @using (Html.BeginForm("Index", "PublicLibraryCatalogCheckOut", FormMethod.Post))
+    {
+      @Html.AntiForgeryToken()
+      <div class="admin-wrapper">
+        <div class="admin-container">
+          <div class="legal-Intelligence-block pad-top20">
+            <div class="common-row pad-top20 remove-line">
+              <div class="catalog-message">
+                <div class="catalog-error-message">@Html.ValidationSummary(false, string.Empty)</div>
+                <div id="actionMessage">
+                  @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+                  {
+                    @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+                  }
+                </div>
+              </div>
+            </div>
+            <div id="checkoutForm">
+              <div class="common-row remove-line">
+                <div id="divCatalogSearch" class="common-form-row search-row">
+                  <div class="form-data-row catalog-search">
+                    <span class="search_label">@TextResources.BookCode  &#58; </span>
+
+                    @Html.TextBoxFor(model => model.BookCode, new { @class = "catalog-textbox", placeholder = TextResources.AdministratorCatalogCheckoutSearchPlaceholder })
+                    <input type="submit" class="button bg-secondary c-secondary catalog-search-button" value="@TextResources.AdministratorCatalogCheckoutSearch" name="submit" title="@TextResources.Search" />
+                  </div>
+                </div>
+              </div>
+              @if (Model.LibraryCatalogInformation != null)
+              {
+                <div id="public-catalog-table" class="catalog-table">
+                  <div class="admin-list-table">
+                    <table class="table-normal catalog-table-border">
+                      <thead>
+                        <tr>
+                          <th class="catalog-table-border">@TextResources.Title</th>
+                          <th class="catalog-table-border">@TextResources.DocumentOpenLibraryCatalogIsbn</th>
+                          <th class="catalog-table-border">@TextResources.PlaceCode</th>
+                          <th class="catalog-table-border">@TextResources.Material</th>
+                          <th class="catalog-table-border">@TextResources.Location</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr class="catalog-table-border">
+                          @Html.HiddenFor(model => model.LibraryCatalogInformation.Id)
+                          @if (!string.IsNullOrWhiteSpace(Model.LibraryCatalogInformation.Title))
+                          {
+                            <td class="company-name-column" data-label="@TextResources.Title"> <span>@Model.LibraryCatalogInformation.Title</span> </td>
+                          }
+                          else
+                          {
+                            <td class="company-name-column" data-label="@TextResources.Title"> <span class="pad1"></span> </td>
+                          }
+                          @if (!string.IsNullOrWhiteSpace(Model.LibraryCatalogInformation.Isbn))
+                          {
+                            <td class="company-name-column" data-label="@TextResources.DocumentOpenLibraryCatalogIsbn"> <span>@Model.LibraryCatalogInformation.Isbn</span> </td>
+                          }
+                          else
+                          {
+                            <td class="company-name-column" data-label="@TextResources.DocumentOpenLibraryCatalogIsbn"> <span class="pad1"></span> </td>
+                          }
+                          @if (!string.IsNullOrWhiteSpace(Model.LibraryCatalogInformation.PlaceCode))
+                          {
+                            <td class="company-name-column" data-label="@TextResources.PlaceCode"> <span>@Model.LibraryCatalogInformation.PlaceCode</span> </td>
+                          }
+                          else
+                          {
+                            <td class="company-name-column" data-label="@TextResources.PlaceCode"> <span class="pad1"></span> </td>
+                          }
+                          @if (!string.IsNullOrWhiteSpace(Model.LibraryCatalogInformation.Material))
+                          {
+                            <td data-label="@TextResources.Material"><span>@Model.LibraryCatalogInformation.Material</span> </td>
+                          }
+                          else
+                          {
+                            <td data-label="@TextResources.Material"><span class="pad1"></span></td>
+                          }
+                          @if (!string.IsNullOrWhiteSpace(Model.LibraryCatalogInformation.Location))
+                          {
+                            <td data-label="@TextResources.Location"><span>@Model.LibraryCatalogInformation.Location</span></td>
+                          }
+                          else
+                          {
+                            <td data-label="@TextResources.Location"><span class="pad1"></span></td>
+                          }
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="common-row remove-line">
+                  <div class="form-data-row catalog-search-user">
+                    <span class="autocomp_label">@TextResources.User  &#58; </span>
+                    <input type="text" class="catalog-search-textbox" id="txtUserAutocomplete" placeholder="@TextResources.AdministratorCatalogCheckoutAutoCompletePlaceholder">
+                    @Html.HiddenFor(model => model.UserId)
+                  </div>
+                </div>
+                <div class="common-row remove-line">
+                  <div class="catalog-search-label">
+                    <label class="gray-catalog-desc">@TextResources.AdministratorCatalogCheckoutAutoComplete</label>
+                  </div>
+                </div>
+                <div class="common-row remove-line">
+                  <div class="catalog-search-label">
+                    <input type="submit" name="submit" class="button bg-secondary c-secondary catalog-checkout-button " value="@TextResources.LibraryCatalogCheckout" />
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </section>

@@ -1,0 +1,77 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+					  
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-8.39">
+        <tagDatabase tag="pre-frontend-release-8.39.1"/>
+    </changeSet>
+    <changeSet id="alter-table-company" author="harshad.rathod" context="frontend">
+        <comment>LI-6690</comment>
+        <addColumn tableName="Company">
+            <column name="LogVisitedDocumentAndSource" type="${bool}"/>
+        </addColumn>
+		<rollback>
+            <dropColumn tableName="Company" columnName="LogVisitedDocumentAndSource"/>
+        </rollback>
+    </changeSet>	
+	<changeSet id="insert-event-207" author="harshad.rathod" context="frontend">
+        <comment>LI-6690</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="207"/>
+            <column name="Name" value="Document visited from text search"/>
+            <column name="Description" value="Log when document visited from text search"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=207</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-event-208" author="harshad.rathod" context="frontend">
+        <comment>LI-6690</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="208"/>
+            <column name="Name" value="Document visited from source search"/>
+            <column name="Description" value="Log when document visited from source search"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=208</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-event-209" author="harshad.rathod" context="frontend">
+        <comment>LI-6690</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="209"/>
+            <column name="Name" value="Source visited"/>
+            <column name="Description" value="Log when source visited"/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=209</where>
+            </delete>
+        </rollback>
+    </changeSet>
+   <changeSet id="drop-sp-usp_UMCompanyExpiryReport" author="poonam.vishwakarma" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_UMCompanyExpiryReport'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_UMCompanyExpiryReport"/>
+	</changeSet>	
+	<changeSet id="drop-sp-usp_GetPHPSourceSearchTitleWithOutAccess" author="poonam.vishwakarma" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_GetPHPSourceSearchTitleWithOutAccess'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_GetPHPSourceSearchTitleWithOutAccess"/>
+	</changeSet>	
+</databaseChangeLog>

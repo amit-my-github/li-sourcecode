@@ -1,0 +1,50 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.BookReadingLockViewModel
+
+@if (Model != null)
+{
+    @Html.LightBoxHeader(Model.HeaderText, "popup-icon ic-lock-keyed popup-icon-add font-size-23")
+    <div class="popup-data">
+      <div>
+        <div class="popup-row-border">
+          @if (string.Equals(Model.BookStatus, BookStatus.Locked, StringComparison.OrdinalIgnoreCase) && Model.Users != null && Model.Users.Count > 0 )
+          {
+              @(Model.Users.Count > 1 ? TextResources.BookReadingLockUsersMessage : TextResources.BookReadingLockUserMessage)
+          }
+          else if (string.Equals(Model.BookStatus, BookStatus.NoLicense, StringComparison.OrdinalIgnoreCase))
+          {
+              @TextResources.ContentViewerBookReadingNoLicenseMessage
+          }
+          else if (string.Equals(Model.BookStatus, BookStatus.Terminate, StringComparison.OrdinalIgnoreCase))
+          {
+              @Html.Raw(TextResources.ContentViewerBookTerminateMessage)
+          }
+        </div>
+      </div>
+      @if (Model.Users != null && Model.Users.Count > 0)
+      {
+          <div class="popup-data-content">
+            @foreach (var item in Model.Users)
+            {
+                <div class="popup-row-border">
+                  <p class="font12 delete-dossier-name">
+                    <a href="mailto:@item.Email" target="_top">@item.Email</a> - @item.FullName
+                  </p>
+                </div>
+            }
+          </div>
+      }
+      <div class="popup-button">
+        <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Close" id="btnClose" onclick="javascript: closeAllLightBox();" />
+      </div>
+    </div>
+    <div class="clear"></div>
+}
+<script type="text/javascript">
+  function closeAllLightBox() {
+    closeLightBox('divConcurrentMessage');
+    window.close();
+  }
+</script>

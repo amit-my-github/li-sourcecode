@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <configSections>
+    <section name="log4net" type="log4net.Config.Log4NetConfigurationSectionHandler, log4net" />
+  </configSections>
+  <log4net debug="false">
+    <appender name="NewsletterSenderLogFile" type="log4net.Appender.RollingFileAppender">
+      <file type="log4net.Util.PatternString" value="{{ fe_log_directory }}\Tools\NewsletterSender\NewsletterSenderLog_%processid"/>
+      <appendToFile value="true"/>
+      <rollingStyle value="Composite"/>
+      <maxSizeRollBackups value="-1" />
+      <maximumFileSize value="10MB" />
+      <datePattern value="_yyyy-MM-dd.c\sv" />
+      <staticLogFileName value="false"/>
+      <layout type="log4net.Layout.PatternLayout">
+        <param name="Header" value="Type  TimeStamp Message&#13;&#10;"></param>
+        <conversionPattern value="%-5level  %date  %message%newline"/>
+      </layout>
+    </appender>
+	<appender name="NewRelicAppender" type="NewRelic.LogEnrichers.Log4Net.NewRelicAppender, NewRelic.LogEnrichers.Log4Net" >
+      <appender-ref ref="NewRelicFileAppender" />
+    </appender>
+    <appender name="NewRelicFileAppender" type="log4net.Appender.RollingFileAppender">
+      <file type="log4net.Util.PatternString" value="{{ fe_log_directory }}\NewRelic\NewsletterSender\NewsletterSenderLog.json"/>
+      <appendToFile value="true"/>
+      <rollingStyle value="Size"/>
+      <maxSizeRollBackups value="50" />
+      <maximumFileSize value="5MB" />
+      <preserveLogFileNameExtension value="true" />
+      <staticLogFileName value="true"/>
+      <layout type="NewRelic.LogEnrichers.Log4Net.NewRelicLayout, NewRelic.LogEnrichers.Log4Net">
+      </layout>
+    </appender>
+    <logger name="NewsletterSenderLogger">
+      <level value="INFO"/>
+      <appender-ref ref="NewsletterSenderLogFile"/>
+	  <appender-ref ref="NewRelicAppender"/>
+    </logger>
+  </log4net>
+</configuration>

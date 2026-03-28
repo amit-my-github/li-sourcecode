@@ -1,0 +1,48 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-12.3">
+        <tagDatabase tag="pre-frontend-release-12.3-cleanup"/>
+    </changeSet>
+	<changeSet id="delete-SPECIAL_FEATURE_SOURCE_EXTERN-FeatureUserAccess" author="manish.solanki" context="frontend" dbms="mssql">
+		<comment>LEGI-9909</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (Select ID from feature where code ='SPECIAL_FEATURE_SOURCE_EXTERN')</where>
+		</delete>	
+		<rollback/>
+	</changeSet>
+    <changeSet id="delete-SPECIAL_FEATURE_SOURCE_EXTERN-FeatureRoleAccess" author="manish.solanki" context="frontend" dbms="mssql">
+		<comment>LEGI-9909</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (Select ID from feature where code ='SPECIAL_FEATURE_SOURCE_EXTERN')</where>
+		</delete>	
+		<rollback/>
+	</changeSet>
+	<changeSet id="delete-SPECIAL_FEATURE_SOURCE_EXTERN-feature-flag" author="manish.solanki" context="frontend" dbms="mssql">
+        <comment>LEGI-9909</comment>
+		<delete tableName="Feature">
+			<where>Code='SPECIAL_FEATURE_SOURCE_EXTERN'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="SPECIAL_FEATURE_SOURCE_EXTERN"/>
+				<column name="Name" value="Special feature - Source Extern"/>
+				<column name="Remarks" value="Feature to display source extern related functional icon on document result."/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_false}"/>
+			</insert>
+        </rollback>
+    </changeSet>
+	<changeSet id="drop-storedProcedure-usp_GetAlertListing" author="kiranjeet.damana" dbms="mssql" context="frontend">		
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(*) FROM sys.objects WHERE object_id=OBJECT_ID(N'usp_GetAlertListing')</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9979</comment>
+		<dropProcedure procedureName="usp_GetAlertListing" schemaName="dbo" />
+		<rollback />
+	</changeSet>
+</databaseChangeLog>

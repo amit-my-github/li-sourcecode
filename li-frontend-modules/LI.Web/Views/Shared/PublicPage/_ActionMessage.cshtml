@@ -1,0 +1,77 @@
+﻿@using LI.Web.Core.General
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.PublicActionMessageViewModel
+@{
+    var messageType = 2;
+    if (!string.IsNullOrWhiteSpace(Model.MessageType.ToString()))
+    {
+      switch (Model.MessageType)
+      {
+        case MessageType.Success:
+          messageType = 0;
+          break;
+        case MessageType.Error:
+          messageType = 1;
+          break;
+      }
+    }
+}
+@if (Model != null)
+{
+  if (Model.MessageMain != null && !string.IsNullOrWhiteSpace(Model.MessageMain))
+  {
+    if (!Model.ShowMessageWithBackground)
+    {
+      <div id="@(messageType == 1 ? "action-message-bar-error" : @messageType == 0? "action-message-bar-success" : "")" class="@(messageType == 1 ? "custom-msg-error msg-item-error" : @messageType == 0? "custom-msg-success msg-item-success" : "")" >
+          <h2 class="custom-msg-h2">@Model.MessageMain</h2>
+          <div class="clear"></div>
+          @if (!string.IsNullOrWhiteSpace(Model.MessageSub))
+          {
+              <span class="info-bottom">@Model.MessageSub</span>
+              <div class="clear"></div>
+          }
+        </div>
+      <div class="clear"></div>
+    }
+    else
+    {
+      <div class="msg-box-regular msg-box-regular-margin">
+        <div class="clear"></div>
+        <div class="msg-box-inner">
+          <div class="msg-box-icon">
+            @if (!string.IsNullOrWhiteSpace(Model.MessageType.ToString()))
+            {
+              if (Model.MessageType == MessageType.Success)
+              {
+                <img src="~/Content/Images/right.gif" alt="right"/>
+              }
+              else if (Model.MessageType == MessageType.Error)
+              {
+                <img src="~/Content/Images/ico-cross.gif" alt="right"/>
+              }
+            }
+          </div>
+          <div class="msg-box-text-area">
+            <span class="msg-box-title">@Model.MessageMain</span>
+            <div class="clear"></div>
+            @if (Model.MessageSub != null && !string.IsNullOrWhiteSpace(Model.MessageSub))
+            {
+              <span>@Model.MessageSub</span>
+              <div class="clear"></div>
+            }
+          </div>
+        </div>
+        <div class="clear"></div>
+      </div>
+    }
+    <div>
+      @if (!string.IsNullOrWhiteSpace(Model.ErrorId))
+      {
+        <span class="info-block">@TextResources.HelpdeskMessage</span><br />
+        <span>@TextResources.Timestamp: @CultureManager.GetLongDateTime(DateTime.Now)</span><br />
+        <span>@TextResources.ErrorId: @Model.ErrorId</span>
+      }
+    </div>
+  }
+}

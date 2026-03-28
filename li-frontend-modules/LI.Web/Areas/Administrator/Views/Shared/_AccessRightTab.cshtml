@@ -1,0 +1,17 @@
+﻿@using LI.Web.Core.General
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.Models.CompanySubmenuData
+<div class="responsive-tab-header">
+  <ul class="cst-tabs-links brdc-bottom-primary-not-mobile">
+    @if (Model != null && Model.CompanyId.HasValue && Model.CompanyId.Value > 0)
+    {
+      <li id="paid-sources">@Html.ActionLink(TextResources.AdminAccessRightPaidSource, "Index", "Companies/" + Model.CompanyId + "/AccessRight", null, new { @id = "submenu-accessrights" })</li>
+      <li id="exclude-public-source">@Html.ActionLink(TextResources.PublicSources, "Index", "Companies/" + Model.CompanyId + "/ExcludePublicSourceAccess", null, new { @id = "submenu-accessrights" })</li>
+      <li id="digibieb">@Html.ActionLink(TextResources.AdminDigibiebAccessRight, null, "Companies/" + Model.CompanyId + "/LibraryAccessRight", null, new { @id = "submenu-digibiebaccessrights" })</li>
+      if (CommonFunction.IsAllowAccessToContentApi(Model.CompanyId.Value))
+      {
+        <li id="content-api">@Html.ActionLink(TextResources.AdminContentApiAccessRights, null, "Companies/" + Model.CompanyId + "/ContentApiAccessRights", null, new { @id = "submenu-content-api" })</li>
+      }
+    }
+  </ul>
+</div>

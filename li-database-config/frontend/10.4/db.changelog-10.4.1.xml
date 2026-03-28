@@ -1,0 +1,685 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+   <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.4">
+        <tagDatabase tag="pre-frontend-release-10.4.1"/>
+    </changeSet>
+	<changeSet id="drop-table-AlertReplayMigration" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="AlertReplayMigration"/>
+        </preConditions>
+        <comment>LEGI-7943</comment>
+		<dropTable tableName="AlertReplayMigration"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-ReplayAlert" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="ReplayAlert"/>
+        </preConditions>
+        <comment>LEGI-7943</comment>
+		<dropTable tableName="ReplayAlert"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-Institution" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="Institution"/>
+        </preConditions>
+        <comment>LEGI-7943</comment>
+		<dropTable tableName="Institution"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-URLRewriteRules" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="URLRewriteRules"/>
+        </preConditions>
+        <comment>LEGI-7943</comment>
+		<dropTable tableName="URLRewriteRules"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-ReplayEmail" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="ReplayEmail"/>
+        </preConditions>
+        <comment>LEGI-7943</comment>
+		<dropTable tableName="ReplayEmail"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-ExcludedPreSelectionProfiles" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="ExcludedPreSelectionProfiles"/>
+        </preConditions>
+        <comment>LEGI-7943</comment>
+		<dropTable tableName="ExcludedPreSelectionProfiles"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-OverlappedThesaurusConcepts" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="OverlappedThesaurusConcepts"/>
+        </preConditions>
+        <comment>LEGI-7943</comment>
+		<dropTable tableName="OverlappedThesaurusConcepts"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-ThesaurusAbbreviations" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="ThesaurusAbbreviations"/>
+        </preConditions>
+        <comment>LEGI-7943</comment>
+		<dropTable tableName="ThesaurusAbbreviations"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-AlertNotification" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="AlertNotification"/>
+        </preConditions>
+        <comment>LEGI-7943</comment>
+		<dropTable tableName="AlertNotification"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-UserAccessLevel" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="UserAccessLevel"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="UserAccessLevel"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-UserAccessLevelBackup" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="UserAccessLevelBackup"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="UserAccessLevelBackup"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-AccessLevels" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="AccessLevels"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="AccessLevels"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-AccessLevelsBackup" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="AccessLevelsBackup"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="AccessLevelsBackup"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-CollexionAccess" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="CollexionAccess"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="CollexionAccess"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-Collexion" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="Collexion"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="Collexion"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-Contents_Save" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="Contents_Save"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="Contents_Save"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-BulkImportListDetails" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="BulkImportListDetails"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="BulkImportListDetails"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-DEL_VariantNames_V6_24Jun2010" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="DEL_VariantNames_V6_24Jun2010"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="DEL_VariantNames_V6_24Jun2010"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-DocumentCleanUp_Restore" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="DocumentCleanUp_Restore"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="DocumentCleanUp_Restore"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-DossierDocBackup" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="DossierDocBackup"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="DossierDocBackup"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-DossierDocCheck" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="DossierDocCheck"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="DossierDocCheck"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-DossierDocConv" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="DossierDocConv"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="DossierDocConv"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-DossierDocMigration" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="DossierDocMigration"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="DossierDocMigration"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-JongbloedCatalogue" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="JongbloedCatalogue"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="JongbloedCatalogue"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-JongbloedCatalogue_Backup" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="JongbloedCatalogue_Backup"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="JongbloedCatalogue_Backup"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-JongbloedCatalogue_Crab" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="JongbloedCatalogue_Crab"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="JongbloedCatalogue_Crab"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-JongbloedCatalogue_DELETEME" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="JongbloedCatalogue_DELETEME"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="JongbloedCatalogue_DELETEME"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-LawUpdateDetails" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="LawUpdateDetails"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="LawUpdateDetails"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-LibraryCollection" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="LibraryCollection"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="LibraryCollection"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-LibraryCollection_Crab" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="LibraryCollection_Crab"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="LibraryCollection_Crab"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-ProxyExcludedDocuments_V54" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="ProxyExcludedDocuments_V54"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="ProxyExcludedDocuments_V54"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-SharedProfiles" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="SharedProfiles"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="SharedProfiles"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-SolrInstanceAccess" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="SolrInstanceAccess"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="SolrInstanceAccess"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-SourceProfileDetails" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="SourceProfileDetails"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="SourceProfileDetails"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-StatDocumentsOpened" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="StatDocumentsOpened"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="StatDocumentsOpened"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-StatDocumentsOpened_V52" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="StatDocumentsOpened_V52"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="StatDocumentsOpened_V52"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-StatPublicationsRef" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="StatPublicationsRef"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="StatPublicationsRef"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-StatPublisherMap" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="StatPublisherMap"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="StatPublisherMap"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-StatUserSearches" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="StatUserSearches"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="StatUserSearches"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-StatUserSearches_V52" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="StatUserSearches_V52"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="StatUserSearches_V52"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-StatReport" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="StatReport"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="StatReport"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-StatReport_V52" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="StatReport_V52"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="StatReport_V52"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-UploadedDossierDoc" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="UploadedDossierDoc"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="UploadedDossierDoc"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-UserPreferenceDetails" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="UserPreferenceDetails"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="UserPreferenceDetails"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-ProfileConfig" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="ProfileConfig"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="ProfileConfig"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-UserProfile" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="UserProfile"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="UserProfile"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-UserProfileNew" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="UserProfileNew"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="UserProfileNew"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-VariantNames_DELETE" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="VariantNames_DELETE"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="VariantNames_DELETE"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-AppError" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="AppError"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="AppError"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-AppSecurity" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="AppSecurity"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="AppSecurity"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-AppUsage" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="AppUsage"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="AppUsage"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-AppUser_copy" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="AppUser_copy"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="AppUser_copy"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-Bibliotheekcollectie_Houthoff_23092014" author="jaimin.patel" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="Bibliotheekcollectie Houthoff 23092014"/>
+        </preConditions>
+        <comment>LEGI-7967</comment>
+		<dropTable tableName="Bibliotheekcollectie Houthoff 23092014"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-function-ufn_AppUsage_Mig_GetDateDetails" author="jaimin.patel" dbms="mssql" context="frontend">
+		<comment>LEGI-7967</comment>
+		<sql>
+			<![CDATA[
+			IF EXISTS (SELECT 1 FROM sys.objects where name = 'ufn_AppUsage_Mig_GetDateDetails' AND Type = 'FN') 
+			BEGIN
+				DROP FUNCTION [dbo].[ufn_AppUsage_Mig_GetDateDetails]
+			END
+			]]>
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-function-ufn_AppUsage_Mig_GetPublisher" author="jaimin.patel" dbms="mssql" context="frontend">
+		<comment>LEGI-7967</comment>
+		<sql>
+			<![CDATA[
+			IF EXISTS (SELECT 1 FROM sys.objects where name = 'ufn_AppUsage_Mig_GetPublisher' AND Type = 'FN') 
+			BEGIN
+				DROP FUNCTION [dbo].[ufn_AppUsage_Mig_GetPublisher]
+			END
+			]]>
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-function-BlankIfNullOrEmpty" author="jaimin.patel" dbms="mssql" context="frontend">
+		<comment>LEGI-7967</comment>
+		<sql>
+			<![CDATA[
+			IF EXISTS (SELECT 1 FROM sys.objects where name = 'BlankIfNullOrEmpty' AND Type = 'FN') 
+			BEGIN
+				DROP FUNCTION [dbo].[BlankIfNullOrEmpty]
+			END
+			]]>
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-function-RemoveAccents" author="jaimin.patel" dbms="mssql" context="frontend">
+		<comment>LEGI-7967</comment>
+		<sql>
+			<![CDATA[
+			IF EXISTS (SELECT 1 FROM sys.objects where name = 'RemoveAccents' AND Type = 'FN') 
+			BEGIN
+				DROP FUNCTION [dbo].[RemoveAccents]
+			END
+			]]>
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-view-VW_getUserCompanyDetails" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<viewExists viewName="VW_getUserCompanyDetails" />
+		</preConditions>
+		<dropView viewName="VW_getUserCompanyDetails"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-view-VW_PubTitleGroup" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<viewExists viewName="VW_PubTitleGroup" />
+		</preConditions>
+		<dropView viewName="VW_PubTitleGroup"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-view-VW_PubTitleGroupMapping" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<viewExists viewName="VW_PubTitleGroupMapping" />
+		</preConditions>
+		<dropView viewName="VW_PubTitleGroupMapping"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-sp-usp_SyncPubTitleGrpWithCategories" author="jaimin.patel" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="1">SELECT COUNT(1) FROM sys.procedures WHERE name='usp_SyncPubTitleGrpWithCategories'</sqlCheck>
+		</preConditions>
+		<dropProcedure procedureName="usp_SyncPubTitleGrpWithCategories"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="add-content-SolrSearchParseErrorMessage" author="deval.dholariya" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='SolrSearchParseErrorMessage'</sqlCheck>
+        </preConditions>
+		<comment>LEGI-7822</comment>
+		<insert tableName="Contents">
+			<column name="Name" value="SolrSearchParseErrorMessage"/>
+			<column name="Content">
+			<![CDATA[ <p><strong><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">&nbsp;Application Error !!</font></font><font color="#cc0000"> </font></strong></p>
+
+			<p>&nbsp;</p>
+
+			<p><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">&nbsp;Er is een fout opgetreden die de zoekopdracht heeft voorkomen.</font></font><font color="#cc0000"> </font></p>
+
+			<p>&nbsp;</p>
+
+			<p><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">&nbsp;Dit kan mogelijk zijn omdat de ingevoerde zoektekst een onjuist formaat heeft, dus het zoeken werd gestopt. Probeer het opnieuw met bijgewerkte zoektekst. </font><font style="vertical-align: inherit;">Als het nog steeds niet werkt, kunt u contact opnemen met de helpdesk via info@legalintelligence.com, bij voorkeur met deze actie die u hebt uitgevoerd voordat deze fout optrad.</font></font></p>
+
+			<p>&nbsp;</p>
+
+			<p><font class="contentbold"><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">&nbsp;Thanks&nbsp;</font></font></font></p>
+
+			<p>&nbsp;</p>]]> 	
+			</column>
+        </insert>
+        <rollback>
+          <delete tableName="Contents">         	
+            <where>Name='SolrSearchParseErrorMessage'</where>
+          </delete>
+        </rollback>  
+    </changeSet>
+	<changeSet id="insert-feature-more-like-this" author="manish.solanki" context="frontend">
+		<comment>LEGI-7887</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="MORE_LIKE_THIS"/>
+			<column name="Name" value="More like this"/>
+			<column name="Remarks" value="Feature to get interesting terms."/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='MORE_LIKE_THIS'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-event-229" author="manish.solanki" context="frontend" dbms="mssql">
+        <comment>LEGI-7887</comment>
+        <insert tableName="Event">
+            <column name="EventID" valueNumeric="229"/>
+            <column name="Name" value="Search with MoreLikeThis term"/>
+            <column name="Description" value="Logged an event when user click on MoreLikeThis term of document from result page."/>
+            <column name="Type" value="U"/>
+            <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="Event">
+                <where>EventID=229</where>
+            </delete>
+        </rollback>
+	</changeSet>
+	<changeSet id="insert-feature-mouseflow-feedback-campaign" author="deval.dholariya" context="frontend">
+        <comment>LEGI-7931</comment>
+        <insert tableName="Feature">
+            <column name="Code" value="MOUSEFLOW_FEEDBACK_CAMPAIGN"/>
+            <column name="Name" value="Mouseflow feedback campaign"/>
+            <column name="Remarks" value="Feature for mouseflow feedback campaign"/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+        </insert>
+        <rollback>
+            <delete tableName="Feature">
+                <where>Code='MOUSEFLOW_FEEDBACK_CAMPAIGN'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-feature-mouseflow-session-recording" author="deval.dholariya" context="frontend">
+        <comment>LEGI-7931</comment>
+        <insert tableName="Feature">
+            <column name="Code" value="MOUSEFLOW_SESSION_RECORDING"/>
+            <column name="Name" value="Mouseflow session recording"/>
+            <column name="Remarks" value="Feature for mouseflow session recording"/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+        </insert>
+        <rollback>
+            <delete tableName="Feature">
+                <where>Code='MOUSEFLOW_SESSION_RECORDING'</where>
+            </delete>
+        </rollback>
+	</changeSet>
+	<changeSet id="Delete-newsIds-from-NewsSecurityRole" author="deval.dholariya" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="News" columnName="IsInternalNews"/>
+		</preConditions>
+		<comment>LEGI-7942</comment>
+		<sql>
+			<![CDATA[
+				Delete NS from NewsSecurityRole AS NS INNER JOIN News AS N ON NS.NewsId = N.ID where N.IsInternalNews = 0
+			]]>
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="Delete-newsIds-from-NewsAccessCode" author="deval.dholariya" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="News" columnName="IsInternalNews"/>
+		</preConditions>
+		<comment>LEGI-7942</comment>
+		<sql>
+			<![CDATA[
+				Delete NA from NewsAccessCode AS NA INNER JOIN News AS N ON NA.NewsId = N.ID where N.IsInternalNews = 0
+			]]>
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="delete-Contents-IsInternalNews-false" author="deval.dholariya" context="frontend" dbms="mssql">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="News" columnName="IsInternalNews"/>
+		</preConditions>
+		<comment>LEGI-7942</comment>
+		<delete tableName="News">
+			<where>IsInternalNews=0</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="alter-table-News-drop-column-IsInternalNews-remove-dependency" author="deval.dholariya" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="News" columnName="IsInternalNews"/>
+		</preConditions>
+		<comment>LEGI-7942</comment>
+		<sql>
+			Exec usp_RemoveColumnStatistic 'News','IsInternalNews';
+			Exec usp_RemoveIndex 'News','IsInternalNews';
+			Exec usp_RemoveColumnConstraint 'News','IsInternalNews';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="alter-table-News-drop-column-IsInternalNews" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="News" columnName="IsInternalNews"/>
+		</preConditions>
+		<comment>LEGI-7942</comment>
+		<dropColumn tableName="News" columnName="IsInternalNews"/>
+		<rollback>
+			<addColumn tableName="News">
+				<column name="IsInternalNews" type="${bool}" defaultValue="${bool_false}">
+					<constraints nullable="false"/>
+				</column>
+            </addColumn>
+        </rollback>
+	</changeSet>
+	<changeSet id="alter-table-News-drop-column-AssociatedPublication_V6 -remove-dependency" author="deval.dholariya" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="News" columnName="AssociatedPublication_V6 "/>
+		</preConditions>
+		<comment>LEGI-7942</comment>
+		<sql>
+			Exec usp_RemoveColumnStatistic 'News','AssociatedPublication_V6 ';
+			Exec usp_RemoveIndex 'News','AssociatedPublication_V6 ';
+			Exec usp_RemoveColumnConstraint 'News','AssociatedPublication_V6 ';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="alter-table-News-drop-column-AssociatedPublication_V6 " author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="News" columnName="AssociatedPublication_V6 "/>
+		</preConditions>
+		<comment>LEGI-7942</comment>
+			<dropColumn tableName="News" columnName="AssociatedPublication_V6 "/>
+		<rollback/>
+	</changeSet>
+</databaseChangeLog>

@@ -1,0 +1,618 @@
+﻿@using LI.Web.Core.Configuration
+@using LI.Web.Core.General
+@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Core.Solr.Field
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using LI.Web.Core.Extension
+@using System.Globalization
+
+@model LI.Web.ViewModel.DocumentViewModel
+@{
+  Layout = null;
+}
+@{
+  var anonymousCss = string.Empty;
+  var isEnhancedJurisprudenceViewer = Model != null && Model.ShowJurisprudenceViewer && CommonFunction.IsEnableEnhancedJurisprudenceViewerFeature();
+  var similarCaseSearchTitle = string.Empty;
+  var similarCaseDescription = string.Empty;
+  var similarCasePrimaryButtonLabel = string.Empty;
+  if (isEnhancedJurisprudenceViewer)
+  {
+    if (Model.IsAdvanceMode)
+    {
+      similarCaseSearchTitle = TextResources.AdvanceJurisprudenceFindSimilarCaseTitleStep2;
+      similarCaseDescription = TextResources.AdvanceJurisprudenceSimilarCaseSearchDescriptionStep2;
+      similarCasePrimaryButtonLabel = TextResources.AdvanceJurisprudenceFindSimilarCaseButtonLabelStep2;
+    }
+    else
+    {
+      similarCaseSearchTitle = TextResources.AdvanceJurisprudenceFindSimilarCaseTitleStep1;
+      similarCaseDescription = TextResources.AdvanceJurisprudenceSimilarCaseSearchDescriptionStep1;
+      similarCasePrimaryButtonLabel = TextResources.AdvanceJurisprudenceFindSimilarCaseButtonLabelStep1;
+    }
+  }
+}
+<!DOCTYPE html>
+<html class="mobile-view" lang="@CultureManager.GetCurrentTwoLetterIsoLanguageName()">
+<head>
+  <title>@SubSiteManager.GetSubSiteName()</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <!--avoid number to change in click to call for blackberry and iphone-->
+  <meta name="format-detection" content="telephone=no" />
+  <meta http-equiv="x-rim-auto-match" content="none" />
+  <link rel="SHORTCUT ICON" href="@Url.Content(string.Format("~/Content/Images/{0}_fav.ico?v={1}", @SubSiteManager.GetSubSiteCode(), @AppSettingManager.ContentVersion))" />
+  @Styles.Render(CssBundleConfig.JqueryUiBundle)
+  <link href="@Styles.Url(CssBundleConfig.LocalPresentationPrintBundle)" rel="stylesheet" type="text/css" media="print" />
+  <link href="" rel="stylesheet" type="text/css" />
+  @HtmlControlHelper.AddTheme()
+  @Styles.Render(CssBundleConfig.IconBundle)
+  @Styles.Render(CssBundleConfig.ContentViewerBundle)
+  @Styles.Render(CssBundleConfig.ToastrBundle)
+  @Scripts.Render(ScriptBundleConfig.JqueryBundle)
+  @Scripts.Render(ScriptBundleConfig.JqueryUiBundle)
+  @Scripts.Render(ScriptBundleConfig.ToastrBundle)
+  @Scripts.Render(ScriptBundleConfig.ToastrBundleCustom)
+  <script type="text/javascript">
+    var updateBorrowStatusUrl = "@Url.Action("UpdateBorrowStatus", "Documents")";
+    var loadCatalogInformationUrl = "@Url.Action("LoadCatalogInformation", "Documents")";
+    var loadCatalogCheckInConfirmationUrl = "@Url.Action("LoadCatalogCheckInConfirmation", "Documents")";
+    var loadCatalogUserSelectionUrl = "@Url.Action("LoadCatalogUserSelection", "Documents")";
+    var updateCheckInStatus = "@Url.Action("UpdateCheckInStatus", "Documents")";
+    var checkoutUrl = "@Url.Action("GetCheckoutId", "Documents")";
+    var checkOut = "@CatalogFilter.Checkout";
+    var checkIn = "@CatalogFilter.CheckIn";
+    var checkOutLabel = "@TextResources.DocumentOpenLibraryCatalogCheckout";
+    var checkInLabel = "@TextResources.DocumentOpenLibraryCatalogCheckIn";
+    var notAvailableStatus = "@ResponseStatus.Invalid";
+    var searchText = '@Model.SearchText.JavaScriptEscapeSingleQuote()';
+    var performScopedSearchUrl = "@Url.Action("PerformScopedSearch", "Documents")";
+    var noResultFound = "@TextResources.NoResultFound";
+    var resultText = "@TextResources.ResultText";
+    var resultsText = "@TextResources.ResultsText";
+    var scopedSearchLawBrowser = '@ScopedSearch.LawBrowser';
+    var scopedSearchLocalPresentation = '@ScopedSearch.LocalPresentation';
+    var isAllowCheckInforUser = "@SessionManager.IsAllowCheckInForUser" == "True" ? true : false;
+  </script>
+  <style type="text/css">
+    /* hide overflow:hidden from IE7/Mac */
+    html {
+      overflow: hidden
+    }
+  </style>
+</head>
+<body class="@CommonFunction.BrowserCss@anonymousCss">
+  @Scripts.Render(ScriptBundleConfig.MomentBundle)
+  @Scripts.Render(ScriptBundleConfig.GlobalBundle)
+  @if (!Model.ShowInternalContentViewer)
+  {
+    @Scripts.Render(ScriptBundleConfig.LightBoxBundle)
+    @Scripts.Render(ScriptBundleConfig.ValidateBundle)
+    @Scripts.Render(ScriptBundleConfig.JavaScriptTreeLocalPresentationBundle)
+    @Scripts.Render(ScriptBundleConfig.AnnotationBundle)
+  }
+  @Scripts.Render(ScriptBundleConfig.JqueryCookieBundle)
+  @Scripts.Render(ScriptBundleConfig.InfiniteScrollLocalPresentationBundle)
+  @Scripts.Render(ScriptBundleConfig.ScrollIntoViewBundle)
+  @Scripts.Render(ScriptBundleConfig.PrintBundle)
+  @Scripts.Render(ScriptBundleConfig.HorizontalScrollBundle)
+  @if (Model != null && (Model.ShowMessage || Model.ShowLocalPresentation || Model.ShowLawBrowser || Model.ShowCatalogPresentation || Model.ShowInternalContentViewer || Model.ShowJurisprudenceViewer))
+  {
+    @Scripts.Render(ScriptBundleConfig.ContentViewerBundle)
+    @Scripts.Render(ScriptBundleConfig.NewSplitterBundle)
+  }
+  @if (Model != null && Model.ShowCatalogPresentation)
+  {
+    @Scripts.Render(ScriptBundleConfig.LibraryCatalogViewerBundle)
+    @Scripts.Render(ScriptBundleConfig.AutoCompleteBundle)
+  }
+  @if (isEnhancedJurisprudenceViewer)
+  {
+    @Scripts.Render(ScriptBundleConfig.AdvanceJurisprudenceViewBundle)
+    <script type="text/javascript">
+      window.findSimilarCaseUrl = "@Url.Action("FindSimilarCase", "Documents")";
+      window.searchOtherReferencesUrl = "@Url.Action("SearchSimilarDocumentReference", "Documents")";
+      window.loadAdvanceJurisprudenceSelectionOverviewUrl = "@Url.Action("LoadAdvanceJurisprudenceSelectionOverview", "Documents")";
+      window.isAdvanceMode = "@(Model.IsAdvanceMode && isEnhancedJurisprudenceViewer)" == "True" ? true : false;
+      window.advanceJurisprudenceLegalGroundsSearch = "@similarCaseDescription";
+      window.advanceJurisprudenceSelectItemForSearch = "@TextResources.AdvanceJurisprudenceSelectItemForSearch";
+      window.advanceJurisprudenceLegalGroundRequired = "@TextResources.AdvanceJurisprudenceLegalGroundRequired";
+      window.advanceJurisprudenceSelectionOutOfRange = "@TextResources.AdvanceJurisprudenceSelectionOutOfRange";
+      window.advanceJurisprudenceValidationForSelectingLargeText= "@TextResources.AdvanceJurisprudenceValidationForSelectingLargeText";
+      window.advanceJurisprudenceItemsSelected = "@TextResources.AdvanceJurisprudenceItemsSelected";
+      window.advanceJurisprudenceFindSimilarCaseNotFound = "@TextResources.AdvanceJurisprudenceFindSimilarCaseNotFound";
+    </script>
+  }
+  @if (Model != null && Model.IsPBLocalPresentation)
+  {
+    @Scripts.Render(ScriptBundleConfig.PBLocalPresentationBundle)
+    <script type="text/javascript">
+      window.loadBookOrderUrl = "@Url.Action("LoadBookOrder", "Documents")";
+      window.documentId = "@Model.DocumentId";
+      window.bookOrderButton = "@TextResources.BookOrderButtonText";
+    </script>
+  }
+  @Html.AntiForgeryToken()
+  <div id="fade"></div>
+  <div id="fadeloader"></div>
+  <div id="loading-middle">
+    <img alt="" src="@Url.Content("~/Content/Images/loader30.gif")" />
+  </div>
+  @if (Model != null && (Model.ShowMessage || Model.ShowLocalPresentation || Model.ShowLawBrowser || Model.ShowCatalogPresentation || Model.ShowInternalContentViewer || Model.ShowJurisprudenceViewer))
+  {
+    <div id="pnlMain" class="outer-wrapper">
+      <header id="content-viewer-header" class="lb">
+        <div class="content-viewer-menu bg-primary">
+          <article class="top-bar3">
+            <div id="topbar">
+              <div class="col12" id="left-col">
+                @if (Model.CatalogDocumentViewModel != null && Model.CatalogDocumentViewModel.FromPublicPage)
+                {
+                  <span class="@string.Format("ic-{0}-icon-logo new-logo visible-logo", SubSiteManager.GetSubSiteCode()).ToLower()"></span>
+                }
+                else
+                {
+                  @Html.MenuActionLink("", "Index", "PersonalHome", null, new { @class = string.Format("ic-{0}-icon-logo new-logo visible-logo", SubSiteManager.GetSubSiteCode()).ToLower() })
+                }
+              </div>
+              @if (Model.ShowCatalogPresentation)
+              {
+                <div class="display-sourcename">
+                  @Html.Raw(string.Format(TextResources.LibraryCatalogViewerHeader, SessionManager.CompanyName))
+                </div>
+              }
+              else if (Model.ShowInternalContentViewer)
+              {
+                <div class="display-sourcename">
+                  @Html.Raw(string.Format(CultureInfo.InvariantCulture, "{0} {1}", TextResources.Knowhow, SessionManager.CompanyName))
+                </div>
+              }
+              else if (!string.IsNullOrWhiteSpace(Model.DocumentTitle))
+              {
+                <div class="display-sourcename" title="@Model.DocumentTitle">
+                  @Model.DocumentTitle
+                </div>
+              }
+              else
+              {
+                <div class="display-sourcename" title="@Model.LawName">
+                  @Model.LawName
+                </div>
+              }
+              <div class="clear"></div>
+            </div>
+          </article>
+        </div>
+        <a class="content-viewer-sub-menu" href="javascript:void(0)"><img src="@Url.Content(CommonFunction.GetCommonImageRelativePath("top-menu-icon.png"))" alt="" data-action="show-hide-menu" /> </a>
+        <section class="content-viewer-sub-outer">
+          <nav class="content-viewer-sub-inner">
+            @if (!Model.ShowCatalogPresentation && !Model.ShowInternalContentViewer && !Model.ShowJurisprudenceViewer && !Model.IsPBLocalPresentation)
+            {
+              <ul class="content-viewer-sub-left" id="search">
+                <li>
+                  @Html.TextBox(TextResources.Search, @Model.SearchText, new { @id = "txtSearch", @class = "text-box", placeholder = TextResources.Search })
+                  <button type="button" data-action="search-result" class="document-search-icon"><span data-action="search-result" class="ic-search search-image"></span><span data-action="search-result" class="hide-in-device search-button-text">@TextResources.Search</span></button>
+                  <div class="clear"></div>
+                </li>
+              </ul>
+              <ul class="content-viewer-sub-center">
+                <li style="border-style: solid; border-width: 1px" class="brdc-primary"><a href="javascript:void(0);" data-action="browse-mode" id="browse">@TextResources.LocalPresentationBrowserMode</a></li>
+                <li style="border-style: solid; border-width: 1px" class="brdc-primary"><a href="javascript:void(0);" data-action="read-mode" id="read">@TextResources.LocalPresentationReadMode</a></li>
+              </ul>
+            }
+            <ul class="content-viewer-sub-right">
+              @if (!Model.ShowCatalogPresentation && !Model.ShowInternalContentViewer)
+              {
+                <li class="select-font">
+                  <a href="javascript:void(0);" id="fsize"><span class="ic-textsize"></span><strong>@TextResources.LocalPresentationTextSize</strong></a>
+                  <div class="topnav-dropdown">
+                    <ul>
+                      <li><a id="smalltext" class="bg-primary-link" href="javascript:void(0);" data-action="small">@TextResources.LocalPresentationSmallFontSize</a></li>
+                      <li><a id="standardtext" style="display: none;" class="bg-primary-link" href="javascript:void(0);" data-action="standard">@TextResources.LocalPresentationStandardFontSize</a></li>
+                      <li><a id="largetext" class="bg-primary-link" href="javascript:void(0);" data-action="large">@TextResources.LocalPresentationLargeFontSize</a></li>
+                      <li><a id="extralargetext" class="bg-primary-link" href="javascript:void(0);" data-action="extralarge">@TextResources.LocalPresentationExtraLargeFontSize</a></li>
+                    </ul>
+                  </div>
+                </li>
+              }
+              @if (SessionManager.UserId.HasValue && SessionManager.UserId.Value > 0)
+              {
+                <li><a href="javascript:void(0)" title="@TextResources.Print"><span class="ic-print" data-action="open-print"></span><strong data-action="open-print">@TextResources.Print</strong></a></li>
+                if (!Model.ShowCatalogPresentation && !Model.ShowInternalContentViewer)
+                {
+                  <li><a href="javascript:void(0);" title="@TextResources.Pdf"><span class="ic-file-pdf" data-action="open-pdf"></span><strong data-action="open-pdf">@TextResources.Pdf</strong></a></li>
+                }
+                <li class="mob-show"><a href="javascript:void(0)"><span class="ic-metadata" data-action="open-meta-mob"></span></a></li>
+              }
+              <li class="mob-show"><a href="javascript:void(0)"><span class="ic-book-index" data-action="toggle-toc"></span></a></li>
+            </ul>
+            <div class="clear"></div>
+          </nav>
+        </section>
+      </header>
+      @if (Model.ShowMessage)
+      {
+        <div id="content-viewer-message" class="content-viewer-message-container">
+          <div class="msg-box-area">
+            <div class="msg-box-regular brdc-primary msg-box-regular-width">
+              <div class="Clear"></div>
+              <div class="msg-box-inner">
+                <div class="msg-box-icon">
+                  <img alt="" src="~/Content/Images/ico-cross.gif" />
+                </div>
+                <div class="msg-box-text-area">
+                  <div class="msg-box-title c-primary">@Model.FrontEndActionMessageViewModel.Message</div>
+                  <div class="Clear"></div>
+                </div>
+              </div>
+              <div class="Clear"></div>
+            </div>
+            <div class="msg-info-box msg-box-regular-width">
+              <span class="info-block">@TextResources.HelpdeskMessage</span><br />
+              <span>@TextResources.Timestamp: @CultureManager.GetLongDateTime(DateTime.Now)</span><br />
+              @if (!string.IsNullOrWhiteSpace(Model.FrontEndActionMessageViewModel.ErrorId))
+              {
+                <span>@TextResources.ErrorId: @Model.FrontEndActionMessageViewModel.ErrorId</span><br />
+              }
+              @if (Model.BrowserInformationViewModel != null)
+              {
+                @Html.Partial(PartialViewPath.BrowserInformation, Model.BrowserInformationViewModel)
+              }
+            </div>
+          </div>
+          <div class="Clear"></div>
+        </div>
+      }
+      @Html.CustomAntiForgeryToken()
+      <div class="split-container">
+        @if (!isEnhancedJurisprudenceViewer)
+        {
+          <!--TOC close block- start-->
+          <aside id="toc-close" class="arrow-block lt-btn">
+            <div class="table-in">
+              <a href="javascript:void(0)" class="cnt-center" title="@(Model.ShowJurisprudenceViewer ? TextResources.ContentViewerShowReferences : TextResources.ContentViewerShowToc)"><span class="ic-book-index" data-action="open-toc"></span></a>
+            </div>
+          </aside>
+          <!--end-->
+        }
+        <section class="@(isEnhancedJurisprudenceViewer ? "split-block advance-jurisprudence-viewer-container-block" : "split-block")">
+          @if (!isEnhancedJurisprudenceViewer)
+          {
+            <div id="toc-open" class="split split-horizontal">
+              <div class="popup-title close-toc-button bg-primary">
+                <a href="javascript:void(0)" onclick="closeTableContentMenu()" class="popup-close"></a>
+                <div class="clear"></div>
+              </div>
+              <div class="tab">
+                @if (Model.ShowJurisprudenceViewer)
+                {
+                  <span class="tab-header">@TextResources.ContentViewerOtherReferences</span>
+                }
+                else
+                {
+                  <button class="tablinks" onclick="openTab(this, 'tree-open')" id="toc-tab">@TextResources.TocTabText</button>
+                  <button class="tablinks" onclick="openTab(this, 'scoped-search-result-open')" id="result-tab">@TextResources.ResultTabText</button>
+                }
+              </div>
+              <div class="table-in max-width">
+                <div class="table-row height-stretch">
+                  <div class="inner-cnt-block inner-cnt-block-height" id="toc-container">
+                    <div id="msgTreeContent" class="message-bar law-msg">@TextResources.LawBrowserNoTreeContent</div>
+                    <div id="tree-open" class="tab-content">
+                      <div id="LPLeftIn"></div>
+                    </div>
+                    <div id="scoped-search-result-open" class="tab-content">
+                      <div id="scoped-search-result-loader"></div>
+                      <div id="scoped-search-result"></div>
+                    </div>
+                    <div id="ecli-references" class="tab-content">
+                      <div id="ecli-references-search-loader"></div>
+                      <div id="ecli-references-search-result" class="ecli-references-result-container"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="table-row btm-arrow">
+                  <a href="javascript:void(0)" title="@(Model.ShowJurisprudenceViewer ? TextResources.ContentViewerHideReferences : TextResources.ContentViewerHideToc)">
+                    <span id="close-toc-text" class="open-close-text" data-action="close-toc">@(Model.ShowJurisprudenceViewer ? TextResources.ContentViewerHideReferences : TextResources.ContentViewerHideToc)</span>
+                    <span class="ic-book-index" data-action="close-toc"></span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          }
+          <!--main content block start-->
+          <div class="ipad-gutter ipad-gutter-horizontal" style="width: 5px;"></div>
+          @if (isEnhancedJurisprudenceViewer)
+          {
+            <div class="advance-jurisprudence-viewer-info">
+              <div class="similar-case-information-block">
+                <div class="similar-case-header-block">
+                  <div class="similar-case-title-section-block">
+                    <div class="similar-case-title-section">
+                      <span class="similar-case-title c-primary">
+                        @similarCaseSearchTitle
+                        <sup>@TextResources.BetaVersion</sup>
+                      </span>
+                    </div>
+                    <a href="https://www.legalintelligence.com/helpcenter/topics/2/subtopics/401/steps" target="_blank" class="link-button"><span class="c-primary ic-round-info"></span></a>
+                    <div class="clear"></div>
+                  </div>
+                  <div class="powered-by-inview float-right"><span class="ic-powered-by-inview"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span><span class="path6"></span><span class="path7"></span></span></div>
+                  <div class="clear"></div>
+                </div>
+                <div class="similar-case-info">
+                  <p id="similar_case_selection_info">@similarCaseDescription</p>
+                </div>
+                <div class="similar-case-footer">
+                  @if (Model.IsAdvanceMode)
+                  {
+                    <button type="button" id="open-selection-overview" class="c-secondary button bg-secondary" title="@TextResources.AdvanceJurisprudenceViewSelectedItems">
+                      <span class="ic-layout-list"></span>
+                    </button>
+                  }
+                  <button type="button" id="search-similar-docs" class="c-secondary button bg-secondary" title="@similarCasePrimaryButtonLabel">
+                    <span class="ic-search"></span>@similarCasePrimaryButtonLabel
+                  </button>
+                  <button type="button" id="search-other-references-docs" class="c-secondary button bg-secondary" title="@TextResources.AdvanceJurisprudenceOtherReferences">@TextResources.AdvanceJurisprudenceOtherReferences</button>
+                </div>
+                <div class="similar-case-info">
+                  <p id="highlight_selection_info">
+                  </p>
+                </div>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div id="showErrorMessage">
+              <div class="message-bar" id="errorActionMessageBar">
+                <img src="~/Content/Images/error.png" alt="warning-image"><span id="error_message"></span>
+              </div>
+              <div data-valmsg-summary="true" class="validation-summary-valid validation-summary-errors-administrator">
+                <ul id="validation-summary"></ul>
+              </div>
+            </div>
+
+            <div class="advance-jurisprudence-viewer-highlight">
+              <div id="show-highlight">
+                <div class="title-form-value">
+                  <label class="form-caption">
+                    @TextResources.AdvanceJurisprudenceShowHighlighting
+                  </label>
+                  <p class="checkboxradio">
+                    <input id="chk-legal-ground" name="chk-legal-ground" type="checkbox">
+                    <label for="chk-legal-ground" class="legal-ground-highlight">@TextResources.AdvanceJurisprudenceLegalGrounds</label>
+                  </p>
+                  <p class="checkboxradio">
+                    <input id="chk-facts" name="chk-facts" class="chk-facts" type="checkbox">
+                    <label for="chk-facts" class="facts-highlight">@TextResources.AdvanceJurisprudenceFacts</label>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          }
+          <div id="container" class="@(isEnhancedJurisprudenceViewer ? "split-horizontal containt-spacing" : "split split-horizontal containt-spacing")">
+            <div id="content-area">
+              <div id="localPresentationContent" class="LocalContentArea ">
+                <div id="contentviewersuggestion" style="display: none;">@TextResources.ContentViewerSuggestion</div>
+                @if (Model.ShowLocalPresentation || Model.ShowJurisprudenceViewer)
+                {
+                  <span id="localContent">@Html.Raw(@Model.Content)</span>
+                }
+                @if (Model.ShowCatalogPresentation && Model.CatalogDocumentViewModel != null)
+                {
+                  @Html.Partial(PartialViewPath.LibraryCatalog, Model.CatalogDocumentViewModel)
+                }
+                @if (Model.ShowInternalContentViewer && Model.InternalContentViewModel != null)
+                {
+                  @Html.Partial(PartialViewPath.InternalContentViewer, Model.InternalContentViewModel)
+                }
+              </div>
+              @if (Model.ShowLawBrowser)
+              {
+                <div id="contentLoading" class="scrollLoading"></div>
+              }
+            </div>
+            <div class="navigation" id="previous" data-action="previous"></div>
+            <div class="navigation" id="next" data-action="next"></div>
+          </div>
+          <!--end-->
+        </section>
+        @if (!isEnhancedJurisprudenceViewer)
+        {
+          <!--Meta open block start-->
+          <aside id="meta-open" class="split-right">
+            <div class="table-in">
+              <div class="table-row height-stretch">
+                <div class="inner-cnt-block meta">
+                  <div class="file-data">
+                    <div class="file-preview">
+                      <div class="file-title bg-primary-mobile-tablet">@TextResources.References<span class="file-close" data-action="close-meta-mob"></span></div>
+                      <div class="grondwet-head c-primary">
+                        @if (Model != null && Model.ShowLawBrowser)
+                        {
+                          if (string.IsNullOrWhiteSpace(Model.LawNameToolTip))
+                          {
+                            <span>@Model.LawName</span>
+                          }
+                          else
+                          {
+                            <span title="Model.LawNameToolTip">@Model.LawName</span>
+                          }
+                          if (!string.IsNullOrWhiteSpace(Model.MainDate))
+                          {
+                            <span class="lawdate">@Model.MainDate</span>
+                          }
+                          if (!string.IsNullOrWhiteSpace(Model.SubDate))
+                          {
+                            <span class="lawdate">@Model.SubDate</span>
+                          }
+                        }
+                      </div>
+                      <div id="rightPanelPlaceholder"></div>
+                      <ul id="crossRefArea"></ul>
+                      <ul id="annotations-right-panel"></ul>
+                    </div>
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-row btm-arrow">
+                <a href="javascript:void(0)" class="right" title="@TextResources.ContentViewerHideMeta">
+                  <span class="ic-metadata" data-action="close-meta"></span>
+                  <span class="open-close-text" data-action="close-meta">@TextResources.ContentViewerHideMeta</span>
+                </a>
+              </div>
+            </div>
+          </aside>
+          <!--end-->
+          <!--Meta close block start-->
+          <aside id="meta-close" class="arrow-block rt-btn">
+            <div class="table-in">
+              <a href="javascript:void(0)" class="cnt-center" title="@TextResources.ContentViewerShowMeta"><span class="ic-metadata" data-action="open-meta"></span></a>
+            </div>
+          </aside>
+          <!--end-->
+        }
+        <div class="overlay-block"></div>
+      </div>
+    </div>
+    if (Model != null && Model.IsAnnotationEnable)
+    {
+      <div id="action-links" class="annotation-action-links">
+        <div class="annotation-area">
+          <a onclick="openAddAnnotation()" class="annotation" title="@TextResources.AnnotationButton" href="javascript:void(0)"></a>
+        </div>
+      </div>
+    }
+    <div class="clear"></div>
+    <input type="hidden" id="hdnMainDocID" value="@(Model != null ? Model.DocumentId : string.Empty)" />
+    <input type="hidden" id="hdnLawID" value="@(Model != null ? Model.LawId : string.Empty)" />
+    <input type="hidden" id="hdnISLaw" value="@(Model != null ? Model.IsLaw.ToString() : string.Empty)" />
+    <input type="hidden" id="hdnLawDocID" value="@(Model != null ? Model.LawDocumentId : string.Empty)" />
+    <input id="hdnTreeSource" type="hidden" value="@(Model != null ? Model.TreeSource : string.Empty)" />
+    <input id="hdnShowLawBrowser" type="hidden" value="@(Model != null ? Model.ShowLawBrowser.ToString() : string.Empty)" />
+    <input id="hdnShowLocalPresentation" type="hidden" value="@(Model != null ? Model.ShowLocalPresentation.ToString() : string.Empty)" />
+    <input id="hdnShowJurisprudenceViewer" type="hidden" value="@(Model != null ? Model.ShowJurisprudenceViewer.ToString() : string.Empty)" />
+    <input type="hidden" id="hdnParallelPrecedentsSearchSessionId" value="@(Model != null ? Model.ParallelPrecedentsSearchSessionId : string.Empty)" />
+  }
+  @if (Model != null && Model.ShowLawBrowser)
+  {
+    <footer class="site-footer">
+      <span class="loader" id="paging-loader" style="display: none;">
+        <img src="@Url.Content("~/Content/Images/loader.gif")" alt="" />
+      </span>
+      <span class="footer-logo">
+        <img class="new-footer-logo" src="@Url.Content(Html.GetThemeBasedImageUrlWithoutBaseController("logo.svg"))" alt="" />
+      </span>
+    </footer>
+  }
+  @using (Html.BeginForm("ExportToPdf", "Documents", null, FormMethod.Post, new { @id = "frmPdfDirectPrint" }))
+  {
+    @Html.AntiForgeryToken()
+    @Html.CustomAntiForgeryToken()
+    <input type="hidden" id="Documents" name="Documents" value="@(Model != null ? Model.DocumentId : string.Empty)" />
+    <input type="hidden" id="DocumentHeader" name="DocumentHeader" value="@(Model != null ? Model.LawName : string.Empty)" />
+    <input type="hidden" id="LawDate" name="LawDate" value="@(Model != null ? (!string.IsNullOrWhiteSpace(Model.MainDate) ? Model.MainDate : string.Empty) : string.Empty)" />
+  }
+
+  <script type="text/javascript">
+    var websiteBaseUrl = "@WebsiteUrlManager.WebsiteBaseAddress";
+    var selectedFontSize = 0;
+    var selectedPrintOption = 1;
+    var unableToOpenDocument = "@TextResources.DocumentOpenUnableToOpenDocumentMessage";
+    var noAccessOnDocument = "@TextResources.DocumentOpenNoAccessOnDocumentMessage";
+    var documentNotFound = "@TextResources.DocumentOpenDocumentNotFoundMessage";
+    var technicalErrorText = "@TextResources.DocumentErrorMessage";
+    var errorIdText = "@TextResources.DocumentErrorId";
+    var arrangementText = "@TextResources.ArrangementText";
+    var documentContentText = "@TextResources.SourceDocumentContent";
+    var showInSourceText = "@TextResources.ShowInSource";
+    var referencesText = "@TextResources.ReferencesText";
+    var showCrossRefLinkStartMs = @(Model != null ? Model.ShowCrossRefLinkStartMilliseconds : 5000);
+    var sessionTimeOutMesaage = "@TextResources.SessionExpiredMessage";
+    var logoImageName = "@Html.GetThemeBasedImageUrlWithoutBaseController("logo.svg").Replace("~","")";
+    var parliamentDossierNumberField = "@SearchIndex.ParlDossierNumber";
+    var documentNotAvailable = "@TextResources.DocumentOpenDocumentNotAvailableMessage";
+    var technicalErrorMessage = "@TextResources.DocumentTechnicalErrorMessage";
+    parliamentSummaryDetailsUrl = '@Url.Action("GetParliamentSummary", "Search")';
+    window.getLawConversionTableUrl = '@Url.Action("GetLawConversionTable", "Search")';
+    window.getEcliReferencesServiceUrl = "@Url.Action("GetEcliReferences", "Documents")";
+    getDocumentIdBySearchNumberService = '@Url.Action("GetDocumentIdBySearchNumber", "GetDocumentByUrl")';
+    window.noReferencesFound = "@TextResources.NoReferencesFound";
+    moment.locale(getLanguageCode("@CultureManager.GetCurrentTwoLetterIsoLanguageName()","@CultureManager.GetCurrentUiCultureCode()", false));
+    $.datepicker.setDefaults($.datepicker.regional[getLanguageCode("@CultureManager.GetCurrentTwoLetterIsoLanguageName()", "@CultureManager.GetCurrentUiCultureCode()", true)]);
+    window.isEnhancedJurisprudenceViewer = "@isEnhancedJurisprudenceViewer" == "True" ? true : false;
+    @if (Model != null && Model.IsReadView)
+    {
+      @:isReadView = true;
+    }
+    @if (Model != null && Model.ShowLawBrowser)
+    {
+      @: isLawBrowser = true;
+    }
+    @if (Model != null && Model.ShowJurisprudenceViewer && !isEnhancedJurisprudenceViewer)
+    {
+      @: isJurisprudenceViewer = true;
+    }
+    @if (Model != null && Model.ShowInternalContentViewer)
+    {
+      @: isInternalContentViewer = true;
+    }
+
+    function RedirectToLoginParent(url) {
+      try {
+        window.opener.location.href = url;
+        window.close();
+      } catch (ex) {
+        window.location = url;
+      }
+    }
+
+    printUrl = "@Url.Action("print", "DocumentPrint")";
+    articleText = "@TextResources.ArticleText";
+    var redirectUrl = "@Url.Action("Index", "SpecialFeatureRedirect", new {@area = string.Empty})";
+    if (typeof (window.specialFeatureLinkAction) !== "undefined" && window.specialFeatureLinkAction !== null)
+    {
+        window.specialFeatureLinkAction.DirectLink = "@SpecialFeatureLinkAction.DirectLink";
+        window.specialFeatureLinkAction.Search = "@SpecialFeatureLinkAction.Search";
+        window.specialFeatureLinkAction.ParliamentHistory = "@SpecialFeatureLinkAction.ParliamentHistory";
+        window.specialFeatureLinkAction.LawConversionTable = "@SpecialFeatureLinkAction.LawConversionTable";
+    }
+    newSearchResultUrl = '@Url.Action("Index", "Search")';
+  </script>
+  @if (Model != null && Model.IsAnnotationEnable)
+  {
+    <script type="text/javascript">
+        isAnnotationEnable = true;
+        getAnnotationUrl = '@Url.Action("Fetch", "Annotation")';
+        loadSaveAnnotationUrl = '@Url.Action("LoadSaveAnnotation", "Annotation")';
+        loadAddAnnotationUrl = '@Url.Action("LoadAddAnnotation", "Annotation")';
+        crossRangeWarning = "@TextResources.AnnotationCrossRangeWarning";
+        outsideRangeWarning = "@TextResources.AnnotationOutsideRangeWarning";
+        overlapWarning = "@TextResources.AnnotationOverlapWarning";
+        outdateWarning = "@TextResources.AnnotationOutdateWarning";
+        hightlightExistWarning = "@TextResources.AnnotationHighlightExistWarning";
+        notExist = "@TextResources.AnnotationNotExist";
+        forLink = "@TextResources.AnnotationLinkFor";
+        loadOutdatedAnnotationUrl = '@Url.Action("LoadOutdatedAnnotation", "Annotation")';
+        annotationCrossReferenceTechnicalErrorMessage = "@TextResources.AnnotationCrossReferenceTechnicalErrorMessage";
+        annotationTooltip = "@TextResources.AnnotationTooltipAnnotatedText";
+        invalidDataMessage = "@TextResources.InvalidData";
+        @if (SessionManager.UserId.HasValue && SessionManager.UserId.Value > 0)
+        {
+          @:isUserloggedin = true;
+        }
+    </script>
+  }
+  <script>
+    @if (Model != null && !string.IsNullOrWhiteSpace(Model.StartupScript))
+    {
+      @Html.Raw(Model.StartupScript)
+    }
+  </script>
+  @Html.Partial(PartialViewPath.UserSessionScript)
+</body>
+</html>

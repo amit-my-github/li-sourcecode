@@ -1,0 +1,69 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-14.11">
+        <tagDatabase tag="pre-frontend-release-14.11.0"/>
+    </changeSet>
+	<changeSet id="add-column-AssistantContent-table-QueryAssistantConfiguration" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="QueryAssistantConfiguration" columnName="AssistantContent"/>
+			</not>
+        </preConditions>
+		<comment>LEGI-12294</comment>
+        <addColumn tableName="QueryAssistantConfiguration">
+            <column name="AssistantContent" type="nvarchar(max)">
+				<constraints nullable="true"/>
+			</column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="QueryAssistantConfiguration" columnName="AssistantContent"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="modifyDataType-QueryAssistantConfiguration-SystemContent-Column-Type" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="QueryAssistantConfiguration" columnName="SystemContent"/>
+        </preConditions>
+		<comment>LEGI-12294</comment>
+		<modifyDataType columnName="SystemContent" newDataType="nvarchar(max) NOT NULL" tableName="QueryAssistantConfiguration"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="insert-feature-JURISPRUDENCE_DOCUMENT_OPEN_PREFERENCE" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE code='JURISPRUDENCE_DOCUMENT_OPEN_PREFERENCE'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-12219</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="JURISPRUDENCE_DOCUMENT_OPEN_PREFERENCE"/>
+			<column name="Name" value="Jurisprudence document open preference"/>
+			<column name="Remarks" value="Feature used to open jurisprudence document according to preference."/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='JURISPRUDENCE_DOCUMENT_OPEN_PREFERENCE'</where>
+			</delete>
+		</rollback>
+	</changeSet>	
+	<changeSet id="add-column-RechtspraakDocumentOpenPreference-table-UserPreferences" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="UserPreferences" columnName="RechtspraakDocumentOpenPreference"/>
+			</not>			
+		</preConditions>
+		<comment>LEGI-12219</comment>
+		<addColumn tableName="UserPreferences">
+			<column name="RechtspraakDocumentOpenPreference" type="varchar(10)" defaultValue="LI">
+				<constraints nullable="false"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="UserPreferences" columnName="RechtspraakDocumentOpenPreference"/>
+		</rollback>
+	</changeSet>	
+</databaseChangeLog>

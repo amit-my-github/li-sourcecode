@@ -1,0 +1,1253 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-11.11">
+        <tagDatabase tag="pre-frontend-release-EmailPlaceholders"/>
+    </changeSet>
+	<changeSet id="update-emailPlaceholder-COMPANY_ADDRESS" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[<strong>Bezoekadres</strong><br />
+Zuidpoolsingel 2<br />
+2408 ZE Alphen aan den Rijn<br />
+<strong>Postadres</strong><br />
+Postbus 4<br />
+2400 MA Alphen aan den Rijn<br />
+<a href="https://www.legalintelligence.com/" style="font-size:12px; color:#e31f27; text-decoration:none;" target="_blank">legalintelligence.com</a>]]></column>
+			<column name="Description" value="Legal intelligence company address"/>
+			<where>Name='COMPANY_ADDRESS' And CultureCode='nl-NL' And SiteID IS Null</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="delete-EmailPlaceholders-COMPANY_ADDRESS" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<delete tableName="EmailPlaceholders">
+                <where>Name='COMPANY_ADDRESS' And CultureCode='nl-NL' And SiteID IN (1,2,3)</where>
+        </delete>
+		<rollback/>
+    </changeSet>
+	<changeSet id="update-emailPlaceholder-EMAIL_RIGHT_PART" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td height="40" style="height:40px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="40" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+		<tr>
+			<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top"><strong>Contact</strong><br />
+			Heeft u opmerkingen of suggesties over Legal Intelligence, of wilt u een vraag stellen? Neem contact met ons op via:</td>
+		</tr>
+		<tr>
+			<td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+		<tr>
+			<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top"><a href="mailto:info@legalintelligence.com" style="font-size:12px; color:#e31f27; text-decoration:none;" target="_blank">info@legalintelligence.com</a><br />
+			Telefoonnummer 0172 88 36 00</td>
+		</tr>
+		<tr>
+			<td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>]]></column>
+			<column name="Description" value="Email right side part"/>
+			<where>Name='EMAIL_RIGHT_PART' And CultureCode='nl-NL' And SiteID IS Null</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-EMAIL_RIGHT_PART_1" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td height="40" style="height:40px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="40" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+		<tr>
+			<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top"><strong>Contact</strong><br />
+			Heeft u opmerkingen of suggesties over Legal Intelligence, of wilt u een vraag stellen? Neem contact met ons op via:</td>
+		</tr>
+		<tr>
+			<td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+		<tr>
+			<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top"><a href="mailto:info@legalintelligence.com" style="font-size:12px; color:#e31f27; text-decoration:none;" target="_blank">info@legalintelligence.com</a><br />
+			Telefoonnummer <span style="font-family: Arial, Helvetica, sans-serif; font-size: 12px;">0172 88 36 00</span></td>
+		</tr>
+		<tr>
+			<td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>]]></column>
+			<column name="Description" value="Email right side part"/>
+			<where>Name='EMAIL_RIGHT_PART' And CultureCode='nl-NL' And SiteID=1</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-EMAIL_RIGHT_PART_2" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td height="40" style="height:40px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="40" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+		<tr>
+			<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top"><strong>Contact</strong><br />
+			Heeft u opmerkingen of suggesties over Tax Intelligence, of wilt u een vraag stellen? Neem contact met ons op via:</td>
+		</tr>
+		<tr>
+			<td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+		<tr>
+			<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top"><a href="mailto:info@legalintelligence.com" style="font-size:12px; color:#009999; text-decoration:none;" target="_blank">info@legalintelligence.com</a><br />
+			Telefoonnummer <span style="font-family: Arial, Helvetica, sans-serif; font-size: 12px;">0172 88 36 00</span></td>
+		</tr>
+		<tr>
+			<td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>]]></column>
+			<column name="Description" value="Email right side part"/>
+			<where>Name='EMAIL_RIGHT_PART' And CultureCode='nl-NL' And SiteID=2</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-EMAIL_RIGHT_PART_3" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td height="40" style="height:40px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="40" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+		<tr>
+			<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top"><strong>Contact</strong><br />
+			Heeft u opmerkingen of suggesties over Public Intelligence, of wilt u een vraag stellen? Neem contact met ons op via:</td>
+		</tr>
+		<tr>
+			<td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+		<tr>
+			<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top"><a href="mailto:info@legalintelligence.com" style="font-size:12px; color:#BAA387; text-decoration:none;" target="_blank">info@legalintelligence.com</a><br />
+			Telefoonnummer&nbsp;<span style="font-family: Arial, Helvetica, sans-serif; font-size: 12px;">0172 88 36 00</span></td>
+		</tr>
+		<tr>
+			<td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>]]></column>
+			<column name="Description" value="Email right side part"/>
+			<where>Name='EMAIL_RIGHT_PART' And CultureCode='nl-NL' And SiteID=3</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-HOME_URL" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value" value="https://www.legalintelligence.com]]"/>
+			<column name="Description" value="Website home URL"/>
+			<where>Name='HOME_URL' And CultureCode='nl-NL' And SiteID IS Null</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="delete-EmailPlaceholders-HOME_URL" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<delete tableName="EmailPlaceholders">
+                <where>Name='HOME_URL' And CultureCode='nl-NL' And SiteID IN (1,2,3)</where>
+        </delete>
+		<rollback/>
+    </changeSet>
+	<changeSet id="update-emailPlaceholder-IMAGE_PATH" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value" value="https://www.legalintelligence.com/Content/Images/"/>
+			<column name="Description" value="Image path"/>
+			<where>Name='IMAGE_PATH' And CultureCode='nl-NL' And SiteID IS Null</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-INFO_MAIL" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value" value="info@legalintelligence.com"/>
+			<column name="Description" value="Info mail"/>
+			<where>Name='INFO_MAIL' And CultureCode='nl-NL' And SiteID IS Null</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="delete-EmailPlaceholders-INFO_MAIL" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<delete tableName="EmailPlaceholders">
+                <where>Name='INFO_MAIL' And CultureCode='nl-NL' And SiteID IN (1,2,3)</where>
+        </delete>
+		<rollback/>
+    </changeSet>
+	<changeSet id="update-emailPlaceholder-LOGO" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[<span style="font-weight:bold; color:#cc0000;">LEGAL</span>INTELLIGENCE]]></column>
+			<column name="Description" value="Logo"/>
+			<where>Name='LOGO' And CultureCode='nl-NL' And SiteID IS Null</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-LOGO_1" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[<span style="font-weight:bold; color:#cc0000;">LEGAL</span>INTELLIGENCE]]></column>
+			<column name="Description" value="Logo"/>
+			<where>Name='LOGO' And CultureCode='nl-NL' And SiteID=1</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-LOGO_2" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[<span style="font-weight:bold; color:#009999;">TAX</span>INTELLIGENCE]]></column>
+			<column name="Description" value="Logo"/>
+			<where>Name='LOGO' And CultureCode='nl-NL' And SiteID=2</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-LOGO_3" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[<span style="font-weight:bold; color:#BAA387;">PUBLIC</span>INTELLIGENCE]]></column>
+			<column name="Description" value="Logo"/>
+			<where>Name='LOGO' And CultureCode='nl-NL' And SiteID=3</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-REGARDS" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value" value="Met vriendelijke groet,"/>
+			<column name="Description" value="With regards to"/>
+			<where>Name='REGARDS' And CultureCode='nl-NL' And SiteID IS Null</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="delete-EmailPlaceholders-REGARDS" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<delete tableName="EmailPlaceholders">
+                <where>Name='REGARDS' And CultureCode='nl-NL' And SiteID IN (1,2,3)</where>
+        </delete>
+		<rollback/>
+    </changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_ANONYMOUSGREETING" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value" value="Geachte heer/mevrouw"/>
+			<column name="Description" value="Anonymous greeting"/>
+			<where>Name='SITE_ANONYMOUSGREETING' And CultureCode='nl-NL' And SiteID IS Null</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="delete-EmailPlaceholders-SITE_ANONYMOUSGREETING" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<delete tableName="EmailPlaceholders">
+                <where>Name='SITE_ANONYMOUSGREETING' And CultureCode='nl-NL' And SiteID IN (1,2,3)</where>
+        </delete>
+		<rollback/>
+    </changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_COLOR" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[#cc0000]]></column>
+			<column name="Description" value="Site theme color"/>
+			<where>Name='SITE_COLOR' And CultureCode='nl-NL' And SiteID IS Null</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_COLOR_1" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[#cc0000]]></column>
+			<column name="Description" value="Site theme color"/>
+			<where>Name='SITE_COLOR' And CultureCode='nl-NL' And SiteID=1</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_COLOR_2" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[#009999]]></column>
+			<column name="Description" value="Site theme color"/>
+			<where>Name='SITE_COLOR' And CultureCode='nl-NL' And SiteID=2</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_COLOR_3" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[#BAA387]]></column>
+			<column name="Description" value="Site theme color"/>
+			<where>Name='SITE_COLOR' And CultureCode='nl-NL' And SiteID=3</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_HELPLINK" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[<a href="https://www.legalintelligence.com/handleidingen/" style="text-decoration:none; color:#cc0000" target="_blank">deze handleiding</a>]]></column>
+			<column name="Description" value="Help Link"/>
+			<where>Name='SITE_HELPLINK' And CultureCode='nl-NL' And SiteID IS Null</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="delete-EmailPlaceholders-SITE_HELPLINK" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<delete tableName="EmailPlaceholders">
+                <where>Name='SITE_HELPLINK' And CultureCode='nl-NL' And SiteID IN (1,2,3)</where>
+        </delete>
+		<rollback/>
+    </changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_INITIALTIPS" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[<div>
+<div>Als u inlogt, komt u standaard terecht op uw persoonlijke pagina. U kunt daar bijvoorbeeld de volgende zoekopdrachten uitvoeren:</div>
+
+<div>&nbsp;</div>
+
+<div><span style="color: rgb(0, 0, 0); font-family: Arial, Helvetica, sans-serif; line-height: 20px;">Zoeken naar wet- en regelgeving bijvoorbeeld:&nbsp;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; art. 1:1 Wft of&nbsp;Telecommunicatiewet</span>
+
+<p style="margin: 0px; padding: 0px; color: rgb(0, 0, 0); font-family: Arial, Helvetica, sans-serif; line-height: 20px;">Zoeken naar rechtspraak bijvoorbeeld:&nbsp;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Rechtbank Den Haag pandrecht juni 2011</p>
+
+<p style="margin: 0px; padding: 0px; color: rgb(0, 0, 0); font-family: Arial, Helvetica, sans-serif; line-height: 20px;">Zoeken naar kamerstukken/parlementaire geschiedenis:&nbsp;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;29708 of pg boek 6 BW<br />
+Zoeken naar literatuur:&nbsp;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;commentaar onrechtmatige daad of&nbsp;JARV ontslag op staande voet brandstof</p>
+</div>
+</div>]]></column>
+			<column name="Description" value="User account confirmation mail"/>
+			<where>Name='SITE_INITIALTIPS' And CultureCode='nl-NL' And SiteID IS Null</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_LOGO" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value" value="LI"/>
+			<column name="Description" value="Legal intelligence logo"/>
+			<where>Name='SITE_LOGO' And CultureCode='nl-NL' And SiteID IS Null</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_LOGO_1" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value" value="LI"/>
+			<column name="Description" value="Legal intelligence logo"/>
+			<where>Name='SITE_LOGO' And CultureCode='nl-NL' And SiteID=1</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_LOGO_2" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value" value="TI"/>
+			<column name="Description" value="Tax intelligence logo"/>
+			<where>Name='SITE_LOGO' And CultureCode='nl-NL' And SiteID=2</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_LOGO_3" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value" value="PI"/>
+			<column name="Description" value="Public intelligence logo"/>
+			<where>Name='SITE_LOGO' And CultureCode='nl-NL' And SiteID=3</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_NAME" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value" value="Legal Intelligence"/>
+			<column name="Description" value="Name of the site"/>
+			<where>Name='SITE_NAME' And CultureCode='nl-NL' And SiteID IS Null</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_NAME_1" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value" value="Legal Intelligence"/>
+			<column name="Description" value="Name of the site"/>
+			<where>Name='SITE_NAME' And CultureCode='nl-NL' And SiteID=1</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_NAME_2" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value" value="Tax Intelligence"/>
+			<column name="Description" value="Name of the site"/>
+			<where>Name='SITE_NAME' And CultureCode='nl-NL' And SiteID=2</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_NAME_3" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value" value="Public Intelligence"/>
+			<column name="Description" value="Name of the site"/>
+			<where>Name='SITE_NAME' And CultureCode='nl-NL' And SiteID=3</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_TIPS" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value"><![CDATA[<ul>
+	<li style="color: rgb(0, 0, 0); font-family: Arial, Helvetica, sans-serif; line-height: 20px; ">U kunt&nbsp;na het zoeken filteren, bijvoorbeeld op documenttype (Nederlandse rechtspraak), of op de titel van het tijdschrift (Literatuur &gt; Tijdschriften).</li>
+	<li style="color: rgb(0, 0, 0); font-family: Arial, Helvetica, sans-serif; line-height: 20px; ">Zoeken naar teksten van wetgeving, inclusief bijbehorend commentaar en parlementaire geschiedenis:
+	<ul>
+		<li>Zoek op bijvoorbeeld boek 6 BW of art. 10a Vpb: het eerste resultaat is de betreffende wet of het desbetreffende wetsartikel</li>
+		<li>De link ''Geschiedenis'' toont de complete parlementaire geschiedenis</li>
+		<li>De link ''Commentaar'' bij wetsartikelen leidt naar de belangrijkste commentaren, voorzover beschikbaar in de bronnen waar u toegang toe hebt</li>
+		<li>De link ''Overzicht'' toont een kort overzicht van de parlementaire geschiedenis</li>
+		<li>Met een attendering op de complete parlementaire geschiedenis van een wet blijft u ook op de hoogte van alle nieuwe kamerstukdossiers en bijbehorende Staatsbladen die betrekking hebben op die wet</li>
+	</ul>
+	</li>
+	<li style="color: rgb(0, 0, 0); font-family: Arial, Helvetica, sans-serif; line-height: 20px; ">Zoeken naar kamerstukken:
+	<ul>
+		<li>Zoek op het nummer van het kamerstukdossier, bijv. 31746</li>
+		<li>Alle stukken uit het desbetreffende dossier worden getoond</li>
+		<li>Als er Handelingen, Agenda''s en/of Staatsbladen zijn die betrekking hebben op het dossier, dan worden links naar die documenten getoond onder de titel van het document</li>
+		<li>Als u binnen een kamerstukdossier wilt zoeken, bijv. naar het voorkomen van Wft binnen dossier 31746, dan typt u in: 31746 Wft. U ziet dan alle dossierstukken waarin ''Wft'' of ''Wet op het financieel toezicht'' voorkomt</li>
+	</ul>
+	</li>
+	<li style="color: rgb(0, 0, 0); font-family: Arial, Helvetica, sans-serif; line-height: 20px; ">Uitgebreide attenderingen:
+	<ul>
+		<li>Kies de pagina Uitgebreid zoeken</li>
+		<li>Kies Zoeken in één bron</li>
+		<li>Kies O &gt; overheid.nl</li>
+		<li>Kies onder Rubriek een rubriek en vervolgens desgewenst een subrubriek</li>
+		<li>Klik op Zoeken</li>
+		<li>Klik op Attendering, en geef een naam op</li>
+		<li>U blijft nu via e-mail op de hoogte van alle Nederlandse officiele publicaties op het gebied van de gekozen rubriek</li>
+	</ul>
+	</li>
+	<li style="color: rgb(0, 0, 0); font-family: Arial, Helvetica, sans-serif; line-height: 20px; ">Attendering op tijdschriften:
+	<ul>
+		<li>Kies Bronnen</li>
+		<li>Filter op brontype Tijdschriften</li>
+		<li>Kies de ''selecteer meerdere''</li>
+		<li>Vink de gewenste tijdschriften aan</li>
+		<li>Klik op het attenderingsicoon onder in beeld (''belletje'')</li>
+		<li>Geef de attendering een naam en klik op Attendering opslaan</li>
+		<li>U blijft nu via e-mail op de hoogte van het verschijnen van elk van deze tijdschriften; in de e-mail staat een overzicht van artikelen in het tijdschrift</li>
+	</ul>
+	</li>
+</ul>]]></column>
+			<column name="Description" value="Tips na x dagen gebruik product"/>
+			<where>Name='SITE_TIPS' And CultureCode='nl-NL' And SiteID IS Null</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_USERGREETING" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value" value="Geachte heer/mevrouw"/>
+			<column name="Description" value="geachte h/m voormalig (LI gebruiker)"/>
+			<where>Name='SITE_USERGREETING' And CultureCode='nl-NL' And SiteID IS Null</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_USERGREETING_1" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value" value="Geachte Legal Intelligence gebruiker"/>
+			<column name="Description" value="User greeting"/>
+			<where>Name='SITE_USERGREETING' And CultureCode='nl-NL' And SiteID=1</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_USERGREETING_2" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value" value="Geachte Tax Intelligence gebruiker"/>
+			<column name="Description" value="User greeting"/>
+			<where>Name='SITE_USERGREETING' And CultureCode='nl-NL' And SiteID=2</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="update-emailPlaceholder-SITE_USERGREETING_3" author="pankti.dave" context="frontend">
+		<comment>LEGI-9503</comment>
+		<update tableName="EmailPlaceholders">
+			<column name="Value" value="Geachte Public Intelligence gebruiker"/>
+			<column name="Description" value="User greeting"/>
+			<where>Name='SITE_USERGREETING' And CultureCode='nl-NL' And SiteID=3</where>
+        </update>
+        <rollback/> 
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-EMAIL_RIGHT_PART" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='EMAIL_RIGHT_PART' and CultureCode='en-US' And SiteID IS Null</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="EMAIL_RIGHT_PART"/>
+			<column name="Value"><![CDATA[
+			<table border="0" cellpadding="0" cellspacing="0" width="100%">
+			<tbody>
+			<tr>
+			<td height="40" style="height:40px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="40" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+		<tr>
+			<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top"><strong>Contact</strong><br />
+			Do you have any comments or suggestions about Legal Intelligence, or would you like to ask a question? Please contact us via:</td>
+		</tr>
+		<tr>
+			<td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+		<tr>
+			<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top"><a href="mailto:info@legalintelligence.com" style="font-size:12px; color:#e31f27; text-decoration:none;" target="_blank">info@legalintelligence.com</a><br />
+			Telephone number 0172 88 36 00</td>
+		</tr>
+		<tr>
+			<td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+	</tbody>
+	</table>]]>
+			</column>
+			<column name="Description" value="Contact record"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='EMAIL_RIGHT_PART' and CultureCode='en-US' And SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-HOME_URL" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='HOME_URL' and CultureCode='en-US' And SiteID IS Null</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="HOME_URL"/>
+			<column name="Value" value="https://www.legalintelligence.com"/>
+			<column name="Description" value="Website home URL"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='HOME_URL' and CultureCode='en-US' And SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-LOGO" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='LOGO' and CultureCode='en-US' And SiteID IS Null</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="LOGO"/>
+			<column name="Value"><![CDATA[<span style="font-weight:bold; color:#cc0000;">LEGAL</span>INTELLIGENCE]]></column>
+			<column name="Description" value="LI logo"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='LOGO' and CultureCode='en-US' And SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_TIPS" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_TIPS' and CultureCode='en-US' And SiteID IS Null</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_TIPS"/>
+			<column name="Value"><![CDATA[
+	<ul>
+	<li style="color: rgb(0, 0, 0); font-family: Arial, Helvetica, sans-serif; line-height: 20px; ">You can&nbsp;filter after the search, for example by document type (Dutch case law), or by the title of the journal (Literature &gt; Magazines).</li>
+	<li style="color: rgb(0, 0, 0); font-family: Arial, Helvetica, sans-serif; line-height: 20px; ">Search for texts of legislation, including related commentary and parliamentary history:
+	<ul>
+		<li>Search for, for example, boek 6 BW or art. 10a Vpb: the first result is the relevant law or the relevant legal article</li>
+		<li>The link "History" shows the complete parliamentary history</li>
+		<li>The link "Comments" in articles of law leads to the main comments, if available in the sources you have access to</li>
+		<li>The link "Overview" shows a brief overview of parliamentary history</li>
+		<li>By drawing your attention to the complete parliamentary history of a law, you will also be kept informed of all new parliamentary documents and associated State documents relating to that law.</li>
+	</ul>
+	</li>
+	<li style="color: rgb(0, 0, 0); font-family: Arial, Helvetica, sans-serif; line-height: 20px; ">Search for parliamentary documents:
+	<ul>
+		<li>Search for the number of the parliamentary document file, eg 31746</li>
+		<li>All documents from the relevant Dossier are displayed</li>
+		<li>If there are Acts, Agendas and / or Official Journals related to the dossier, then links to those documents will be shown below the title of the document</li>
+		<li>If you want to search within a parliamentary document file, for example for the occurrence of Wft within dossier 31746, then enter: 31746 Wft. You will then see all file documents containing "Wft" or "Financial Supervision Act"</li>
+	</ul>
+	</li>
+	<li style="color: rgb(0, 0, 0); font-family: Arial, Helvetica, sans-serif; line-height: 20px; ">Comprehensive search alerts:
+	<ul>
+		<li>Select the Advanced Search page</li>
+		<li>Choose Search in one source</li>
+		<li>Choose O &gt; overheid.nl</li>
+		<li>Under law area, choose a law area and then, if required, a sub law area</li>
+		<li>Click on Search</li>
+		<li>Click on Alert and enter a name</li>
+		<li>You will now be kept informed by e-mail of all Dutch official publications in the field of the chosen section</li>
+	</ul>
+	</li>
+	<li style="color: rgb(0, 0, 0); font-family: Arial, Helvetica, sans-serif; line-height: 20px; ">Alerting to documents:
+	<ul>
+		<li>Choose Sources</li>
+		<li>Filter by source type document</li>
+		<li>Choose the "select multiple"</li>
+		<li>Check the desired document</li>
+		<li>Click on the Alert icon at the bottom of the screen ("bell")</li>
+		<li>Give the alert a name and click Save Alert</li>
+		<li>You will now be informed by e-mail about the publication of each of these magazines; the e-mail contains an overview of articles in the magazine</li>
+	</ul>
+	</li>
+	</ul>]]>
+			</column>
+			<column name="Description" value="Tips after x days of using the product"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_TIPS' and CultureCode='en-US' And SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_INITIALTIPS" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_INITIALTIPS' and CultureCode='en-US' And SiteID IS Null</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_INITIALTIPS"/>
+			<column name="Value"><![CDATA[
+			<div>
+		<div>When you log in, you will be redirected to your personal page by default. For example, you can perform the following searches there:</div>
+
+		<div>&nbsp;</div>
+
+		<div><span style="color: rgb(0, 0, 0); font-family: Arial, Helvetica, sans-serif; line-height: 20px;">Search for legislation and regulations, for example:&nbsp;<br />
+		&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; art. 1:1 Wft of&nbsp;Telecommunicatiewet</span>
+
+		<p style="margin: 0px; padding: 0px; color: rgb(0, 0, 0); font-family: Arial, Helvetica, sans-serif; line-height: 20px;">Search for case law, for example:&nbsp;<br />
+		&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Rechtbank Den Haag pandrecht juni 2011</p>
+
+		<p style="margin: 0px; padding: 0px; color: rgb(0, 0, 0); font-family: Arial, Helvetica, sans-serif; line-height: 20px;">Search for parliamentary papers / parliamentary history:&nbsp;<br />
+		&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;29708 of pg boek 6 BW<br />
+		Literature search:&nbsp;<br />
+		&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;commentaar onrechtmatige daad of&nbsp;JARV ontslag op staande voet brandstof</p>
+		</div>
+		</div>]]>
+			</column>
+			<column name="Description" value="User account confirmation mail"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_INITIALTIPS' and CultureCode='en-US' And SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_NAME" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_NAME' and CultureCode='en-US' And SiteID IS Null</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_NAME"/>
+			<column name="Value" value="Legal Intelligence"/>
+			<column name="Description" value="Name of the site"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_NAME' and CultureCode='en-US' And SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_NAME_1" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_NAME' and CultureCode='en-US' And SiteID=1</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_NAME"/>
+			<column name="Value" value="Legal Intelligence"/>
+			<column name="Description" value="Name of the site"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="1"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_NAME' and CultureCode='en-US' And SiteID=1</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_NAME_2" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_NAME' and CultureCode='en-US' And SiteID=2</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_NAME"/>
+			<column name="Value" value="Tax Intelligence"/>
+			<column name="Description" value="Name of the site"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="2"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_NAME' and CultureCode='en-US' And SiteID=2</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_NAME_3" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_NAME' and CultureCode='en-US' And SiteID=3</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_NAME"/>
+			<column name="Value" value="Public Intelligence"/>
+			<column name="Description" value="Name of the site"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="3"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_NAME' and CultureCode='en-US' And SiteID=3</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_USERGREETING" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_USERGREETING' and CultureCode='en-US' And SiteID IS Null</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_USERGREETING"/>
+			<column name="Value" value="Dear Sir/Madam"/>
+			<column name="Description" value="Dear Sir/Madam (LI user)"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback> 
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_USERGREETING' and CultureCode='en-US' And SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_USERGREETING_1" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_USERGREETING' and CultureCode='en-US' And SiteID=1</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_USERGREETING"/>
+			<column name="Value" value="Dear Legal Intelligence User"/>
+			<column name="Description" value="User greeting"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="1"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_USERGREETING' and CultureCode='en-US' And SiteID=1</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_USERGREETING_2" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_USERGREETING' and CultureCode='en-US' And SiteID=2</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_USERGREETING"/>
+			<column name="Value" value="Dear Tax Intelligence user"/>
+			<column name="Description" value="User greeting"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="2"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_USERGREETING' and CultureCode='en-US' And SiteID=2</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_USERGREETING_3" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_USERGREETING' and CultureCode='en-US' And SiteID=3</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_USERGREETING"/>
+			<column name="Value" value="Dear Public Intelligence user"/>
+			<column name="Description" value="User greeting"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="3"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_USERGREETING' and CultureCode='en-US' And SiteID=3</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_ANONYMOUSGREETING" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_ANONYMOUSGREETING' and CultureCode='en-US' And SiteID IS Null</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_ANONYMOUSGREETING"/>
+			<column name="Value" value="Dear Sir/Madam"/>
+			<column name="Description" value="Dear Sir/Madam"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_ANONYMOUSGREETING' and CultureCode='en-US' And SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_COLOR" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_COLOR' and CultureCode='en-US' And SiteID IS Null</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_COLOR"/>
+			<column name="Value"><![CDATA[#cc0000]]></column>
+			<column name="Description" value="Site theme color"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_COLOR' and CultureCode='en-US' And SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_COLOR_1" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_COLOR' and CultureCode='en-US' And SiteID=1</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_COLOR"/>
+			<column name="Value"><![CDATA[#cc0000]]></column>
+			<column name="Description" value="Site theme color"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="1"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_COLOR' and CultureCode='en-US' And SiteID=1</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_COLOR_2" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_COLOR' and CultureCode='en-US' And SiteID=2</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_COLOR"/>
+			<column name="Value"><![CDATA[#009999]]></column>
+			<column name="Description" value="Site theme color"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="2"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_COLOR' and CultureCode='en-US' And SiteID=2</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_COLOR_3" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_COLOR' and CultureCode='en-US' And SiteID=3</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_COLOR"/>
+			<column name="Value"><![CDATA[#BAA387]]></column>
+			<column name="Description" value="Site theme color"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="3"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_COLOR' and CultureCode='en-US' And SiteID=3</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_HELPLINK" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_HELPLINK' and CultureCode='en-US' And SiteID IS Null</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_HELPLINK"/>
+			<column name="Value"><![CDATA[<a href="https://www.legalintelligence.com/handleidingen/" style="text-decoration:none; color:#cc0000" target="_blank">this manual</a>]]></column>
+			<column name="Description" value="Help Link"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_HELPLINK' and CultureCode='en-US' And SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-INFO_MAIL" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='INFO_MAIL' and CultureCode='en-US' and SiteID IS Null</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="INFO_MAIL"/>
+			<column name="Value"><![CDATA[info@legalintelligence.com]]> </column>
+			<column name="Description" value="Info mail"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='INFO_MAIL' and CultureCode='en-US' and SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>	
+	<changeSet id="insert-emailPlaceholders-LOGO_1" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='LOGO' and CultureCode='en-US' and SiteID=1 </sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="LOGO"/>
+			<column name="Value"><![CDATA[<span style="font-weight:bold; color:#cc0000;">LEGAL</span>INTELLIGENCE]]> </column>
+			<column name="Description" value="Logo"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="1"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='LOGO' and CultureCode='en-US' and SiteID=1</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-LOGO_2" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='LOGO' and CultureCode='en-US' and SiteID=2 </sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="LOGO"/>
+			<column name="Value"><![CDATA[<span style="font-weight:bold; color:#009999;">TAX</span>INTELLIGENCE]]> </column>
+			<column name="Description" value="Logo"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="2" />
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='LOGO' and CultureCode='en-US' and SiteID=2</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-LOGO_3" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='LOGO' and CultureCode='en-US' and SiteID=3 </sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="LOGO"/>
+			<column name="Value"><![CDATA[<span style="font-weight:bold; color:#BAA387;">PUBLIC</span>INTELLIGENCE]]> </column>
+			<column name="Description" value="Logo"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="3" />
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='LOGO' and CultureCode='en-US' and SiteID=3</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-EMAIL_RIGHT_PART_1" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='EMAIL_RIGHT_PART' and CultureCode='en-US' and SiteID=1 </sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="EMAIL_RIGHT_PART"/>
+			<column name="Value"><![CDATA[<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td height="40" style="height:40px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="40" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+		<tr>
+			<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top"><strong>Contact</strong><br />
+			Do you have any comments or suggestions about Legal Intelligence, or would you like to ask a question? Contact us via:</td>
+		</tr>
+		<tr>
+			<td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+		<tr>
+			<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top"><a href="mailto:info@legalintelligence.com" style="font-size:12px; color:#e31f27; text-decoration:none;" target="_blank">info@legalintelligence.com</a><br />
+			Telephone number <span style="font-family: Arial, Helvetica, sans-serif; font-size: 12px;">0172 88 36 00</span></td>
+		</tr>
+		<tr>
+			<td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>]]> </column>
+			<column name="Description" value="Email right side part"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="1" />
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='EMAIL_RIGHT_PART' and CultureCode='en-US' and SiteID=1</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-EMAIL_RIGHT_PART_2" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='EMAIL_RIGHT_PART' and CultureCode='en-US' and SiteID=2 </sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="EMAIL_RIGHT_PART"/>
+			<column name="Value"><![CDATA[<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td height="40" style="height:40px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="40" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+		<tr>
+			<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top"><strong>Contact</strong><br />
+			Do you have any comments or suggestions about Tax Intelligence, or would you like to ask a question? Contact us via:</td>
+		</tr>
+		<tr>
+			<td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+		<tr>
+			<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top"><a href="mailto:info@legalintelligence.com" style="font-size:12px; color:#009999; text-decoration:none;" target="_blank">info@legalintelligence.com</a><br />
+			Telephone number <span style="font-family: Arial, Helvetica, sans-serif; font-size: 12px;">0172 88 36 00</span></td>
+		</tr>
+		<tr>
+			<td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>]]> </column>
+			<column name="Description" value="Email right side part"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="2" />
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='EMAIL_RIGHT_PART' and CultureCode='en-US' and SiteID=2</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-EMAIL_RIGHT_PART_3" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='EMAIL_RIGHT_PART' and CultureCode='en-US' and SiteID=3 </sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="EMAIL_RIGHT_PART"/>
+			<column name="Value"><![CDATA[<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tbody>
+		<tr>
+			<td height="40" style="height:40px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="40" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+		<tr>
+			<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top"><strong>Contact</strong><br />
+			Do you have any comments or suggestions about Public Intelligence, or would you like to ask a question? Contact us via:</td>
+		</tr>
+		<tr>
+			<td height="20" style="height:20px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="20" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+		<tr>
+			<td style="font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; color:#333333; text-align:left;" valign="top"><a href="mailto:info@legalintelligence.com" style="font-size:12px; color:#BAA387; text-decoration:none;" target="_blank">info@legalintelligence.com</a><br />
+			Telephone number&nbsp;<span style="font-family: Arial, Helvetica, sans-serif; font-size: 12px;">0172 88 36 00</span></td>
+		</tr>
+		<tr>
+			<td height="30" style="height:30px; font-size:0; line-height:0;" valign="top"><img align="top" alt="" border="0" height="30" src="https://www.legalintelligence.com/Content/Images/spacer.gif" style="display:block;" width="1" /></td>
+		</tr>
+	</tbody>
+</table>]]> </column>
+			<column name="Description" value="Email right side part"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="3" />
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='EMAIL_RIGHT_PART' and CultureCode='en-US' and SiteID=3</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_LOGO_1" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_LOGO' and CultureCode='en-US' and SiteID=1 </sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_LOGO"/>
+			<column name="Value" value="LI"/>
+			<column name="Description" value="Legal intelligence logo"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="1" />
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_LOGO' and CultureCode='en-US' and SiteID=1</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_LOGO" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_LOGO' and CultureCode='en-US' and SiteID IS Null </sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_LOGO"/>
+			<column name="Value" value="LI"/>
+			<column name="Description" value="Legal intelligence logo"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_LOGO' and CultureCode='en-US' and SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_LOGO_2" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_LOGO' and CultureCode='en-US' and SiteID=2 </sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_LOGO"/>
+			<column name="Value" value="TI"/>
+			<column name="Description" value="Tax intelligence logo"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="2" />
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_LOGO' and CultureCode='en-US' and SiteID=2</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-SITE_LOGO_3" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='SITE_LOGO' and CultureCode='en-US' and SiteID=3 </sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="SITE_LOGO"/>
+			<column name="Value" value="PI"/>
+			<column name="Description" value="Tax intelligence logo"/>
+			<column name="Type" value="F"/>
+			<column name="SiteID" valueNumeric="3" />
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='SITE_LOGO' and CultureCode='en-US' and SiteID=3</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-REGARDS" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='REGARDS' and CultureCode='en-US' and SiteID IS Null </sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="REGARDS"/>
+			<column name="Value" value="Regards,"/>
+			<column name="Description" value="Kind regards, team legal intelligence"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='REGARDS' and CultureCode='en-US' and SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-COMPANY_ADDRESS" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='COMPANY_ADDRESS' and CultureCode='en-US' and SiteID IS Null </sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="COMPANY_ADDRESS"/>
+			<column name="Value"><![CDATA[<strong>Visiting address</strong><br />
+Zuidpoolsingel 2<br />
+2408 ZE Alphen aan den Rijn<br />
+<strong>Postal address</strong><br />
+Postbus 4<br />
+2400 MA Alphen aan den Rijn<br />
+<a href="https://www.legalintelligence.com/" style="font-size:12px; color:#e31f27; text-decoration:none;" target="_blank">legalintelligence.com</a>]]> </column>
+			<column name="Description" value="Legal intelligence company address"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='COMPANY_ADDRESS' and CultureCode='en-US' and SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-emailPlaceholders-IMAGE_PATH" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailPlaceholders WHERE Name='IMAGE_PATH' and CultureCode='en-US' and SiteID IS Null </sqlCheck>
+		</preConditions>
+		<comment>LEGI-9503</comment>
+		<insert tableName="EmailPlaceholders">
+			<column name="Name" value="IMAGE_PATH"/>
+			<column name="Value" value="https://www.legalintelligence.com/Content/Images/"/>
+			<column name="Description" value="Image path"/>
+			<column name="Type" value="F"/>
+			<column name="CultureCode" value="en-US"/>
+		</insert>
+		<rollback>
+			<delete tableName="EmailPlaceholders">
+				<where>Name='IMAGE_PATH' and CultureCode='en-US' and SiteID IS Null</where>
+			</delete>
+		</rollback>
+	</changeSet>
+</databaseChangeLog>

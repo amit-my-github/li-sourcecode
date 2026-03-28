@@ -1,0 +1,24 @@
+---
+# FILE: CONFIGURE_OWNCLOUD.YML
+- hosts:
+    - tag_li_sync_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+
+  tasks:
+    - name: "CONFIGURE_SYNC.YML | WAITING FOR CONNECTION"
+      wait_for_connection:
+        timeout: 300
+
+    - name: "CONFIGURE_SYNC.YML | BASELINE"
+      include_role:
+        name: baseline
+      tags:
+        - always
+        - baseline
+
+    - name: "CONFIGURE_SYNC.YML | SYSPREP"
+      include_role:
+        name: sysprep
+      tags:
+        - always
+        - sysprep

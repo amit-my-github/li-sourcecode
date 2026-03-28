@@ -1,0 +1,79 @@
+﻿@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.ViewModel.ManageAnnotationViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("", "", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+    @Html.AntiForgeryToken()
+    if (Model.Mode.Equals(AnnotationAction.Delete))
+    {
+    @Html.LightBoxHeader(TextResources.AnnotationHeaderDelete, "popup-icon-delete")
+    }
+    else if (Model.Mode.Equals(AnnotationAction.Write))
+    {
+    @Html.LightBoxHeader(TextResources.AnnotationHeaderSave, "popup-icon-selection-container")
+    }
+    else
+    {
+    @Html.LightBoxHeader(TextResources.AnnotationHeaderView, "popup-icon-selection-container")
+    }
+    <div class="popup-data" onkeypress="javascript:return fireDefaultButton(event, 'save-annotation', false);">
+        <div id="actionMessages">
+            @Html.ValidationSummary(false, string.Empty)
+            @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "popup-error", @class = "message-bar" })
+        </div>
+        <div class="popup-form popup-scroll">
+            <div id="read-section">
+                <div class="popup-form-row">
+                    <label id="quote-label" class="title">@TextResources.AnnotationLabelQuote</label>
+                    <div class="clear"></div>
+                </div>
+                <div class="popup-form-row">
+                    @Html.DisplayFor(model => model.Quote, new { @class = "title-desc" })
+                    <div class="clear"></div>
+                </div>
+            </div>
+            <div id="write-section">
+                <div class="popup-form-row">
+                    @Html.CustomTextAreaFor(model => model.Quote, new { @class = "textareabox",  @placeholder = TextResources.AnnotationPlaceholderQuote })
+                    <div class="clear"></div>
+                </div>
+            </div>
+            <div id="delete-section">
+                <div class="popup-row-border annotation-delete">
+                    @TextResources.AnnotationDeleteConfirmation
+                </div>
+            </div>
+        </div>
+        <div class="popup-button">
+            <input type="button" class="button bg-secondary c-secondary" onclick="javascript: closeAllLightBox();" value="@TextResources.Cancel" />
+            <div id="processed-actions">
+                <input type="button" class="button bg-secondary c-secondary" id="edit-annotation" onclick=" javascript: openEditAnnotation('@Model.DocumentId'); " value="@TextResources.Change" />
+                <input type="button" class="button bg-secondary c-secondary" id="delete-annotation" onclick="javascript: openDeleteAnnotation('@Model.DocumentId');" value="@TextResources.Delete" />
+            </div>
+            <div id="write-actions">
+                <input type="button" class="button bg-secondary c-secondary" id="save-annotation" onclick="javascript: saveAnnotation(); " value="@TextResources.Save" />
+            </div>
+            <div id="delete-actions">
+                <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Delete" onclick=" deleteAnnotation() " />
+            </div>
+        </div>
+    </div>
+    <div class="clear"></div>  
+    @Html.HiddenFor(model => model.DocumentId)
+}
+
+<script type="text/javascript">
+    annotationMode = '@Model.Mode';
+    annotationQuote = '@Html.Raw(JsonConvert.SerializeObject(Model.Quote).JavaScriptEscapeSingleQuote())';
+    saveAnnotationUrl = '@Url.Action("Save", "Annotation")';
+    loadDeleteAnnotationUrl = '@Url.Action("LoadDeleteAnnotation", "Annotation")';
+    deleteAnnotationUrl = '@Url.Action("Delete", "Annotation")';
+    saveHeaderTitle = "@TextResources.AnnotationHeaderSave";
+</script>

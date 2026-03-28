@@ -1,0 +1,328 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Core.Search.Navigation
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.AlertViewModel
+
+@Scripts.Render(ScriptBundleConfig.AlertBundle)
+<script type="text/javascript">
+  fillSubDossierDataUrl = '@Url.Action("FillSubDossierForSaveAlert", "Awareness")' + '/';
+  $(document).ready(function() {
+    var objName = $('#txt_Name');
+    if (objName.length > 0) {
+      setTimeout(function() { objName.focus(); }, 500);
+    }
+
+    $('[id^="create-subdossier_"]').hide();
+    $('[id^="create-newsletter_"]').hide();
+  });
+  var createSubDossierOption = '@Html.Raw(TextResources.SaveAlertCreateSubDossier)';
+  var newsletterSelectedOptionMessage = '@TextResources.SaveAlertNewsletterInvalidOption';
+  var newsletterRequiredMessage = '@TextResources.SaveAlertNewsletterRequired';
+  var subDossierRequiredMessage = '@TextResources.SaveAlertSubDossierRequired';
+  var linkedAlertDossier = [];
+  var sourceCollection = '@CustomNavigations.SourceCollection';
+</script>
+@using (Html.BeginForm("SaveAlert", "Awareness", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  if (Model.IsEdit.HasValue && Model.IsEdit.Value)
+  {
+    @Html.LightBoxHeader(TextResources.Alert, "popup-icon-edit")
+
+  }
+  else
+  {
+    @Html.LightBoxHeader(TextResources.Alert, "ic-bell popup-icon-add")
+  }
+  <div id="lightboxSaveAlert" class="popup-data" onkeypress="javascript:return fireDefaultButtonWithTour(event, '@(Model.IsEdit.HasValue && Model.IsEdit.Value ? "btnEditAlert" : "btnSaveAlert")', false);">
+    <div id="actionMessages">
+      @Html.ValidationSummary(false, string.Empty)
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "alert-message-bar" })
+    </div>
+    <div id="errormessage" style="display: none;"><span>@TextResources.AlertSelectionMessage</span></div>
+    @if ((Model.IsCallFromHomepage.HasValue && !Model.IsCallFromHomepage.Value) || (Model.IsCallFromHomepage.HasValue && Model.IsCallFromHomepage.Value && Model.Response == ResponseStatus.MaxLimitReached) || (Model.IsCallFromHomepage.HasValue && Model.IsCallFromHomepage.Value && Model.Response == ResponseStatus.MaxAwarenessForHomepageLimitReached) || !Model.IsCallFromHomepage.HasValue)
+    {
+      <div class="popup-form" id="div_SaveAlert">
+        @Html.AntiForgeryToken()
+        <div class="popup-form-row">
+          <p>@Html.LabelFor(model => model.Name, new { @class = "title" })</p>
+          @Html.CustomTextBoxFor(model => model.Name, new { id = "txt_Name", @class = "textbox", placeholder = Html.DisplayNameFor(x => x.Name) })
+          <div class="clear"></div>
+        </div>
+        <div class="uitgebreide">
+          <div class="popup-form-row">
+            <p>@Html.LabelFor(model => model.Remarks, new { @class = "title" })</p>
+            @Html.CustomTextAreaFor(model => model.Remarks, new { @class = "textareabox", placeholder = Html.DisplayNameFor(x => x.Remarks) })
+            <label class="float-left gray-normal-desc">@ViewBag.RemarksTip</label>
+            <div class="clear"></div>
+          </div>
+          <div class="popup-form-row">
+            <p class="title">@TextResources.SaveAlertAlertingOptions: </p>
+            <div>
+              <p class="checkboxradio">
+                @Html.CheckBoxFor(model => Model.IsShowOnHomepage, new { @class = "checkbox" })
+                @Html.LabelFor(model => model.IsShowOnHomepage)
+              </p>
+            </div>
+            <p class="checkboxradio">
+              @Html.CheckBoxFor(model => Model.IsEmail, new { @class = "checkbox" })
+              @Html.LabelFor(model => model.IsEmail)
+            </p>
+            <div class="clear"></div>
+            <div style="display: none" class="select-row" id="div_Email">
+              <p>@TextResources.Alert</p>
+              <div class="form-select frequentie-select">
+                <label>
+                  @Html.DropDownListFor(model => model.Frequency, (List<SelectListItem>)ViewBag.Frequency)
+                </label>
+              </div>
+              <div style="display: none" class="form-select frequentie-select" id="div_DropDownDays">
+                <label class="mar-top-select">
+                  @Html.DropDownListFor(model => model.Day, (List<SelectListItem>)ViewBag.Days)
+                </label>
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div>
+              @if (Model.Dossiers != null && Model.Dossiers.Count > 0)
+              {
+                <p class="checkboxradio">
+                  @Html.CheckBoxFor(model => Model.IsNewsletter, new { @class = "checkbox" })
+                  @Html.LabelFor(model => model.IsNewsletter)
+                </p>
+                <div class="select-row" style="@Html.Raw(Model.IsNewsletter ? "display: block" : "display: none")" id="div_IsNewsletter">
+                  @if (Model.IsShowOtherUserDossiersConnectedMessage)
+                  {
+                    <p class="save-alert-message"> @TextResources.SaveAlertNewsletterMessage </p>
+                  }
+                  @if (Model.MappedAlertDossiers != null)
+                  {
+                    for (var i = 1; i <= Model.MappedAlertDossiers.Count; i++)
+                    {
+                      var index = i - 1;
+
+                      <div id="div_IsNewsletterChild_@i" class="mr-bt-10 border-bt">
+                        <div>
+                          <span class="form-caption font12" style="width: 165px;">@TextResources.SaveAlertNewsletterLabel</span>
+                          <div class="form-select">
+                            <label>
+                              @if (Model.Dossiers.ContainsKey(Model.MappedAlertDossiers.ElementAt(index).DossierId.ToString()))
+                              {
+                                @Html.DropDownListFor(model => model.MappedAlertDossiers.ElementAt(i - 1).DossierId, Model.Dossiers.Select(x => new SelectListItem
+                                {
+                                  Text = x.Value,
+                                  Value = x.Key,
+                                  Selected = x.Key == Model.MappedAlertDossiers.ElementAt(index).DossierId.ToString()
+
+                                }), new {id = "DossierId_" + i})
+                              }
+                              else
+                              {
+                                @Html.DropDownListFor(model => model.MappedAlertDossiers.ElementAt(i - 1).DossierId, Model.Dossiers.Select(x => new SelectListItem
+                                {
+                                  Text = x.Value,
+                                  Value = x.Key,
+                                  Selected = x.Key == Model.MappedAlertDossiers.ElementAt(index).DossierId.ToString()
+
+                                }), new {id = "DossierId_" + i, disabled = "disabled"})
+                              }
+                            </label>
+                            <div id="create-newsletter_@i" class="create-newsletter-width">
+                              @Html.CustomTextBoxFor(model => model.DossierName, new { id = "newsletter-name_" + i, @class = "textbox create-newsletter-textbox", placeholder = TextResources.SaveAlertDossierName })
+                              <span>@TextResources.SaveAlertNewsletterText</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="clear"></div>
+                        <div>
+                          <span class="form-caption font12 mar-top-ten" style="width: 165px;">@TextResources.SaveAlertSubDossierLabel</span>
+                          <div class="form-select mar-top-ten chapter-subtitle">
+                            <label>
+                              @if (Model.SubDossiers.ContainsKey(Model.MappedAlertDossiers.ElementAt(index).SubDossierId.ToString()))
+                              {
+                                if (Model.Dossiers.ContainsKey(Model.MappedAlertDossiers.ElementAt(index).DossierId.ToString()))
+                                {
+                                  @Html.DropDownListFor(model => model.MappedAlertDossiers.ElementAt(i - 1).SubDossierId, Model.MappedAlertDossiers.ElementAt(i - 1).SubDossiers.Select(x => new SelectListItem
+                                  {
+                                    Text = x.Value,
+                                    Value = x.Key.ToString(),
+                                    Selected = x.Key == Model.MappedAlertDossiers.ElementAt(index).SubDossierId
+                                  }), new {id = "SubDossierId_" + i})
+                                }
+                                else
+                                {
+                                  @Html.DropDownListFor(model => model.MappedAlertDossiers.ElementAt(i - 1).SubDossierId, Model.MappedAlertDossiers.ElementAt(i - 1).SubDossiers.Select(x => new SelectListItem
+                                  {
+                                    Text = x.Value,
+                                    Value = x.Key.ToString(),
+                                    Selected = x.Key == Model.MappedAlertDossiers.ElementAt(index).SubDossierId
+                                  }), new {id = "SubDossierId_" + i, disabled = "disabled"})
+                                }
+                              }
+                              else
+                              {
+                                @Html.DropDownListFor(model => model.MappedAlertDossiers.ElementAt(i - 1).SubDossierId, Model.MappedAlertDossiers.ElementAt(i - 1).SubDossiers.Select(x => new SelectListItem
+                                {
+                                  Text = x.Value,
+                                  Value = x.Key.ToString(),
+                                  Selected = x.Key == Model.MappedAlertDossiers.ElementAt(index).SubDossierId
+                                }), new {id = "SubDossierId_" + i, disabled = "disabled"})
+                              }
+                            </label>
+                            <div id="create-subdossier_@i" class="create-subdossier-width">
+                              @Html.CustomTextBoxFor(model => model.SubDossierName, new { id = "subdossier-name_" + i, @class = "textbox create-subdossier-textbox", placeholder = TextResources.SaveAlertSubDossierPlaceholder })
+                              <span>@TextResources.SaveAlertSubDossierText</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="clear"></div>
+                        <div>
+                          <a href="javascript:void(0)" id="removeLink_@i" onclick="removeConnectionBlock(this)" class="font12 mar-top-ten c-primary c-primary-link">@TextResources.RemoveAlertNewsletterMapping</a>
+                        </div>
+                      </div>
+                      <div class="clear"></div>
+                      <script>
+                        var alertSubdossierList = {
+                          SubDossierId: '@Model.MappedAlertDossiers.ElementAt(i - 1).SubDossierId' !== ''
+                            ? '@Model.MappedAlertDossiers.ElementAt(i - 1).SubDossierId'
+                            : null,
+                          DossierId: @Model.MappedAlertDossiers.ElementAt(i - 1).DossierId,
+                          DossierName: "",
+                          SubDossierName: "",
+                          Index: @i,
+                          LinkedAlertNewsletterId: @Model.MappedAlertDossiers.ElementAt(i - 1).LinkedAlertNewsletterId,
+                          IsDeleted: false
+                        };
+                        linkedAlertDossier.push(alertSubdossierList);
+                      </script>
+
+                    }
+                    <div name="addConnectionBlock">
+                      <a href="javascript:void(0)" class="c-primary c-primary-link">@TextResources.AddAlertNewsletterMapping</a>
+                    </div>
+                  }
+                  @if (Model.MappedAlertDossiers == null || Model.MappedAlertDossiers.Count == 0)
+                  {
+                    <div>
+                      <div id="div_IsNewsletterChild_1" class="mr-bt-10 border-bt">
+                        <div id="newsletter-name" style="overflow: hidden">
+                          <span class="form-caption font12" style="width: 165px;">@TextResources.SaveAlertNewsletterLabel</span>
+                          <div class="form-select">
+                            <label>
+                              @Html.DropDownListFor(model => model.DossierId, Model.Dossiers.Select(x => new SelectListItem
+                              {
+                                Text = x.Value,
+                                Value = x.Key
+                              }), new {id = "DossierId_1"})
+                            </label>
+                            <div id="create-newsletter_1" class="create-newsletter-width">
+                              @Html.CustomTextBoxFor(model => model.DossierName, new { id = "newsletter-name_1", @class = "textbox create-newsletter-textbox", placeholder = TextResources.SaveAlertDossierName })
+                              <span>@TextResources.SaveAlertNewsletterText</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="clear"></div>
+                        <div id="sub-dossier" style="overflow: hidden">
+                          <span class="form-caption font12 mar-top-ten" style="width: 165px;">@TextResources.SaveAlertSubDossierLabel</span>
+                          <div class="form-select mar-top-ten chapter-subtitle">
+                            <label>
+                              @Html.DropDownListFor(model => model.SubDossierId, Model.SubDossiers.Select(x => new SelectListItem
+                              {
+                                Text = x.Value,
+                                Value = x.Key
+                              }), new {id = "SubDossierId_1"})
+                            </label>
+                            <div id="create-subdossier_1" class="create-subdossier-width">
+                              @Html.CustomTextBoxFor(model => model.SubDossierName, new { id = "subdossier-name_1", @class = "textbox create-subdossier-textbox", placeholder = TextResources.SaveAlertSubDossierPlaceholder })
+                              <span>@TextResources.SaveAlertSubDossierText</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+                      <div name="addConnectionBlock" id="add-connection-block">
+                        <a href="javascript:void(0)" class="c-primary c-primary-link">@TextResources.AddAlertNewsletterMapping</a>
+                      </div>
+                      <div class="clear"></div>
+                    </div>
+                  }
+                </div>
+
+              }
+            </div>
+            @if (Model.IsMultipleSources)
+            {
+              <div>
+                <p class="checkboxradio">
+                  @Html.CheckBoxFor(model => Model.IsSeparateCc, new { @class = "checkbox" })
+                  @Html.LabelFor(model => Model.IsSeparateCc)
+                </p>
+              </div>
+            }
+          </div>
+        </div>
+        <div class="popup-form-row">
+          <a href="javascript:void(0)" class="slide-toggle c-primary c-primary-link">@TextResources.SaveAlertAdvancedOptions</a>
+        </div>
+        <div class="clear"></div>
+        <div class="popup-button">
+          @if (Model.IsEdit.HasValue && Model.IsEdit.Value)
+          {
+            <input id="btnEditAlert" type="button" class="button bg-secondary c-secondary" value="@TextResources.SaveAlertButton" onclick="saveAlertRequest(this.id); " />
+          }
+          else
+          {
+            <input id="btnSaveAlert" type="button" class="button bg-secondary c-secondary" value="@TextResources.SaveAlertButton" onclick="saveAlertRequest(this.id);" />
+          }
+        </div>
+        @Html.HiddenFor(model => model.IsAdvanceMode)
+        @Html.HiddenFor(model => model.IsCallFromHomepage)
+        @Html.HiddenFor(model => model.IsEditSearchProfile)
+        @if (Model.IsEdit.HasValue && Model.IsEdit.Value || Model.IsEditSearchProfile)
+        {
+          @Html.HiddenFor(model => model.Id, new { @id = "hdnAlertId" })
+          @Html.HiddenFor(model => model.Frequency, new { @id = "hdnFrequency" })
+        }
+        @if (Model.Frequency == AlertFrequency.Weekly)
+        {
+          @Html.HiddenFor(model => model.Day, new { @id = "hdnDay" })
+        }
+        @Html.HiddenFor(model => model.CallFrom)
+        @Html.HiddenFor(model => model.EcliFilter)
+        @Html.HiddenFor(model => model.Hash)
+      </div>
+    }    
+    <div id="div_ConfirmSaveDateFilterPopUp" style="display: none">
+      <div class="popup-data">
+        <div class="popup-row-border">
+          <p>
+            @TextResources.SaveAlertAllowDateFilterConfirmationMessage
+          </p>
+        </div>
+        <div class="popup-button">
+          <input type="button" class="button bg-secondary c-secondary" id="btnConfirmSaveDateFilter" value="@TextResources.Save" onclick="saveAlertRequest(this.id);" />
+          <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Cancel" onclick="closeAllLightBoxWithTour();" />
+        </div>
+      </div>
+    </div>
+    <div id="div_ConfirmNotToSaveFiltersPopUp" style="display: none">
+        <div class="popup-data">
+            <div class="popup-row-border">
+                <p>
+                    @TextResources.SaveAlertFilterConfirmationMessage
+                </p>
+            </div>
+            <div class="popup-button">
+                <input type="button" class="button bg-secondary c-secondary" id="btnConfirmNotToSaveFilters" value="@TextResources.Save" onclick="saveAlertRequest(this.id);" />
+                <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Cancel" onclick="closeAllLightBoxWithTour();" />
+            </div>
+        </div>
+    </div>
+  </div>
+  <div class="clear"></div>
+  @Html.SetFocusTo(model => model.Name)
+}
+

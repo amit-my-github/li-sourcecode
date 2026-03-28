@@ -1,0 +1,5 @@
+exec msdb.dbo.rds_backup_database
+        @source_db_name='LI_PRD',
+        @s3_arn_to_backup_to='arn:aws:s3:::li-aws-p/backups/mssql/fe/LI_PRD.bak',
+        @overwrite_S3_backup_file=1,
+        @type='FULL';

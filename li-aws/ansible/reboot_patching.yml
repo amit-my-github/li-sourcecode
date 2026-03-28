@@ -1,0 +1,135 @@
+---
+- hosts:
+    - "tag_fe_www_{{ lookup('env', 'BUILD_ENV') }}"
+  serial: 1
+  gather_facts: false
+
+  tasks:
+  - name: "REBOOT WWW"
+    block:
+    - name: "Reboot web one by one"
+      ansible.windows.win_reboot:
+        reboot_timeout: 3600
+      #delegate_to: localhost
+
+    - name: "CHECK WWW SERVERS"
+      uri:
+       url: "http://{{ ansible_host }}:81/build.txt"
+       return_content: yes
+       status_code: 200
+      retries: 15
+      delay: 15
+      delegate_to: localhost
+      tags:
+       - fe_www_check_status
+       - fe_check_status
+    tags: 
+      - fe_www_reboot  
+
+- hosts:
+    - "tag_fe_app_{{ lookup('env', 'BUILD_ENV') }}"
+  serial: 1
+  gather_facts: false
+
+  tasks:
+  - name: "REBOOT APP"
+    block:
+    - name: "Reboot app one by one"
+      ansible.windows.win_reboot:
+        reboot_timeout: 3600
+
+
+    - name: "CHECK APP SERVERS"
+      ansible.windows.win_uri:
+        url: "http://localhost:9100/api/Health/Status/GetStatus"
+        #url: "http://{{ ansible_host }}:9100/api/Health/Status/GetStatus"
+        return_content: yes
+        status_code: 200
+      retries: 15
+      delay: 15
+      #delegate_to: "{{ ansible_host }}"
+      tags: 
+       - check_app_status
+       - fe_check_status
+    tags: 
+      - fe_app_reboot  
+
+  
+- hosts:
+    - tag_be_cm_vw_{{ lookup('env', 'BUILD_ENV') }}
+    - tag_be_cm_{{ lookup('env', 'BUILD_ENV') }}
+  serial: 1
+  gather_facts: false
+  
+  tasks:
+  - name: "REBOOT_BE_CM"
+    block:
+    - name: "Reboot CM"
+      reboot:
+        reboot_timeout: 3600
+      become: True
+
+    - name: "REBOOT_BE_CM.YML | CHECK BACKEND SERVICE"
+      uri:
+        url: "http://localhost:8181/monitor"
+        return_content: yes
+        status_code: 200
+      register: result
+      until: result.status == 200
+      retries: 15
+      delay: 15
+      tags: 
+       - be_check_status
+    tags: 
+     - viewers_reboot
+
+- hosts:
+    - tag_be_solr_{{ lookup('env', 'BUILD_ENV') }}
+  serial: 1
+  gather_facts: false
+  
+  tasks:
+  - name: "REBOOT_BE_SOLR"
+    block:
+    - name: "Reboot SOLR"
+      reboot:
+        reboot_timeout: 3600
+      become: True
+
+    - name: "REBOOT_BE_CM.YML | CHECK SOLR SERVICE"
+      uri:
+        url: "http://localhost:8983/solr/#/~cloud?view=zkstatus"      
+        return_content: yes
+        status_code: 200
+      register: result
+      until: result.status == 200
+      retries: 15
+      delay: 15
+      tags: 
+       - solr_check_status
+       - be_check_status
+    tags: 
+     - solr_reboot
+
+- hosts:
+    - tag_be_zk_{{ lookup('env', 'BUILD_ENV') }}
+  serial: 1
+  gather_facts: false
+  
+  tasks:
+  - name: "REBOOT_BE_ZK"
+    block:
+    - name: "Reboot ZOOKEEPER"
+      reboot:
+        reboot_timeout: 3600
+      become: True
+
+    - name: "ZOOKEEPER FACTS"
+      service_facts:
+    
+    - name: "CHECK ZOOKEEPER SERVICE"
+      debug:
+        var: ansible_facts.services["zookeeper.service"]
+    tags: 
+     - zok_reboot
+     - be_check_status

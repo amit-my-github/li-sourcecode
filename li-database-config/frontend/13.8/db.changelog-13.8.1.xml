@@ -1,0 +1,88 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-13.8">
+        <tagDatabase tag="pre-frontend-release-13.8.1"/>
+    </changeSet>
+	<changeSet id="add-column-ToRecipients-BatchJob" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="BatchJob" columnName="ToRecipients" />
+			</not>
+        </preConditions>
+		<comment>LEGI-11166</comment>
+        <addColumn tableName="BatchJob">
+            <column name="ToRecipients" type="varchar(200)">
+                <constraints nullable="true"/>
+            </column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="BatchJob" columnName="ToRecipients"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-CcRecipients-BatchJob" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="BatchJob" columnName="CcRecipients" />
+			</not>
+        </preConditions>
+		<comment>LEGI-11166</comment>
+        <addColumn tableName="BatchJob">
+			<column name="CcRecipients" type="varchar(200)">
+                <constraints nullable="true"/>
+            </column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="BatchJob" columnName="CcRecipients"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="create-table-BatchJobRunDetail" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<not>
+				<tableExists tableName="BatchJobRunDetail"/>
+			</not>
+		</preConditions>
+		<comment>LEGI-11166</comment>
+        <createTable tableName="BatchJobRunDetail">
+		    <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_BatchJobRunDetail"/>
+            </column>
+			<column name="BatchJobId" type="${bigint}">
+				<constraints nullable="false" foreignKeyName="FK_BatchJobId_BatchJob" references="BatchJob(Id)"/>
+			</column>
+			<column name="Status" type="varchar(50)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="StartTime" type="${datetime}">
+				<constraints nullable="true"/>
+			</column>
+			<column name="EndTime" type="${datetime}">
+				<constraints nullable="true"/>
+			</column>
+			<column name="ReportUploadPath" type="varchar(1000)">
+				<constraints nullable="true"/>
+			</column>
+        </createTable>
+    </changeSet>	
+	<changeSet id="insert-event-283" author="kiranjeet.damana" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=283</sqlCheck>
+		</preConditions>
+		<comment>LEGI-11161</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="283"/>
+			<column name="Name" value="DECAF InView link - Click"/>
+			<column name="Description" value="Event logged when Decaf inview link is clicked"/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=283</where>
+			</delete>
+		 </rollback>
+    </changeSet>
+</databaseChangeLog>

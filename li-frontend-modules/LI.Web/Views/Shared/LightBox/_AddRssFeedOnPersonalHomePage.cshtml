@@ -1,0 +1,77 @@
+﻿@using System.Globalization
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using LI.Web.Core.General
+@model LI.Web.ViewModel.AddRssFeedOnPersonalHomepageViewModel
+@{
+  Layout = null;
+}
+<script>
+  $(document).ready(function() {
+    if ('@Model.FeedCount') {
+      $("#MaxFeed").val('@Model.FeedCount');
+    }
+  });
+</script>
+@using (Html.BeginForm("SaveAddRssFeedOnPersonalHomepage", "PersonalHome", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(TextResources.AddRssFeedHeader, "ic-rss popup-icon-add")
+  <div class="popup-data">
+    <div>
+      @{
+        if (Model != null)
+        {
+          if (Model.FrontEndActionMessageViewModel != null)
+          {
+            @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+          }
+        }
+      }
+      @Html.ValidationSummary(false, string.Empty)
+    </div>
+    <div class="popup-form">
+      @Html.AntiForgeryToken()
+      @Html.HiddenFor(x=>x.Id)
+      <div class="popup-form-row">
+        @TextResources.Name
+      </div>
+      <div class="popup-form-row">
+        @Html.TextBoxFor(model => model.Name, new { @class = "full-textbox" })
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        @TextResources.AddRssFeedFillRssFeedUrl
+      </div>
+      <div class="popup-form-row">
+        @Html.TextBoxFor(model => model.FeedUrl, new { @class = "full-textbox", placeholder = TextResources.PlaceholderHttpUrl})
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        @Html.LabelFor(model=>model.MaxFeed)
+      </div>
+      <div class="popup-form-row">
+        <div class="form-select add-rss-dropdown-width">
+          <label>
+            @if (Model != null)
+            {
+              @Html.DropDownListFor(model => model.MaxFeed, Model.RssFeedCount.ToList().Select(x=>new SelectListItem
+                {
+                  Text = x.ToString(CultureInfo.InvariantCulture),
+                  Value = x.ToString(CultureInfo.InvariantCulture)
+                }))
+            }
+          </label>
+        </div>
+        <div class="clear"></div>
+      </div>
+      <div class="popup-form-row">
+        <div class="popup-button-right">
+          <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.Add" />
+        </div>
+        <div class="clear"></div>
+      </div>
+    </div>
+  </div>
+  <div class="clear"></div>
+  @Html.SetFocusTo(m => m.FeedUrl)
+}

@@ -1,0 +1,480 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.11">
+        <tagDatabase tag="pre-frontend-release-10.11.1"/>
+    </changeSet>
+    <changeSet id="delete-PREFERRED_SOURCE-feature-flag-FeatureRoleAccess" author="jaimin.patel" context="frontend">
+        <comment>LEGI-8519</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='PREFERRED_SOURCE')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-PREFERRED_SOURCE-feature-flag-FeatureUserAccess" author="jaimin.patel" context="frontend">
+        <comment>LEGI-8519</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='PREFERRED_SOURCE')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-PREFERRED_SOURCE-feature-flag" author="jaimin.patel" context="frontend">
+        <comment>LEGI-8519</comment>
+		<delete tableName="Feature">
+			<where>Code='PREFERRED_SOURCE'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="PREFERRED_SOURCE"/>
+				<column name="Name" value="User's preferred sources"/>
+				<column name="Remarks" value="Feature for user's preferred source"/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_false}"/>
+			</insert>
+        </rollback>
+	</changeSet>
+	<changeSet id="drop-table-UserPreferredSource" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="UserPreferredSource"/>
+		</preConditions>
+		<comment>LEGI-8519</comment>
+		<dropTable tableName="UserPreferredSource"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="alter-storedProcedure-usp_GetUsersCustomFilterList-1" author="jaimin.patel" dbms="mssql" context="frontend">
+		<comment>LEGI-8447</comment>
+		<createProcedure procedureName="usp_GetUsersCustomFilterList">	
+			<![CDATA[
+			ALTER PROCEDURE [dbo].[usp_GetUsersCustomFilterList]
+				@UserId int,
+				@CompanyID int,
+				@SiteId int,
+				@SharingTypeCompany int,
+				@SharingTypeGroup int,
+				@PageIndex INT,            
+				@PageSize INT,
+				@strSortBy NVARCHAR(250)
+			AS
+
+			DECLARE @SQL1 NVARCHAR(Max) 
+			DECLARE @FromRow int
+			DECLARE @ToRow int
+
+			BEGIN
+			SET @FromRow = (@PageIndex - 1) * @PageSize + 1
+			SET @ToRow = @PageSize * @PageIndex
+
+			SET @SQL1 = ' SELECT ID,Name,UserId,SaveDateSort,TypeName,ItemId INTO #TempData from (SELECT PreSelectionProfiles.ID,Name,PreSelectionProfiles.UserId,isnull(PreSelectionProfiles.LastUpdateDate,PreSelectionProfiles.CreateDate) as SaveDateSort,'''' as TypeName,PreSelectionProfiles.SharingType as ItemId
+			FROM PreSelectionProfiles 
+			INNER JOIN PreselectionProfileSiteMapping ON PreSelectionProfiles.ID=PreselectionProfileSiteMapping.PreSelectionProfileID
+			WHERE PreSelectionProfiles.UserID=@P_UserId AND PreSelectionProfiles.MarkDeleted = 0 
+			AND PreselectionProfileSiteMapping.SiteID=@P_SiteId 
+
+			UNION '
+
+			SET @SQL1 = @SQL1 + ' SELECT PreSelectionProfiles.ID,Name,PreSelectionProfiles.UserId,isnull(PreSelectionProfiles.LastUpdateDate,PreSelectionProfiles.CreateDate) as SaveDateSort,'''' as TypeName,PreSelectionProfiles.SharingType as ItemId
+			FROM PreSelectionProfiles
+			INNER JOIN PreselectionProfileSiteMapping ON PreSelectionProfiles.ID=PreselectionProfileSiteMapping.PreSelectionProfileID
+			WHERE PreSelectionProfiles.UserID in(Select UserId From AppUser Where Compid=@P_CompanyID)
+			AND PreSelectionProfiles.UserID <> @P_UserId AND SharingType =@P_SharingTypeCompany AND PreSelectionProfiles.MarkDeleted = 0
+			AND PreSelectionProfiles.ID NOT IN (Select PreSelectionProfileID From SharePreSelectionProfiles Where UserID=@P_UserId AND IsAccess=0)
+			AND PreselectionProfileSiteMapping.SiteID=@P_SiteId 
+
+			UNION ' 
+
+			SET @SQL1 = @SQL1 + ' SELECT PreSelectionProfiles.ID,Name,PreSelectionProfiles.UserId,isnull(PreSelectionProfiles.LastUpdateDate,PreSelectionProfiles.CreateDate) as SaveDateSort,'''' as TypeName,PreSelectionProfiles.SharingType as ItemId
+			FROM PreSelectionProfiles
+			INNER JOIN SharePreSelectionProfileDept ON SharePreSelectionProfileDept.PreSelectionProfileID=PreSelectionProfiles.ID
+			INNER JOIN PreselectionProfileSiteMapping ON PreSelectionProfiles.ID=PreselectionProfileSiteMapping.PreSelectionProfileID
+			WHERE SharingType= @P_SharingTypeGroup AND DepartmentName IN (Select Department From AppUser Where UserID=@P_UserId)
+			AND PreSelectionProfiles.UserID IN (Select UserID From AppUser Where MarkDeleted=''N'' AND CompID=@P_CompanyID)
+			AND PreSelectionProfiles.MarkDeleted=0
+			AND PreSelectionProfiles.ID NOT IN (Select PreSelectionProfileID From SharePreSelectionProfiles Where UserID=@P_UserId)
+			AND PreselectionProfileSiteMapping.SiteID=@P_SiteId 
+
+			UNION '
+
+			SET @SQL1 = @SQL1 + ' SELECT PreSelectionProfiles.ID,Name,PreSelectionProfiles.UserId,isnull(PreSelectionProfiles.LastUpdateDate,PreSelectionProfiles.CreateDate) as SaveDateSort,'''' as TypeName,PreSelectionProfiles.SharingType as ItemId
+			FROM PreSelectionProfiles
+			INNER JOIN SharePreSelectionProfiles ON SharePreSelectionProfiles.PreSelectionProfileID=PreSelectionProfiles.ID
+			INNER JOIN PreselectionProfileSiteMapping ON PreSelectionProfiles.ID=PreselectionProfileSiteMapping.PreSelectionProfileID
+			WHERE SharingType= @P_SharingTypeGroup 
+			AND PreSelectionProfiles.MarkDeleted=0
+			AND SharePreSelectionProfiles.UserID=@P_UserId AND SharePreSelectionProfiles.IsAccess=1
+			AND PreselectionProfileSiteMapping.SiteID=@P_SiteId 
+			 ) as temp '
+
+
+			SET @SQL1 = @SQL1 + ' select * from (SELECT ID,Name,UserId,SaveDateSort,TypeName,ItemId,ROW_NUMBER() over( '+ @strSortBy +' ) as RowNumber
+			From #TempData) AS CFPg '
+
+
+			if @PageIndex >0 SET @SQL1 = @SQL1 + ' WHERE  rownumber between @PG1 AND @PG2'  
+			END
+
+			SET @SQL1 = @SQL1 + ''+ @strSortBy +'; select count(*) AS TotalAlert from #TempData '
+
+			EXEC sp_executesql @SQL1,N'@P_UserId int, @P_CompanyID int, @P_SiteId int, @P_SharingTypeCompany int, @P_SharingTypeGroup int, @PG1 int, @PG2 int',@P_UserId=@UserId,@P_CompanyID=@CompanyID,@P_SiteId=@SiteId,@P_SharingTypeCompany=@SharingTypeCompany,@P_SharingTypeGroup=@SharingTypeGroup,@PG1=@FromRow,@PG2=@ToRow
+			]]>
+		</createProcedure>
+	    <rollback>
+			<createProcedure procedureName="usp_GetUsersCustomFilterList">
+				<![CDATA[
+				ALTER PROCEDURE [dbo].[usp_GetUsersCustomFilterList]
+					@UserId int,
+					@CompanyID int,
+					@SiteId int,
+					@SharingTypeCompany int,
+					@SharingTypeGroup int,
+					@PageIndex INT,            
+					@PageSize INT,
+					@strSortBy NVARCHAR(250)
+				AS
+
+				DECLARE @SQL1 NVARCHAR(Max) 
+				DECLARE @FromRow int
+				DECLARE @ToRow int
+
+				BEGIN
+				SET @FromRow = (@PageIndex - 1) * @PageSize + 1
+				SET @ToRow = @PageSize * @PageIndex
+
+				SET @SQL1 = ' SELECT ID,Name,UserId,SaveDateSort,TypeName,ItemId,IsNewSearchFormat INTO #TempData from (SELECT PreSelectionProfiles.ID,Name,PreSelectionProfiles.UserId,isnull(PreSelectionProfiles.LastUpdateDate,PreSelectionProfiles.CreateDate) as SaveDateSort,'''' as TypeName,PreSelectionProfiles.SharingType as ItemId, PreSelectionProfiles.IsNewSearchFormat
+				FROM PreSelectionProfiles 
+				INNER JOIN PreselectionProfileSiteMapping ON PreSelectionProfiles.ID=PreselectionProfileSiteMapping.PreSelectionProfileID
+				WHERE PreSelectionProfiles.UserID=@P_UserId AND PreSelectionProfiles.MarkDeleted = 0 
+				AND PreselectionProfileSiteMapping.SiteID=@P_SiteId 
+
+				UNION '
+
+				SET @SQL1 = @SQL1 + ' SELECT PreSelectionProfiles.ID,Name,PreSelectionProfiles.UserId,isnull(PreSelectionProfiles.LastUpdateDate,PreSelectionProfiles.CreateDate) as SaveDateSort,'''' as TypeName,PreSelectionProfiles.SharingType as ItemId, PreSelectionProfiles.IsNewSearchFormat
+				FROM PreSelectionProfiles
+				INNER JOIN PreselectionProfileSiteMapping ON PreSelectionProfiles.ID=PreselectionProfileSiteMapping.PreSelectionProfileID
+				WHERE PreSelectionProfiles.UserID in(Select UserId From AppUser Where Compid=@P_CompanyID)
+				AND PreSelectionProfiles.UserID <> @P_UserId AND SharingType =@P_SharingTypeCompany AND PreSelectionProfiles.MarkDeleted = 0
+				AND PreSelectionProfiles.ID NOT IN (Select PreSelectionProfileID From SharePreSelectionProfiles Where UserID=@P_UserId AND IsAccess=0)
+				AND PreselectionProfileSiteMapping.SiteID=@P_SiteId 
+
+				UNION ' 
+
+				SET @SQL1 = @SQL1 + ' SELECT PreSelectionProfiles.ID,Name,PreSelectionProfiles.UserId,isnull(PreSelectionProfiles.LastUpdateDate,PreSelectionProfiles.CreateDate) as SaveDateSort,'''' as TypeName,PreSelectionProfiles.SharingType as ItemId, PreSelectionProfiles.IsNewSearchFormat
+				FROM PreSelectionProfiles
+				INNER JOIN SharePreSelectionProfileDept ON SharePreSelectionProfileDept.PreSelectionProfileID=PreSelectionProfiles.ID
+				INNER JOIN PreselectionProfileSiteMapping ON PreSelectionProfiles.ID=PreselectionProfileSiteMapping.PreSelectionProfileID
+				WHERE SharingType= @P_SharingTypeGroup AND DepartmentName IN (Select Department From AppUser Where UserID=@P_UserId)
+				AND PreSelectionProfiles.UserID IN (Select UserID From AppUser Where MarkDeleted=''N'' AND CompID=@P_CompanyID)
+				AND PreSelectionProfiles.MarkDeleted=0
+				AND PreSelectionProfiles.ID NOT IN (Select PreSelectionProfileID From SharePreSelectionProfiles Where UserID=@P_UserId)
+				AND PreselectionProfileSiteMapping.SiteID=@P_SiteId 
+
+				UNION '
+
+				SET @SQL1 = @SQL1 + ' SELECT PreSelectionProfiles.ID,Name,PreSelectionProfiles.UserId,isnull(PreSelectionProfiles.LastUpdateDate,PreSelectionProfiles.CreateDate) as SaveDateSort,'''' as TypeName,PreSelectionProfiles.SharingType as ItemId, PreSelectionProfiles.IsNewSearchFormat
+				FROM PreSelectionProfiles
+				INNER JOIN SharePreSelectionProfiles ON SharePreSelectionProfiles.PreSelectionProfileID=PreSelectionProfiles.ID
+				INNER JOIN PreselectionProfileSiteMapping ON PreSelectionProfiles.ID=PreselectionProfileSiteMapping.PreSelectionProfileID
+				WHERE SharingType= @P_SharingTypeGroup 
+				AND PreSelectionProfiles.MarkDeleted=0
+				AND SharePreSelectionProfiles.UserID=@P_UserId AND SharePreSelectionProfiles.IsAccess=1
+				AND PreselectionProfileSiteMapping.SiteID=@P_SiteId 
+				 ) as temp '
+
+
+				SET @SQL1 = @SQL1 + ' select * from (SELECT ID,Name,UserId,SaveDateSort,TypeName,ItemId,ROW_NUMBER() over( '+ @strSortBy +' ) as RowNumber,IsNewSearchFormat
+				From #TempData) AS CFPg '
+
+
+				if @PageIndex >0 SET @SQL1 = @SQL1 + ' WHERE  rownumber between @PG1 AND @PG2'  
+				END
+
+				SET @SQL1 = @SQL1 + ''+ @strSortBy +'; select count(*) AS TotalAlert from #TempData '
+
+				EXEC sp_executesql @SQL1,N'@P_UserId int, @P_CompanyID int, @P_SiteId int, @P_SharingTypeCompany int, @P_SharingTypeGroup int, @PG1 int, @PG2 int',@P_UserId=@UserId,@P_CompanyID=@CompanyID,@P_SiteId=@SiteId,@P_SharingTypeCompany=@SharingTypeCompany,@P_SharingTypeGroup=@SharingTypeGroup,@PG1=@FromRow,@PG2=@ToRow
+				]]>
+			</createProcedure>
+		</rollback>
+	</changeSet>
+	<changeSet id="drop-column-PreSelectionProfiles-IsNewSearchFormat-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="PreSelectionProfiles" columnName="IsNewSearchFormat"/>
+        </preConditions>
+		<comment>LEGI-8447</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'PreSelectionProfiles','IsNewSearchFormat';
+            Exec usp_RemoveIndex 'PreSelectionProfiles','IsNewSearchFormat';
+            Exec usp_RemoveColumnConstraint 'PreSelectionProfiles','IsNewSearchFormat';
+            Exec usp_RemoveForeignKeyConstraint 'PreSelectionProfiles','IsNewSearchFormat';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-PreSelectionProfiles-IsNewSearchFormat" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="PreSelectionProfiles" columnName="IsNewSearchFormat"/>
+        </preConditions>
+        <comment>LEGI-8447</comment>
+        <dropColumn tableName="PreSelectionProfiles" columnName="IsNewSearchFormat"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-PreSelectionProfiles-ProfileData_Backup_V1-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="PreSelectionProfiles" columnName="ProfileData_Backup_V1"/>
+        </preConditions>
+		<comment>LEGI-8447</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'PreSelectionProfiles','ProfileData_Backup_V1';
+            Exec usp_RemoveIndex 'PreSelectionProfiles','ProfileData_Backup_V1';
+            Exec usp_RemoveColumnConstraint 'PreSelectionProfiles','ProfileData_Backup_V1';
+            Exec usp_RemoveForeignKeyConstraint 'PreSelectionProfiles','ProfileData_Backup_V1';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-PreSelectionProfiles-ProfileData_Backup_V1" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="PreSelectionProfiles" columnName="ProfileData_Backup_V1"/>
+        </preConditions>
+        <comment>LEGI-8447</comment>
+        <dropColumn tableName="PreSelectionProfiles" columnName="ProfileData_Backup_V1"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-PreSelectionProfiles-TextFilterData_Backup_V1-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="PreSelectionProfiles" columnName="TextFilterData_Backup_V1"/>
+        </preConditions>
+		<comment>LEGI-8447</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'PreSelectionProfiles','TextFilterData_Backup_V1';
+            Exec usp_RemoveIndex 'PreSelectionProfiles','TextFilterData_Backup_V1';
+            Exec usp_RemoveColumnConstraint 'PreSelectionProfiles','TextFilterData_Backup_V1';
+            Exec usp_RemoveForeignKeyConstraint 'PreSelectionProfiles','TextFilterData_Backup_V1';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-PreSelectionProfiles-TextFilterData_Backup_V1" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="PreSelectionProfiles" columnName="TextFilterData_Backup_V1"/>
+        </preConditions>
+        <comment>LEGI-8447</comment>
+        <dropColumn tableName="PreSelectionProfiles" columnName="TextFilterData_Backup_V1"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-column-PreSelectionProfiles-NSP_Migration_1-remove-dependency" author="jaimin.patel" dbms="mssql" context="frontend">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="PreSelectionProfiles" columnName="NSP_Migration_1"/>
+        </preConditions>
+		<comment>LEGI-8447</comment>
+		<sql>
+            Exec usp_RemoveColumnStatistic 'PreSelectionProfiles','NSP_Migration_1';
+            Exec usp_RemoveIndex 'PreSelectionProfiles','NSP_Migration_1';
+            Exec usp_RemoveColumnConstraint 'PreSelectionProfiles','NSP_Migration_1';
+            Exec usp_RemoveForeignKeyConstraint 'PreSelectionProfiles','NSP_Migration_1';
+        </sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-column-PreSelectionProfiles-NSP_Migration_1" author="jaimin.patel" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="PreSelectionProfiles" columnName="NSP_Migration_1"/>
+        </preConditions>
+        <comment>LEGI-8447</comment>
+        <dropColumn tableName="PreSelectionProfiles" columnName="NSP_Migration_1"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="insert-feature-helpcenter" author="harshad.rathod" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='HELPCENTER'</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8525</comment>
+        <insert tableName="Feature">
+            <column name="Code" value="HELPCENTER"/>
+            <column name="Name" value="Help center"/>
+            <column name="Remarks" value="Feature for help center."/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+        </insert>
+        <rollback>
+            <delete tableName="Feature">
+                <where>Code='HELPCENTER'</where>
+            </delete>
+        </rollback>
+	</changeSet>
+	<changeSet id="insert-helpcentertopic-description-Contents" author="harshad.rathod" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Contents WHERE Name='HelpCenterTopicDescription'</sqlCheck>
+		</preConditions>
+        <comment>LEGI-8475</comment>
+         <insert tableName="Contents">
+            <column name="Name" value="HelpCenterTopicDescription"/>
+            <column name="Content"><![CDATA[<p>hier is meer informatie te vinden over verschillende onderwerpen. Klik hieronder op een onderwerp om te beginnen.</p>]]></column>
+         </insert>
+         <rollback>
+            <delete tableName="Contents">
+                <where>Name='HelpCenterTopicDescription'</where>
+            </delete>
+        </rollback>	
+	</changeSet>
+	<changeSet id="create-table-HelpCenterFeedback" author="bhavesh.sadhu" context="frontend">
+		<comment>LEGI-8483</comment>
+		<createTable tableName="HelpCenterFeedback">
+			<column autoIncrement="true" type="${id}" name="Id">
+				<constraints primaryKeyName="PK_HelpCenterFeedback" primaryKey="true"/>
+			</column>
+			<column type="${int}" name="UserId">
+				<constraints references="AppUser(UserId)" foreignKeyName="FK_HelpCenterFeedback_AppUser" nullable="false"/>
+			</column>
+			<column type="${datetime}" name="DateAdded" defaultValue="${current_date}">
+				<constraints nullable="false"/>
+			</column>
+			<column type="${bool}" name="IsHappy" defaultValue="${bool_true}">
+				<constraints nullable="false"/>
+			</column>
+			<column type="varchar(1000)" name="FeedbackText">
+				<constraints nullable="true"/>
+			</column>
+			<column type="${id}" name="HelpCenterSubtopicId">
+				<constraints nullable="false" references="HelpCenterSubtopic(Id)" foreignKeyName="FK_HelpCenterFeedback_HelpCenterSubtopic"/>
+			</column>
+			<column type="${bool}" name="IsDone" defaultValue="${bool_false}">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="add-HelpCenter-Export-emailTemplate" author="deval.dholariya" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM EmailTemplates WHERE Name='HelpCenter_Export'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8482</comment>
+		<insert tableName="EmailTemplates">
+			<column name="Name" value="HelpCenter_Export"/>
+			<column name="Value"><![CDATA[  
+			<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+			<html>
+			<head>
+				<title></title>
+				<meta charset="utf-8" />
+				<style type="text/css">@media (max-device-width: 800px) {        *, td, * td { -webkit-text-size-adjust: none !important; }      }        div, p, a, li, td, * { -webkit-text-size-adjust: none; }
+				</style>
+			</head>
+			<body leftmargin="0" marginheight="0" marginwidth="0" topmargin="0">
+			<table border="0" cellpadding="0" cellspacing="0" width="100%">
+				<tbody>
+					<tr>
+						<td bgcolor="{$SITE_COLOR}" style="background: {$SITE_COLOR}"><!-- HEADER STARTS -->
+						<center>
+						<table border="0" cellpadding="0" cellspacing="0" width="560">
+							<tbody>
+								<tr>
+									<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+								</tr>
+								<tr>
+									<td colspan="5" height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="middle"><a href="{$HOME_URL}" target="_blank"><img align="top" alt="" border="0" height="29" src="{$IMAGE_PATH}top-logo-{$SITE_LOGO}.png" style="display: block;" width="26" /></a></td>
+								</tr>
+								<tr>
+									<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+								</tr>
+							</tbody>
+						</table>
+						</center>
+						<!-- HEADER ENDS --></td>
+					</tr>
+					<tr>
+						<td valign="top">
+						<center>
+						<table border="0" cellpadding="0" cellspacing="0" width="600">
+							<tbody>
+								<tr>
+									<td bgcolor="#ffffff" style="background: #ffffff;" valign="top">
+									<table border="0" cellpadding="0" cellspacing="0" width="600">
+										<tbody>
+											<tr>
+												<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+												<td valign="top"><!-- CONTENT STARTS -->
+												<table border="0" cellpadding="0" cellspacing="0" width="100%">
+													<tbody>
+														<tr>
+															<td height="40" style="height: 40px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="40" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 19px; color: #333333; text-align: left;" valign="top"><strong>{$SITE_ANONYMOUSGREETING},</strong></td>
+														</tr>
+														<tr>
+															<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td valign="top"><!-- MAIL CONTENT STARTS -->
+															<table border="0" cellpadding="0" cellspacing="0" width="100%">
+																<tbody>
+																	<tr>
+																		<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">In de bijlage zijn de bestanden te vinden.</td>
+																	</tr>
+																</tbody>
+															</table>
+															<!-- MAIL CONTENT ENDS --></td>
+														</tr>
+														<tr>
+															<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 16px; color: #333333; text-align: left;" valign="top">{$REGARDS}</td>
+														</tr>
+														<tr>
+															<td height="35" style="height: 35px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="35" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 21px; color: #9f9b8a; text-align: left;" valign="top">{$LOGO}</td>
+														</tr>
+														<tr>
+															<td height="15" style="height: 15px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="15" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+														<tr>
+															<td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 17px; color: #333333; text-align: left;" valign="top">{$COMPANY_ADDRESS}</td>
+														</tr>
+														<tr>
+															<td height="30" style="height: 30px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="30" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+														</tr>
+													</tbody>
+												</table>
+												<!-- CONTENT ENDS --></td>
+												<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+											</tr>
+											<tr>
+												<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #cccccc;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+											</tr>
+											<tr>
+												<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+												<td valign="top"><!-- CONTACT STARTS -->{$EMAIL_RIGHT_PART}<!-- CONTACT ENDS --></td>
+												<td valign="top" width="20"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+											</tr>
+											<tr>
+												<td colspan="3" height="1" style="height: 1px; border-top: 1px solid #f0f0f0;"><img align="top" alt="" border="0" height="1" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="20" /></td>
+											</tr>
+										</tbody>
+									</table>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+						</center>
+						</td>
+					</tr>
+					<tr>
+						<td height="20" style="height: 20px; font-size: 0; line-height: 0;" valign="top"><img align="top" alt="" border="0" height="20" src="{$IMAGE_PATH}spacer.gif" style="display: block;" width="1" /></td>
+					</tr>
+				</tbody>
+			</table>
+			</body>
+			</html>
+			]]></column>
+			<column name="Description" value="Legal Intelligence - Hulpcentrum export"/>
+			<column name="Subject" value="Legal Intelligence - Hulpcentrum export"/>
+        </insert>
+        <rollback>
+          <delete tableName="EmailTemplates">
+            <where>Name='HelpCenter_Information'</where>
+          </delete>
+        </rollback>  
+    </changeSet>	
+</databaseChangeLog>

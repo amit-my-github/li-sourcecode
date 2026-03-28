@@ -1,0 +1,136 @@
+﻿@using LI.Core.Common.Constants.Library
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.Content.InternalContentMetadataViewModel
+
+<div class="content-table-viewer content-viewer-table-main">
+    @if (Model != null)
+    {
+        <p class="content-viewer-title">@Model.Title</p>
+        <br />
+    }
+    <div class="clear"></div>
+    <table class="content-viewer-table-main">
+        <tr>
+            <td class="content-viewer-col1">
+                <div class="clear"></div>
+                <table class="content-viewer-table-style">
+                    <tbody>
+                        @if (Model != null)
+                        {
+                            if (!string.IsNullOrWhiteSpace(Model.Title))
+                            {
+                                <tr>
+                                    <td class="content-viewer-heading">@TextResources.Title</td>
+                                    <td class="content-viewer-data">@Model.Title</td>
+                                </tr>
+                            }
+                            if (!string.IsNullOrWhiteSpace(Model.DocumentType))
+                            {
+                                <tr>
+                                    <td class="content-viewer-heading">@TextResources.InternalContentType</td>
+                                    <td class="content-viewer-data">@Model.DocumentType</td>
+                                </tr>
+                            }
+                            if (!string.IsNullOrWhiteSpace(Model.Topic))
+                            {
+                                <tr>
+                                    <td class="content-viewer-heading">@TextResources.InternalContentSubtype</td>
+                                    <td class="content-viewer-data">@Model.Topic</td>
+                                </tr>
+                            }
+                            if (!string.IsNullOrWhiteSpace(Model.PublicationDate))
+                            {
+                                <tr>
+                                    <td class="content-viewer-heading">@TextResources.PublicationDate</td>
+                                    <td class="content-viewer-data">@Model.PublicationDate</td>
+                                </tr>
+                            }
+                            if (!string.IsNullOrWhiteSpace(Model.EnactmentDate))
+                            {
+                                <tr>
+                                    <td class="content-viewer-heading">@TextResources.AdminInternalContentEnactment</td>
+                                    <td class="content-viewer-data">@Model.EnactmentDate</td>
+                                </tr>
+                            }
+                            if (!string.IsNullOrWhiteSpace(Model.Author))
+                            {
+                                <tr>
+                                    <td class="content-viewer-heading">@TextResources.AuthorOptionalPluralForm</td>
+                                    <td class="content-viewer-data">@Model.Author</td>
+                                </tr>
+                            }
+                            if (!string.IsNullOrWhiteSpace(Model.LawArea))
+                            {
+                                <tr>
+                                    <td class="content-viewer-heading">@TextResources.LawAreaOptionalPluralForm</td>
+                                    <td class="content-viewer-data">@Model.LawArea</td>
+                                </tr>
+                            }
+                            if (!string.IsNullOrWhiteSpace(Model.Keyword))
+                            {
+                                <tr>
+                                    <td class="content-viewer-heading">@TextResources.KeywordOptionalPluralForm</td>
+                                    <td class="content-viewer-data">@Model.Keyword</td>
+                                </tr>
+                            }
+                            if (!string.IsNullOrWhiteSpace(Model.Language))
+                            {
+                                <tr>
+                                    <td class="content-viewer-heading">@TextResources.Language</td>
+                                    <td class="content-viewer-data">@Model.Language</td>
+                                </tr>
+                            }
+                            if (!string.IsNullOrWhiteSpace(Model.RelationType))
+                            {
+                                <tr>
+                                    <td class="content-viewer-heading">@TextResources.DocumentRelation</td>
+                                    <td class="content-viewer-data">@Model.RelationType</td>
+                                </tr>
+                            }
+                            if (!string.IsNullOrWhiteSpace(Model.LawName))
+                            {
+                                <tr>
+                                    <td class="content-viewer-heading">@TextResources.Law</td>
+                                    <td class="content-viewer-data">@Model.LawName</td>
+                                </tr>
+                            }
+                            if (!string.IsNullOrWhiteSpace(Model.SearchNumber))
+                            {
+                                <tr>
+                                    <td class="content-viewer-heading">@TextResources.Ecli</td>
+                                    <td class="content-viewer-data">@Model.SearchNumber</td>
+                                </tr>
+                            }
+                            if (!string.IsNullOrWhiteSpace(Model.Institution))
+                            {
+                                <tr>
+                                    <td class="content-viewer-heading">@TextResources.Institution</td>
+                                    <td>@Model.Institution</td>
+                                </tr>
+                            }
+                            if (!string.IsNullOrWhiteSpace(Model.PdfDocumentUrl))
+                            {
+                                <tr>
+                                    <td class="content-viewer-heading">@TextResources.Document</td>
+                                    <td class="content-viewer-data"><a href="@Model.PdfDocumentUrl" target="_blank" class="c-primary c-primary-link">@Model.UploadedFileName </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+        @if (!string.IsNullOrWhiteSpace(Model.Summary))
+        {
+            <tr class="summary">
+                <td colspan="2">
+                    <p class="content-viewer-table-summary">@TextResources.DocumentOpenLibraryCatalogSummary</p>
+                    <p class="summary-content">@Html.Raw(Model.Summary)</p>
+                </td>
+            </tr>
+        }
+    </table>
+</div>

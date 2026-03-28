@@ -1,0 +1,457 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Areas.Administrator.ViewModel
+@using LI.Web.Core.General.WebConstants
+@using System.Web.Optimization
+@using LI.Web.Core.General
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model UserDetailViewModel
+@{
+   Layout = LayoutPath.LayoutAdministrator;
+}
+
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.AutoCompleteBundle)
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.UserDetailBundle)
+  <script type="text/javascript">
+    autocompleteUserDepartmentServiceUrl = "@Url.Action("AutoCompleteDepartmentList", "Users")";
+    autocompleteUserFunctionAreaServiceUrl = "@Url.Action("AutoCompleteFunctionAreaList", "Users")";
+    changePasswordUrl = "@Url.Action("LoadChangePassword", "Users")";
+    unBlockUser = "@Url.Action("LoadUnblockUser", "Users")";
+    apiSecretKeyUrl = "@Url.Action("LoadApiSecretKey", "Users")";
+    isFromAllCompanyUserList = "@(Model.IsFromAllCompanyUserList.HasValue && Model.IsFromAllCompanyUserList.Value)";
+    $(document).ready(function () {
+      $("#top-navigation .users").parent().addClass("active");
+      $(".page-navigation #submenu-general").parent().addClass("active bg-primary-active");
+      $(".accordion-block .accordion-title a").click(function (e) {
+        e.preventDefault();
+        $(this).parent(".accordion-title").toggleClass("active");
+        $(this).parent(".accordion-title").parent(".accordion-block").find(".accordion-container").toggleClass("active");
+      });
+      var objtxtUserDeptmentAutocomplete = $('#txtUserDeptmentAutocomplete');
+      if (objtxtUserDeptmentAutocomplete.length > 0) {
+        //setTimeout(function () { objtxtUserDeptmentAutocomplete.focus(); }, 500);
+        autocompleteUserDepartment();
+      }
+      var objtxtUserFunctionAreaAutocomplete = $('#txtUserFunctionAreaAutocomplete');
+      if (objtxtUserFunctionAreaAutocomplete.length > 0) {
+
+        //setTimeout(function () { objtxtUserFunctionAreaAutocomplete.focus(); }, 500);
+        autocompleteUserFunctionArea();
+      }
+      datePickerBinding();
+      $("#IsSaveNew").val(false);
+      
+      $("#btnBack").click(function () {
+        var userListUrl;
+        if (isFromAllCompanyUserList=='True') {
+          userListUrl = "@Url.Action("AllCompanyUsers", "Users",new{ filtername = @Model.FilterName } )";
+        }
+        else
+        {
+          userListUrl = "@Url.Action("Index", "Users")";
+        }
+        window.location = userListUrl;
+      });
+
+      $('[type="submit"]').on('click', function () {
+        if (!$('#divuser').hasClass('active')) {
+          $('#divuser').addClass('active');
+        }
+        if (!$('#divdetails').hasClass('active')) {
+          $('#divdetails').addClass('active');
+        }
+        if (!$('#divcontract').hasClass('active')) {
+          $('#divcontract').addClass('active');
+        }
+        if (!$('#divadminoption').hasClass('active')) {
+          $('#divadminoption').addClass('active');
+        }
+        if (!$('#divaccount').hasClass('active')) {
+          $('#divaccount').addClass('active');
+        }
+        if (!$('#divpassword').hasClass('active')) {
+          $('#divpassword').addClass('active');
+        }
+
+      });
+
+      $('#Email').focus();
+
+    });
+  </script>
+}
+
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Users</span></li>
+        <li class="c-primary"><span>@TextResources.General</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.AdministratorUserSubmenu,new UserSubmenuViewModel{CompanyId = Model.CompanyId,UserId = Model.UserId})
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+
+@using (Html.BeginForm("Edit", "Users", FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  <div>@Html.ValidationSummary(false, string.Empty)</div>
+  @Html.AntiForgeryToken()
+  @Html.CustomAntiForgeryToken()
+  <div id="actionMessage">
+    @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+    {
+      @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+    }
+  </div>
+
+  <section class="main-container" id="page-content">
+    <div class="preview-right company-list-block" id="divUserDetails">
+      <div class="admin-wrapper">
+        <div class="admin-container">
+          <div class="legal-Intelligence-block">
+              <div class="page-title c-primary">
+                  <div class="clear"></div>
+                  @if (Model.UserId > 0)
+                  {
+                      var companyName = Model.CompanyName + " / ";
+                      <label class="label-color-grey">@companyName</label>  <label>@Model.FullName</label>
+                  }
+                  else
+                  {
+                      var companyName = Model.CompanyName + " / ";
+                      <label class="label-color-grey">@companyName</label>  <label>@TextResources.AdminUserDetailNewUserName</label>
+                  }
+              </div>
+            <div id="accordionGroup">
+              <div class="accordion-block">
+                  <div class="accordion-title active c-primary">
+                      <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.User</a>
+                  </div>
+                <div id="divuser" class="accordion-container active">
+                  <div class="common-row">
+                    <div class="half-width">
+                      @if (@Model.ShowUserId)
+                      {
+                        <div class="common-form-row">
+                          <span>@TextResources.Id</span>
+                          <label class="label-padding">@Model.UserId</label>
+                        </div>
+                      }
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.Email)</span>
+                        @if (@Model.UseAlternativeUserIdentification || !@Model.IsEnableEmailAddress)
+                        {
+                          @Html.CustomTextBoxFor(model => model.Email, new { @type = "email", @class = "textbox  usedetail-input disabled", @placeholder = TextResources.EmailAddress, @readonly = true})
+                        }
+                        else
+                        {
+                          @Html.CustomTextBoxFor(model => model.Email, new { @type = "email", @class = "textbox  usedetail-input", @placeholder = TextResources.EmailAddress })
+                        }
+                        <label class="label-padding">@TextResources.UserDetailEmailText</label>
+                      </div>
+                      @if (@Model.UseAlternativeUserIdentification)
+                      {
+                        <div class="common-form-row">
+                          <span>@Html.LabelFor(model => model.AlternativeUserId)</span>
+                          <label class="label-padding">@Model.AlternativeUserId</label>
+                        </div>
+                      }
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.FullName)</span>
+                        @Html.CustomTextBoxFor(model => model.FullName, new {@class = "textbox  usedetail-input", @placeholder = TextResources.Name})
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="accordion-block">
+                  <div class="accordion-title active c-primary">
+                      <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.UserDetailPanelUserDetail</a>
+                  </div>
+                <div id="divdetails" class="accordion-container active">
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.Telephone)</span>
+                        @Html.CustomTextBoxFor(model => model.Telephone, new { @class = "textbox  usedetail-input", @placeholder = TextResources.UserDetailPhoneNumber })
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.Department)</span>
+                        @Html.CustomTextBoxFor(model => model.Department, new { @class = "textbox  usedetail-input", @placeholder = TextResources.Department, @id = "txtUserDeptmentAutocomplete" })
+                        @if (Model.SubscriptionType == SubscriptionTypeCode.Sso && !Model.IsIgnoreSso)
+                        {
+                          <label class="label-padding">@TextResources.UserDetailDepartmentTextForSsoUser</label>
+                        }
+                        else
+                        {
+                          <label class="label-padding">@TextResources.UserDetailDepartmentText</label>
+                        }
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.FunctionArea)</span>
+                        @Html.CustomTextBoxFor(model => model.FunctionArea, new { @class = "textbox  usedetail-input", @placeholder = TextResources.Function, @id = "txtUserFunctionAreaAutocomplete" })
+                        @if (Model.SubscriptionType == SubscriptionTypeCode.Sso && !Model.IsIgnoreSso)
+                        {
+                          <label class="label-padding">@TextResources.UserDetailFunctionAreaTextForSsoUser</label>
+                        }
+                        else
+                        {
+                          <label class="label-padding">@TextResources.UserDetailFunctionAreaText</label>
+                        }
+                      </div>
+                      @if (!string.IsNullOrWhiteSpace(Model.EducationAffiliation))
+                      {
+                        <div class="common-form-row">
+                          <span>@Html.LabelFor(model => model.EducationAffiliation)</span>
+                          <label class="label-padding">@Model.EducationAffiliation</label>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="accordion-block">
+                  <div class="accordion-title active c-primary">
+                      <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.UserDetailContractPanel</a>
+                  </div>
+                <div id="divcontract" class="accordion-container active">
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.StartDate)</span>
+                        @Html.CustomTextBoxFor(model => model.StartDate, new { @class = "textbox  usedetail-input", @placeholder = TextResources.StartDate, @id = "txtContractStartDateFrom" })
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.EndDate)</span>
+                        @Html.CustomTextBoxFor(model => model.EndDate, new { @class = "textbox  usedetail-input", @placeholder = TextResources.UserDetailEndDate, @id = "txtContractEndDateTo" })
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="accordion-block">
+                  <div class="accordion-title active c-primary">
+                      <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.UserDetailAdministratorPanel</a>
+                  </div>
+                <div id="divadminoption" class="accordion-container active">
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        @if (Model.SubscriptionType == SubscriptionTypeCode.Sso && !Model.AllowPasswordGeneration)
+                        {
+                          <div class="pad-top10">
+                            <p class="checkboxradio width100">
+                              @Html.CheckBoxFor(model => model.IsIgnoreSso, new { @class = "checkbox" })
+                              @Html.LabelFor(model => model.IsIgnoreSso)
+                            </p>
+                          </div>
+                        }
+                        <div class="pad-top10">
+                          <p class="checkboxradio width100">
+                            @Html.CheckBoxFor(model => model.IncludeInMailings, new { @class = "checkbox" })
+                            @Html.LabelFor(model => model.IncludeInMailings)
+                          </p>
+                        </div>
+                        @if (UserRoleManagement.IsAccessible(new List<string> { UserRole.LegalIntelligenceAdministrator }))
+                        {
+                          <div class="pad-top10">
+                            <p class="checkboxradio width100">
+                              @Html.CheckBoxFor(model => model.IsFree, new { @class = "checkbox", @placeholder = TextResources.EmailAddress })
+                              @Html.LabelFor(model => model.IsFree)
+                            </p>
+                          </div>
+                        }
+                        @if (Model.UseUserLevelPasswordGeneration.HasValue && Model.UseUserLevelPasswordGeneration.Value)
+                        {
+                          <div class="pad-top10">
+                            <p class="checkboxradio width100">
+                              @Html.CheckBoxFor(model => model.IsAllowUserLevelPasswordGeneration.Value, new { @class = "checkbox", @id = "IsAllowUserLevelPasswordGeneration", Name = "IsAllowUserLevelPasswordGeneration" })
+                              @Html.LabelFor(model => model.IsAllowUserLevelPasswordGeneration)
+                            </p>
+                          </div>
+                        }
+                        <div class="pad-top10">
+                          <p class="checkboxradio width100">
+                            @Html.CheckBoxFor(model => model.IsSourceAccessRightChangeReportSend, new { @class = "checkbox", @id = "IsSourceAccessRightChangeReportSend", Name = "IsSourceAccessRightChangeReportSend" })
+                            @Html.LabelFor(model => model.IsSourceAccessRightChangeReportSend)
+                          </p>
+                        </div>
+                        @if (UserRoleManagement.IsAccessible(new List<string> { UserRole.LegalIntelligenceAdministrator }))
+                        {
+                          <div class="pad-top10">
+                            <p class="checkboxradio width100">
+                              @Html.CheckBoxFor(model => model.IsAllowApiAccessToDeactivatedUser, new { @class = "checkbox" })
+                              @Html.LabelFor(model => model.IsAllowApiAccessToDeactivatedUser)
+                            </p>
+                          </div>
+                        }
+                        @if (UserRoleManagement.IsAccessible(new List<string> { UserRole.LegalIntelligenceAdministrator }))
+                        {
+                          <div class="pad-top10">
+                            <p class="checkboxradio width100">
+                              @Html.CheckBoxFor(model => model.IsExcludeUserFromDeactivation, new { @class = "checkbox" })
+                              @Html.LabelFor(model => model.IsExcludeUserFromDeactivation)
+                            </p>
+                          </div>
+                        }
+                        @if (UserRoleManagement.IsAccessible(new List<string> { UserRole.LegalIntelligenceAdministrator }) && Model.AllowToLoginViaAutoLoginToken)
+                        {
+                            <div class="pad-top10">
+                              <p class="checkboxradio width100">
+                                @Html.CheckBoxFor(model => model.AllowToGenerateAutoLoginToken, new { @class = "checkbox" })
+                                @Html.LabelFor(model => model.AllowToGenerateAutoLoginToken)
+                              </p>
+                            </div>
+                            <div class="pad-top10">
+                              <p class="checkboxradio width100">
+                                @Html.CheckBoxFor(model => model.AllowToCreateAccountViaApi, new { @class = "checkbox" })
+                                @Html.LabelFor(model => model.AllowToCreateAccountViaApi)
+                              </p>
+                            </div>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="accordion-block">
+                  <div class="accordion-title active c-primary">
+                      <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.UserDetailAccountStatusPanel</a>
+                  </div>
+                <div id="divaccount" class="accordion-container active">
+                  <div class="common-row">
+                    <div class="half-width" id="div-status">
+                      <div class="common-form-row">
+                        <div class="div-margin-top-first">
+                          <span>@TextResources.Status</span>
+                          @if (Model.DisplayStatus != null)
+                          {
+                            @(Model.HighlightedStatusValue.Contains(Model.DisplayStatus) ? Html.LabelForModel(Model.DisplayStatus, new {@class = "label-color-red"}) : Html.Label(Model.DisplayStatus))
+                          }
+                          @if (UserRoleManagement.IsAccessible(new List<string> {UserRole.LegalIntelligenceAdministrator, UserRole.CompanyAdministrator }))
+                          {
+                            if (@Model.Status != null && @Model.Status == UserStatusCode.Blocked)
+                            {
+                            <a href="javascript:void(0)" class="add-link bg-secondary c-secondary common-form-row-a-addlink" onclick="openUnBlockUserLightBox()">@TextResources.UserDetailLift</a> 
+                            }
+                            else if (@Model.UserId == 0)
+                            {
+                            <a href="javascript:void(0)" class="add-link-disable common-form-row-a-addlink-disable">@TextResources.UserDetailLift</a> 
+                            }
+                            else
+                            {
+                            <a href="javascript:void(0)" class="add-link-disable common-form-row-a-addlink-disable">@TextResources.UserDetailLift</a> 
+                            }
+                          }
+                        </div>
+                        <div class="div-margin-top">
+                          <span>@TextResources.Session</span>
+                          <label>@Model.SessionStatus</label>
+                          <a></a>
+                        </div>
+                        <div class="div-margin-top">
+                          <span>@TextResources.UserDetailLastActivity</span>
+                          @if (Model.LastActivityDate != null)
+                          {
+                            @Html.Label("",Model.LastActivityDate)
+                          }
+                        </div>
+                        @if (UserRoleManagement.IsAccessible(new List<string> { UserRole.LegalIntelligenceAdministrator }) && !string.IsNullOrWhiteSpace(@Model.UserGuid))
+                        {
+                          <div class="div-margin-top">
+                            <span>@TextResources.AdminUserDetailKluwerUserName</span>
+                            @Html.Label("",Model.UserGuid)
+                          </div>
+                        }
+                        @if (UserRoleManagement.IsAccessible(new List<string> { UserRole.LegalIntelligenceAdministrator }))
+                        {
+                          <div class="div-margin-top" id="div-apikey">
+                            <span>@TextResources.AdminUserDetailApiSecretKey</span>
+                           
+                            @if (@Model.UserId == 0)
+                            {
+                              <a href="javascript:void(0)" class="add-link-disable common-form-row-a-addlink-disable">@TextResources.Create</a> 
+                            }
+                            else
+                            {
+                              <a href="javascript:void(0)" class="add-link bg-secondary c-secondary common-form-row-a-addlink" onclick="openApiSecretKeyLightBox()">@TextResources.Create</a>
+                            }
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              @if (UserRoleManagement.IsAccessible(new List<string> { UserRole.LegalIntelligenceAdministrator, UserRole.CompanyAdministrator }))
+              {
+                <div class="accordion-block">
+                    <div class="accordion-title active c-primary">
+                        <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.Password</a>
+                    </div>
+                  <div id="divpassword" class="accordion-container active">
+                    <div class="common-row" id="div-changepassword">
+                      <div class="half-width">
+                        <div class="common-form-row">
+                          <div class="div-margin-top-first">
+                            <span>@TextResources.UserDetailPasswordText</span>
+                            @if (Model.SsoExist || @Model.UserId == 0)
+                            {
+                              <a href="javascript:void(0)" class="add-link-disable common-form-row-a-addlink-disable">@TextResources.UserDetailChangePassword</a> 
+                            }
+                            else
+                            {
+                              <a href="javascript:void(0)" class="add-link bg-secondary c-secondary common-form-row-a-addlink" onclick="openChangePasswordLightBox()">@TextResources.UserDetailChangePassword</a> 
+                            }
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+              <div class="admin-button-area" id="edit-user-button-block">
+                <input type="button" id="btnBack" class="button bg-secondary c-secondary" value="@TextResources.Back"/>
+                @if (Model.IsAllowSaveAndNew && Model.UserId == 0)
+                {
+                    <input type="submit" onclick="save()" class="button bg-secondary c-secondary" value="@TextResources.UserDetailSaveNew" />
+                }
+                <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.Save" />
+              </div>
+              @Html.HiddenFor(model => model.IsSaveNew)
+              @Html.HiddenFor(model => model.Status)
+              @Html.HiddenFor(model => model.SessionStatus)
+              @Html.HiddenFor(model => model.LastActivityDate)
+              @Html.HiddenFor(model => model.UserGuid)
+              @Html.HiddenFor(model => model.CompanyName)
+              @Html.HiddenFor(model => model.CompanyType)
+              @Html.HiddenFor(model => model.SsoExist)
+              @Html.HiddenFor(model => model.AllowPasswordGeneration)
+              @Html.HiddenFor(model => model.SubscriptionType)
+              @Html.HiddenFor(model => model.DisplayStatus)
+              @Html.HiddenFor(model => model.IsEnableEmailAddress)
+              @Html.HiddenFor(model => model.UseAlternativeUserIdentification)
+              @Html.HiddenFor(model => model.UseUserLevelPasswordGeneration)
+              @Html.HiddenFor(model => model.AlternativeUserId)
+              @Html.HiddenFor(model => model.IsFromAllCompanyUserList)
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}
+

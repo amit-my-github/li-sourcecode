@@ -1,0 +1,41 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.SubDossierViewModel
+
+@{
+  Layout = null;
+}
+
+@using (Html.BeginForm("SaveSubDossier", "DossierResults", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.LightBoxHeader(Model.IsOpenInAddMode ? TextResources.Add:TextResources.Rename, Model.IsOpenInAddMode ? "popup-icon-new-subdossier" : "popup-icon-edit")
+  <div id="actionMessages">
+    @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "subDossier-error-message-bar", @class = "message-bar" })
+  </div>
+  <div class="popup-data"  onkeypress="javascript:return fireDefaultButton(event, 'btnSaveSubDossier', false);">
+    <div id="show-error-subdossier" style="display: none" class="validation-summary-errors"></div>
+    <div>
+      @Html.ValidationSummary(false, string.Empty)
+    </div>
+    <div class="popup-form">
+      @Html.AntiForgeryToken()
+      <div class="popup-form-row">
+        @Html.LabelFor(model => model.SubDossierName, new { @class = "form-caption" })
+        @Html.TextBoxFor(model => model.SubDossierName, new { @class = "textbox"})
+        <div class="clear"></div>
+      </div>  
+    </div>
+    <div class="popup-button">
+     <input type="button" class="button bg-secondary c-secondary" id="btnSaveSubDossier" onclick="javascript: saveSubDossier();" value="@(Model.IsOpenInAddMode ? TextResources.Save : TextResources.Rename)" />
+    </div>
+  </div>
+  <div class="clear"></div>
+  @Html.HiddenFor(m=>m.DossierId)
+  @Html.HiddenFor(m=>m.DossierDocId)
+  @Html.HiddenFor(m=>m.IsOpenInAddMode)
+}
+<script type="text/javascript">
+  window.setTimeout(function () {$("#SubDossierName").focus();}, 100);
+</script>
+

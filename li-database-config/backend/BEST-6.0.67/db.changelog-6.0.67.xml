@@ -1,0 +1,88 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet author="Levon Aloyan" id="alter_table_category_value" context="backend"
+               dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="varchar">
+                SELECT DATA_TYPE
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'dbo'
+                  AND TABLE_NAME = 'Category'
+                  AND COLUMN_NAME = 'Value'
+            </sqlCheck>
+            <sqlCheck expectedResult="500">
+                SELECT CHARACTER_MAXIMUM_LENGTH
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'dbo'
+                  AND TABLE_NAME = 'Category'
+                  AND COLUMN_NAME = 'Value'
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="Category" indexName="IX_Category_FacetID_ID" schemaName="dbo"/>
+        <dropIndex tableName="Category" indexName="IX_Category_FacetId_Value" schemaName="dbo"/>
+        <dropColumn tableName="Category" columnName="AccentInsensitiveValue" schemaName="dbo"/>
+        <modifyDataType
+                schemaName="dbo"
+                tableName="Category"
+                columnName="Value"
+                newDataType="NVARCHAR(500)"/>
+        <sql>
+            <![CDATA[
+            ALTER TABLE Category
+                ADD AccentInsensitiveValue AS cast(Value as nvarchar(500));
+
+            CREATE NONCLUSTERED INDEX [IX_Category_FacetID_ID] ON [dbo].[Category]
+                (
+                 [FacetID] ASC,
+                 [ID] ASC
+                    )
+                INCLUDE ([Value]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+            ]]>
+        </sql>
+        <createIndex indexName="IX_Category_FacetId_Value" tableName="Category" schemaName="dbo">
+            <column name="FacetID"/>
+            <column name="VALUE"/>
+        </createIndex>
+    </changeSet>
+
+
+    <changeSet author="Levon Aloyan" id="alter_table_category_mapping_MappedValue" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="varchar">
+                SELECT DATA_TYPE
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'dbo'
+                  AND TABLE_NAME = 'CategoryMapping'
+                  AND COLUMN_NAME = 'MappedValue'
+            </sqlCheck>
+            <sqlCheck expectedResult="500">
+                SELECT CHARACTER_MAXIMUM_LENGTH
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = 'dbo'
+                  AND TABLE_NAME = 'CategoryMapping'
+                  AND COLUMN_NAME = 'MappedValue'
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="CategoryMapping" indexName="IX_FacetID_MappedValue" schemaName="dbo"/>
+        <dropIndex tableName="CategoryMapping" indexName="dta_index_CategoryMapping_MappedValue_Facet" schemaName="dbo"/>
+        <modifyDataType
+                schemaName="dbo"
+                tableName="CategoryMapping"
+                columnName="MappedValue"
+                newDataType="NVARCHAR(500)"/>
+        <createIndex indexName="IX_FacetID_MappedValue" tableName="CategoryMapping" schemaName="dbo" unique="false">
+            <column name="FacetID"/>
+            <column name="MappedValue"/>
+        </createIndex>
+        <createIndex indexName="dta_index_CategoryMapping_MappedValue_Facet" tableName="CategoryMapping">
+            <column name="MappedValue"/>
+            <column name="FacetID"/>
+            <column name="CategoryID"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
+

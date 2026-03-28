@@ -1,0 +1,106 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.Document.AdvanceJurisprudenceSelectionOverviewViewModel
+@{
+  Layout = null;
+}
+@Html.LightBoxHeader(TextResources.AdvanceJurisprudenceSelectedItems, "ic-layout-list")
+<div class="popup-scroll-container">
+  <div id="selected-Items-category" class="popup-form-row">
+    @if (Model != null)
+    {
+      <p class="title advance-jurisprudence-selection-overview-title">@TextResources.AdvanceJurisprudenceLegalGrounds:</p>
+      <div>
+        @if (Model.LegalGrounds.Count > 0)
+        {
+          foreach (var item in Model.LegalGrounds)
+          {
+            <p class="checkboxradio">
+              <input id="chk-selected-legal-ground-@item.ChunkId" name="chk-selected-legal-ground-@item.ChunkId" class="selected-category" onchange="checkSelectedItems(this)" data-highlight-type="@item.Type" data-chunkid="@item.ChunkId" type="checkbox" checked="checked">
+              <label for="chk-selected-legal-ground-@item.ChunkId">@item.DisplayText</label>
+            </p>
+          }
+        }
+        else
+        {
+          <p>@TextResources.AdvanceJurisprudenceNoItemsSelectedForCategory</p>
+        }
+      </div>
+      <div class="clear"></div>
+      <p class="title advance-jurisprudence-selection-overview-title">@TextResources.AdvanceJurisprudenceFacts:</p>
+      <div>
+        @if (Model.Facts.Count > 0)
+        {
+          foreach (var item in Model.Facts)
+          {
+            <p class="checkboxradio">
+              <input id="chk-selected-facts-@item.ChunkId" name="chk-selected-facts-@item.ChunkId" class="selected-category" onchange="checkSelectedItems(this)" data-highlight-type="@item.Type" data-chunkid="@item.ChunkId" type="checkbox" checked="checked">
+              <label for="chk-selected-facts-@item.ChunkId">@item.DisplayText</label>
+            </p>
+          }
+        }
+        else
+        {
+          <p>@TextResources.AdvanceJurisprudenceNoItemsSelectedForCategory</p>
+        }
+      </div>
+      <div class="clear"></div>
+      <p class="title advance-jurisprudence-selection-overview-title">@TextResources.AdvanceJurisprudenceOther:</p>
+      <div>
+        @if (Model.Other.Count > 0)
+        {
+          foreach (var item in Model.Other)
+          {
+            <p class="checkboxradio">
+              <input id="chk-selected-other-@item.ChunkId" name="chk-selected-other-@item.ChunkId" class="selected-category" onchange="checkSelectedItems(this)" data-highlight-type="@item.Type" data-chunkid="@item.ChunkId" type="checkbox" checked="checked">
+              <label for="chk-selected-other-@item.ChunkId">@item.DisplayText</label>
+            </p>
+          }
+        }
+        else
+        {
+          <p>@TextResources.AdvanceJurisprudenceNoItemsSelectedForCategory</p>
+        }
+      </div>
+      <div class="clear"></div>
+    }
+    else
+    {
+      <p class="title advance-jurisprudence-selection-overview-title">@TextResources.AdvanceJurisprudenceLegalGrounds:</p>
+      <div>
+          <p>@TextResources.AdvanceJurisprudenceNoItemsSelectedForCategory</p>
+      </div>
+      <div class="clear"></div>
+      <p class="title advance-jurisprudence-selection-overview-title">@TextResources.AdvanceJurisprudenceFacts:</p>
+      <div>
+          <p>@TextResources.AdvanceJurisprudenceNoItemsSelectedForCategory</p>
+      </div>
+      <div class="clear"></div>
+      <p class="title advance-jurisprudence-selection-overview-title">@TextResources.AdvanceJurisprudenceOther:</p>
+      <div>
+          <p>@TextResources.AdvanceJurisprudenceNoItemsSelectedForCategory</p>
+      </div>
+      <div class="clear"></div>
+    }
+  </div>
+</div>
+<div class="clear"></div>
+<div class="display-bottom-border"></div>
+<div class="popup-button">
+  @if (Model != null && (Model.LegalGrounds.Count > 0 || Model.Facts.Count > 0 || Model.Other.Count > 0))
+  {
+    <input type="button" class="button bg-secondary c-secondary" value="@TextResources.AdvanceJurisprudenceDeselectAllItems" id="deselect-all-items" onclick="deselectAllItems();" />
+    <div class="float-right">
+      <input type="button" class="button bg-secondary c-secondary" onclick="javascript: closeAllLightBox();" value="@TextResources.Cancel" />
+      <input type="button" class="button bg-secondary c-secondary" id="save-selected-category" onclick="javascript: saveUserSelection();" value="@TextResources.Save" />
+    </div>
+  }
+  else
+  {
+    <input type="button" class="button bg-secondary c-secondary button-disabled" value="@TextResources.AdvanceJurisprudenceDeselectAllItems" id="deselect-all-items" />
+    <div class="float-right">
+      <input type="button" class="button bg-secondary c-secondary" onclick="javascript: closeAllLightBox();" value="@TextResources.Cancel" />
+      <input type="button" class="button bg-secondary c-secondary button-disabled" id="save-selected-category"  value="@TextResources.Save" />
+    </div>
+  }
+</div> 

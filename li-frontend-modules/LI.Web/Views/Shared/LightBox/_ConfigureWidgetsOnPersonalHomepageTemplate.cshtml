@@ -1,0 +1,153 @@
+﻿@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.WidgetPositionTemplateViewModel
+@{
+  Layout = null;
+}
+<script>
+  $(document).ready(function () {
+    var hompageLayout = '@Model.HomepageLayoutColumns';
+    if (hompageLayout == 3) {
+      $("#button-panel-two").show();
+      $("#panel-one").removeClass("leftpanel-twocolumn").addClass("leftpanel-threecolumn");
+      $("#panel-two").removeClass("rightpanel-twocolumn").addClass("centerpanel-threecolumn");
+      $("#panel-three").show().addClass("rightpanel-threecolumn");
+    } else {
+      $("#button-panel-two").hide();
+      $("#panel-one").removeClass("leftpanel-threecolumn").addClass("leftpanel-twocolumn");
+      $("#panel-two").removeClass("centerpanel-threecolumn ").addClass("rightpanel-twocolumn");
+      $("#panel-three").hide().removeClass("rightpanel-threecolumn");
+    }
+    widgetPosition.getWidgetPositions();
+    ko.applyBindings(widgetPosition, document.getElementById('widget-container'));
+  });
+
+  $("#btnSavePosition").click(function () {
+    displayLoader("#widgets-loader");
+    var vm = widgetPosition;
+    var homepageWidget = [];
+    vm.columnOneWidgets().forEach(function (item) {
+      var homepageWidgetPosition = { WidgetName: item, RowNumber: vm.columnOneWidgets().indexOf(item) + 1, ColumnNumber: 1 }
+      homepageWidget.push(homepageWidgetPosition);
+    });
+    vm.columnTwoWidgets().forEach(function (item) {
+      var homepageWidgetPosition = { WidgetName: item, RowNumber: vm.columnTwoWidgets().indexOf(item) + 1, ColumnNumber: 2 }
+      homepageWidget.push(homepageWidgetPosition);
+    });
+    vm.columnThreeWidgets().forEach(function (item) {
+      var homepageWidgetPosition = { WidgetName: item, RowNumber: vm.columnThreeWidgets().indexOf(item) + 1, ColumnNumber: 3 }
+      homepageWidget.push(homepageWidgetPosition);
+    });
+    $.ajax({
+      type: 'POST',
+      url: $("#frmConfigureWidget")[0].action,
+      data: addRequestVerificationToken({ homepageWidgetPositions: homepageWidget, templateId: $("#hdnTemplateId").val() }),
+      dataType: 'json',
+      success: function (result) {
+        if (result != null && result) {
+          window.location.reload();
+        }
+      },
+      error: function (xhr) {
+        if (!sessionTimeOutErrorHandler(xhr)) {
+          showErrorMessage(applicationErrorMessage);
+          hideLoader();
+        }
+      }
+    });
+  });
+</script>
+@{
+  string buttonPanelClass = Model.HomepageLayoutColumns == 3 ? "button-panel-three-column" : "button-panel-two-column";
+}
+@using (Html.BeginForm("SaveWidgetsPosition", "HomepageTemplate", null, FormMethod.Post, new { @id = "frmConfigureWidget" }))
+{
+  @Html.LightBoxHeader(TextResources.ConfigureWidgetHeader, "setting-image ")
+  @Html.AntiForgeryToken()
+
+<section>
+  <input type="button" id="hdnTemplateId" value="@Model.TemplateId" style="display: none" />
+  <div id="widget-container" class="popup-container">
+    <div id="widgets-loader">
+      <img alt="" src="@Url.Content("~/Content/Images/loader.gif")" />
+    </div>
+    <div id="actionMessageConfigureWidget" style="display: none;">
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBarForConfigureWidget", @class = "message-bar" })
+    </div>
+    <div class="panel-helptext">
+      <label class="panel-helptext-title">@TextResources.ConfigureWidgetHelpText</label>
+    </div>
+    <div class="clear"></div>
+    <div id="panel-one" class="panel leftpanel-twocolumn">
+      <div class="article-container" data-bind="foreach: columnOneWidgets">
+        <article data-bind="attr: { 'id': 'w_'+ $data, 'data-widget': $data }" onclick="selectWidget(this.id)" class="header-block bg-primary">
+          <span data-bind="attr: { 'class': setWidgetIcon($data) +' icon' }"></span>
+          <span class="widget-title" data-bind="html: setWidgetHeader($data)"></span>
+          <div class="widget-icons">
+            <!-- ko if: $index() > 0 -->
+            <div data-bind="click: $parent.moveColumnOne.bind($data ,'up')" class="arrow-up ic-arrow-up" title="@TextResources.MoveUp"></div>
+            <!-- /ko -->
+            <!-- ko if: $index() < $parent.columnOneWidgets().length-1 -->
+            <div data-bind="click: $parent.moveColumnOne.bind($data ,'down') " class="arrow-down ic-arrow-down" title="@TextResources.MoveDown"></div>
+            <!-- /ko -->
+          </div>
+          <div class="clear"></div>
+        </article>
+      </div>
+    </div>
+    <div id="button-panel-one" class='@buttonPanelClass'>
+      <div class="button-container">
+        <div class="shift-right ic-arrow-right-circle" onclick="moveWidgetColOneToColTwo()" title="@TextResources.MoveRight"></div>
+        <div class="shift-left ic-arrow-left-circle" onclick="moveWidgetColTwoToColOne()" title="@TextResources.MoveLeft"></div>
+      </div>
+    </div>
+    <div id="panel-two" class="panel rightpanel-twocolumn">
+      <div class="article-container" data-bind="foreach: columnTwoWidgets">
+        <article data-bind="attr: { 'id': 'w_'+ $data, 'data-widget': $data }" onclick="selectWidget(this.id)" class="header-block bg-primary">
+          <span data-bind="attr: { 'class': setWidgetIcon($data) +' icon' }"></span>
+          <span class="widget-title" data-bind="html: setWidgetHeader($data)"></span>
+          <div class="widget-icons">
+            <!-- ko if: $index() > 0 -->
+            <div data-bind="click: $parent.moveColumnTwo.bind($data ,'up')" class="arrow-up ic-arrow-up" title="@TextResources.MoveUp"></div>
+            <!-- /ko -->
+            <!-- ko if: $index() < $parent.columnTwoWidgets().length-1 -->
+            <div data-bind="click: $parent.moveColumnTwo.bind($data ,'down')" class="arrow-down ic-arrow-down" title="@TextResources.MoveDown"></div>
+            <!-- /ko -->
+          </div>
+          <div class="clear"></div>
+        </article>
+      </div>
+    </div>
+    <div id="button-panel-two" class='@buttonPanelClass' style="display: none;">
+      <div class="button-container">
+        <div class="shift-right ic-arrow-right-circle" onclick="moveWidgetColTwoToColThree()" title="@TextResources.MoveRight"></div>
+        <div class="shift-left ic-arrow-left-circle" onclick="moveWidgetColThreeToColTwo()" title="@TextResources.MoveLeft"></div>
+      </div>
+    </div>
+    <div id="panel-three" class="panel" style="display: none;">
+      <div class="article-container" data-bind="foreach: columnThreeWidgets">
+        <article data-bind="attr: { 'id': 'w_'+ $data , 'data-widget': $data }" onclick="selectWidget(this.id)" class="header-block bg-primary">
+          <span data-bind="attr: { 'class': setWidgetIcon($data) +' icon' }"></span>
+          <span class="widget-title" data-bind="html: setWidgetHeader($data)"></span>
+          <div class="widget-icons">
+            <!-- ko if: $index() > 0 -->
+            <div data-bind="click: $parent.moveColumnThree.bind($data ,'up')" class="arrow-up ic-arrow-up" title="@TextResources.MoveUp"></div>
+            <!-- /ko -->
+            <!-- ko if: $index() < $parent.columnThreeWidgets().length-1 -->
+            <div data-bind="click: $parent.moveColumnThree.bind($data ,'down')" class="arrow-down ic-arrow-down" title="@TextResources.MoveDown"></div>
+            <!-- /ko -->
+          </div>
+          <div class="clear"></div>
+        </article>
+      </div>
+    </div>
+  </div>
+  <div class="clear"></div>
+  <div class="config-button-area">
+    <input type="button" id="btnBack" class="button margin-right-small bg-secondary c-secondary" value="@TextResources.Close" onclick="closeAllLightBox();" />
+    <input type="button" id="btnSavePosition" class="button margin-right-small bg-secondary c-secondary" value="@TextResources.Save" />
+  </div>
+</section>
+  <div class="clear"></div>
+}

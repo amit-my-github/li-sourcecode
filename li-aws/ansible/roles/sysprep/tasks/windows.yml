@@ -1,0 +1,585 @@
+---
+- name: "SYS-PREP WINDOWS | UPDATE HOSTNAME"
+  win_hostname:
+    name: "{{ inventory_hostname }}"
+  register: update_hostname
+  ignore_errors: true
+  tags:
+    - domain_join
+
+- name: "SYS-PREP WINDOWS | SET TIMEZONE"
+  win_timezone:
+    timezone: "{{ windows_timezone }}"
+    location: 176
+  tags:
+    - set_timezone
+
+- name: "SYS-PREP WINDOWS | UPDATE ADMIN USER"
+  win_user:
+    name: "{{ item.name }}"
+    password: "{{ item.password }}"
+    password_never_expires: true
+  with_items:
+    - "{{ windows_admin_user }}"
+  no_log: true
+  tags:
+    - update_admin_user
+
+- name: "SYS-PREP WINDOWS | CREATE WINDOWS USERS"
+  win_user:
+    name: "{{ item.name }}"
+    password: "{{ item.password }}"
+    state: "{{ item.state }}"
+    password_never_expires: true
+    groups:
+      - "{{ item.groups }}"
+  with_items:
+    - "{{ windows_users }}"
+  ignore_errors: true
+  no_log: true
+  tags:
+    - create_windows_users
+
+- name: "SYS-PREP WINDOWS | DOMAIN JOIN"
+  ansible.windows.win_domain_membership:
+    dns_domain_name: wkrainier.com
+    hostname: "{{ inventory_hostname }}"
+    domain_admin_user: "{{ domain_user }}"
+    domain_admin_password: "{{ domain_password }}"
+    domain_ou_path: "OU=LegalIntelligence,OU=LnRS,OU=AMER,OU=GBS Cloud Services,DC=WKRainier,DC=com"
+    state: domain
+  register: domain_join
+  ignore_errors: true # for now TODO
+  when: install_wk_agents is defined
+  tags:
+    - domain_join
+
+- name: "SYS-PREP WINDOWS | SYNC NTP"
+  block:
+  - name: "Check registry key NtpServer"
+    ansible.windows.win_regedit:
+     path: HKLM:\SYSTEM\CurrentControlSet\Services\W32Time\parameters
+     name: NtpServer
+     data: time.windows.com,0x8
+  - name: "Change registry key Type"
+    ansible.windows.win_regedit:
+     path: HKLM:\SYSTEM\CurrentControlSet\Services\W32Time\parameters
+     name: Type
+     data: NTP
+  - name: "Enable NTP server"
+    ansible.windows.win_regedit:
+     path: HKLM:\SYSTEM\CurrentControlSet\Services\W32Time\TimeProviders\NtpServer
+     name: Enabled
+     data: 1
+     type: dword
+  - name: "Restart Windows Time service"
+    win_service:
+      name: W32Time
+      state: restarted
+  tags: 
+   - time_sync  
+
+- name: "SYS-PREP WINDOWS | FIREWALL RULES"
+  win_firewall_rule:
+    name: "{{ item.name }}"
+    localport: "{{ item.localport }}"
+    action: "{{ item.action }}"
+    direction: "{{ item.direction }}"
+    protocol: "{{ item.protocol }}"
+    profiles: "{{ item.profiles }}"
+    state: "{{ item.state }}"
+    enabled: "{{ item.enabled }}"
+  with_items:
+    - "{{ firewall_rules }}"
+  tags:
+    - configure_firewall
+
+- name: "SYS-PREP WINDOWS | SIEM GROUP MEMBERSHIP"
+  ansible.windows.win_group_membership:
+    name: Event Log Readers
+    members:
+      - NA\NA-S-IBMQRDR-GBS-CLD
+      - WKGLOBAL\WKG-S-QRadar-GBS-GIS
+    state: present
+  when: install_wk_agents is defined
+
+- name: "SYS-PREP WINDOWS | SIEM GROUP MEMBERSHIP"
+  ansible.windows.win_group_membership:
+    name: Remote Management Users
+    members:
+      - NA\NA-S-IBMQRDR-GBS-CLD
+      - WKGLOBAL\WKG-S-QRadar-GBS-GIS
+    state: present
+
+    vars:
+     ansible_become: yes
+     ansible_become_method: runas
+     ansible_become_user: "{{ domain_li_user }}"
+     ansible_become_pass: "{{ domain_li_password }}"
+  when: install_wk_agents is defined
+  tags:
+  - add_siem
+
+
+- name: "SYS-PREP WINDOWS | SIEM LOCAL POLICY CHANGE"
+  ansible.windows.win_user_right:
+    name: SeSecurityPrivilege
+    users:
+    - NA\NA-S-IBMQRDR-GBS-CLD
+    - WKGLOBAL\WKG-S-QRadar-GBS-GIS
+    action: add
+  when: install_wk_agents is defined
+  tags:
+   - add_siem
+   - add_siem_policy
+  
+
+# FSx
+
+# "{{ fe_shared_drive }}" taken from tag_li_fe_{ENV} 
+
+# - name: "SYSPREP WINDOWS | Create mapped drive with credentials and save the username and password"
+#   block:
+#   - name: "SYSPREP WINDOWS | Save the network credentials required for the mapped drive"
+#     community.windows.win_credential:
+#       name: "{{ fe_shared_drive }}"
+#       type: domain_password
+#       username: "{{ domain_li_user }}"
+#       secret: "{{ domain_li_password }}"
+#       state: present
+#     ignore_errors: false
+#     tags:
+#     - save_dom_creds    
+  
+#     vars:
+#      ansible_become: yes
+#      ansible_become_method: runas
+#      ansible_become_user: "{{ ansible_user }}"
+#      ansible_become_pass: "{{ ansible_password }}"  
+  
+
+#   - name: create a mapped drive under Z
+#     win_mapped_drive:
+#       letter: Z
+#       path:  "{{ fe_shared_drive }}"
+#       username: "{{ domain_li_user }}"
+#       password: "{{ domain_li_password }}"
+#   tags:
+#   - fsx_mount
+
+
+- name: "SYS-PREP WINDOWS | CONFIGURE FILESYSTEMS"
+  block:
+    - name: "SYS-PREP WINDOWS | CONFIGURE FILESYSTEMS initialize_disk"
+      community.windows.win_initialize_disk:
+        disk_number: 1
+      retries: 5
+      delay: 5
+      register: win_initialize_disk
+
+    - name: "SYS-PREP WINDOWS | DEBUG: win_initialize_disk"
+      debug:
+        msg: "{{ win_initialize_disk }}"
+        verbosity: 2
+
+    - name: "SYS-PREP WINDOWS | CONFIGURE FILESYSTEMS win_partition"
+      community.windows.win_partition:
+        drive_letter: "{{ fe_install_drive }}"
+        partition_size: -1
+        disk_number: 1
+      register: win_partition
+      when: win_initialize_disk.changed
+
+    - name: "SYS-PREP WINDOWS | DEBUG: win_partition"
+      debug:
+        msg: "{{ win_partition }}"
+        verbosity: 2
+
+    - name: "SYS-PREP WINDOWS | CONFIGURE FILESYSTEMS win_format"
+      community.windows.win_format:
+        drive_letter: "{{ fe_install_drive }}"
+        file_system: NTFS
+        new_label: DATA
+        full: false
+      register: win_format
+
+    - name: "SYS-PREP WINDOWS | DEBUG: win_format"
+      debug:
+        msg: "{{ win_format }}"
+        verbosity: 2
+
+  tags:
+    - sysprep_windows_filesystems
+
+- name: "SYSPREP WINDOWS | CREATE DIRECTORIES"
+  win_file:
+    path: "{{ item.path }}"
+    state: directory
+  with_items:
+    - "{{ sysprep_windows_directories + sysprep_windows_instance_directories | default ([]) }}"
+  tags:
+    - create_directories
+
+# - name: "SYSPREP WINDOWS | CREATE SHARED DIRECTORIES"
+#   vars:
+#     ansible_become: yes
+#     ansible_become_method: runas
+#     ansible_become_user: "{{ domain_user }}"
+#     ansible_become_pass: "{{ domain_password }}"
+#   win_file:
+#     path: "{{ item.path }}"
+#     state: directory
+#   with_items:
+#     - "{{ sysprep_shared_directories | default ([]) }}"
+#   when: sysprep_shared_directories is defined
+#   run_once: true
+#   # UNTIL FSx ISSUE ARE FIXED
+#   ignore_errors: true
+#   tags:
+#     - create_shared_directories
+- name: "SYS-PREP WINDOWS | CREATE LIBRARYCATALOGCOVERIMAGE"
+  block:
+
+    - name: "SYS-PREP WINDOWS | CREATE LIBRARYCATALOGCOVERIMAGE DIR"
+      ansible.windows.win_file:
+        path: "{{ fe_install_drive }}:\\{{ fe_env }}\\LibraryCatalogCoverImage"
+        state: directory
+
+    - name: "SYS-PREP WINDOWS | CREATE LIBRARYCATALOGCOVERIMAGE SHARE"
+      ansible.windows.win_share:
+        name: LibraryCatalogCoverImage
+        description: "LibraryCatalogCoverImage"
+        path: "{{ fe_install_drive }}:\\{{ fe_env }}\\LibraryCatalogCoverImage"
+        list: no
+        full: "Administrators,li-{{ aws_env }}"
+
+    - name: "SYS-PREP WINDOWS | CREATE LIBRARYCATALOGCOVERIMAGE LINK"
+      win_command: "cmd.exe /k mklink /d E:\\{{ fe_env }}\\LibraryCatalogCoverImage \\\\fe-www-{{ build_env }}01.int.{{ aws_env }}\\LibraryCatalogCoverImage"
+      args:
+        creates: "{{ fe_install_drive }}:\\{{ fe_env }}\\LibraryCatalogCoverImage"
+
+  when: share_librarycatalogcoverimage is defined
+  tags:
+    - librarycatalogcoverimage
+
+- name: "SYS-PREP WINDOWS | CREATE FILES LINK"
+  block:
+    - name: "SYS-PREP WINDOWS | CREATE WEB FILES LINK"
+      win_command: "cmd.exe /k mklink /d {{ fe_install_drive }}:\\{{ fe_env }}\\FrontEnd\\Web\\Files {{ fe_shared_drive }}\\Web\\Files"
+      args:
+        creates: "{{ fe_install_drive }}:\\{{ fe_env }}\\FrontEnd\\Web\\Files"
+
+    - name: "SYS-PREP WINDOWS | CONFIGURE ACCESS TO WEB FILES LINK"
+      ansible.windows.win_acl:
+        path: "{{ fe_install_drive }}:\\{{ fe_env }}\\Frontend\\Web\\Files"
+        user: IIS_IUSRS
+        rights: FullControl
+        type: allow
+        state: present
+        inherit: ContainerInherit, ObjectInherit
+        propagation: "None"
+
+  when: link_web_files
+  tags:
+    - link_web_files
+
+- name: "SYS-PREP WINDOWS | CONFIGURE NEWRELIC INFRASTRUCTURE AGENT"
+  block:
+    - name: "SYS-PREP WINDOWS | CREATE NEWRELIC INFRASTRUCTURE AGENT LOG DIR"
+      win_file:
+        path: "{{ newrelic_log_dir }}"
+        state: directory
+
+    - name: "SYS-PREP WINDOWS | NEWRELIC INFRASTRUCTURE AGENT TEMPLATES"
+      ansible.windows.win_template:
+        src: "{{ item.src }}"
+        dest: "{{ item.dest }}"
+      with_items: "{{ newrelic_infra_agent_windows_template_files }}"
+      notify: RESTART_INFRASTRUCTURE_AGENT_WINDOWS
+  tags:
+    - newrelic_infra_agent
+#
+# NEWRELIC DOTNET AGENT
+- name: "SYS-PREP WINDOWS | CONFIGURE NEWRELIC .NET AGENT"
+  block:
+    - name: "SYS-PREP WINDOWS | CREATE NEWRELIC .NET AGENT LOG DIR"
+      win_file:
+        path: "{{ newrelic_log_dir }}"
+        state: directory
+      when: newrelic_dotnet_agent is defined
+
+    - name: "SYS-PREP WINDOWS | INSTALL NEWRELIC .NET AGENT"
+      ansible.windows.win_package:
+        path: "{{ newrelic_dotnet_agent_url }}"
+        arguments: "{{ newrelic_dotnet_agent_install_arguments }}"
+        product_id: "{{ newrelic_dotnet_agent_product_id }}"
+      when: newrelic_dotnet_agent is defined
+      register: dot_net_installation_log
+
+    - name: "SYS-PREP WINDOWS | DEBUG NEWRELIC .NET AGENT INSTALLATION"
+      debug:
+        msg: "{{ dot_net_installation_log }}"
+        verbosity: 2
+
+    - name: "SYS-PREP WINDOWS | NEWRELIC .NET AGENT TEMPLATES"
+      ansible.windows.win_template:
+        src: "{{ item.src }}"
+        dest: "{{ item.dest }}"
+      with_items: "{{ newrelic_dotnet_agent_template_files }}"
+      when: newrelic_dotnet_agent is defined
+
+    - name: "SYS-PREP WINDOWS | COPY NEWRELIC .NET AGENT EXTENSIONS"
+      ansible.windows.win_copy:
+        src: "newrelic/AppServer_Extensions.zip"
+        dest: "{{ fe_temp_dir}}\\AppServer_Extensions.zip"
+      when: nr_extensions is defined
+      register: nr_extensions_copy
+      tags:
+        - nr_extensions
+
+    - name: "SYS-PREP WINDOWS | UNZIP NEWRELIC .NET AGENT EXTENSIONS"
+      community.windows.win_unzip:
+        src: "{{ fe_temp_dir}}\\AppServer_Extensions.zip"
+        dest: "C:\\ProgramData\\New Relic\\.NET Agent\\Extensions"
+      when: nr_extensions is defined and nr_extensions_copy.changed
+      register: nr_extensions_update
+      tags:
+        - nr_extensions
+
+  when: newrelic_dotnet_agent is defined
+  ignore_errors: true
+  tags:
+    - newrelic_dotnet_agent
+
+- name: "SYSPREP WINDOWS | SNOW AGENT"
+  block:
+    - name: "SYSPREP WINDOWS | DOWNLOAD SNOW AGENT"
+      amazon.aws.aws_s3:
+        bucket: "{{ s3_install_bucket }}"
+        object: "{{ snowagent_windows_s3_filename }}"
+        dest: "{{ snowagent_windows_download_file }}"
+        mode: get
+        overwrite: different
+      delegate_to: localhost
+      run_once: true
+
+    - name: "SYSPREP WINDOWS | COPY SNOW AGENT"
+      ansible.windows.win_copy:
+        src: "{{ snowagent_windows_download_file }}"
+        dest: "{{ snowagent_windows_install_file }}"
+      register: snowagent_upload
+
+    - name: "SYSPREP WINDOWS | INSTALL SNOW AGENT"
+      ansible.windows.win_package:
+        path: "{{ snowagent_windows_install_file }}"
+        product_id: "{{ snowagent_windows_product_id }}"
+        log_path: "{{ snowagent_windows_install_log }}"
+      #when: snowagent_upload.changed
+  when: install_wk_agents is defined
+
+  rescue:
+    - name: "SYSPREP WINDOWS | REMOVING SNOW AGENT DOWNLOAD"
+      win_file:
+        path: "{{ snowagent_windows_install_file }}"
+        state: absent
+
+  ignore_errors: true
+  tags:
+    - snow_agent
+
+# OPSRAMP
+- name: "SYSPREP WINDOWS | OPSRAMP AGENT"
+  block:
+    - name: "SYSPREP WINDOWS | DOWNLOAD OPSRAMP AGENT"
+      amazon.aws.aws_s3:
+        bucket: "{{ s3_install_bucket }}"
+        object: "{{ opsramp_windows_s3_file }}"
+        dest: "{{ opsramp_windows_download_file }}"
+        mode: get
+        overwrite: different
+      register: opsramp_download
+      delegate_to: localhost
+      run_once: true
+
+    - name: "SYSPREP WINDOWS | COPY OPSRAMP AGENT"
+      ansible.windows.win_copy:
+        src: "{{ opsramp_windows_download_file }}"
+        dest: "{{ opsramp_windows_install_file }}"
+      register: opsramp_upload
+      #when: opsramp_download.changed
+
+    - name: "SYSPREP WINDOWS | INSTALL OPSRAMP AGENT"
+      win_command: msiexec.exe /i {{ opsramp_windows_install_file }} /quiet WRAPPED_ARGUMENTS="/silent /apiserver=wk.api.opsramp.com /key={{ opsramp_api_key }} /secret={{ opsramp_api_secret }} /clientid=client_694499"
+      register: install_opsramp_agent_log
+      no_log: false
+      #when: opsramp_upload.changed
+
+    - name: "SYSPREP WINDOWS | DEBUG INSTALL OPSRAMP AGENT"
+      debug:
+        msg: "{{ install_opsramp_agent_log }}"
+        verbosity: 2
+
+  rescue:
+    - name: "SYSPREP WINDOWS | REMOVING OPSRAMP AGENT DOWNLOAD"
+      win_file:
+        path: "{{ opsramp_windows_install_file }}"
+        state: absent
+
+  ignore_errors: true
+  when: install_wk_agents is defined
+  tags:
+    - opsramp_agent
+
+# FALCON SENSOR
+- name: "SYSPREP WINDOWS | FALCON SENSOR"
+  block:
+    - name: "SYSPREP WINDOWS | DOWNLOAD FALCON SENSOR"
+      amazon.aws.aws_s3:
+        bucket: "{{ s3_install_bucket }}"
+        object: "{{ falcon_windows_s3_filename }}"
+        dest: "{{ falcon_windows_download_file }}"
+        mode: get
+        overwrite: different
+      register: falcon_download
+      delegate_to: localhost
+      run_once: true
+
+    - name: "SYSPREP WINDOWS | COPY FALCON SENSOR"
+      ansible.windows.win_copy:
+        src: "{{ falcon_windows_download_file }}"
+        dest: "{{ falcon_windows_install_file }}"
+      register: falcon_upload
+      when: falcon_download.changed
+
+    - name: "SYSPREP WINDOWS | INSTALL FALCON SENSOR"
+      win_command: "{{ falcon_windows_install_file }} /quiet /install /norestart /forcedowngrade /log {{ falcon_windows_install_log }} CID={{ falcon_cid }}"
+      when: falcon_upload.changed
+
+  rescue:
+    - name: "SYSPREP WINDOWS | REMOVING FALCON SENSOR DOWNLOAD"
+      win_file:
+        path: "{{ falcon_windows_install_file }}"
+        state: absent
+  when: install_wk_agents is defined
+  tags:
+    - falcon_sensor
+
+# RAPID 7
+- name: "SYSPREP WINDOWS | RAPID7 AGENT"
+  block:
+    - name: "SYSPREP WINDOWS | DOWNLOAD RAPID7 AGENT"
+      amazon.aws.aws_s3:
+        bucket: "{{ s3_install_bucket }}"
+        object: "{{ rapid7_windows_s3_file }}"
+        dest: "{{ rapid7_windows_download_file }}"
+        mode: get
+        overwrite: different
+      register: rapid7_download
+      delegate_to: localhost
+      run_once: true
+
+    - name: "SYSPREP WINDOWS | COPY RAPID7 AGENT"
+      ansible.windows.win_copy:
+        src: "{{ rapid7_windows_download_file }}"
+        dest: "{{ rapid7_windows_install_file }}"
+      register: rapid7_upload
+      when: rapid7_download.changed
+
+    - name: "RAPID7 AGENT | UNPACK ARCHIVE"
+      win_unzip:
+        src: "{{ rapid7_windows_install_file }}"
+        dest: "{{ rapid7_unpack_path }}"
+        register: unpack_rapid7
+      when: rapid7_upload.changed
+
+    - name: "SYSPREP WINDOWS | INSTALL RAPID7 AGENT"
+      win_command: msiexec /i {{ rapid7_unpack_path }}\\agentInstaller-x86_64.msi CUSTOMATTRIBUTES="Division=GBS, Division_Managed=GBS, Busines_Unit=GBS_Information_Security, Customer_Unit=GBS_Technology,Hosting_Provider=AWS, Cloud_Subscription=GBS-GIS-VMS-A-Prod"
+      register: rapid7_install
+      when: rapid7_upload.changed
+
+    - name: "SYSPREP WINDOWS | DEBUG INSTALL RAPID7 AGENT"
+      debug:
+        msg: "{{ rapid7_install }}"
+        verbosity: 2
+
+  rescue:
+    - name: "SYSPREP WINDOWS | REMOVING RAPID7 AGENT DOWNLOAD"
+      win_file:
+        path: "{{ rapid7_windows_install_file }}"
+        state: absent
+  when: install_wk_agents is defined
+  ignore_errors: true
+  tags:
+    - rapid7_agent
+
+# MCAFEE AGENT WITH GBS STANDARD PIPELINE
+- name: "SYSPREP WINDOWS | INSTALL MCAFEE"
+  block:
+    - name: Check McAfee service is running and enabled
+      ansible.windows.win_service_info:
+        name: masvc
+      register: mcafee_service
+
+    - name: Ensure UAC is disabled
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+        name: EnableLUA
+        data: 0
+        type: dword
+      register:
+        uac
+        #notify: windows_reboot
+
+        #- meta: flush_handlers
+
+    - name: "SYSPREP WINDOWS | DOWNLOAD MCAFEE ZIP FILE"
+      amazon.aws.aws_s3:
+        bucket: "{{ s3_install_bucket }}"
+        object: "{{ mcafee_windows_s3_file }}"
+        dest: "{{ mcafee_windows_download_file }}"
+        mode: get
+        overwrite: different
+      register: mcafee_download
+      delegate_to: localhost
+      run_once: true
+
+    - name: Copy McAfee package file to server
+      ansible.windows.win_copy:
+        src: "{{ mcafee_windows_download_file }}"
+        dest: "{{ mcafee_windows_install_file }}"
+      register: copy
+      when: not mcafee_service.exists
+
+    - name: Unzip McAfee package
+      win_unzip:
+        src: "{{ mcafee_windows_install_file }}"
+        dest: "{{ mcafee_unpack_path }}"
+      when: not mcafee_service.exists
+
+    - name: Install McAfee
+      win_package:
+        path: "{{ mcafee_unpack_path }}\\MA-win-574.exe"
+        arguments: /Install=Agent /silent /Customprops1="NA" /Customprops2="GBS-EA" /Customprops3="Workspace"
+        state: present
+      register: result
+      until: result is succeeded
+      retries: 2
+      delay: 5
+      when: not mcafee_service.exists
+  when: install_wk_agents is defined
+  tags:
+    - mcafee_agent
+
+- name: "SYS-PREP WINDOWS | CREATE DESKTOP SHORTCUTS"
+  ansible.windows.win_copy:
+    src: "fe/windows/lnks/{{ item }}"
+    dest: "C:\\Users\\Public\\Desktop\\{{ item }}"
+  with_items:
+    - "{{ windows_desktop_shortcuts }}"
+
+- name: "SYS-PREP WINDOWS | REBOOT REQUIRED"
+  ansible.windows.win_reboot:
+  when:
+    - update_hostname.reboot_required
+  tags:
+    - domain_join

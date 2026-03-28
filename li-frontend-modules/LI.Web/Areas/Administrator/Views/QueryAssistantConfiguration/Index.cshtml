@@ -1,0 +1,119 @@
+﻿@using System.Web.Optimization
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@{
+    Layout = LayoutPath.LayoutAdministrator;
+}
+@section scripts
+{
+    @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+    @Scripts.Render(ScriptBundleConfig.QueryAssistantConfigurationViewModelBundle)
+    @Scripts.Render(ScriptBundleConfig.PagingBundle)
+    <script type="text/javascript">
+       window.queryAssistantConfigurationDataUrl = "@Url.Action("GetConfigurations", "QueryAssistantConfiguration")";
+       window.changeStatusUrl = "@Url.Action("ChangeStatus", "QueryAssistantConfiguration")";
+       window.loadConfigurationParameterUrl = "@Url.Action("LoadConfiguration", "QueryAssistantConfiguration")";
+       window.noConfigurationsFound = '@TextResources.QueryAssistantConfigurationNotFound';
+       $(document).ready(function () {
+           $("#top-navigation .settings").parent().addClass("active");
+           $(".page-navigation #submenu-overview").parent().addClass("active bg-primary-active");
+       });
+    </script>
+}
+@if (TempData[GeneralTempDataKeyName.QueryAssistantConfigurationSuccess] != null && Convert.ToBoolean(TempData[GeneralTempDataKeyName.QueryAssistantConfigurationSuccess]))
+{
+    <script type="text/javascript">
+        customToastr.success('@TextResources.QueryAssistantConfigurationSaveSuccessMessage', null, {
+            timeOut: 7000,
+        });
+    </script>
+}
+else if (TempData[GeneralTempDataKeyName.QueryAssistantConfigurationWarning] != null && Convert.ToBoolean(TempData[GeneralTempDataKeyName.QueryAssistantConfigurationWarning]))
+{
+<script type="text/javascript">
+        customToastr.warning('@TextResources.QueryAssistantConfigurationNoChange', null, {
+            timeOut: 7000,
+        });
+</script>
+}
+@section header
+{
+    <article class="top-bar2" id="top-content">
+        <div class="breadcrumb c-primary">
+            <ul>
+                <li><span>@TextResources.Settings</span></li>
+                <li class="c-primary"><span>@TextResources.QueryAssistantConfiguration</span></li>
+            </ul>
+            <div class="clear"></div>
+        </div>
+    </article>
+}
+@section headerbottom
+{
+    <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+<div id="actionMessages">
+    @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+    @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+</div>
+<section class="main-container content-auto" id="page-content">
+    <div class="client-details-block">
+        <span class="admin-button-area"><a href="javascript:void(0);" class="redBtn add-link bg-secondary c-secondary" onclick="loadConfiguration();">@TextResources.QueryAssistantConfigurationAddParameters</a></span>
+    </div>
+    <div data-valmsg-summary="true" class="validation-summary-valid validation-summary-errors-administrator">
+        <ul></ul>
+    </div>
+    <div class="accordion-block">
+        <div class="accordion-title active c-primary">
+            <a class="c-primary c-primary-link" href="#">@TextResources.QueryAssistantConfiguration</a>
+        </div>
+        <!--ko if: $root.configurationDetails() != null && $root.configurationDetails().length > 0 -->
+        <div class="accordion-container active" id="query-assistant-configuration-data">
+            <div class="admin-list-table" id="query-assistant-configuration">
+                <table class="table-normal">
+                    <thead>
+                        <tr>
+                            <th>@TextResources.Id</th>
+                            <th>@TextResources.QueryAssistantConfigurationModelName</th>
+                            <th class="text-align-right">@TextResources.QueryAssistantConfigurationTemperature</th>
+                            <th class="text-align-right">@TextResources.QueryAssistantConfigurationMaxTokens</th>
+                            <th class="text-align-right">@TextResources.QueryAssistantConfigurationTopP</th>
+                            <th class="text-align-right">@TextResources.QueryAssistantConfigurationFrequencyPenalty</th>
+                            <th class="text-align-right">@TextResources.QueryAssistantConfigurationPresencePenalty</th>
+                            <th>@TextResources.AddedOn</th>
+                            <th>@TextResources.QueryAssistantConfigurationRemark</th>
+                            <th>@TextResources.Active</th>
+                        </tr>
+                    </thead>
+                    <tbody data-bind="foreach: configurationDetails">
+                      <tr data-bind="attr:{ id: 'configuration-' + Id}" class="verticle-align-baseline">
+                        <td data-label="@TextResources.Id"><a data-bind="click: loadConfiguration.bind($data), text:Id"></a></td>
+                        <td data-label="@TextResources.QueryAssistantConfigurationModelName"><a data-bind="click: loadConfiguration.bind($data), text:ModelName"></a></td>
+                        <td data-label="@TextResources.QueryAssistantConfigurationTemperature"><div data-bind="text:Temperature" class="text-align-right"></div></td>
+                        <td data-label="@TextResources.QueryAssistantConfigurationMaxTokens"><div data-bind="text:MaxTokens" class="text-align-right"></div></td>
+                        <td data-label="@TextResources.QueryAssistantConfigurationTopP"><div data-bind="text:TopP" class="text-align-right"></div></td>
+                        <td data-label="@TextResources.QueryAssistantConfigurationFrequencyPenalty"><div data-bind="text:FrequencyPenalty" class="text-align-right"></div></td>
+                        <td data-label="@TextResources.QueryAssistantConfigurationPresencePenalty"><div data-bind="text:PresencePenalty" class="text-align-right"></div></td>
+                        <td data-label="@TextResources.AddedOn"><div data-bind="text:DisplayDate"></div></td>
+                        <td data-label="@TextResources.QueryAssistantConfigurationRemark" class="configuration-remark-width"><div data-bind="text:Remark" class="text-align-justify"></div></td>
+                        <td data-label="@TextResources.Active">
+                          <div class="float-left">
+                            <label class="switch">
+                              <input type="checkbox" class="configuration-status" data-bind="click: $parent.changeStatus.bind($data), checked: IsActive">
+                              <span class="slider round"></span>
+                            </label>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                </table>
+                <div id="query-assistant-configuration-paging-area" class="noprint"></div>
+            </div>
+        </div>
+        <!-- /ko -->
+    </div>
+</section>

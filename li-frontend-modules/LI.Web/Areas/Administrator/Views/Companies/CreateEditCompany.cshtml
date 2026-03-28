@@ -1,0 +1,850 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Areas.Administrator.Models
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using System.Web.Optimization
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+
+
+@model LI.Web.Areas.Administrator.ViewModel.CompanyDetailViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.CreateEditCompanyBundle)
+  @Scripts.Render(ScriptBundleConfig.ColorPickerBundle)
+  <script type="text/javascript">
+    var deleteCompanyLogoUrl = "@Url.Action("DeleteCompanyLogo", "Companies")";
+    var companylistUrl = "@Url.Action("Index", "Companies")";
+    var companyId = "@Model.Id";
+    var status = "@ResponseStatus.Success";
+    var colorCodeValidationPattern = "@Html.Raw(LI.Core.Common.RegularExpressions.ColorCodeRegex.ColorCode)";
+    var colorCodeMaximumLength = "@Html.Raw(LI.Core.Database.Tables.Company.ThemeColor)";
+    setColorText = '@TextResources.ColorPickerSetColor';
+    previewColorSelectionUrl = "@Url.Action("PreviewColorSelection", "Companies")";
+    var companyDeactivateMessage = "@Html.Raw(TextResources.AdminCompanyEditKnowhowStatusDeactivateMessage)";
+    var companyActivateMessage = "@TextResources.AdminCompanyEditKnowhowStatusActiveMessage";
+    var statusKnowhow = "@ViewBag.status";
+    $(document).ready(function () {
+      checkNpsDashboard();
+      if (statusKnowhow != "" && statusKnowhow === "@CompanyStatus.Expired") {
+          $("#knowhowStatusMessage").text("");
+          $("#knowhowStatusMessage").text(companyDeactivateMessage);
+          openDialog("divActiveKnowhow", 0);
+        } else if (statusKnowhow != "" &&  statusKnowhow === "@CompanyStatus.Valid") {
+          $("#knowhowStatusMessage").text("");
+          $("#knowhowStatusMessage").text(companyActivateMessage);
+          openDialog("divActiveKnowhow", 0);
+      }
+    });
+  </script>
+}
+@section header
+{
+  @Styles.Render(CssBundleConfig.ColorPickerBundle)
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Customers</span></li>
+        <li class="c-primary"><span>@TextResources.General</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.AdministratorCompanySubmenu, new CompanySubmenuData { CompanyId = Model.Id, IsCompanyDetailPage = true })
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@using (Html.BeginForm("Edit", "Companies", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+  <div>@Html.ValidationSummary(false, string.Empty)</div>
+  @Html.AntiForgeryToken()
+  @Html.CustomAntiForgeryToken()
+  <div id="actionMessage">
+    @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+    {
+      @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+    }
+  </div>
+  <section class="main-container" id="page-content">
+    <div class="preview-right company-list-block" id="divCompanyDetails">
+      <div class="admin-wrapper">
+        <div class="container">
+          <div class="legal-Intelligence-block">
+            <div class="page-title c-primary">
+              @(Model.Id.HasValue ? Model.Name : TextResources.AdminCompanyDetailNewCompanyText)
+            </div>
+            <div>
+              <div class="accordion-block">
+                <div class="accordion-title active c-primary">
+                  <a class="c-primary c-primary-link" href="javascript:void(0)">@TextResources.AdminCompanyDetailCustomerPanel </a>
+                </div>
+                <div class="accordion-container active" id="divcustomerdetail">
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.Name)</span>
+                        @Html.CustomTextBoxFor(model => model.Name, new { @class = "textbox  input ", @placeholder = TextResources.AdminCompanyDetailCustomerName })
+                      </div>
+                      @if (Model.Id.HasValue)
+                      {
+                        <div class="common-form-row">
+                          <span>@Html.LabelFor(model => model.Id)</span>
+                          <label id="company-id">@Model.Id</label>
+                        </div>
+                      }
+                    </div>
+                    <div class="half-width">
+                      <div class="form-data-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.CompanyType)</label>
+                        <div class="form-select">
+                          <label>
+                            @Html.DropDownListFor(x => x.CompanyType, new SelectList(Model.CompanyTypeOptions, "Value", "Text", Model.CompanyType))
+                          </label>
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.PilotType)</label>
+                        <div class="form-select">
+                          <label>
+                            @Html.DropDownListFor(x => x.PilotType, new SelectList(Model.PilotTypeOptions, "Value", "Text", Model.PilotType), new { onchange = "checkPilot(this)" })
+                          </label>
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <label class="form-caption">@TextResources.CustomerSegment</label>
+                        <div class="form-select">
+                          <label>
+                            @Html.DropDownListFor(x => x.CustomerSegmentId, Model.CustomerSegmentItems, "")
+                          </label>
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <span>@TextResources.CompanyAccountManager</span>
+                        @Html.CustomTextBoxFor(model => model.AccountManager, new { @class = "textbox  input ", @placeholder = TextResources.CompanyAccountManager })
+                      </div>
+                    </div>
+                  </div>
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="title c-primary">@TextResources.AdminCompanyDetailPrimaryContact </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.PrimaryContact.Name)</span>
+                        @Html.CustomTextBoxFor(model => model.PrimaryContact.Name, new { @class = "textbox  input ", @placeholder = TextResources.Name })
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.PrimaryContact.FunctionArea)</span>
+                        @Html.CustomTextBoxFor(model => model.PrimaryContact.FunctionArea, new { @class = "textbox  input ", @placeholder = TextResources.Function })
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.PrimaryContact.PhoneNo)</span>
+                        @Html.CustomTextBoxFor(model => model.PrimaryContact.PhoneNo, new { @class = "textbox  input ", @placeholder = TextResources.TelephoneNumber })
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.PrimaryContact.EmailAddress)</span>
+                        @Html.CustomTextBoxFor(model => model.PrimaryContact.EmailAddress, new { @type = "email", @class = "textbox  input ", @placeholder = TextResources.EmailAddress })
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="title  c-primary"></div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.PrimaryContact.Address)</span>
+                        @Html.CustomTextAreaFor(model => model.PrimaryContact.Address, new { @class = "textbox  input ", @placeholder = TextResources.AdminCompanyDetailPrimaryContactMailingAddress })
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.PrimaryContact.Postcode)</span>
+                        @Html.CustomTextBoxFor(model => model.PrimaryContact.Postcode, new { @class = "textbox  input ", @placeholder = TextResources.Postcode })
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.PrimaryContact.City)</span>
+                        @Html.CustomTextBoxFor(model => model.PrimaryContact.City, new { @class = "textbox  input ", @placeholder = TextResources.City })
+                      </div>
+                    </div>
+                  </div>
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="title  c-primary">@TextResources.BillingInformation</div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.BillingInformation.Postcode)</span>
+                        @Html.CustomTextBoxFor(model => model.BillingInformation.Postcode, new { @class = "textbox  input ", @placeholder = TextResources.Postcode })
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.BillingInformation.City)</span>
+                        @Html.CustomTextBoxFor(model => model.BillingInformation.City, new { @class = "textbox  input ", @placeholder = TextResources.City })
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.BillingInformation.EmailAddress)</span>
+                        @Html.CustomTextBoxFor(model => model.BillingInformation.EmailAddress, new { @type = "email", @class = "textbox  input ", @placeholder = TextResources.EmailAddress })
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="title  c-primary"></div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.BillingInformation.Address)</span>
+                        @Html.CustomTextAreaFor(model => model.BillingInformation.Address, new { @class = "textbox  input ", @placeholder = TextResources.BillingAddress })
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div class="accordion-block">
+                <div class="accordion-title active c-primary">
+                  <a class="c-primary c-primary-link" href="#">@TextResources.AdminCompanyDetailContractPanel</a>
+                </div>
+                <div class="accordion-container active" id="divcontractdetail">
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.ContractStartDate)</span>
+                        @Html.CustomTextBoxFor(model => model.ContractStartDate, new { @class = "small-input", @placeholder = TextResources.StartDate, @id = "txtContractStartDateFrom" })
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.MaxUsers)</span>
+                        @Html.CustomTextBoxFor(model => model.MaxUsers, new { @class = "small-input", @placeholder = TextResources.AdminCompanyDetailMaxUsers })
+                      </div>
+                      <div class="common-form-row">
+                        <span></span>
+                        <span class="info">@TextResources.InUse : @Model.ActualUsers  |  @TextResources.AdminCompanyDetailFreeUsers : @Model.FreeUsers	</span>
+                      </div>
+                      @Html.HiddenFor(m => m.ActualUsers)
+                      @Html.HiddenFor(m => m.FreeUsers)
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.SapId) </span>
+                        @Html.CustomTextBoxFor(model => model.SapId, new { @class = "textbox  input", @placeholder = TextResources.SapIdHolding })
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.SapIdSoldTo) </span>
+                        @Html.CustomTextBoxFor(model => model.SapIdSoldTo, new { @class = "textbox  input", @placeholder = TextResources.SapIdSoldTo })
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.SapIdBilling) </span>
+                        @Html.CustomTextBoxFor(model => model.SapIdBilling, new { @class = "textbox  input", @placeholder = TextResources.SapIdBilling })
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.SapIdContactPerson) </span>
+                        @Html.CustomTextBoxFor(model => model.SapIdContactPerson, new { @class = "textbox  input", @placeholder = TextResources.SapIdContactPerson })
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.ContractEndDate)</span>
+                        @Html.CustomTextBoxFor(model => model.ContractEndDate, new { @class = "small-input", @placeholder = TextResources.AdminCompanyDetailContractEndDate, @id = "txtContractEndDateTo" })
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.ContractAgreements) </span>
+                        @Html.CustomTextAreaFor(model => model.ContractAgreements, new { @class = "textbox  input ", @placeholder = TextResources.AdminCompanyDetailContractAgreements })
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div class="accordion-block">
+                <div class="accordion-title active c-primary">
+                  <a class="c-primary c-primary-link" href="#">@TextResources.AdminCompanyDetailSiteConfigurationPanel </a>
+                </div>
+                <div class="accordion-container active" id="divsubsitedetail">
+                  <div class="common-row">
+                    @for (int i = 0; i < Model.SubSiteAccessViewModel.Count; i++)
+                    {
+                      <div class="half-width" id="div-subsite-access">
+                        <div class="common-form-row">
+                          <p class="checkboxradio ">
+                            @{
+                              int item = i;
+                            }
+                            @Html.CheckBoxFor(model => model.SubSiteAccessViewModel[item].IsAccess, new { @class = "checkbox", @id = Model.SubSiteAccessViewModel[item].SubSiteId, onClick = "checkSiteConfiguration(this);" })
+                            <label for="@Model.SubSiteAccessViewModel[item].SubSiteId">@Model.SubSiteAccessViewModel[item].SubSiteName</label>
+                          </p>
+                        </div>
+                        <div class="common-form-row">
+                          <label class="form-caption">@Html.LabelFor(model => model.SubSiteAccessViewModel[item].ThemeColor)</label>
+                          <div id="ColorBox">
+                            @(Model.SubSiteAccessViewModel[item].IsAccess ? Html.CustomTextBoxFor(model => model.SubSiteAccessViewModel[item].ThemeColor, new { @class = "textbox  input ", @placeholder = TextResources.AdminCompanyPrimaryThemeColor, @id = "txtThemeColor_" + Model.SubSiteAccessViewModel[item].SubSiteId }) : Html.CustomTextBoxFor(model => model.SubSiteAccessViewModel[item].ThemeColor, new { @class = "textbox  input", @placeholder = TextResources.AdminCompanyPrimaryThemeColor, @id = "txtThemeColor_" + Model.SubSiteAccessViewModel[item].SubSiteId, disabled = "disabled" }))
+                          </div>
+                          <div id="selected-theme-color_@Model.SubSiteAccessViewModel[item].SubSiteId" class="selected-color-display"></div>
+                        </div>
+                        <div class="common-form-row">
+                          <label class="form-caption">@Html.LabelFor(model => model.SubSiteAccessViewModel[item].SecondaryThemeColor)</label>
+                          <div id="ColorBox">
+                            @(Model.SubSiteAccessViewModel[item].IsAccess ? Html.CustomTextBoxFor(model => model.SubSiteAccessViewModel[item].SecondaryThemeColor, new { @class = "textbox  input ", @placeholder = TextResources.AdminCompanySecondaryThemeColor, @id = "txtSecondaryThemeColor_" + Model.SubSiteAccessViewModel[item].SubSiteId }) : Html.CustomTextBoxFor(model => model.SubSiteAccessViewModel[item].SecondaryThemeColor, new { @class = "textbox  input", @placeholder = TextResources.AdminCompanySecondaryThemeColor, @id = "txtSecondaryThemeColor_" + Model.SubSiteAccessViewModel[item].SubSiteId, disabled = "disabled" }))
+                          </div>
+                          <div id="selected-secondary-theme-color_@Model.SubSiteAccessViewModel[item].SubSiteId" class="selected-color-display"></div>
+                        </div>
+                        <div class="common-form-row">
+                          <label class="form-caption">@Html.LabelFor(model => model.SubSiteAccessViewModel[item].SecondaryThemeForeColor)</label>
+                          <div id="ColorBox">
+                            @(Model.SubSiteAccessViewModel[item].IsAccess ? Html.CustomTextBoxFor(model => model.SubSiteAccessViewModel[item].SecondaryThemeForeColor, new { @class = "textbox  input ", @placeholder = TextResources.AdminCompanySecondaryThemeForeColor, @id = "secondary-fore-color_" + Model.SubSiteAccessViewModel[item].SubSiteId }) : Html.CustomTextBoxFor(model => model.SubSiteAccessViewModel[item].SecondaryThemeForeColor, new { @class = "textbox  input", @placeholder = TextResources.AdminCompanySecondaryThemeForeColor, @id = "secondary-fore-color_" + Model.SubSiteAccessViewModel[item].SubSiteId, disabled = "disabled" }))
+                          </div>
+                          <div id="selected-secondary-fore-color_@Model.SubSiteAccessViewModel[item].SubSiteId" class="selected-color-display"></div>
+                        </div>
+                        @if (Model.SubSiteAccessViewModel[item].IsAccess)
+                        {
+                          <div class="common-form-row">
+                            <label class="form-caption">&nbsp;</label>
+                            <div>
+                              <a class="c-primary-imp c-primary-link preview-theme" onclick="loadPreviewColorSelection('@Model.SubSiteAccessViewModel[item].SubSiteId')">@TextResources.AdminCompanyLinkPreviewColorSelection</a>
+                            </div>
+                          </div>
+                        }
+                        <div class="common-form-row">
+                          <label class="form-caption">@TextResources.CompanyLogoText</label>
+                          @(Model.SubSiteAccessViewModel[item].IsAccess ? Html.TextBoxFor(m => m.SubSiteAccessViewModel[item].File, new { id = "file_" + @Model.SubSiteAccessViewModel[item].SubSiteId, @class = "upload-image", type = "file" }) : Html.TextBoxFor(m => m.SubSiteAccessViewModel[item].File, new { id = "file_" + @Model.SubSiteAccessViewModel[item].SubSiteId, disabled = "disable", type = "file" }))
+                          <div>
+                            <label class="form-caption">&nbsp;</label>
+                            <label class="delete-company-logo-note">@TextResources.AdminCompanyLogoNote</label>
+                          </div>
+                          <div class="clear"></div>
+                        </div>
+                        @if (Model.SubSiteAccessViewModel[item].IsLogoExists)
+                        {
+                          <div class="form-data-row">
+                            <label class="form-caption">&nbsp;</label>
+                            <div>
+                              <label class="form-caption">&nbsp;</label>
+                              <label class="delete-company-logo-note">@TextResources.AdminCompanyLogoNote</label>
+                              <img id="view-company-logo_@Model.SubSiteAccessViewModel[item].SubSiteId" width="160" height="80" src="@Url.Action("GetLogoImage", "Companies", new {companyId = Model.Id, subSiteId = Model.SubSiteAccessViewModel[item].SubSiteId})" alt="" />
+                            </div>
+                            <div class="admin-logo"></div>
+                            <label class="form-caption">&nbsp;</label>
+                            <div class="companylogofile">
+                              <div id="delete-company-logo">
+                                <div>
+                                  <input type="button" id="delete-company-logo_@Model.SubSiteAccessViewModel[item].SubSiteId" class="button bg-secondary c-secondary" onclick="return deleteCompanyLogo(this);" value="@TextResources.Delete" />
+                                </div>
+                              </div>
+                              <div class="clear"></div>
+                              <div id="delete-company-logo-message_@Model.SubSiteAccessViewModel[item].SubSiteId">
+                                <label class="form-caption">&nbsp;</label>
+                                <label class="delete-company-logo-note">@TextResources.AdminCompanyDeleteLogoMessage</label>
+                              </div>
+                              <div class="clear"></div>
+                            </div>
+                          </div>
+                        }
+                      </div>
+                      if (i % 2 != 0)
+                      {
+                        <div class="clear"></div>
+                      }
+                      @Html.HiddenFor(model => model.SubSiteAccessViewModel[item].SubSiteId)
+                      @Html.HiddenFor(model => model.SubSiteAccessViewModel[item].IsLogoExists)
+                    }
+                  </div>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div class="accordion-block">
+                <div class="accordion-title active c-primary">
+                  <a class="c-primary c-primary-link" href="#">@TextResources.AdminCompanyDetailPublisherPanel </a>
+                </div>
+                <div class="accordion-container active " id="divpublisher">
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio width100">
+                          @Html.CheckBoxFor(model => model.IsPublisher, new { @class = "checkbox", @id = "IsPublisher", Name = "IsPublisher", onClick = "checkPublisher(this);" })
+                          @Html.LabelFor(model => model.IsPublisher)
+                        </p>
+                      </div>
+                      <div class="common-form-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.PublisherId)</label>
+                        <div class="form-select">
+                          <label>
+                            @(Model.IsPublisher ? Html.DropDownListFor(model => model.PublisherId, new SelectList(Model.Publishers, "Value", "Text", Model.PublisherId), TextResources.None, new { @id = "ddlPublisher" }) : Html.DropDownListFor(model => model.PublisherId, new SelectList(Model.Publishers, "Value", "Text", Model.PublisherId), TextResources.None, new { disabled = "disabled", @id = "ddlPublisher" }))
+                          </label>
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="common-form-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.BillingMethod)</label>
+                        <div class="form-select">
+                          <label>
+                            @(Model.IsPublisher ? Html.DropDownListFor(model => model.BillingMethod, new SelectList(Model.BillingMethods, "Value", "Text", Model.BillingMethod), new { @id = "billingMethod" }) : Html.DropDownListFor(model => model.BillingMethod, new SelectList(Model.BillingMethods, "Value", "Text", Model.BillingMethod), new { disabled = "disabled", @id = "billingMethod" }))
+                          </label>
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="common-form-row">
+                        <label class="form-caption">@Html.LabelFor(model => model.MetadataDeliveryFormat)</label>
+                        <div class="form-select">
+                          <label>
+                            @(Model.IsPublisher ? Html.DropDownListFor(model => model.MetadataDeliveryFormat, new SelectList(Model.MetadataDeliveryFormats, "Value", "Text", Model.MetadataDeliveryFormat), new { @id = "metadataDeliveryFormat" }) : Html.DropDownListFor(model => model.MetadataDeliveryFormat, new SelectList(Model.MetadataDeliveryFormats, "Value", "Text", Model.MetadataDeliveryFormat), new { disabled = "disabled", @id = "metadataDeliveryFormat" }))
+                          </label>
+                        </div>
+                        <div class="clear"></div>
+                      </div>
+                      <div class="common-form-row">
+                        <p class="checkboxradio ">
+                          @(Model.IsPublisher ? Html.CheckBoxFor(model => model.CompanyOptions.AllowAccessOfSourceUsageReportToPublisherAdmin, new { @class = "checkbox", @id = "AllowAccessOfSourceUsageReportToPublisherAdmin" }) : Html.CheckBoxFor(model => model.CompanyOptions.AllowAccessOfSourceUsageReportToPublisherAdmin, new { @class = "checkbox", @id = "AllowAccessOfSourceUsageReportToPublisherAdmin", disabled = "disabled" }))
+                          @Html.LabelFor(model => model.CompanyOptions.AllowAccessOfSourceUsageReportToPublisherAdmin)
+                        </p>
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio ">
+                          @(Model.IsPublisher ? Html.CheckBoxFor(model => model.IsAllowAccessToPublisherSubscriptionApi, new { @class = "checkbox", @id = "IsAllowAccessToPublisherSubscriptionApi", Name = "IsAllowAccessToPublisherSubscriptionApi", onClick = "checkAllowAccessToPublisherSubscriptionApi(this);" }) : Html.CheckBoxFor(model => model.IsAllowAccessToPublisherSubscriptionApi, new { disabled = "disabled", @id = "IsAllowAccessToPublisherSubscriptionApi", Name = "IsAllowAccessToPublisherSubscriptionApi", onClick = "checkAllowAccessToPublisherSubscriptionApi(this);" }))
+                          @Html.LabelFor(model => model.IsAllowAccessToPublisherSubscriptionApi)
+                        </p>
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.WhitelistedIpAddressForPublisherSubscriptionApi)</span>
+                        @(Model.IsPublisher ? Html.CustomTextBoxFor(model => model.WhitelistedIpAddressForPublisherSubscriptionApi, new { @class = "hasinfo", @placeholder = TextResources.AdminCompanyDetailPublisherIpAddress, @id = "txtWhitelistedIpAddressForPublisherSubscriptionApi" }) : Html.CustomTextBoxFor(model => model.WhitelistedIpAddressForPublisherSubscriptionApi, new { @class = "hasinfo", @id = "txtWhitelistedIpAddressForPublisherSubscriptionApi", @placeholder = TextResources.AdminCompanyDetailPublisherIpAddress, disabled = "disabled" }))
+                        <span id="span-publisher-ipaddress" class="info">(@TextResources.AdminCompanyDetailPublisherIpAddressText)</span>
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.BillingEmailAddress)</span>
+                        @(Model.IsPublisher ? Html.CustomTextBoxFor(model => model.BillingEmailAddress, new {@placeholder = TextResources.PublisherAddMultipleEmailPlaceholder, @id = "billingEmailAddress" }) : Html.CustomTextBoxFor(model => model.BillingEmailAddress, new { @class = "hasinfo", @id = "billingEmailAddress", @placeholder = TextResources.PublisherAddMultipleEmailPlaceholder, disabled = "disabled" }))
+                      </div>
+                      <div class="common-form-row">
+                        <p class="checkboxradio ">
+                          @(Model.IsPublisher ? Html.CheckBoxFor(model => model.AllowPublisherToIncludeBookInAcademicBookshop, new { @class = "checkbox", @id = "AllowPublisherToIncludeBookInAcademicBookshop" }) : Html.CheckBoxFor(model => model.AllowPublisherToIncludeBookInAcademicBookshop, new { @class = "checkbox", @id = "AllowPublisherToIncludeBookInAcademicBookshop", disabled = "disabled" }) )
+                          @Html.LabelFor(model => model.AllowPublisherToIncludeBookInAcademicBookshop)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div class="accordion-block">
+                <div class="accordion-title active  c-primary">
+                  <a class="c-primary c-primary-link" href="#">@TextResources.AdminCompanyDetailHelpdeskPanel </a>
+                </div>
+                <div class="accordion-container active " id="divhelpdesk">
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio ">
+                          @Html.CheckBoxFor(model => model.IsHelpdesk, new { @class = "checkbox", @id = "IsHelpdesk", Name = "IsHelpdesk", onClick = "checkHelpdesk(this);" })
+                          @Html.LabelFor(model => model.IsHelpdesk)
+                        </p>
+                        <p class="checkboxradio ">
+                          @(Model.IsHelpdesk ? Html.CheckBoxFor(model => model.SendNonHtmlHelpdeskEmail, new { @class = "checkbox", @id = "sendSimpleTextEmail" }) : Html.CheckBoxFor(model => model.SendNonHtmlHelpdeskEmail, new { @class = "checkbox", disabled = "disabled", @id = "sendSimpleTextEmail" }))
+                          @Html.LabelFor(model => model.SendNonHtmlHelpdeskEmail)
+                        </p>
+                      </div>
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.HelpdeskEmail)</span>
+                        @(Model.IsHelpdesk ? Html.CustomTextBoxFor(model => model.HelpdeskEmail, new { @type = "email", @class = "textbox input", @placeholder = TextResources.AdminCompanyDetailHelpdeskEmailAddress, @id = "txtHelpdeskEmailAddress" }) : Html.CustomTextBoxFor(model => model.HelpdeskEmail, new { @type = "email", @class = "textbox input ", disabled = "disabled", @placeholder = TextResources.AdminCompanyDetailHelpdeskEmailAddress, @id = "txtHelpdeskEmailAddress" }))
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        &nbsp;
+                      </div>
+                      <div class="common-form-row helpdesk-email-text">
+                        <span>@Html.LabelFor(model => model.FeedbackText)</span>
+                        @(Model.IsHelpdesk ? Html.CustomTextAreaFor(model => model.FeedbackText, new { @class = "textbox  input ", @placeholder = TextResources.AdminCompanyDetailHelpdeskFeedbackText, @id = "txtHelpdeskEmailFeedbackText" }) : Html.CustomTextAreaFor(model => model.FeedbackText, new { @class = "textbox  input ", disabled = "disabled", @placeholder = TextResources.AdminCompanyDetailHelpdeskFeedbackText, @id = "txtHelpdeskEmailFeedbackText" }))
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div class="accordion-block">
+                <div class="accordion-title active c-primary">
+                  <a class="c-primary c-primary-link" href="#">@TextResources.AdminCompanyDetailLanguageSelectionPanel</a>
+                </div>
+                <div class="accordion-container active">
+                  <div class="admin-list-table">
+                    <table class="table-normal">
+                      <thead>
+                        <tr>
+                          <th>@TextResources.AdminCompanyDetailLanguageOptionHeader</th>
+                          <th>@TextResources.Access</th>
+                          <th>@TextResources.AdminCompanyDetailDefaultLanguage</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (int i = 0; i < Model.CompanyLanguageAccesses.Count; i++)
+                        {
+                          int item = i;
+                          <tr>
+                            <td data-label="@TextResources.AdminCompanyDetailLanguageOptionHeader" class="company-name-column">
+                              <span>@Model.CompanyLanguageAccesses[item].Name</span>
+                              @Html.HiddenFor(model => model.CompanyLanguageAccesses[item].LanguageId)
+                              @Html.HiddenFor(model => model.CompanyLanguageAccesses[item].CultureCode)
+                              @Html.HiddenFor(model => model.CompanyLanguageAccesses[item].Name)
+                            </td>
+                            <td data-label="@TextResources.Access" class="company-name-column">
+                              <p class="checkboxradio width100">
+                                @Html.CheckBoxFor(model => model.CompanyLanguageAccesses[item].IsAccess, new { @class = "checkbox", @id = "language-access-" + Model.CompanyLanguageAccesses[item].LanguageId, onClick = "checkAccessToLanguage(this," + Model.CompanyLanguageAccesses[item].LanguageId + " );" })
+                                <label></label>
+                              </p>
+                            </td>
+                            <td data-label="@TextResources.AdminCompanyDetailDefaultLanguage" class="company-name-column">
+                              <p class="checkboxradio width100" id="default-language">
+                                @(Model.CompanyLanguageAccesses[item].IsAccess ? Html.CheckBoxFor(model => model.CompanyLanguageAccesses[item].IsDefault, new { @class = "checkbox", @id = "language-default-" + Model.CompanyLanguageAccesses[item].LanguageId }) : Html.CheckBoxFor(model => model.CompanyLanguageAccesses[item].IsDefault, new { @class = "checkbox", disabled = "disabled", @id = "language-default-" + Model.CompanyLanguageAccesses[item].LanguageId }))
+                                <label></label>
+                              </p>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div class="accordion-block">
+                <div class="accordion-title active c-primary">
+                  <a class="c-primary c-primary-link" href="#">@TextResources.AdminCompanyDetailOptionPanel </a>
+                </div>
+                <div class="accordion-container active" id="divcompanyadminoption">
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.LogVisitedDocumentAndSource, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.LogVisitedDocumentAndSource)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div class="accordion-block">
+                <div class="accordion-title active c-primary">
+                  <a class="c-primary c-primary-link" href="#">@TextResources.Options </a>
+                </div>
+                <div class="accordion-container active optiesTab" id="divcompanyoption">
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.IsAllowAccessToLibraryCatalog, new { @class = "checkbox", onClick = "checkAccessToLibraryCatalog(this);" })
+                          @Html.LabelFor(model => model.CompanyOptions.IsAllowAccessToLibraryCatalog)
+                        </p>
+                        <p class="checkboxradio borrow-catalog-checkbox">
+                          @(Model.CompanyOptions.IsAllowAccessToLibraryCatalog ? Html.CheckBoxFor(model => model.CompanyOptions.IsAllowToBorrowLibraryCatalog, new { @class = "checkbox", onClick = "checkAllowToCheckInLibraryCatalog(this);" }) :Html.CheckBoxFor(model=>model.CompanyOptions.IsAllowToBorrowLibraryCatalog,new{disabled="disabled", onClick = "checkAllowToCheckInLibraryCatalog(this);"}))
+                          @Html.LabelFor(model => model.CompanyOptions.IsAllowToBorrowLibraryCatalog)
+                        </p>
+                        <p class="checkboxradio catalog-checkbox">
+                          @(Model.CompanyOptions.IsAllowToBorrowLibraryCatalog  ? Html.CheckBoxFor(model => model.CompanyOptions.IsAllowCheckInForUser, new { @class = "checkbox"}) :Html.CheckBoxFor(model=>model.CompanyOptions.IsAllowCheckInForUser,new{disabled="disabled"}))
+                          @Html.LabelFor(model => model.CompanyOptions.IsAllowCheckInForUser)
+                        </p>
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.IsAllowLibraryBooksViaApi, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.IsAllowLibraryBooksViaApi)
+                        </p>
+                        <p class="checkboxradio company-publisher-sdu-checkbox">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.IsAllowReportingToPublisherSdu, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.IsAllowReportingToPublisherSdu)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.IsAllowToGenerateAutomaticBookCode, new { @class = "checkbox", onClick = "checkIsAllowToGenerateAutomaticBookCode(this);" })
+                          @Html.LabelFor(model => model.CompanyOptions.IsAllowToGenerateAutomaticBookCode)
+                          @if (Model.CompanyOptions.IsAllowToGenerateAutomaticBookCode)
+                          {
+                            @Html.CustomTextBoxFor(model => model.BookCodeStartValue, new { @class = "textbox small-input", @id = "txtBookCodeStartValue", @placeholder = TextResources.BookCodeStartValuePlaceholder })
+                          }
+                          else
+                          {
+                            @Html.CustomTextBoxFor(model => model.BookCodeStartValue, new { @class = "textbox small-input", disabled = "disabled", @id = "txtBookCodeStartValue" })
+                          }
+                        </p>
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.IsAllowReportingToPublisherBju, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.IsAllowReportingToPublisherBju)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.SendBlockNotification, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.SendBlockNotification)
+                        </p>
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.IsAllowReportingToPublisher, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.IsAllowReportingToPublisher)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.IsUseKluwerEip, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.IsUseKluwerEip)
+                        </p>
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.IsExcludeKluwerAccessRightsCheck, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.IsExcludeKluwerAccessRightsCheck)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.IsNoAutocorrectKluwerAccessRights, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.IsNoAutocorrectKluwerAccessRights)
+                        </p>
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.NotifyInternalNews, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.NotifyInternalNews)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.EnableEnhancedInternalKnowhowAccess, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.EnableEnhancedInternalKnowhowAccess)
+                        </p>
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.IsAllowInternalContent, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.IsAllowInternalContent)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.AllowInterCompanyDossierSharing, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.AllowInterCompanyDossierSharing)
+                        </p>
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.IsMailtoAdmins, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.IsMailtoAdmins)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.IsAllowAccountDeactivation, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.IsAllowAccountDeactivation)
+                        </p>
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.IsAllowSelfService, new { @class = "checkbox", onClick = "checkAllowSelfService(this);" })
+                          @Html.LabelFor(model => model.CompanyOptions.IsAllowSelfService)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.IsInternalCompany, new { @class = "checkbox", onClick = "checkNpsDashboard();" })
+                          @Html.LabelFor(model => model.CompanyOptions.IsInternalCompany)
+                        </p>
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.IsDisplayKnowhowOnPhp, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.IsDisplayKnowhowOnPhp)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.EnableHelpdeskChat, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.EnableHelpdeskChat)
+                        </p>
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.EnableNpsDashboard, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.EnableNpsDashboard)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.IsAllowToUseDocumentApi, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.IsAllowToUseDocumentApi)
+                        </p>
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.IsAllowAccessToContentApi, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.IsAllowAccessToContentApi)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio ">
+                          @(!string.IsNullOrWhiteSpace(Model.PilotType) ? Html.CheckBoxFor(model => model.CompanyOptions.IsSendUserMailsForPilot, new { @class = "checkbox", @id = "chkSendUserMailsForPilot", onClick = "checkSendUserMailsForPilot(this);" }) : Html.CheckBoxFor(model => model.CompanyOptions.IsSendUserMailsForPilot, new { @class = "checkbox", disabled = "disabled", @id = "chkSendUserMailsForPilot", onClick = "checkSendUserMailsForPilot(this);" }))
+                          @Html.LabelFor(model => model.CompanyOptions.IsSendUserMailsForPilot)
+                          @if (!string.IsNullOrWhiteSpace(Model.PilotType) && Model.CompanyOptions.IsSendUserMailsForPilot)
+                          {
+                            @Html.CustomTextBoxFor(model => model.SendUserMailsAfterDays, new { @class = "textbox  small-input ", @id = "txtSendUserMailsAfterDays" })
+                          }
+                          else
+                          {
+                            @Html.CustomTextBoxFor(model => model.SendUserMailsAfterDays, new { @class = "textbox  small-input ", disabled = "disabled", @id = "txtSendUserMailsAfterDays" })
+                          }
+                          <span id="spnCompanyMailingDays">@TextResources.AdminCompanyDetailOptionMailingDays</span>
+                          <span id="spnCompanyMailingStatus">
+                            @(Model.CompanyOptions.IsUserMailsSent ? TextResources.AdminCompanyDetailOptionMailingSentText : TextResources.AdminCompanyDetailOptionMailingText)
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+                    @if (!Model.CompanyOptions.IsInternalCompany)
+                    {
+                      <div class="half-width">
+                        <div class="common-form-row">
+                          <p class="checkboxradio">
+                            @Html.CheckBoxFor(model => model.CompanyOptions.EnableNpsFeedbackCampaign, new { @class = "checkbox" })
+                            @Html.LabelFor(model => model.CompanyOptions.EnableNpsFeedbackCampaign)
+                          </p>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.AllowToLoginViaAutoLoginToken, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.AllowToLoginViaAutoLoginToken)
+                        </p>
+                      </div>
+                    </div>
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.RestrictMultipleLoginSessions, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.RestrictMultipleLoginSessions)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <p class="checkboxradio">
+                          @Html.CheckBoxFor(model => model.CompanyOptions.AllowAllUsersAccessToLibraryShop, new { @class = "checkbox" })
+                          @Html.LabelFor(model => model.CompanyOptions.AllowAllUsersAccessToLibraryShop)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="common-row">
+                    <div class="half-width">
+                      <div class="common-form-row">
+                        <span>@Html.LabelFor(model => model.SelfServiceEmailSuffixes)</span>
+                        @(Model.CompanyOptions.IsAllowSelfService ? Html.CustomTextAreaFor(model => model.SelfServiceEmailSuffixes, new {@class = "textbox  input ", @id = "txtSelfServiceEmailSuffixes"}) : Html.CustomTextAreaFor(model => model.SelfServiceEmailSuffixes, new {@class = "textbox  input ", disabled = "disabled", @id = "txtSelfServiceEmailSuffixes"}))
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="clear"></div>
+                <div class="admin-button-area" id="popup-button">
+                  <input type="button" id="btnBack" class="button bg-secondary c-secondary" value="@TextResources.Back" />
+                  <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.Save" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="divActiveKnowhow" class="popup" style="display: none">
+      @Html.LightBoxHeader(TextResources.Alert, "popup-icon-show-note")
+      <div class="popup-form">
+        <div class="popup-form-row">
+          <p>
+            <label class="title">@TextResources.Note</label>
+          </p>
+          <div class="clear"></div>
+        </div>
+        <div class="popup-form-row">
+          <p id="knowhowStatusMessage"></p>
+          <div class="clear"></div>
+        </div>
+        <div class="popup-button">
+          <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Ok" onclick="closeAllLightBox();" />
+        </div>
+      </div>
+    </div>
+  </section>
+}

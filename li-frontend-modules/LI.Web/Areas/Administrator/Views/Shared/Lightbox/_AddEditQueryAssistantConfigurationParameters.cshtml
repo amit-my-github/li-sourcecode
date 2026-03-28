@@ -1,0 +1,110 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using LI.Web.Core.General.WebEnums
+@model LI.Web.Areas.Administrator.ViewModel.QueryAssistantConfigurationViewModel
+@{
+    Layout = null;
+}
+
+@using (Html.BeginForm("Save", "QueryAssistantConfiguration", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+    @Html.LightBoxHeader(TextResources.QueryAssistantConfiguration, "configuration-parameters ic-ai-search-beta")
+<div class="popup-data">
+    @Html.CustomAntiForgeryToken()
+    @Html.ValidationSummary(false, string.Empty)
+    @if (Model != null)
+    {
+        <div id="front-end-action-message">
+            @{
+                if (Model.FrontEndActionMessageViewModel != null)
+                {
+                    if (Model.FrontEndActionMessageViewModel.MessageType == MessageType.Error)
+                    {
+                        <script type="text/javascript">
+                            customToastr.error('@Model.FrontEndActionMessageViewModel.Message', null, { timeOut: 7000 });
+                        </script>
+                    }
+                }
+            }
+            @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+        </div>
+        <div class="form-row">
+          @Html.AntiForgeryToken()
+          @if (Model.Id > 0)
+          {
+            <div class="form-data-row">
+              <label class="form-caption">@Html.LabelFor(model => model.Id)</label>
+              @Html.DisplayFor(model => model.Id, new { @class = "textbox", id = "Id" })
+              <div class="clear"></div>
+            </div>
+          }
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.ModelName)</label>
+            @Html.TextBoxFor(model => model.ModelName, new { @class = "textbox", placeholder = TextResources.QueryAssistantConfigurationModelName })
+            <div class="clear"></div>
+          </div>
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.Temperature)</label>
+            @Html.TextBoxFor(model => model.Temperature, new { @class = "textbox", placeholder = TextResources.QueryAssistantConfigurationTemperature })
+            <div class="clear"></div>
+          </div>
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.MaxTokens)</label>
+            @Html.TextBoxFor(model => model.MaxTokens, new { @class = "textbox", placeholder = TextResources.QueryAssistantConfigurationMaxTokens })
+            <div class="clear"></div>
+          </div>
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.TopP)</label>
+            @Html.TextBoxFor(model => model.TopP, new { @class = "textbox", placeholder = TextResources.QueryAssistantConfigurationTopP })
+            <div class="clear"></div>
+          </div>
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.FrequencyPenalty)</label>
+            @Html.TextBoxFor(model => model.FrequencyPenalty, new { @class = "textbox", placeholder = TextResources.QueryAssistantConfigurationFrequencyPenalty })
+            <div class="clear"></div>
+          </div>
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.PresencePenalty)</label>
+            @Html.TextBoxFor(model => model.PresencePenalty, new { @class = "textbox", placeholder = TextResources.QueryAssistantConfigurationPresencePenalty })
+            <div class="clear"></div>
+          </div>
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.IsActive)</label>
+            <p class="checkboxradio float-left width150">
+              @Html.CheckBoxFor(m => m.IsActive, new { @class = "checkbox" })
+              <label></label>
+            </p>
+            <div class="clear"></div>
+          </div>
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.SystemContent)</label>
+            @Html.TextAreaFor(model => model.SystemContent, new { @class = "textareabox60", placeholder = TextResources.QueryAssistantConfigurationSystemContent })
+            <div class="clear"></div>
+          </div>
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.AssistantContent)</label>
+            @Html.TextAreaFor(model => model.AssistantContent, new { @class = "textareabox60", placeholder = TextResources.QueryAssistantConfigurationAssistantContent })
+            <div class="clear"></div>
+          </div>
+          <div class="form-data-row">
+            <label class="form-caption">@Html.LabelFor(model => model.Remark)</label>
+            @Html.TextAreaFor(model => model.Remark, new { @class = "textareabox60", placeholder = TextResources.QueryAssistantConfigurationRemark })
+            <div class="clear"></div>
+          </div>
+          @Html.HiddenFor(model => model.Id)
+          <div class="admin-button-area">
+            <input type="button" id="btnBack" class="button bg-secondary c-secondary" value="@TextResources.Back" onclick="closeAllLightBox();" /> &nbsp;
+            <input type="submit" class="button bg-secondary c-secondary" value="@TextResources.Save" />
+            <div class="clear"></div>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div class="validation-summary-errors configuration-validation">
+            @TextResources.QueryAssistantConfigurationNote
+            <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+    }
+    <div class="clear"></div>
+</div>
+}

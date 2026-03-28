@@ -1,0 +1,29 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Core.General
+@using LI.Web.Core.Resources
+<nav>
+  <ul id="menu-digibieb">
+    @if (UserRoleManagement.IsAccessible(new List<string> { UserRole.PublisherShopAdministrator }) && SessionManager.IsPublisherLogOn.HasValue && SessionManager.IsPublisherLogOn.Value)
+    {
+      <li>@Html.ActionLink(TextResources.AdminDigibiebSubmenuPublisherAdminCustomerOrders, "LoadPublisher", "Library", null, new { @id = "menu-digibieb-overview", @class = "bg-primary-link" })</li>
+      <li>@Html.ActionLink(TextResources.AdminDigibiebSubmenuUploadBook, "UploadBook", "Library", null, new { @id = "menu-digibieb-upload-book", @class = "bg-primary-link" })</li>
+      <li>@Html.ActionLink(TextResources.AdminDigibiebSubmenuPublisherAdminMyOrders, "Index", "Library", null, new { @id = "menu-digibieb-my-order", @class = "bg-primary-link" })</li>
+      <li>@Html.ActionLink(TextResources.AdminDigibiebSubmenuPublisherAdminBooks, "Order", "Library", null, new { @id = "menu-digibieb-order", @class = "bg-primary-link" })</li>
+    }
+    else
+    {
+      <li>@Html.ActionLink(TextResources.AdminDigibiebSubmenuShopAdminOverview, "Index", "Library", null, new { @id = "menu-digibieb-my-order", @class = "bg-primary-link" })</li>
+      <li>@Html.ActionLink(TextResources.AdminDigibiebSubmenuOrder, "Order", "Library", null, new { @id = "menu-digibieb-order", @class = "bg-primary-link" })</li>
+    }
+    @if (UserRoleManagement.IsAccessible(new List<string> { UserRole.DigibiebShopAdministrator }) || SessionManager.AllowAllUsersAccessToLibraryShop)
+    {
+      <li>@Html.ActionLink(TextResources.AdministratorMenuDigibiebNotification, "Index", "LibraryAlert", null, new { @id = "menu-digibieb-alertlist", @class = "bg-primary-link" })</li>
+    }
+    @if (UserRoleManagement.IsAccessible(new List<string> { UserRole.DigibiebShopAdministrator }))
+    {
+      <li>@Html.ActionLink(TextResources.BillingInformation, "EditBillingInformation", "Library", null, new { @id = "menu-billing-info", @class = "bg-primary-link" })</li>
+    }
+  </ul>
+</nav>
+<div class="clear"></div>
+

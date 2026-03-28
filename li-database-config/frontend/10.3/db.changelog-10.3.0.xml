@@ -1,0 +1,548 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+   <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.3">
+        <tagDatabase tag="pre-frontend-release-10.3.0"/>
+    </changeSet>
+	<changeSet id="drop-table-BookDownload" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="BookDownload"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropTable tableName="BookDownload"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-PackageBookMapping" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="PackageBookMapping"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropTable tableName="PackageBookMapping"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-Book" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Book"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropTable tableName="Book"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-CoursePackageMapping" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="CoursePackageMapping"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropTable tableName="CoursePackageMapping"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-Course" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Course"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropTable tableName="Course"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-OrderDetail" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="OrderDetail"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropTable tableName="OrderDetail"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-Order" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Order"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropTable tableName="Order"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-OrderStatusMaster" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="OrderStatusMaster"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropTable tableName="OrderStatusMaster"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-PackageUniversityMapping" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="PackageUniversityMapping"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropTable tableName="PackageUniversityMapping"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-Package" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Package"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropTable tableName="Package"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-UniversityBookshopContract" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="UniversityBookshopContract"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropTable tableName="UniversityBookshopContract"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-VATDetail" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="VATDetail"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropTable tableName="VATDetail"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="alter-table-AppUser-drop-column-Title-remove-dependency" author="deval.dholariya" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="AppUser" columnName="Title"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<sql>
+			Exec usp_RemoveColumnStatistic 'AppUser','Title';
+			Exec usp_RemoveIndex 'AppUser','Title';
+			Exec usp_RemoveColumnConstraint 'AppUser','Title';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="alter-table-AppUser-drop-column-Title" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="AppUser" columnName="Title"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropColumn tableName="AppUser"	columnName="Title"/>
+		<rollback>
+			<addColumn tableName="AppUser">
+				<column name="Title" type="varchar(20)">
+					<constraints nullable="true"/>
+				</column>
+            </addColumn>
+        </rollback>
+	</changeSet>
+	<changeSet id="alter-table-AppUser-drop-column-Address-remove-dependency" author="deval.dholariya" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="AppUser" columnName="Address"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<sql>
+			Exec usp_RemoveColumnStatistic 'AppUser','Address';
+			Exec usp_RemoveIndex 'AppUser','Address';
+			Exec usp_RemoveColumnConstraint 'AppUser','Address';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="alter-table-AppUser-drop-column-Address" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="AppUser" columnName="Address"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropColumn tableName="AppUser"	columnName="Address"/>
+		<rollback>
+			<addColumn tableName="AppUser">
+				<column name="Address" type="varchar(500)">
+					<constraints nullable="true"/>
+				</column>
+            </addColumn>
+        </rollback>
+	</changeSet>
+	<changeSet id="alter-table-AppUser-drop-column-Postcode-remove-dependency" author="deval.dholariya" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="AppUser" columnName="Postcode"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<sql>
+			Exec usp_RemoveColumnStatistic 'AppUser','Postcode';
+			Exec usp_RemoveIndex 'AppUser','Postcode';
+			Exec usp_RemoveColumnConstraint 'AppUser','Postcode';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="alter-table-AppUser-drop-column-Postcode" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="AppUser" columnName="Postcode"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropColumn tableName="AppUser"	columnName="Postcode"/>
+		<rollback>
+			<addColumn tableName="AppUser">
+				<column name="Postcode" type="varchar(15)">
+					<constraints nullable="true"/>
+				</column>
+            </addColumn>
+        </rollback>
+	</changeSet>
+	<changeSet id="alter-table-AppUser-drop-column-City-remove-dependency" author="deval.dholariya" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="AppUser" columnName="City"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<sql>
+			Exec usp_RemoveColumnStatistic 'AppUser','City';
+			Exec usp_RemoveIndex 'AppUser','City';
+			Exec usp_RemoveColumnConstraint 'AppUser','City';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="alter-table-AppUser-drop-column-City" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="AppUser" columnName="City"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropColumn tableName="AppUser"	columnName="City"/>
+		<rollback>
+			<addColumn tableName="AppUser">
+				<column name="City" type="varchar(100)">
+					<constraints nullable="true"/>
+				</column>
+            </addColumn>
+        </rollback>
+	</changeSet>
+	<changeSet id="alter-table-AppUser-drop-column-StudentNumber-remove-dependency" author="deval.dholariya" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="AppUser" columnName="StudentNumber"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<sql>
+			Exec usp_RemoveColumnStatistic 'AppUser','StudentNumber';
+			Exec usp_RemoveIndex 'AppUser','StudentNumber';
+			Exec usp_RemoveColumnConstraint 'AppUser','StudentNumber';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="alter-table-AppUser-drop-column-StudentNumber" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="AppUser" columnName="StudentNumber"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropColumn tableName="AppUser"	columnName="StudentNumber"/>
+		<rollback>
+			<addColumn tableName="AppUser">
+				<column name="StudentNumber" type="varchar(100)">
+					<constraints nullable="true"/>
+				</column>
+            </addColumn>
+        </rollback>
+	</changeSet>
+	<changeSet id="alter-table-AppUser-drop-column-DateOfBirth-remove-dependency" author="deval.dholariya" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="AppUser" columnName="DateOfBirth"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<sql>
+			Exec usp_RemoveColumnStatistic 'AppUser','DateOfBirth';
+			Exec usp_RemoveIndex 'AppUser','DateOfBirth';
+			Exec usp_RemoveColumnConstraint 'AppUser','DateOfBirth';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="alter-table-AppUser-drop-column-DateOfBirth" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="AppUser" columnName="DateOfBirth"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropColumn tableName="AppUser"	columnName="DateOfBirth"/>
+		<rollback>
+			<addColumn tableName="AppUser">
+				<column name="DateOfBirth" type="${datetime}">
+					<constraints nullable="true"/>
+				</column>
+            </addColumn>
+        </rollback>
+	</changeSet>
+	<changeSet id="alter-table-AppUser-drop-column-UniversityBookshopEmail-remove-dependency" author="deval.dholariya" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="AppUser" columnName="UniversityBookshopEmail"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+			<sql>
+				Exec usp_RemoveColumnStatistic 'AppUser','UniversityBookshopEmail';
+				Exec usp_RemoveIndex 'AppUser','UniversityBookshopEmail';
+				Exec usp_RemoveColumnConstraint 'AppUser','UniversityBookshopEmail';
+			</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="alter-table-AppUser-drop-column-UniversityBookshopEmail" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="AppUser" columnName="UniversityBookshopEmail"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropColumn tableName="AppUser"	columnName="UniversityBookshopEmail"/>
+		<rollback>
+			<addColumn tableName="AppUser">
+				<column name="UniversityBookshopEmail" type="varchar(100)">
+					<constraints nullable="true"/>
+				</column>
+            </addColumn>
+        </rollback>
+	</changeSet>	
+	<changeSet id="alter-table-Company-drop-column-ShowUniversityBookshop-remove-dependency" author="deval.dholariya" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="Company" columnName="ShowUniversityBookshop"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<sql>
+			Exec usp_RemoveColumnStatistic 'Company','ShowUniversityBookshop';
+			Exec usp_RemoveIndex 'Company','ShowUniversityBookshop';
+			Exec usp_RemoveColumnConstraint 'Company','ShowUniversityBookshop';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="alter-table-Company-drop-column-ShowUniversityBookshop" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="Company" columnName="ShowUniversityBookshop"/>
+		</preConditions>
+		<comment>LEGI-7753</comment>
+		<dropColumn tableName="Company"	columnName="ShowUniversityBookshop"/>
+		<rollback>
+			<addColumn tableName="Company">
+				<column name="ShowUniversityBookshop" type="${bool}" defaultValue="${bool_false}">
+					<constraints nullable="false"/>
+				</column>
+            </addColumn>
+        </rollback>
+	</changeSet>
+	<changeSet id="drop-table-PHPAlerts" author="moon.verma" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PHPAlerts"/>
+        </preConditions>
+        <comment>LEGI-7754</comment>
+		<dropTable tableName="PHPAlerts"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-PHPSourceSearch" author="moon.verma" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PHPSourceSearch"/>
+        </preConditions>
+        <comment>LEGI-7754</comment>
+		<dropTable tableName="PHPSourceSearch"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-PHPDossiers" author="moon.verma" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PHPDossiers"/>
+        </preConditions>
+        <comment>LEGI-7754</comment>
+		<dropTable tableName="PHPDossiers"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-PHPNaslagwerken" author="moon.verma" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PHPNaslagwerken"/>
+        </preConditions>
+        <comment>LEGI-7754</comment>
+		<dropTable tableName="PHPNaslagwerken"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-PHPCurrentContents" author="moon.verma" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PHPCurrentContents"/>
+        </preConditions>
+        <comment>LEGI-7754</comment>
+		<dropTable tableName="PHPCurrentContents"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-RSSWidgetDetails" author="moon.verma" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="RSSWidgetDetails"/>
+        </preConditions>
+        <comment>LEGI-7754</comment>
+		<dropTable tableName="RSSWidgetDetails"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-PHPTemplateDetail" author="moon.verma" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PHPTemplateDetail"/>
+        </preConditions>
+        <comment>LEGI-7754</comment>
+		<dropTable tableName="PHPTemplateDetail"/>
+        <rollback/>
+    </changeSet>
+		<changeSet id="drop-table-PHPTemplate" author="moon.verma" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PHPTemplate"/>
+        </preConditions>
+        <comment>LEGI-7754</comment>
+		<dropTable tableName="PHPTemplate"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-PHPWidgetVisited" author="moon.verma" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PHPWidgetVisited"/>
+        </preConditions>
+        <comment>LEGI-7754</comment>
+		<dropTable tableName="PHPWidgetVisited"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-WidgetUser" author="moon.verma" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="WidgetUser"/>
+        </preConditions>
+        <comment>LEGI-7754</comment>
+		<dropTable tableName="WidgetUser"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-WidgetMaster" author="moon.verma" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="WidgetMaster"/>
+        </preConditions>
+        <comment>LEGI-7754</comment>
+		<dropTable tableName="WidgetMaster"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-WidgetCategory" author="moon.verma" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="WidgetCategory"/>
+        </preConditions>
+        <comment>LEGI-7754</comment>
+		<dropTable tableName="WidgetCategory"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-SourceSearchHistory" author="moon.verma" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="SourceSearchHistory"/>
+        </preConditions>
+        <comment>LEGI-7754</comment>
+		<dropTable tableName="SourceSearchHistory"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="alter-table-Company-drop-column-PHPTemplateID-remove-dependency" author="moon.verma" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+		<columnExists tableName="Company" columnName="PHPTemplateID"/>
+		</preConditions>
+		<comment>LEGI-7754</comment>
+		<sql>
+		Exec usp_RemoveColumnStatistic 'Company','PHPTemplateID';
+		Exec usp_RemoveIndex 'Company','PHPTemplateID';
+		Exec usp_RemoveColumnConstraint 'Company','PHPTemplateID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="alter-table-Company-drop-column-PHPTemplateID" author="moon.verma" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="Company" columnName="PHPTemplateID"/>
+		</preConditions>
+		<comment>LEGI-7754</comment>
+		<dropColumn tableName="Company"	columnName="PHPTemplateID"/>
+		<rollback>
+			<addColumn tableName="Company">
+				<column name="PHPTemplateID" type="${int}"/>
+            </addColumn>
+        </rollback>
+	</changeSet>
+	<changeSet id="insert-KnowhowLibrarySystem-Name" author="jainik.patel" context="frontend" dbms="mssql">
+        <comment>LEGI-7782</comment>
+        <insert tableName="KnowhowLibrarySystem">          
+            <column name="Name" value="LI Library"/>
+        </insert>       
+    </changeSet>	
+	<changeSet id="alter-SourceAccessRightsChange-Title-column-size" author="jaimin.patel" context="frontend">
+		<comment>LEGI-7831</comment>
+		<modifyDataType columnName="Title" newDataType="varchar(1000)" tableName="SourceAccessRightsChange"/>
+		<rollback/>
+	</changeSet>
+    <changeSet id="create-table-bookpurchase" author="amit.gupta" context="frontend">
+        <comment>LEGI-7526</comment>
+        <createTable tableName="BookPurchase">
+		    <column name="Id" type="${id}" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="PK_BookPurchase"/>
+            </column>            
+			<column name="CompanyId" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+            <column name="Publisher" type="varchar(1000)">
+				<constraints nullable="true"/>
+			</column>
+			<column name="Source" type="varchar(1000)">
+				<constraints nullable="false"/>
+			</column>
+			<column name="Price" type="${decimal}(7,2)">
+				<constraints nullable="false"/>
+			</column>
+            <column name="License" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+            <column name="PurchasedDate" type="${datetime}" >
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+         <rollback>
+            <dropTable tableName="BookPurchase" />
+        </rollback>
+	</changeSet>
+	<changeSet id="create-table-NewsAccessCode" author="deval.dholariya" context="frontend">
+        <comment>LEGI-7471</comment>
+        <createTable tableName="NewsAccessCode">
+		    <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_NewsAccessCode"/>
+            </column>
+			<column name="NewsId" type="${int}">
+				<constraints nullable="false" foreignKeyName="FK_NewsAccessCode_News" references="News(ID)"/>
+			</column>
+			<column name="AccessCodeId" type="${int}" >
+				<constraints nullable="false" foreignKeyName="FK_NewsAccessCode_AccessCodes" references="AccessCodes(AccessCodeID)"/>
+			</column>
+        </createTable>
+    </changeSet>
+	<changeSet id="insert-AccesscodeId-NewsId-in-NewsAccessCode-table" author="deval.dholariya" dbms="mssql" context="frontend">
+		<comment>LEGI-7471</comment>
+		<sql>
+			<![CDATA[
+			INSERT INTO NewsAccessCode (NewsId, AccessCodeId) SELECT N.ID AS NewsID, N.AccessCodeID FROM News AS N WHERE N.AccessCodeID IS NOT NULL
+			]]>
+		</sql>
+		<rollback>
+			<delete tableName="NewsAccessCode">
+				<where>AccessCodeId = (SELECT AccessCodeID FROM News WHERE AccessCodeID IS NOT NULL)</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="alter-table-News-drop-column-AccessCodeID-remove-dependency" author="deval.dholariya" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="News" columnName="AccessCodeID"/>
+		</preConditions>
+		<comment>LEGI-7471</comment>
+		<sql>
+			Exec usp_RemoveColumnStatistic 'News','AccessCodeID';
+			Exec usp_RemoveIndex 'News','AccessCodeID';
+			Exec usp_RemoveColumnConstraint 'News','AccessCodeID';
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="alter-table-News-drop-column-AccessCodeID" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<columnExists tableName="News" columnName="AccessCodeID"/>
+		</preConditions>
+		<comment>LEGI-7471</comment>
+		<dropColumn tableName="News" columnName="AccessCodeID"/>
+		<rollback>
+			<addColumn tableName="News">
+				<column name="AccessCodeID" type="${int}">
+					<constraints nullable="true"/>
+				</column>
+            </addColumn>
+        </rollback>
+	</changeSet>
+	<changeSet id="drop-function-ufn_GetUserTipCount" author="jaimin.patel" dbms="mssql" context="frontend">
+		<comment>LEGI-6565</comment>
+		<sql>
+			<![CDATA[
+			IF EXISTS (SELECT 1 FROM sys.objects where name = 'ufn_GetUserTipCount' AND Type = 'FN') 
+			BEGIN
+				DROP FUNCTION [dbo].[ufn_GetUserTipCount]
+			END
+			]]>
+		</sql>
+		<rollback/>
+	</changeSet>
+</databaseChangeLog>

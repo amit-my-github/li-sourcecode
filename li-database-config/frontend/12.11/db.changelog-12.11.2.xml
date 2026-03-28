@@ -1,0 +1,33 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-12.11">
+        <tagDatabase tag="pre-frontend-release-12.11.2"/>
+    </changeSet>
+	<changeSet id="create-table-LibraryCatalogLawArea" author="yesha.shah" context="frontend">
+		<comment>LEGI-10473</comment>
+		<createTable tableName="LibraryCatalogLawArea">
+			<column name="Id" type="${id}" autoIncrement="true">
+				<constraints primaryKey="true" primaryKeyName="PK_LibraryCatalogLawArea"/>
+			</column>
+			<column name="LibraryCatalogId" type="${id}">
+				<constraints nullable="false" foreignKeyName="FK_LibraryCatalogLawArea_LibraryCatalog" references="LibraryCatalog(Id)"/>
+			</column>
+			<column name="LawArea" type="varchar(200)">
+				<constraints nullable="false"/>
+			</column>
+		</createTable>
+	</changeSet>
+	<changeSet id="insert-into-LibraryCatalogLawArea" author="yesha.shah" context="frontend" dbms="mssql">
+        <comment>LEGI-10473</comment>
+		<sql>
+			<![CDATA[
+				INSERT INTO LibraryCatalogLawArea (LibraryCatalogId, LawArea) SELECT Id, LawArea FROM LibraryCatalog WHERE LawArea IS NOT NULL
+			]]>
+		</sql>
+		<rollback/>		
+    </changeSet>
+</databaseChangeLog>

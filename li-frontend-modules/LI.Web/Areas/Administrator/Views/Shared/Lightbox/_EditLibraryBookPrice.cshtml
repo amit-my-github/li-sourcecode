@@ -1,0 +1,48 @@
+@using System.Web.Optimization
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.Digibieb.LibraryBookEditPriceViewModel
+@Scripts.Render(ScriptBundleConfig.LibraryBookPriceBundle)
+
+<script type="text/javascript">
+  var updateLibraryBookPriceUrl = "@Url.Action("UpdateLibraryBookPrice", "Library")";
+</script>
+@Html.LightBoxHeader(TextResources.LibraryBookEditPageText, "popup-icon-edit")
+<div class="popup-data">
+  <div id="actionMessages">
+    @Html.ValidationSummary(false, string.Empty)
+    @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+    @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+  </div>
+  <div class="popup-form" id="divUpdateLibraryBookPrice">
+    @Html.AntiForgeryToken()
+    <div class="popup-title-library-book-edit-price">
+      <strong>
+        <label>@Model.BookTitle</label>
+      </strong>
+    </div>
+    <div class="popup-form-row">
+      <p>@Html.LabelFor(model => model.Price, new { @class = "title" })</p>
+      @Html.CustomTextBoxFor(model => model.Price, new { id = "price", @class = "textbox", placeholder = Html.DisplayNameFor(x => x.Price) })
+      <div class="clear"></div>
+      @Html.HiddenFor(model => model.DocumentId, new {@id = "id"})
+      <div class="clear"></div>
+    </div>
+    <div class="popup-form-row">
+      <p>@Html.LabelFor(model => model.PublishingStatus, new { @class = "title" })</p>
+      <div class="form-select">
+        <label>
+          @Html.DropDownListFor(x => x.PublishingStatus, new SelectList(Model.PublishingStatusOptions, "Value", "Text"), new { @id = "status" })
+        </label>
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+  <div class="popup-button">
+    <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Save" onclick="updateLibraryBookPrice()" />
+  </div>
+</div>
+<div class="clear"></div>
+@Html.SetFocusTo(model => model.Price)

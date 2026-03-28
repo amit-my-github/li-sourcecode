@@ -1,0 +1,36 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using LI.Web.Core.General.WebEnums
+@using System.Globalization
+@model LI.Web.ViewModel.CitationExtractionViewModel
+@using (Html.BeginForm("Export", "Dossiers", null, FormMethod.Post, new { @id = "frmDownloadPdf" }))
+{
+    @Html.LightBoxHeader(TextResources.Download, "popup-icon-show-note")
+    @Html.AntiForgeryToken()
+    <div id="actionMessage">
+        @if (Model.FrontEndActionMessageViewModel != null && Model.FrontEndActionMessageViewModel.Message != null)
+        {
+            @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+        }
+        @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar pad-left-30" })
+        @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar pad-left-30" })
+    </div>
+    if (Model.IsRequestValid)
+    {
+        <div class="popup-data">
+            @Html.HiddenFor(model => model.CitationId)
+            <div class="popup-form-row">
+                <span>@Html.Raw(TextResources.CitationHighlightedPdfDownloadText)</span>
+                <div class="clear"></div>
+            </div>
+        </div>
+        <div class="clear"></div>
+    }
+}
+
+<script type="text/javascript">
+    $("#downloadPdf").click(function () {
+        $("#frmDownloadPdf").submit();
+        closeAllLightBox();
+    });
+</script>

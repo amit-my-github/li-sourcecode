@@ -1,0 +1,16 @@
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+  <changeSet author="Hayk Aloyan" id="BEST-4079 remove NotIndexed column" failOnError="true"
+    context="backend" dbms="mssql">
+    <preConditions onFail="MARK_RAN">
+      <columnExists columnName="NotIndexed" tableName="PublicationTitles" schemaName="backend"/>
+    </preConditions>
+    <comment>Remove unused columns from backend.PublicationTitles.NotIndexed</comment>
+    <dropDefaultValue tableName="PublicationTitles" columnName="NotIndexed" schemaName="backend"
+      columnDataType="${bool}"/>
+    <dropColumn tableName="PublicationTitles" columnName="NotIndexed" schemaName="backend"/>
+  </changeSet>
+</databaseChangeLog>

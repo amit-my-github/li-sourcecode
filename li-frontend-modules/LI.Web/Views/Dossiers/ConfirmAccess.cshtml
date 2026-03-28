@@ -1,0 +1,31 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.Resources
+
+@model LI.Web.ViewModel.ConfirmAccessViewModel
+@{
+  Layout = LayoutPath.LayoutAfterLogOn;
+}
+
+
+@*Explicitly added custom antiforgery token for AI Query Assistant feature ajax call works.*@
+@Html.CustomAntiForgeryToken()
+
+<div id="actionMessage">
+  @if (Model.StatusMessage != null && Model.StatusMessage.Message != null)
+  {
+    @Html.DisplayFor(model => model.StatusMessage)
+  }
+</div>
+<div class="clear"></div>
+<section class="form-container">
+  <div class="confirm-access-container">
+    @if (Model.StatusMessage != null && (string.Equals(Model.StatusMessage.MessageType.ToString(), MessageType.Success.ToString(), StringComparison.OrdinalIgnoreCase)))
+    {
+      @TextResources.DossierSharingConfirmedMessage
+      <div class="clear"></div>
+      <div class="confirm-access-link">@Html.ActionLink(TextResources.ConfirmShareDossierLink, "Index", "DossierResults", new { dossierid = Model.DossierId }, new { @class = "add-link bg-secondary c-secondary" })</div>
+    }
+  </div>
+</section>

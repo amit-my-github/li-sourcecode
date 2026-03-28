@@ -1,0 +1,68 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+   <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.2">
+        <tagDatabase tag="pre-frontend-release-10.2.3"/>
+    </changeSet>
+	<changeSet id="delete-WEBSITE_TOUR-feature-flag-FeatureRoleAccess" author="nilesh.bhadane" context="frontend" dbms="mssql">
+        <comment>LEGI-7704</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='WEBSITE_TOUR')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-WEBSITE_TOUR-feature-flag-FeatureUserAccess" author="nilesh.bhadane" context="frontend" dbms="mssql">
+        <comment>LEGI-7704</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='WEBSITE_TOUR')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-website-tour-feature-flag" author="nilesh.bhadane" context="frontend" dbms="mssql">
+        <comment>LEGI-7704</comment>
+		<delete tableName="Feature">
+			<where>Code='WEBSITE_TOUR'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="WEBSITE_TOUR"/>
+				<column name="Name" value="Website tour"/>
+				<column name="Remarks" value="Feature for website tour"/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_true}"/>
+			</insert>
+        </rollback>
+	</changeSet>	
+	<changeSet id="alter-table-AppUser-dropColumn-IsSlideShowDisplayed-dependency" author="nilesh.bhadane" context="frontend" dbms="mssql">
+	   <preConditions onFail="MARK_RAN">
+            <columnExists tableName="AppUser" columnName="IsSlideShowDisplayed"/>
+       </preConditions>
+	   <comment>LEGI-7503</comment>
+	   <sql>
+            Exec usp_RemoveColumnStatistic 'AppUser','IsSlideShowDisplayed';
+            Exec usp_RemoveIndex 'AppUser','IsSlideShowDisplayed';
+            Exec usp_RemoveColumnConstraint 'AppUser','IsSlideShowDisplayed';
+       </sql>
+	   <rollback/>
+    </changeSet>
+	<changeSet id="alter-table-AppUser-dropColumn-IsSlideShowDisplayed" author="nilesh.bhadane" context="frontend">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="AppUser" columnName="IsSlideShowDisplayed"/>
+        </preConditions>
+        <comment>LEGI-7503</comment>
+		<dropColumn tableName="AppUser" columnName="IsSlideShowDisplayed"/>
+	    <rollback>
+			<addColumn tableName="AppUser">
+               <column name="IsSlideShowDisplayed" type="bit">
+                 <constraints nullable="true"/>
+               </column>
+            </addColumn>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>
+

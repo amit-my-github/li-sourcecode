@@ -1,0 +1,354 @@
+---
+# INITIAL DEPLOYMENT
+force_backend_deployment: false
+# ETIKETTA NEEDS A MASTER
+etiketta_storage_master: false
+# NEWRELIC LOGS
+fluentbit_log_files:
+  - {
+      "path": "{{ karaf_log_dir }}/karaf.log",
+      "tag": "karaf_log",
+      "parser": "karaf_regex",
+    }
+fluentbit_parsers:
+  - {
+      "name": "karaf_regex",
+      "regex": '/(?<timestamp>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}.\d{3})\s+(?<level>ERROR)\s+\[(?<class>[^\]]+)]\s+:\s+(?<thread>\d+)\s+\-\s+(?<message>[\s\S]*)/',
+      "format": "regex",
+    }
+# NEWRELIC JAVA AGENT
+newrelic_java_agent_file_owner: karaf
+newrelic_java_agent_app_name: "{{ aws_env | upper }} - Backend (AWS)"
+# MAVEN
+maven_user: "{{ lookup('aws_ssm','/{{ aws_env }}/users/maven', region=aws_region) }}"
+maven_password: "{{ lookup('aws_ssm','/{{ aws_env }}/users/maven/password', region=aws_region) }}"
+maven_master_encryption_password: "{{ lookup('aws_ssm','/{{ aws_env }}/users/maven/master_encryption_password', region=aws_region) }}"
+# BACKEND
+backend_root: "/data/backend"
+backend_workdir: "{{ backend_root }}/Crab"
+# KLI SSH KEYS
+be_cm_idx_ssh_keys:
+  - { key_name: "kli_journals", filename: "{{ karaf_home }}/.ssh/kli_journals" }
+  - { key_name: "kli_manuals", filename: "{{ karaf_home }}/.ssh/kli_manuals" }
+  - { key_name: "lipuma", filename: "{{ karaf_home }}/.ssh/lipuma" }
+# CONTENTREPOS
+content_data_file_temp: "{{ backend_root }}/tmp"
+content_data_file_local: "{{ backend_root }}/local"
+content_data_file_share: "/data/ContentRepos"
+content_data_s3_bucket:
+# "contentrepos.{{ aws_env }}.legalintelligence.com"
+# KARAF
+# Version >= 4.1.6 apache uses sha512
+# karaf_download_checksum: "sha512:https://archive.apache.org/dist/karaf/{{ karaf_version }}/apache-karaf-minimal-{{ karaf_version }}.tar.gz.sha512"
+karaf_download_checksum: "sha1:https://archive.apache.org/dist/karaf/{{ karaf_version }}/apache-karaf-minimal-{{ karaf_version }}.tar.gz.sha1"
+karaf_download_url: "https://archive.apache.org/dist/karaf/{{ karaf_version }}/apache-karaf-minimal-{{ karaf_version }}.tar.gz"
+karaf_java_home: /usr/lib/jvm/jre
+karaf_jdbc_driverClassName: "com.microsoft.sqlserver.jdbc.SQLServerDriver"
+karaf_jdbc_rds_db_identifier: "aiene{{ aws_env }}limsrds"
+karaf_jdbc_password: "{{ lookup('aws_ssm', '/{{ aws_env }}/db/fe_db/password', region=aws_region) }}"
+karaf_jdbc_address: "{{ lookup('aws_ssm', '/{{ aws_env }}/endpoints/{{ karaf_jdbc_rds_db_identifier }}', region=aws_region) }}"
+karaf_jdbc_username: "{{ lookup('aws_ssm', '/{{ aws_env }}/db/fe_db/user', region=aws_region) }}"
+karaf_jdbc_database: "LI_{{ aws_env | upper }}"
+karaf_name: backend
+karaf_description: "LI Backend/ContentManager"
+karaf_home: "/usr/local/karaf"
+karaf_client: "{{ karaf_home }}/bin/client"
+karaf_unpack_dir: "/usr/local"
+karaf_data_dir: "/data/Karaf"
+karaf_log_dir: "/var/log/karaf"
+karaf_tmp_filename: /tmp/karaf.tar.gz
+karaf_wrapper_java_maxmemory: 10240M
+karaf_templates:
+  - {
+      src: "be/karaf/etc/blacklisted.properties",
+      dest: "/usr/local/karaf/etc/blacklisted.properties",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0600",
+    }
+  - {
+      src: "be/karaf/etc/com.legalintelligence.autocomplete.cfg",
+      dest: "/usr/local/karaf/etc/com.legalintelligence.autocomplete.cfg",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0600",
+    }
+  - {
+      src: "be/karaf/etc/com.legalintelligence.cleanup.files.cfg",
+      dest: "/usr/local/karaf/etc/com.legalintelligence.cleanup.files.cfg",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0600",
+    }
+  - {
+      src: "be/karaf/etc/com.legalintelligence.crab.filescanner.knowhow.cfg",
+      dest: "/usr/local/karaf/etc/com.legalintelligence.crab.filescanner.knowhow.cfg",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0600",
+    }
+  - {
+      src: "be/karaf/etc/com.legalintelligence.datasource.cfg",
+      dest: "/usr/local/karaf/etc/com.legalintelligence.datasource.cfg",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0600",
+    }
+  - {
+      src: "be/karaf/etc/com.legalintelligence.db.init.cfg",
+      dest: "/usr/local/karaf/etc/com.legalintelligence.db.init.cfg",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0600",
+    }
+  - {
+      src: "be/karaf/etc/com.legalintelligence.etiketta.thesaurus.cfg",
+      dest: "/usr/local/karaf/etc/com.legalintelligence.etiketta.thesaurus.cfg",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0600",
+    }
+  - {
+      src: "be/karaf/etc/com.legalintelligence.logviewer.cfg",
+      dest: "/usr/local/karaf/etc/com.legalintelligence.logviewer.cfg",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0600",
+    }
+  - {
+      src: "be/karaf/etc/com.legalintelligence.model.cfg",
+      dest: "/usr/local/karaf/etc/com.legalintelligence.model.cfg",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0600",
+    }
+  - {
+      src: "be/karaf/etc/com.legalintelligence.monitor.cfg",
+      dest: "/usr/local/karaf/etc/com.legalintelligence.monitor.cfg",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0600",
+    }
+  - {
+      src: "be/karaf/etc/com.legalintelligence.pdftron.osgi.cfg",
+      dest: "/usr/local/karaf/etc/com.legalintelligence.pdftron.osgi.cfg",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0600",
+    }
+  - {
+      src: "be/karaf/etc/jre.properties",
+      dest: "/usr/local/karaf/etc/jre.properties",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0600",
+    }
+  - {
+      src: "be/karaf/etc/org.ops4j.pax.logging.cfg",
+      dest: "/usr/local/karaf/etc/org.ops4j.pax.logging.cfg",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0600",
+    }
+  - {
+      src: "be/karaf/etc/org.ops4j.pax.url.mvn.cfg",
+      dest: "/usr/local/karaf/etc/org.ops4j.pax.url.mvn.cfg",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0600",
+    }
+  - {
+      src: "be/karaf/etc/system.properties",
+      dest: "/usr/local/karaf/etc/system.properties",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0600",
+    }
+  - {
+      src: "be/karaf/settings.xml.j2",
+      dest: "/data/backend/.m2/settings.xml",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0400",
+    }
+  - {
+      src: "be/karaf/settings-security.xml.j2",
+      dest: "/data/backend/.m2/settings-security.xml",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0400",
+    }
+  - {
+      src: "newrelic/backend_monitor.yml.j2",
+      dest: "/etc/newrelic-infra/integrations.d/backend_monitor.yml",
+      owner: "root",
+      group: "root",
+      mode: "0400",
+    }
+# PDFTRON
+pdftron_temp_path: "{{ backend_root }}/tmp"
+pdftron_licence_key: "{{ lookup('aws_ssm','/{{ aws_env }}/license_keys/pdftron/sdk', region=aws_region) }}"
+# ETIKETTA
+etiketta_languageDir: "{{ backend_root }}/lang"
+# AUTOCOMPLETE
+# TODO: remove
+autocomplete_api_url: /autocomplete/api
+# PDFLIB TET
+tet_home: /usr/local/PDFlib
+tet_download_url: "https://www.pdflib.com/binaries/TET/520/TET-{{ tet_version }}-Linux-x86_64-C-C++-Java.tar.gz"
+tet_download_checksum: "sha256:110ea97d63ec4b168b4f95cc8b44129e7a4f9b1d0f24e7c9a240796ce321db6d"
+tet_tmp_filename: /tmp/pdflib.tar.gz
+#
+# LINUX CONFIG
+#
+# ULIMIT
+linux_ulimits:
+  - { domain: "karaf", value: 130000, limit_type: "hard", limit_item: "nofile" }
+  - { domain: "karaf", value: 65000, limit_type: "soft", limit_item: "nofile" }
+  - { domain: "karaf", value: 65000, limit_type: "soft", limit_item: "nproc" }
+# YUM EXTRA PACKAGES
+baseline_extra_packages:
+  - java-1.8.0
+  - nfs-utils
+# BASELINE
+baseline_linux_instance_directories:
+  - {
+      path: "{{ karaf_data_dir }}",
+      state: "directory",
+      mode: "0755",
+      owner: "karaf",
+      group: "karaf",
+    }
+  - {
+      path: "{{ tet_home }}",
+      state: "directory",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0755",
+    }
+  - {
+      path: "/data/backend/.m2",
+      state: "directory",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0755",
+    }
+  - {
+      path: "{{ karaf_log_dir }}",
+      state: "directory",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0755",
+    }
+baseline_linux_users:
+  - {
+      comment: "Karaf user",
+      groups: "",
+      home: "/data/backend/",
+      name: "karaf",
+      state: present,
+      uid: "1050",
+    }
+# SUDOERS
+sudoers:
+  - {
+      name: "karaf",
+      group: "karaf",
+      commands: "/usr/bin/systemctl * {{ karaf_name }}",
+      passwd: "ALL=NOPASSWD:",
+    }
+# FILES
+baseline_linux_instance_files:
+  - {
+      src: "histories/be_cm_bash_history",
+      dest: "{{ ansible_user_home_dir }}/.bash_history",
+      user: "ec2-user",
+      mode: "0644",
+      owner: "ec2-user",
+      group: "ec2-user",
+    }
+# TEMPLATES
+sysprep_linux_instance_templates:
+  - {
+      src: "newrelic/newrelic-java.yml.j2",
+      dest: "{{ newrelic_java_agent_dir }}/newrelic.yml",
+      mode: "0440",
+      owner: "{{ newrelic_java_agent_file_owner }}",
+      group: "root",
+    }
+  - {
+      src: "be/karaf/licensekeys.txt.j2",
+      dest: "{{ tet_home }}/licensekeys.txt",
+      mode: "0440",
+      owner: "karaf",
+      group: "root",
+    }
+
+# FILESYSTEMS
+sysprep_linux_filesystems:
+  - {
+      fstype: "xfs",
+      dev: "{{ log_volume }}",
+      uuid: "{{ log_uuid | default () }}",
+      path: "{{ karaf_log_dir }}",
+      opts: "defaults,noatime",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0755",
+    }
+  - {
+      fstype: "xfs",
+      dev: "{{ data_volume }}",
+      uuid: "{{ data_uuid | default ()}}",
+      path: "{{ backend_root }}",
+      opts: "defaults,noatime",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0755",
+    }
+# DIRECTORIES
+sysprep_linux_instance_directories:
+  - {
+      path: "{{ backend_workdir }}",
+      state: "directory",
+      mode: "0755",
+      owner: "karaf",
+      group: "karaf",
+    }
+  - {
+      path: "{{ content_data_file_local }}",
+      state: "directory",
+      mode: "0755",
+      owner: "karaf",
+      group: "karaf",
+    }
+  - {
+      path: "{{ content_data_file_temp }}",
+      state: "directory",
+      mode: "0755",
+      owner: "karaf",
+      group: "karaf",
+    }
+  - {
+      path: "{{ content_data_file_share }}",
+      state: "directory",
+      mode: "0755",
+      owner: "karaf",
+      group: "karaf",
+    }
+  - {
+      path: "{{ karaf_log_dir }}",
+      state: "directory",
+      owner: "karaf",
+      group: "karaf",
+      mode: "0755",
+    }
+# ACL
+sysprep_linux_posix_acl:
+  - {
+      path: "{{ content_data_file_share }}",
+      entity: "karaf",
+      etype: "user",
+      permissions: "w",
+      state: "present",
+    }

@@ -1,0 +1,67 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-8.36">
+        <tagDatabase tag="pre-frontend-release-8.36.3"/>
+    </changeSet>
+    <changeSet id="create-table-Feature" author="moon.verma" context="frontend">
+        <comment>LI-5396</comment>
+        <createTable tableName="Feature">
+		    <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_Feature"/>
+            </column>
+            <column name="Code" type="varchar(50)">
+                 <constraints unique="true" uniqueConstraintName="UK_Feature" nullable="false" />
+			</column>
+            <column name="Name" type="varchar(100)">
+				<constraints nullable="false"/>
+			</column>
+            <column name="Remarks" type="varchar(500)"/>
+            <column name="IsEnabled" type="${bool}" defaultValue="0" >
+                <constraints nullable="false"/>
+            </column>
+			<column name="ModifiedBy" type="${int}">
+				<constraints nullable="false"/>
+			</column>
+            <column name="DateModified" type="${datetime}">
+				<constraints nullable="false"/>
+			</column>
+        </createTable>
+    </changeSet>
+	 <changeSet id="create-table-Feature_User_Access" author="moon.verma" context="frontend">
+        <comment>LI-5396</comment>
+        <createTable tableName="FeatureUserAccess">
+		    <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_Feature_User_Access"/>
+            </column>
+			<column name="FeatureId" type="${id}">
+				<constraints nullable="false" foreignKeyName="FK_Feature" references="Feature(Id)"/>
+			</column>
+			<column name="CompanyId" type="${int}" >
+			 <constraints nullable="false"/>
+			</column>
+			<column name="UserId" type="${int}" />
+			<column name="CreatedBy" type="${int}" />
+			<column name="CreatedDate" type="${datetime}" />
+        </createTable>
+    </changeSet>
+	<changeSet id="create-table-Feature_Role_Access" author="moon.verma" context="frontend">
+        <comment>LI-5396</comment>
+        <createTable tableName="FeatureRoleAccess">
+		    <column autoIncrement="true" name="Id" type="${id}">
+                <constraints primaryKey="true" primaryKeyName="PK_Feature_Role_Access"/>
+            </column>
+			<column name="FeatureId" type="${id}">
+              <constraints nullable="false" foreignKeyName="FK_Features" references="Feature(Id)"/>
+			</column>
+			<column name="Role" type="varchar(50)" >
+			 <constraints nullable="false"/>
+			</column>
+			<column name="CompanyId" type="${int}" />
+			<column name="CreatedBy" type="${int}" />
+			<column name="CreatedDate" type="${datetime}" />
+        </createTable>
+    </changeSet>
+</databaseChangeLog>	

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<appSettings>
+
+	<!-- Used to authenticate health check page operations -->
+	<add key="HealthCheckToken" value="{{ aws_env }}"/>
+
+	<!-- General settings -->
+	<add key="WebsiteBaseAddress" value="https://{{ fe_web_domain }}"/>
+	<add key="SessionHealthCheckUrl" value="http://localhost:81"/>
+	<add key="NewRelic.AppName" value="{{ aws_env | upper }} - FrontEnd - MVC (AWS)"/>
+	<add key="ContentVersion" value="{{ fe_content_version }}"/>
+	<!--A Token is used to check the authenticity of the user for cache expiry-->
+	<add key="ExpiryCacheToken" value="{{ aws_env }}"/>
+	<!-- Upload file path -->
+	<!-- add key="UploadPath" value="{{ fe_install_drive }}:\{{ fe_env }}\FrontEnd\Web\Files"/ -->
+	<add key="UploadPath" value="{{ Upload_folder }}"/>
+	<add key="WordPressBaseUrl" value="https://{{ fe_web_domain }}/nl/"/>
+
+	<!-- Products and subsites -->
+	<add key="SubSiteCodeForUrlRouting" value="(TI|PI)"/>
+
+	<!-- API Host Service endpoint -->
+	<add key="ServiceBaseAddress" value="{{ service_base_address }}"/>
+	<add key="ServiceTimeout" value="100"/>
+	
+	<add key="ForceHttps" value="true" />
+
+<!-- Social settings -->	
+	<!-- Twitter URL - used to post status updates -->
+	<add key="SocialTwitterPostURL" value="https://twitter.com/intent/tweet?url=\{url\}&amp;text=\{text\}"/>	
+	<!-- Facebook URL - used to post status updates (app_id and redirect_uri parameters should be changed as needed) -->
+	<add key="SocialFacebookPostURL" value="https://www.facebook.com/dialog/feed?app_id=490248627669270&amp;link={url}&amp;description={text}&amp;redirect_uri=https%3a%2f%2f{{ fe_web_domain }}%2faccesstoken%2ffacebookfeedback"/>
+	<!-- LinkedIn URL - used to post status updates -->
+	<add key="SocialLinkedinPostURL" value="http://www.linkedin.com/shareArticle?mini=true&amp;url=\{url\}&amp;title=\{text\}"/>
+
+<!-- SSO Settings -->
+	<add key="PingFederateURLForUniversities" value="https://{{ fe_web_domain }}/hogeronderwijs"/>
+	<!-- Idp base Url (Used in Publisher Sso SAML mechanism, and FE Admin authentication) -->
+	<add key="PingFederateIdPBaseUrl" value="{{ fe_ping_federate_idp_base_url }}"/>
+	<!--Ping Federate SPURL-->
+	<add key="PingFederateSpUrl" value="{{ fe_ping_federate_idp_base_url }}/sp/startSSO.ping"/>
+	<!--Agent Config File-->
+	<add key="AgentConfigFile" value="{{ fe_install_drive }}:\{{ fe_env }}\{{ fe_pingFederate_agentConfigFile }}"/>
+	<!--In Error Resource-->
+	<add key="InErrorResource" value="https://{{ fe_web_domain }}/AppError?type=ssologinerror"/>
+
+<!-- Highlighter settings -->
+	<!--Parameter to enable/disable highlighting for documents opened from alert email -->
+	<add key="HighlightFromEmailEnabled" value="yes"/>
+
+<!-- Document settings -->
+	<!--Base address of crab service-->
+	<add key="CrabBaseUrl" value="https://contentviewer.{{ aws_env }}.legalintelligence.com"/>
+
+<!-- Logging and monitoring settings -->
+	<add key="ViewLogToken" value="{{ aws_env }}"/>
+	<!---Local presentation health check url for health check status -->
+	<add key="LocalPresentationHealthCheckUrl" value="https://contentviewer.{{ aws_env }}.legalintelligence.com/content/viewer/health.txt"/>
+
+<!--MVC Internal Settings-->
+	<add key="webpages:Version" value="3.0.0.0"/>
+	<add key="webpages:Enabled" value="false"/>
+	<add key="ClientValidationEnabled" value="true"/>
+	<add key="UnobtrusiveJavaScriptEnabled" value="true"/>
+	<add key="aspnet:MaxJsonDeserializerMembers" value="200000"/>
+	<!-- fixed the issue of wrong returnurl with port 81 in it https://bit.ly/3d2iVoF -->
+	<add key="aspnet:UseHostHeaderForRequestUrl" value="true" />
+	
+	<!-- This key is used to specify whether annotation flag is on or not. -->
+	<add key="AnnotationEnabled" value="false"/>
+
+<!--Pdftron password -->
+	<add key="PdftronPassword" value="{{ pdftron_password }}"/>
+
+<!-- No account link of wordpress new design -->
+	<add key="WordPressNewDesignNoAccount" value="https://{{ fe_web_domain }}/nl/proef-abonnement/"/>
+<!-- Try now button link for wordpress new design -->
+	<add key="TryNowLinkForWordPressNewDesign" value="https://{{ fe_web_domain }}/nl/proef-abonnement/"/>
+<!-- This key is use to organization's info email address-->
+	<add key="OrganizationInfoEmailAddress" value="info@{{ fe_domain }}"/>
+
+	<!-- Material types for catalog. List is # separated. -->
+	<add key="CatalogMaterialTypes" value="Advies / brief#Adreslijst#Boek#Brochure#Cursusmateriaal#CD Rom#Bundel#Dissertatie of Proefschrift#e-boek#Woordenboek#Website#Jaarverslag#Jurisprudentie#Kantoororganisatie#Rede#Literatuur / juridisch artikel#Losbladige#Memo / diverse info#Nieuwsbrief#Krant#Overeenkomst, model#Overeenkomst, voorbeeld#Tijdschrift#Pre advies#Processtuk, model#Processtuk, voorbeeld#Rolreglement / wetgeving / formulier#Naslagwerk#Syllabus#Scriptie#Jaarboek"/>
+	<!-- Document types for catalog. List is # separated. -->
+	<add key="CatalogDocumentTypes" value="Blogs#Boeken#Commentaar#Modellen#Naslagwerken#Nieuwsbrieven#Overheidspublicaties#Tijdschriften#Tools#Websites"/>
+	<!--This key is used in library catalog material values to disable CheckIn/CheckOut-->
+	<add key="LibraryCatalogMaterialValuesToDisableCheckInCheckout" value="Losbladige#Krant#Tijdschrift#Loose-leaf#Newspaper#Periodical"/>
+	<!--This key is used in library catalog place values to disable CheckIn/CheckOut-->
+	<add key="LibraryCatalogPlaceValuesToDisableCheckInCheckout" value="Digital#Digitaal"/>
+	
+	<!--LibraryBookContent Upload Path -->
+	<add key="LibraryBookContentUploadPath" value="{{ fe_temp_dir }}\LibraryBookContent\" />
+	
+	<!--Library catalog cover image path - Storage should be common for all web servers -->
+	<add key="LibraryCatalogCoverImagePath" value="{{ Library_Catalog_Cover_Image }}" />
+	<!-- OwnCloud path for file upload  -->
+	<add key="OwnCloudPathForFileUpload" value="{{ owncloud_knowhow_catalog_file_upload_path }}" />
+	<!-- OwnCloud username for file upload  -->
+	<add key="OwnCloudUserNameForFileUpload" value="{{ owncloud_knowhow_catalog_file_upload_username }}" />
+	<!-- OwnCloud password for file upload  -->
+	<add key="OwnCloudPasswordForFileUpload" value="{{ owncloud_knowhow_catalog_file_upload_password }}" />
+	
+	<!--This key is used for info panel values -->
+	<add key="InfoPanelValues" value="nl-NL@SEARCH:2#nl-NL@PERSONALHOMEPAGE:3#nl-NL@SOURCES:4#nl-NL@ALERT:5#nl-NL@DOSSIERS:6#nl-NL@ADMIN:8#nl-NL@COMPREHENSIVESEARCH:9"/>
+	
+	<add key="NPSSurveyLink" value="https://www.legalintelligence.com/helpcenter/topics/1/subtopics/56/steps"/>
+	
+	<!-- This key will be used to enable wolters kluwer google tag manager -->
+	<add key="EnableWoltersKluwerGTM" value="true"/> 
+	
+	<!-- This key is used for watching public page video -->
+	<add key="PublicPageVideoLink" value="https://www.youtube.com/embed/CydzJnRsNGM"/>
+	
+	<!-- Citation extraction crab service URL -->
+	<add key="CitationExtractionCrabUrl" value="https://contentviewer.{{ aws_env }}.legalintelligence.com/content/upload/citation" />
+	<!-- Citation extraction maximum file size allowed in MB -->
+	<add key="CitationExtractionMaxmumFileSize" value="5" />	
+	<!-- Law conversion table Navigator link  -->    
+	<add key="LawConversionTableNavigatorLink" value="https://new.navigator.nl/document/idfc41ece721224c93acacda2c6d94457d?ctx=778bcfc00bf5d7e38facb2d70ec68289&amp;idp=LegalIntelligence" />
+	<!-- Law conversion table InView link  -->
+	<add key="LawConversionTableInViewLink" value="https://inview.nl/document/idfc41ece721224c93acacda2c6d94457d?ctx=778bcfc00bf5d7e38facb2d70ec68289&amp;idp=LegalIntelligence" />
+	
+</appSettings>

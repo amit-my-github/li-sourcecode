@@ -1,0 +1,66 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+    <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.11">
+        <tagDatabase tag="pre-frontend-release-10.11.2"/>
+    </changeSet>
+    <changeSet id="update-CustomerSegment-name-Law-Mid" author="nilesh.bhadane" context="frontend">
+        <comment>LEGI-8614</comment>
+        <update tableName="CustomerSegment">
+			<column name="Name" value="Law Mid" />        
+            <where>Name='Law Mid/Small'</where>
+        </update>
+        <rollback>
+            <update tableName="CustomerSegment">
+				<column name="Name" value="Law Mid/Small" />        
+				<where>Name='Law Mid'</where>
+			</update>
+        </rollback>
+	</changeSet>
+	<changeSet id="update-customersegment-name-Tax-Mid" author="nilesh.bhadane" context="frontend">
+        <comment>LEGI-8614</comment>
+        <update tableName="CustomerSegment">
+			<column name="Name" value="Tax Mid" />        
+            <where>Name='Tax Mid/Small'</where>
+        </update>
+        <rollback>
+            <update tableName="CustomerSegment">
+				<column name="Name" value="Tax Mid/Small" />        
+				<where>Name='Tax Mid'</where>
+			</update>
+        </rollback>
+	</changeSet>
+	<changeSet id="insert-CustomerSegment-Law-Small" author="nilesh.bhadane" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Law Small' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Legal')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8614</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Legal')"/>
+            <column name="Name" value="Law Small"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Law Small' AND CustomerSegmentUnitId IN(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Legal')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-CustomerSegment-Tax-Small" author="nilesh.bhadane" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM CustomerSegment WHERE Name='Tax Small' AND CustomerSegmentUnitId=(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Tax')</sqlCheck>
+        </preConditions>
+		<comment>LEGI-8614</comment>
+        <insert tableName="CustomerSegment">
+			<column name="CustomerSegmentUnitId" valueComputed="(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Tax')"/>
+            <column name="Name" value="Tax Small"/>
+        </insert>
+        <rollback>
+			<delete tableName="CustomerSegment">
+				<where>Name='Tax Small' AND CustomerSegmentUnitId IN(SELECT ID FROM CustomerSegmentUnit WHERE Name = 'Tax')</where>
+			</delete>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

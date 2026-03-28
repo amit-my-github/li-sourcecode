@@ -1,0 +1,134 @@
+﻿@using System.Globalization
+@using LI.Core.Common.Constants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.WebsiteToursSettingViewModel
+
+@using (Html.BeginForm("SaveWebsiteTour", "WebsiteTours", null, FormMethod.Post, new { @id = "frmLightBoxWebsiteTour" }))
+{
+    @Html.LightBoxHeader(TextResources.AdminWebsiteTourEditHeaderText, "pop-icon-edit")
+    <div id="divWebsiteTour" class="admin-wrapper">
+      <div id="actionMessages">
+        @{
+            if (Model.FrontEndActionMessageViewModel != null)
+            {
+                @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+            }
+        }
+        @Html.ValidationSummary(false, string.Empty)
+        @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+      </div>
+      @Html.HiddenFor(model => model.Id)
+      @Html.HiddenFor(model => model.Code)
+      @Html.Hidden("sDate",Model.StartDate)
+      @Html.AntiForgeryToken()
+      <div class="admin-container">
+        <div class="single-block-ui">
+          <div class="form-row">
+            <div class="form-data">
+              <div class="form-data-row">
+                @Html.LabelFor(model => model.Code, new { @class = "form-caption" })
+                <label>@Model.Code</label>
+                <div class="clear"></div>
+              </div>
+              <div class="form-data-row">
+                  @Html.LabelFor(model => model.Title, new { @class = "form-caption" })
+                  <span>@Model.Title </span>
+                  <div class="clear"></div>
+              </div>
+              <div class="form-data-row">
+                <span>@Html.LabelFor(model => model.SortingPriority, new { @class = "form-caption" })</span>
+                @Html.CustomTextBoxFor(model => model.SortingPriority, new { @class = "textbox" })
+                <div class="clear"></div>
+              </div>
+              <div class="form-data-row">
+                @Html.LabelFor(model => model.Category, new { @class = "form-caption" })
+                <div class="form-select">
+                  <label>
+                    @Html.DropDownListFor(model => model.Category, new SelectList(Model.GetWebsiteTourCategories, "Value", "Text", Model.Category))
+                  </label>
+                </div>
+                <div class="clear"></div>
+              </div>
+              <div class="form-data-row website-tour-radio">
+                @Html.LabelFor(model => model.IsNewFeature, new { @class = "form-caption" })
+                <p class="checkboxradio">
+                  @Html.RadioButtonFor(model => model.IsNewFeature, "true", new { id = "rb-IsNewFeature-yes", name = "enabled" })
+                  @Html.Label("rb-IsNewFeature-yes", TextResources.Yes)
+                </p>
+                <p class="checkboxradio">
+                  @Html.RadioButtonFor(model => model.IsNewFeature, "false", new { id = "rb-IsNewFeature-no", name = "enabled" })
+                  @Html.Label("rb-IsNewFeature-no", TextResources.No)
+                </p>
+                <div class="clear"></div>
+              </div>
+              <div class="form-data-row website-tour-radio">
+                @Html.LabelFor(model => model.AutoTrigger, new { @class = "form-caption" })
+                <p class="checkboxradio">
+                  @Html.RadioButtonFor(model => model.AutoTrigger, "true", new { id = "rb-AutoTrigger-yes", name = "enabled" })
+                  @Html.Label("rb-AutoTrigger-yes", TextResources.Yes)
+                </p>
+                <p class="checkboxradio">
+                  @Html.RadioButtonFor(model => model.AutoTrigger, "false", new { id = "rb-AutoTrigger-no", name = "enabled" })
+                  @Html.Label("rb-AutoTrigger-no", TextResources.No)
+                </p>
+                <div class="clear"></div>
+              </div>
+              <div class="form-data-row website-tour-radio">
+                <label class="form-caption">@Html.LabelFor(model => model.IsEnabled) </label>
+                <p class="checkboxradio">
+                  @Html.RadioButtonFor(model => model.IsEnabled, "true", new { id = "rb-IsEnabled-yes", name = "enabled" })
+                  @Html.Label("rb-IsEnabled-yes", TextResources.Yes)
+                </p>
+                <p class="checkboxradio">
+                  @Html.RadioButtonFor(model => model.IsEnabled, "false", new { id = "rb-IsEnabled-no", name = "enabled" })
+                  @Html.Label("rb-IsEnabled-no", TextResources.No)
+                </p>
+                <div class="clear"></div>
+              </div>
+              <div class="form-data-row">
+                @Html.LabelFor(model => model.StartDate, new { @class = "form-caption" })
+                @Html.TextBox("startingdate", Model.StartDate.ToString(DateFormat.InputDateFormat, CultureInfo.InvariantCulture), new { @class = "textbox website-tour-start-date", @readonly = "true" })
+                <div class="clear"></div>
+              </div>
+              <div class="form-data-row">
+                  @Html.LabelFor(model => model.Description, new { @class = "form-caption" })
+                  <span>@Model.Description</span>
+                <div class="clear"></div>
+              </div>
+            </div>
+            <div class="clear"></div>
+          </div>
+          <div class="admin-button-area">
+            <input type="button" id="btnBack" class="button margin-right-small bg-secondary c-secondary" value="@TextResources.Back" onclick="closeAllLightBox();" />
+            <input type="button" id="btnSave" class="button margin-right-small bg-secondary c-secondary" value="@TextResources.Save" onclick="saveWebsiteTour();" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="clear"></div>
+            }
+
+<script type="text/javascript">
+  $(function () {
+    datePickerBinding();
+    window.emptyTitleMessage = "@TextResources.WebsiteTourRequireTitleMessage";
+    window.emptyStartDateMessage = "@TextResources.WebsiteTourBlankDateMessage";
+  });
+
+  function datePickerBinding() {
+    $("#startingdate").attr("autocomplete", "off").datepicker({
+      changeMonth: true,
+      changeYear: true,
+      showButtonPanel: true,
+      showOtherMonths: true,
+      selectOtherMonths: true,
+      yearRange: "1995:2050",
+      dateFormat: 'dd-mm-yy',
+      onClose: function () {
+        $('#startingdate').blur();
+      }
+    });
+  }
+</script>

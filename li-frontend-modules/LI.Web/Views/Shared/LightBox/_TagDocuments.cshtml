@@ -1,0 +1,98 @@
+﻿@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.ViewModel
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model TagDocumentViewModel
+@using(Html.BeginForm("SaveTagDocumentInDossier", "DossierResults", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+  @Html.AntiForgeryToken()
+ @Html.LightBoxHeader(TextResources.ManageTags, "popup-icon-tag")
+  <div class="popup-data">
+    @Html.MessageBar(MessageType.Error, "", new {@style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar"})
+    <div class="popup-form border-bottom-none">
+      <div class="popup-form-row">
+        @if (Model.DocumentsId != null && Model.DocumentsId.Count > 0)
+        {
+          if (Model.DocumentsId.Count == 1)
+          {
+            <p>@Html.LabelFor(model => model.DocumentTitle, new {@class = "title"})</p>
+            @Html.DisplayFor(model => model.DocumentTitle)
+          }
+          else
+          {
+            <p class="form-col-title float-left form-col-width"> @TextResources.TagDocumentSelectedDocuments</p>
+            <p> @Model.DocumentsId.Count @TextResources.TagDocumentDocuments </p>
+          }
+        }
+      </div>
+      <div class="popup-form-row">
+        @Html.TextBoxFor(model => model.NewTags, new { @class = "textbox width315", placeholder = TextResources.TagLabelNewTag })
+        <div class="clear"></div>
+        <label class="float-left gray-normal-desc">@TextResources.TagLightBoxInfo</label>
+        @Html.HiddenFor(model => model.DossierId)
+        @Html.HiddenFor(model => model.DocumentTitle)
+        @Html.HiddenFor(model => model.Hash)
+        @if (Model.DocumentsId != null)
+        {
+          for (int i = 0; i < Model.DocumentsId.Count(); ++i)
+          {
+            int item = i;
+            @Html.HiddenFor(m => m.DocumentsId[item])
+          }
+        }
+      </div>
+      <div class="clear"></div>
+    </div>
+    @if (Model.ExistingTagItems != null && Model.ExistingTagItems.Count > 0)
+    {
+      <div class="popup-form">
+
+        <div class="popup-form-row">
+          @Html.LabelFor(model => model.ExistingTagItems, new {@class = "form-col-title float-left form-col-width"})
+          <div class="form-value">
+            @for (var i = 0; i < Model.ExistingTagItems.Count; i++)
+            {
+              <p class="checkboxradio checkbox-existing">@Html.CheckBoxTristate(Model.ExistingTagItems[i], "ExistingTagItems", i, new {}) <br/> </p>
+              <div class="clear"></div>
+            }
+          </div>
+          <div class="clear"></div>
+        </div>
+      </div>
+    }
+    @if (Model.OtherTagItems != null && Model.OtherTagItems.Count > 0)
+    {
+      <div class="popup-form">
+
+        <div class="popup-form-row">
+          @Html.LabelFor(model => model.OtherTagItems, new {@class = "form-col-title float-left form-col-width"})
+          <div class="form-value">
+            @for (var i = 0; i < Model.OtherTagItems.Count; i++)
+            {
+              <p class="checkboxradio checkbox-others"> @Html.CheckBoxTristate(Model.OtherTagItems[i], "OtherTagItems", i, new {}) <br/> </p>
+              <div class="clear"></div>
+            }
+          </div>
+          <div class="clear"></div>
+        </div>
+      </div>
+    }
+    <div class="popup-button">
+      <input type="button" class="button bg-secondary c-secondary" value="@TextResources.Save" id="dlt_dossier" onclick="tagDocuments()"/>
+    </div>
+  </div>
+  <div class="clear"></div>
+}
+
+<script type="text/javascript">
+    var documentsIdList = '@Html.Raw(JsonConvert.SerializeObject(Model.DocumentsId).JavaScriptEscapeSingleQuote())';
+    var saveTagDocumentInDossierUrl = '@Url.Action("SaveTagDocumentInDossier", "DossierResults")';
+    $(document).ready(function () {
+      var objNewTags = $('#NewTags');
+      if (objNewTags.length > 0) {
+        setTimeout(function () { objNewTags.focus(); }, 500);
+      }
+    });
+</script>

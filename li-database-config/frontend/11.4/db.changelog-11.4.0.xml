@@ -1,0 +1,48 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-11.4">
+        <tagDatabase tag="pre-frontend-release-11.4.0"/>
+    </changeSet>
+	<changeSet id= "insert-feature-use-citation-index" author="jaimin.patel" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE code='USE_CITATION_INDEX'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8327</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="USE_CITATION_INDEX"/>
+			<column name="Name" value="Use citation index"/>
+			<column name="Remarks" value="Feature is used to turn ON/OFF usage of citation index"/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+                <where>Code='USE_CITATION_INDEX'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id= "insert-feature-ranking-visualization" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE code='RANKING_VISUALIZATION'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8327</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="RANKING_VISUALIZATION"/>
+			<column name="Name" value="Ranking Visualization"/>
+			<column name="Remarks" value="Feature is used to turn ON/OFF showing ranking on document of result page base on certain algorithms."/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+                <where>Code='RANKING_VISUALIZATION'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+</databaseChangeLog>

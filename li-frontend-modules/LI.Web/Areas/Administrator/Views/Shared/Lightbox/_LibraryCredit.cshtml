@@ -1,0 +1,108 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.Areas.Administrator.ViewModel.LibraryCreditViewModel
+
+<script type="text/javascript">
+    $(function () {
+        datePickerBinding();
+    });
+    var success = '@ResponseStatus.Success';
+    var publisher = '@Model.Publisher';
+    ko.applyBindings(libraryCreditViewModel, document.getElementById("divLibraryCredit"));
+    var libraryCredits = '@Html.Raw(JsonConvert.SerializeObject(Model.LibraryCredits).JavaScriptEscapeSingleQuote())';
+    if (libraryCredits != 'null') {
+        libraryCreditViewModel.libraryCredits(JSON.parse(libraryCredits));
+    }
+    var saveLibraryCreditUrl = "@Url.Action("SaveLibraryCredit", "LibraryAccessRight")";
+</script>
+
+@Html.CustomAntiForgeryToken()
+@Html.LightBoxHeader(TextResources.LibraryCreditPageText, "popup-icon-text")
+<div class="popup-data">
+    <div id="actionMessage">
+        @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "libraryCreditErrorActionMessageBar", @class = "message-bar" })
+    </div>
+    <div class="popup-title-library-credit">
+        <strong>
+            <label>@TextResources.Publisher</label>
+        </strong>&nbsp;@Model.Publisher
+    </div>
+    <div id="library-credit">
+        <div>
+            <div class="form-data-row library-credit-add">
+                <label class="book-contract-margin-right">
+                    @TextResources.LibraryCreditText @TextResources.LibraryCreditFromText:
+                </label>
+                <input id="start-date" class="date-textbox text-align-center" autocomplete="off" type="text" maxlength="10" placeholder="@TextResources.DatePlaceholder"/>
+                <span class="book-contract-margin-right book-contract-margin-left">@TextResources.LibraryCreditToText: </span>
+                <input id="end-date" class="date-textbox text-align-center" type="text" autocomplete="off" maxlength="10" placeholder="@TextResources.DatePlaceholder"/>
+                <span class="book-contract-margin-right book-contract-margin-left">@TextResources.LibraryCreditAmount: </span>
+                <input type="text" id="amount" autocomplete="off" class="date-textbox text-align-center" onkeypress="return validateFloatKeyPress(this, event);" maxlength="@LI.Core.Database.Tables.LibraryCredit.Amount"/>
+                <div class="clear"></div>
+            </div>
+            <div class="book-contract-margin-right">
+                <span class="book-contract-margin-right">@TextResources.LibraryCreditTotalAmount:</span>
+                <label>@Model.TotalBalance</label> 
+                <div class="library-credit-save">
+                    <span><a href="javascript:void(0);" class="redBtn add-link bg-secondary c-secondary" onclick="saveLibraryCredit()">@TextResources.Save</a></span>
+                </div>
+            </div>
+            <div class="clear"></div>
+            <!--ko if: libraryCreditViewModel.libraryCredits != null && libraryCreditViewModel.libraryCredits().length > 0 -->
+            <div class="accordion-block">
+                <div class="accordion-container active">
+                    <div class="admin-list-table">
+                        <table class="table-normal">
+                            <thead>
+                                <tr>
+                                    <th>@TextResources.LibraryCreditStartDate</th>
+                                    <th>@TextResources.LibraryCreditEndDate</th>
+                                    <th>@TextResources.LibraryCreditAmountHeader &euro;</th>
+                                    <th>@TextResources.LibraryCreditBalanceAmount &euro;</th>
+                                    <th>@TextResources.LibraryCreditStatus</th>
+                                </tr>
+                            </thead>
+                            <tbody data-bind="foreach: libraryCreditViewModel.libraryCredits()">
+                                <tr data-bind="attr:{ id: 'library-credit-' + Id, class: IsActive ? '' : 'background-grey'}">
+                                    <td data-label="@TextResources.LibraryCreditStartDate">
+                                        <div class="last-updated-on" data-bind="text: StartDate != null ? getMomentShortDate(StartDate) : ' '"></div>
+                                    </td>
+                                    <td data-label="@TextResources.LibraryCreditEndDate">
+                                        <div class="last-updated-on" data-bind="text: EndDate != null ? getMomentShortDate(EndDate) : ' '"></div>
+                                    </td>
+                                    <td data-label="@TextResources.LibraryCreditAmountHeader">
+                                        <div data-bind="text:BookAmount"></div>
+                                    </td>
+                                    <td data-label="@TextResources.LibraryCreditBalanceAmount">
+                                        <div data-bind="text: BalanceAmount"></div>
+                                    </td>
+                                    <td data-label="@TextResources.LibraryCreditStatus">
+                                        <!--ko if: IsActive -->
+                                        <div id="div-toggle">
+                                            <ul class="float-left">
+                                                <li>
+                                                    <label class="switch">
+                                                        <input type="checkbox" class="library-credit-status" data-bind="click: $parent.changeStatus.bind($data), checked: IsEnabled">
+                                                        <span class="slider round"></span>
+                                                    </label>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <!-- /ko -->
+                                    </td>
+
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="clear"></div>
+            <!-- /ko -->
+        </div>
+    </div>
+</div>

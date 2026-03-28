@@ -1,0 +1,35 @@
+﻿@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.DeleteUserGuidViewModel
+@using (Html.BeginForm("DeleteSelectedUserGuid", "Users", null, FormMethod.Post, new { @id = "frmLightBox" }))
+{
+ @Html.LightBoxHeader(TextResources.AdminUserListDeleteUserGuidHeader, "popup-icon-delete")
+  <div class="popup-data">
+    <div class="popup-row-border">
+      @TextResources.AdminDeleteUserGuidWarningMessage
+    </div>
+    <div class="popup-data-content">
+      @Html.AntiForgeryToken()
+     
+      @if (Model.SelectedUsers != null)
+      {
+        foreach (var item in Model.SelectedUsers)
+        {
+          <div class="popup-row-border">
+            <p class="font12">
+              @{
+                var selectedItem = item;
+              }
+              @Html.DisplayFor(model => selectedItem.Value)</p>
+              @Html.HiddenFor(model => selectedItem.Key)
+            <div class="clear"></div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+  <div class="admin-button-area">
+    <input type="button" class="button margin-right-small bg-secondary c-secondary" value="@TextResources.Delete" onclick="deleteSelectedUserGuid()" />
+  </div>
+  
+}

@@ -1,0 +1,140 @@
+﻿@using LI.Core.Common.Constants.AcademicBookshop
+@using LI.Web.Core.Resources
+
+<table class="bookshop-product-table" style="display: none;" data-bind="visible:true">
+  <thead>
+    <tr>
+      <th></th>
+      <th></th>
+      <th>@TextResources.ExcludingTaxValue</th>
+      <th>@TextResources.IncludingTaxValue</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody data-bind="foreach: basketItemList">
+    <tr data-bind="css: IsNotAvailableForSale || IsNotAvailableInShop || IsNotAvailableForPurchase ? 'cart-unavailable-product': '' ">
+      <td>
+        <img alt="" class="bookshop-product-image" data-bind="attr: { 'src': '@Url.Action("Index", "Thumbnail")' + '?isbn=' + Isbn }" />
+        <!--ko if: (IsNotAvailableForSale || IsNotAvailableInShop || IsNotAvailableForPurchase) && isMobileView() -->
+        <h2 class="bookshop-product-label-unavailable">
+          <span> @TextResources.BasketLabelUnavailable <br/>
+            <a class="tooltip-unavailable">
+              <img alt="" class="unavailable-help-icon" onmouseover="showHover(this);" onmouseout="showNormal(this);" src="@Url.Content("~/Content/Images/help_icon.png")" />
+              <span>
+                <!--ko if: IsNotAvailableForPurchase -->
+                @TextResources.BookPaymentPendingMessage
+                <!-- /ko -->
+                <!--ko if: !IsNotAvailableForPurchase -->
+                @TextResources.BookUnavailableMessage
+                <!-- /ko -->
+              </span>
+            </a>
+          </span>
+        </h2>
+        <!-- /ko -->
+      </td>
+      <td>
+        <!--ko if: $parent.orderStatus() == '@PaymentGatewayStatus.Success' -->
+        <h3 class="bookshop-product-title">
+          <a class="c-primary-link" data-bind="text: ProductTitle, attr: { href: $parent.setUrl($data.documentId) }" href="javascript:void(0);" target="_blank"></a>
+        </h3>
+        <!-- /ko -->
+
+        <!--ko if: $parent.orderStatus() != '@PaymentGatewayStatus.Success' -->
+        <h3 class="bookshop-product-title" data-bind="text: ProductTitle"></h3>
+        <!-- /ko -->
+
+        <!--ko if: isDesktopView() -->
+        <div class="cart-author">
+          <div>@TextResources.AuthorsLabel: </div>
+          <div><span data-bind="text: Authors"></span></div>
+        </div>
+        <!-- /ko -->
+
+        <p>
+          @TextResources.Isbn: <span data-bind="text: Isbn"></span> <br />
+          @TextResources.Publisher: <span data-bind="text: Publisher"></span> <br />
+        </p>
+
+        <!--ko if: (IsNotAvailableForSale || IsNotAvailableInShop || IsNotAvailableForPurchase) && !isMobileView() -->
+        <h2 class="bookshop-product-label-unavailable">
+          <span> @TextResources.BasketLabelUnavailable
+            <a class="tooltip-unavailable">
+              <img alt="" class="unavailable-help-icon" onmouseover="showHover(this);" onmouseout="showNormal(this);" src="@Url.Content("~/Content/Images/help_icon.png")" />
+              <span>
+                <!--ko if: IsNotAvailableForPurchase -->
+                @TextResources.BookPaymentPendingMessage
+                <!-- /ko -->
+                <!--ko if: !IsNotAvailableForPurchase -->
+                @TextResources.BookUnavailableMessage
+                <!-- /ko -->
+              </span>
+            </a>
+          </span>
+        </h2>
+        <!-- /ko -->
+      </td>
+      <td class="bookshop-product-price-alignment">
+        <!--ko if: !IsNotAvailableInShop -->
+        <!--ko if: HasDiscount && !isMobileView() -->
+        <p class="strike-through-price"><span data-bind="text: OrderCurrency"></span> <span data-bind="text: currencyFormat(RegularPrice)"></span></p>
+        <!-- /ko -->
+        <!--ko if: isMobileView() -->
+        <span>@TextResources.ExcludingTaxValue:  </span>
+        <!--ko if: HasDiscount -->
+        <span class="strike-through-price"><span data-bind="text: OrderCurrency"></span> <span data-bind="text: currencyFormat(RegularPrice)"></span></span>
+        <!-- /ko -->
+        <!-- /ko -->
+        <span data-bind="css: HasDiscount ?'discounted-price':'' "><span data-bind="text: OrderCurrency"></span> <span data-bind="text: currencyFormat(ActualPrice)"></span></span>
+        <!-- /ko -->
+      </td>
+      <td class="bookshop-product-price-alignment">
+        <!--ko if: !IsNotAvailableInShop -->
+        <!--ko if: HasDiscount && !isMobileView() -->
+        <p class="strike-through-price"><span data-bind="text: OrderCurrency"></span> <span data-bind="text: currencyFormat(RegularTotalPrice)"></span></p>
+        <!-- /ko -->
+        <!--ko if: isMobileView() -->
+        <span class="bookshop-product-label">@TextResources.IncludingTaxValue:  </span>
+        <!--ko if: HasDiscount -->
+        <span class="strike-through-price"><span data-bind="text: OrderCurrency"></span> <span data-bind="text: currencyFormat(RegularTotalPrice)"></span></span>
+        <!-- /ko -->
+        <!-- /ko -->
+        <span data-bind="css: HasDiscount ?'discounted-price':'bookshop-product-font-bold' "><span data-bind="text: OrderCurrency"></span> <span data-bind="text: currencyFormat(ActualTotalPrice)"></span></span>
+        <!-- /ko -->
+      </td>
+      <td>
+        <!--ko if: IsShowRemoveIcon -->
+        <a data-bind="click:$root.deleteBook" class="ic-trash c-primary" title="@TextResources.BasketRemoveButtonToolTip"></a>
+        <!-- /ko -->
+      </td>
+    </tr>
+  </tbody>
+  <!--ko if: isShowFinalPriceSection() -->
+  <tfoot>
+    <!--ko if: discount() > 0 -->
+    <tr>
+      <td class="bookshop-mobile-display-none">&nbsp;</td>
+      <td class="bookshop-mobile-display-none">&nbsp;</td>
+      <td class="bookshop-product-font-bold">
+        @TextResources.Discount
+        <a class="tooltip-discount">
+          <img alt="" class="discount-help-icon" onmouseover="showHover(this);" onmouseout="showNormal(this);" src="@Url.Content("~/Content/Images/help_icon.png")" />
+          <span>
+            @TextResources.DiscountApplicableMessage
+          </span>
+        </a>
+      </td>
+      <td class="bookshop-product-font-bold"><span data-bind="text: orderCurrency"></span> <span data-bind="text: currencyFormat(discount())"></span></td>
+      <td class="bookshop-mobile-display-none">&nbsp;</td>
+    </tr>
+    <!-- /ko -->
+    <tr>
+      <td class="bookshop-mobile-display-none">&nbsp;</td>
+      <td class="bookshop-mobile-display-none">&nbsp;</td>
+      <td class="bookshop-product-font-bold">@TextResources.OrderTotal</td>
+      <td class="bookshop-product-font-bold"><span data-bind="text: orderCurrency"></span> <span data-bind="text: currencyFormat(orderTotal())"></span></td>
+      <td class="bookshop-mobile-display-none">&nbsp;</td>
+    </tr>
+  </tfoot>
+  <!-- /ko -->
+</table>

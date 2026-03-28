@@ -1,0 +1,89 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using System.Web.Optimization
+@using System.Web.Mvc.Html
+@using LI.Web.Core.Resources
+@model LI.Web.Areas.Administrator.ViewModel.UploadFileViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+}
+
+@section scripts
+{
+  <script type="text/javascript">
+    var getCheckFileUploadedUrl = '@Url.Action("CheckFileAlreadyUploaded", "UploadFile")';
+    var msgFileAlreadyExists = '@TextResources.AdminUploadFileAlreadyExists';
+    var msgFileNotSelected = '@Html.Raw(TextResources.AdminUploadFileNotSelected)';
+  </script>
+  @Scripts.Render(ScriptBundleConfig.UploadFileBundle)
+}
+
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Settings</span></li>
+        <li class="c-primary"><span>@TextResources.AdministratorMenuUploadFile</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </article>
+}
+
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+
+@Html.CustomAntiForgeryToken()
+
+@using (Html.BeginForm("Index", "UploadFile", FormMethod.Post, new { id = "uploadfileform", enctype = "multipart/form-data" }))
+{
+  if (Model.FrontEndActionMessageViewModel != null)
+  {
+    <div id="actionMessages">
+      @{
+      if (Model.FrontEndActionMessageViewModel != null)
+      {
+        @Html.DisplayFor(model => model.FrontEndActionMessageViewModel)
+      }
+      }
+      @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+    </div>
+  }
+  @Html.ValidationSummary(false, string.Empty)
+  @Html.AntiForgeryToken()
+  <section class="main-container" id="page-content">
+    <div id="uploadfileDiv" class="admin-wrapper">
+      <div class="admin-container">
+        <div class="single-block-ui">
+          <div>&nbsp;</div>
+          <div class="accordion-block">
+              <div class="accordion-title active c-primary">
+                  <a class="c-primary" href="#">@TextResources.UploadFileTitle</a>
+              </div>
+              <div class="accordion-container active">
+                <div>
+                    <div class="common-row">
+                      <div class="half-width">
+                        <div class="logofile">
+                          <span>@TextResources.UploadFileLabel</span>
+                          <input type="file" id="File" name="File"/>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="clear"></div>
+                  <div class="admin-button-area">
+                  <input type="button" class="button bg-secondary c-secondary" value="@TextResources.AddText" title="@TextResources.AddText" onclick = "uploadFileProcess();" />
+                  </div>
+                </div>
+              </div>
+            </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}

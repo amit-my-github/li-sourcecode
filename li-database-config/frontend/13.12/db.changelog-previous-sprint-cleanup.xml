@@ -1,0 +1,40 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-13.12">
+        <tagDatabase tag="pre-frontend-release-13.12-cleanup"/>
+    </changeSet>
+	<changeSet id="delete-NEW_LIBRARY_CONTENT_VIEWER-feature-flag-FeatureRoleAccess" author="deval.dholariya" context="frontend" dbms="mssql">
+        <comment>LEGI-11346</comment>
+		<delete tableName="FeatureRoleAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='NEW_LIBRARY_CONTENT_VIEWER')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-NEW_LIBRARY_CONTENT_VIEWER-feature-flag-FeatureUserAccess" author="deval.dholariya" context="frontend" dbms="mssql">
+        <comment>LEGI-11346</comment>
+		<delete tableName="FeatureUserAccess">
+			<where>FeatureId IN (SELECT Id FROM Feature WHERE Code='NEW_LIBRARY_CONTENT_VIEWER')</where>
+		</delete>
+        <rollback/>
+    </changeSet>
+	<changeSet id="delete-NEW_LIBRARY_CONTENT_VIEWER-feature-flag" author="deval.dholariya" context="frontend" dbms="mssql">
+        <comment>LEGI-11346</comment>
+		<delete tableName="Feature">
+			<where>Code='NEW_LIBRARY_CONTENT_VIEWER'</where>
+		</delete>        
+        <rollback>
+            <insert tableName="Feature">
+				<column name="Code" value="NEW_LIBRARY_CONTENT_VIEWER"/>
+				<column name="Name" value="New Library Content Viewer"/>
+				<column name="Remarks" value="Feature used for New Library Content Viewer."/>
+				<column name="IsEnabled" value="${bool_true}"/>
+				<column name="DateModified" value="${current_date}"/>
+				<column name="ActivateForAllUsers" value="${bool_false}"/>
+			</insert>
+        </rollback>
+	</changeSet>
+</databaseChangeLog>

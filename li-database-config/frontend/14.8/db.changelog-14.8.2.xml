@@ -1,0 +1,62 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-14.8">
+        <tagDatabase tag="pre-frontend-release-14.8.2"/>
+    </changeSet>	
+	<changeSet id="add-column-ScheduledFor-table-ReportExportSchedule" author="pankti.dave" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="ReportExportSchedule" columnName="ScheduledFor"/>
+			</not>			
+		</preConditions>
+		<comment>LEGI-12122</comment>
+        <addColumn tableName="ReportExportSchedule">
+			<column name="ScheduledFor" type="varchar(50)" defaultValue="ROLE_LI_ADMIN">
+				<constraints nullable="false"/>
+			</column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="ReportExportSchedule" columnName="ScheduledFor"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="update-ScheduledFor-in-ReportExportSchedule-table-For-SalesUsers" author="pankti.dave" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <columnExists tableName="ReportExportSchedule" columnName="ScheduledFor"/>
+        </preConditions>
+		<comment>LEGI-12122</comment>
+		<sql>
+			<![CDATA[
+				UPDATE ReportExportSchedule SET ScheduledFor='ROLE_SALES_USER' WHERE UserId IN (SELECT UserId FROM AppUserRole WHERE Authority = 'ROLE_SALES_USER')
+			]]>
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="update-ScheduledFor-in-ReportExportSchedule-table-For-LIAdmin" author="pankti.dave" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <columnExists tableName="ReportExportSchedule" columnName="ScheduledFor"/>
+        </preConditions>
+		<comment>LEGI-12122</comment>
+		<sql>
+			<![CDATA[
+				UPDATE ReportExportSchedule SET ScheduledFor='ROLE_LI_ADMIN' WHERE UserId IN (SELECT UserId FROM AppUserRole WHERE Authority = 'ROLE_LI_ADMIN')
+			]]>
+		</sql>
+		<rollback/>
+	</changeSet>
+	<changeSet id="update-ScheduledFor-in-ReportExportSchedule-table-For-CompanyAdmin" author="pankti.dave" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+            <columnExists tableName="ReportExportSchedule" columnName="ScheduledFor"/>
+        </preConditions>
+		<comment>LEGI-12122</comment>
+		<sql>
+			<![CDATA[
+				UPDATE ReportExportSchedule SET ScheduledFor='ROLE_COMPANY_ADMIN' WHERE UserId IN (SELECT UserId FROM AppUserRole WHERE Authority = 'ROLE_COMPANY_ADMIN')
+			]]>
+		</sql>
+		<rollback/>
+	</changeSet>
+</databaseChangeLog>

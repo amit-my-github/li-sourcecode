@@ -1,0 +1,41 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">	  
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+	<changeSet id="tag-database-initial-stage" author="frontend-release-8.48">
+        <tagDatabase tag="pre-frontend-release-8.48.2"/>
+    </changeSet>
+	<changeSet id="insert-feature-hierarchical-facet-drilldown" author="manish.solanki" context="frontend">
+        <comment>LEGI-7223</comment>
+        <insert tableName="Feature">
+            <column name="Code" value="HFD"/>
+            <column name="Name" value="Hierarchical facet drilldown"/>
+            <column name="Remarks" value="Feature for hierarchical facet drilldown"/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+        </insert>
+        <rollback>
+            <delete tableName="Feature">
+                <where>Code='HFD'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+	<changeSet id="insert-feature-new-autocomplete" author="deval.dholariya" context="frontend">
+        <comment>LEGI-7314</comment>
+        <insert tableName="Feature">
+            <column name="Code" value="NEW_AUTOCOMPLETE"/>
+            <column name="Name" value="New Autocomplete"/>
+            <column name="Remarks" value="Feature for new autocomplete"/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+        </insert>
+        <rollback>
+            <delete tableName="Feature">
+                <where>Code='NEW_AUTOCOMPLETE'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>  

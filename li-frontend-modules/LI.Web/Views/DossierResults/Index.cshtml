@@ -1,0 +1,1336 @@
+﻿@using System.Globalization
+@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Core.Common.Constants.FeedbackCampaign
+@using LI.Core.Search
+@using LI.Core.Search.Navigation
+@using LI.Core.Solr.Field
+@using LI.Web.Core.Configuration
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using LI.Web.ViewModel
+@using Newtonsoft.Json
+@model LI.Web.ViewModel.DossierResultsViewModel
+@{
+    Layout = LayoutPath.LayoutAfterLogOn;
+    var resourceManager = new SearchResultResourceManager();
+    var isEnableMoreLikeThisFeature = CommonFunction.IsEnableMoreLikeThis();
+    var isNpsFeedbackCampaignsEnable = Model.IsTriggeredManually || CommonFunction.IsNpsFeedbackCampaignsEnable();
+}
+@Scripts.Render(ScriptBundleConfig.DossierEvents)
+<script>
+  var CKEDITOR_BASEPATH = "@Url.Content("~/Content/ckeditor/")";
+</script>
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.InfiniteScrollBundle)
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+  @Scripts.Render(ScriptBundleConfig.DossierSearchBundle)
+  @Scripts.Render(ScriptBundleConfig.DossierSearchViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.SaveDocumentInDossierBundle)
+  @Scripts.Render(ScriptBundleConfig.PrintBundle)
+  @Scripts.Render(ScriptBundleConfig.CkEditorBundle)
+  @Scripts.Render(ScriptBundleConfig.CkEditorAdapterBundle)
+  @Scripts.Render(ScriptBundleConfig.HistoryBundle)
+  @Scripts.Render(ScriptBundleConfig.PrintResultViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.DossierCommon)
+  @Scripts.Render(ScriptBundleConfig.SourceSearchCommonBundle)
+  @Scripts.Render(ScriptBundleConfig.SearchCommonBundle)
+  @Scripts.Render(ScriptBundleConfig.ClipboardHelperBundle)
+  @if (isEnableMoreLikeThisFeature)
+  {
+    <script type="text/javascript">
+      window.isEnableMoreLikeThisFeature = true;
+      window.interestingTermUrl = '@Url.Action("GetInterestingTerm", "Search")';
+      window.interestingTermLoggingUrl = '@Url.Action("LogUsageForInterestingTerm", "Logging")';
+    </script>
+  }  
+  @if (Model.IsDocumentVisitedLogEnabled)
+  {
+    @Scripts.Render(ScriptBundleConfig.VisitedLinkBundle)
+  }
+
+<script type="text/javascript">
+    var exportToPdfUrl = '@Url.Action("ShareSearchResult", "ShareDocument")';
+    var dossierSearchDocumentUrl = "@Url.Action("Search", "DossierResults")";
+    var pendingDocumentUrl = '@Url.Action("GetPendingDocuments", "DossierResults")';
+    var dossierResultOptionUrl = "@Url.Action("GetDossierResultOption", "DossierResults")";
+    var documentVisitedUrl = "@Url.Action("GetVisitedDocuments", "Search", new {@area = string.Empty})";
+    var openSaveSubDossierUrl = "@Url.Action("LoadSaveSubDossier", "DossierResults")";
+    var editDossierUrl = "@Url.Action("LoadEditDossier", "Dossiers")";
+    var getDocumentPreviewUrl = "@Url.Action("GetDocumentPreview", "Search", new {@area = string.Empty})";
+    var dossierResultUrl = "@Url.Action("Index", "Dossiers")";
+    var subDossierDocumentsCountUrl = "@Url.Action("GetSubDossierDocumentCount", "DossierResults")";
+    var saveDocumentInDossierUrl = "@Url.Action("SaveDocumentInDossier", "Dossiers")";
+    var createNoteUrl = "@Url.Action("LoadDossierNote", "DossierResults")";
+    var shareSearchUrl = "@Url.Action("ShareSearchResult", "ShareDocument")";
+    var copyDocInfoUrl = "@Url.Action("CopyDocumentInfo", "SearchResults")";
+    var sourceCopyDocInfoUrl = '@Url.Action("SourceCopyDocumentInfo", "Sources")';
+    var openTagDocumentsInDossierUrl = "@Url.Action("LoadTagDocumentsInDossier", "DossierResults")";
+    var openDeleteDocumentInDossierUrl = "@Url.Action("LoadDeleteDocumentInDossier", "DossierResults")";
+    var deleteDocumentInDossierUrl = "@Url.Action("DeleteDocumentInDossier", "DossierResults")";
+    var getDossierNotePreviewUrl = "@Url.Action("GetDossierNotePreview", "DossierResults")";
+    var getCollectionSourcePreviewUrl = '@Url.Action("GetSourcePreview", "Sources")';
+    var copyDocumentInfoUrlForDossier = "@Url.Action("DossierCopyDocumentInfo", "Dossiers")";
+    var openSubDossierDeleteUrl = "@Url.Action("LoadSubDossierDelete", "DossierResults")";
+    var subDossierDeleteUrl = "@Url.Action("SubDossierDelete", "DossierResults")";
+    var printResultUrl = "@Url.Action("PrintResult", "SearchResults")";
+    var saveAlertUrl = "@Url.Action("LoadAlert", "Awareness")";
+    var userProfileUrl = "@Url.Action("Index", "UserProfile")";
+    var subDossierDetailsForMoveUrl = "@Url.Action("GetSubDossierDetailsForMove", "DossierResults")";
+    var dossierNoteCopyInfoUrl = '@Url.Action("DossierNoteCopyInfo", "DossierResults")';
+    var detachedDossierNoteUrl = "@Url.Action("LoadDetachDossierNote", "DossierResults")";
+    var moveDossierDocumentUrl = "@Url.Action("MoveDossierDocument", "DossierResults")";
+    var moveSubDossierUrl = '@Url.Action("SaveMoveSubDossier", "DossierResults")';
+    var moveToSubDossierUrl = "@Url.Action("MoveToSubDossier", "DossierResults")";
+    var reorderSubDossierUrlPost = '@Url.Action("ReorderSubDossier", "DossierResults")';
+    var attachedNoteToDocumentUrl = "@Url.Action("AttachNoteToDocument", "DossierResults")";
+    var moveAttachedDossierNoteUrl = "@Url.Action("MoveAttachedDossierNote", "DossierResults")";
+    window.openLinkAlertToDossierUrl = "@Url.Action("LoadLinkAlertToDossier", "DossierResults")";
+    var dossierListUrl = "@Url.Action("Index", "Dossiers")";
+    var getSubDossierPreviewUrl = "@Url.Action("GetSubDossierPreview", "DossierResults")";
+    redirectUrl = "@Url.Action("Index", "SpecialFeatureRedirect", new { @area = string.Empty })";
+    window.documentSpecialFeaturesUrl = "@Url.Action("GetSpecialFeatures", "Search", new {@area = string.Empty})";
+    // Set from Application setting
+    breadCrumbAllDossierText = '@Html.Raw(TextResources.DossierResultBreadcrumbAllResult)';
+    dossierBreadcrumbItems = new DossierBreadcrumbItems();
+    navigationLabels = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.NavigationLabels).JavaScriptEscapeSingleQuote())');
+    navigationGroupSortingPriorities = [{ "Field": "@CustomNavigations.DossierTags", "Value": "@GroupSortingPriority.GetSortingPriority(CustomNavigations.DossierTags)" }, { "Field": "@SearchIndex.JurisdictionHf", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.JurisdictionHf)" }, { "Field": "@SearchIndex.JurisdictionHfDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.JurisdictionHfDutchBelgium)" }, { "Field": "@SearchIndex.JurisdictionHfFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.JurisdictionHfFrenchBelgium)" }, { "Field": "@SearchIndex.IssuingInstitutionHf", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.IssuingInstitutionHf)" }, { "Field": "@SearchIndex.IssuingInstitutionHfDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.IssuingInstitutionHfDutchBelgium)" }, { "Field": "@SearchIndex.IssuingInstitutionHfFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.IssuingInstitutionHfFrenchBelgium)" }, { "Field": "@SearchIndex.SourceHf", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.SourceHf)" }, { "Field": "@SearchIndex.SourceHfDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.SourceHfDutchBelgium)" }, { "Field": "@SearchIndex.SourceHfFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.SourceHfFrenchBelgium)" }, { "Field": "@CustomNavigations.PublicationYearGroup", "Value": "@GroupSortingPriority.GetSortingPriority(CustomNavigations.PublicationYearGroup)" }, { "Field": "@CustomNavigations.PublicationDateYear", "Value": "@GroupSortingPriority.GetSortingPriority(CustomNavigations.PublicationDateYear)" }, { "Field": "@SearchIndex.Topic", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.Topic)" }, { "Field": "@SearchIndex.TopicDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.TopicDutchBelgium)" }, { "Field": "@SearchIndex.TopicFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.TopicFrenchBelgium)" }, { "Field": "@SearchIndex.Status", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.Status)" }, { "Field": "@SearchIndex.StatusDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.StatusDutchBelgium)" }, { "Field": "@SearchIndex.StatusFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.StatusFrenchBelgium)" }, { "Field": "@SearchIndex.CategoriesHf", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.CategoriesHf)" }, { "Field": "@SearchIndex.CategoriesHfDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.CategoriesHfDutchBelgium)" }, { "Field": "@SearchIndex.CategoriesHfFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.CategoriesHfFrenchBelgium)" }, { "Field": "@SearchIndex.LawArea", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.LawArea)" }, { "Field": "@SearchIndex.LawAreaDutchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.LawAreaDutchBelgium)" }, { "Field": "@SearchIndex.LawAreaFrenchBelgium", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.LawAreaFrenchBelgium)" }, { "Field": "@SearchIndex.Annotated", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.Annotated)" }, { "Field": "@SearchIndex.Authors", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.Authors)" }, { "Field": "@SearchIndex.Publisher", "Value": "@GroupSortingPriority.GetSortingPriority(SearchIndex.Publisher)" }];
+    dossierTagFilterField = '@CustomNavigations.DossierTags';
+    breadCrumbSearchTextPrefix = '@TextResources.BreadcrumbSearchText';
+    navigationIncreaseByLimit = parseInt('@ConfigurationParameter.NavigationIncreaseByLimit');
+    navigationMoreThreshold = parseInt('@ConfigurationParameter.NavigationMoreLinkThreshold');
+    navigationAllThreshold = parseInt('@ConfigurationParameter.NavigationAllLinkThreshold');
+    var isVisitedDocumentLogEnable = "@Model.IsDocumentVisitedLogEnabled" == "True" ? true : false;
+    var maxResultsAllowedToMultipleSelection = parseInt("@ConfigurationParameter.MaxResultsAllowedToMultipleSelection");
+    var multiSelectMaxResultsAllowedLimitReachedMessage = '@TextResources.MultipleSelectMaxResultsAllowedLimitReachedMessage.Replace(CommonConstants.MaxRecordsSelectedCount, ConfigurationParameter.MaxResultsAllowedToMultipleSelection.ToString(CultureInfo.InvariantCulture))';
+    userId = "@Model.UserId";
+    var maxUiUpdateAllowedDocumentCount = 60;
+    var autoPaginationTolerance = 7;
+    var dossierResultMaxNewsletterDocumentLimit = '@TextResources.DossierResultMaxNewsletterDocumentLimit';
+    var dossierTypeCollection = '@DossierType.Collection';
+    var dossierTypeDossier = '@DossierType.Dossier';
+    var dossierTypeCitation = '@DossierType.Citation';
+    var shareFromSocialMedia = "@DocumentExportType.ShareFromSocialMedia";
+    var dossierPrintResultCallerType = "@CommonConstants.ItemTypeDossier";
+    var collectionPrintResultCallerType = "@CommonConstants.ItemTypeCollection";
+    var maxUiUpdateAllowedDocumentCount = 60;
+    var isMultipleSelection = true;
+    var dossierNoAccess = "@TextResources.DossierResultNoAccess";
+    var onlySubsectionExists = "@TextResources.DossierResultOnlySubsectionExists";
+    var noResultExists = "@TextResources.DossierResultNoResultExists";
+    var subDossierLevelLimit = '@CommonConstants.SubDossierLevelLimit';
+    var subdossierCanNotMoveMessage = '@TextResources.MoveSubDossierSubDossierCannotMove';
+    var duplicateDossier = '@TextResources.DossierAlreadyExists';
+    var noAccessToDossier = '@TextResources.DossierResultNoAccess';
+    var subDossierDocumentCountZeroMessage = '@TextResources.DossierPreviewNoDocumentFound';
+    var subDossierDocumentCountMultipleMessage = '@TextResources.SubDossierDocumentCountMultipleMessage';
+    var singleLinkedAlertCount = '@TextResources.SingleLinkedAlertCount';
+    var multipleLinkedAlertCount = '@TextResources.MultipleLinkedAlertCount';
+    dateFields = '@ConfigurationParameter.DateFields';
+    var fieldSeperator = '@NavigationSeparator.FieldValueSeparator';
+    var multiValueFieldSeperator = '@NavigationSeparator.MultipleFilterValueSeparator';
+    dossierNoteStatus.Deleted = '@DossierNoteStatus.Deleted';
+    dossierNoteStatus.Pending = '@DossierNoteStatus.Pending';
+    dossierNoteStatus.Processed = '@DossierNoteStatus.Processed';
+    var documentTitleCharLength = '@ConfigurationParameter.SearchResultTitleCharLength';
+    var documentSubtitleCharLength = '@ConfigurationParameter.SearchResultSubtitleCharLength';
+    var increaseCharMaxLengthBy = '@ConfigurationParameter.IncreaseCharMaxLengthBy';
+    var dossierExportPdf = "@DocumentExportType.DossierExportPdf";
+    parliamentDossierNumberField = "@SearchIndex.ParlDossierNumber";
+    var isCallFromDossier = true;
+    var metadataLabels = [{ "Key": "@PreviewMetadataKey.ReferenceCaseNumbers", "Value": "@TextResources.DocumentPreviewMetadataReferenceCaseNumbers" }, { "Key": "@PreviewMetadataKey.ReferenceEclis", "Value": "@TextResources.DocumentPreviewMetadataReferenceEclis" }, { "Key": "@PreviewMetadataKey.Authors", "Value": "@TextResources.AuthorOptionalPluralForm" }, { "Key": "@PreviewMetadataKey.JurisdictionHf", "Value": "@TextResources.Jurisdiction" }, { "Key": "@PreviewMetadataKey.SourceHf", "Value": "@TextResources.SourcePath" }, { "Key": "@PreviewMetadataKey.PublicationNumber", "Value": "@Html.Raw(TextResources.ReferenceNumber)" }, { "Key": "@PreviewMetadataKey.CaseNumber", "Value": "@Html.Raw(TextResources.CaseNumber)" }, { "Key": "@PreviewMetadataKey.Annotated", "Value": "@TextResources.Annotation" }, { "Key": "@PreviewMetadataKey.LawArea", "Value": "@TextResources.LawArea" }, { "Key": "@PreviewMetadataKey.Topic", "Value": "@TextResources.Topic" }, { "Key": "@PreviewMetadataKey.IssuingInstitutionHf", "Value": "@Html.Raw(TextResources.IssuingInstitution)" }, { "Key": "@PreviewMetadataKey.EnactmentDate", "Value": "@TextResources.EnactmentDate" }, { "Key": "@PreviewMetadataKey.PublicationDate", "Value": "@Html.Raw(TextResources.DatePublished)" }, { "Key": "@PreviewMetadataKey.CommencementDate", "Value": "@Html.Raw(TextResources.CommencementDate)" }, { "Key": "@PreviewMetadataKey.WithdrawalDate", "Value": "@TextResources.WithdrawalDate" }, { "Key": "@PreviewMetadataKey.DateAdded", "Value": "@Html.Raw(TextResources.DateAdded)" }, { "Key": "@PreviewMetadataKey.Status", "Value": "@TextResources.Status" }, { "Key": "@PreviewMetadataKey.SearchNumbers", "Value": "@Html.Raw(TextResources.SearchNumbers)" }];
+    var loadBookmarksPageUrl = '@Url.Action("LoadBookmarks", "Search")';
+    parliamentSummaryDetailsUrl = '@Url.Action("GetParliamentSummary", "Search")';
+    window.getLawConversionTableUrl = '@Url.Action("GetLawConversionTable", "Search")';
+    window.specialFeatureLinkAction.DirectLink = "@SpecialFeatureLinkAction.DirectLink";
+    window.specialFeatureLinkAction.Search = "@SpecialFeatureLinkAction.Search";
+    window.specialFeatureLinkAction.ParliamentHistory = "@SpecialFeatureLinkAction.ParliamentHistory";
+    window.specialFeatureLinkAction.LawConversionTable = "@SpecialFeatureLinkAction.LawConversionTable";
+    window.documentGroupType.Book = "@DocumentGroupType.Book";
+    window.documentGroupType.Ecli = "@DocumentGroupType.Ecli";
+    sourceSortOptions = [{ name: "@TextResources.DossierSortManual", value: "@TextSearchSortOrder.RelevanceDesc" }, { name: "@Html.Raw(TextResources.DossierSortAddedDate)", value: "@TextSearchSortOrder.DateAddedDesc" }, { name: "@TextResources.DossierSortingPublicationDate", value: "@TextSearchSortOrder.PublicationDateDesc" }, { name: "@Html.Raw(TextResources.DossierSortingEnactmentDate)", value: "@TextSearchSortOrder.EnactmentDateDesc" }, { name: "@TextResources.DossierSortReversePublicationDate", value: "@TextSearchSortOrder.PublicationDateAsc" }];
+    displaySortByValue = "@TextResources.SourceSortingName";
+    var moveSubDossierFirstPosition = "@MoveSubDossierPosition.First";
+    var moveSubDossierLastPosition = "@MoveSubDossierPosition.Last";
+    var moveSubDossierBeforePosition = "@MoveSubDossierPosition.Before";
+    var moveSubDossierAfterPosition = "@MoveSubDossierPosition.After";
+    var woltersKluwerPublisherNames = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(PublisherName.GetKluwerPublisherNames()).JavaScriptEscapeSingleQuote())');
+    var loadBookCoverImageUrl = '@Url.Action("LoadBookCoverImage", "Thumbnail", new { Area = "" })';
+	  var alertSortByDate = "@AlertSortOrder.DateDesc";
+    combineFiltersUsageLoggingUrl = '@Url.Action("LogCombineFiltersUsage", "Logging")';
+    goToDossierMessage = '@TextResources.GoToDossierMessage';
+    goToBookshelfMessage = '@TextResources.GoToBookshelfMessage';
+    window.dossierNoteSuccessMessage = '@TextResources.DossierNoteCreatedSuccessMessage';
+    window.dossierNoteDeletedSuccessMessage = '@TextResources.DossierNoteDeletedSuccessMessage';
+    window.subDossierRenamedSuccessMessage = '@TextResources.SubDossierRenamedSuccessMessage';
+    window.subDossierCreatedSuccessMessage = '@TextResources.SubDossierCreatedSuccessMessage';
+</script>
+  @if (Model != null)
+  {
+    <script type="text/javascript">
+      $(document).ready(function() {
+        var vm = dossierSearchVM;
+        setNavigationSection();
+        var request = JSON.parse('@Html.Raw(JsonConvert.SerializeObject(Model.DossierSearchRequestViewModel).JavaScriptEscapeSingleQuote())');
+        vm.shareViaLinkTitle = "@Html.Raw(HttpUtility.JavaScriptStringEncode(Model.Title))";
+        vm.shareViaLinkUrl = "@Model.Url";
+        vm.shareViaLinkDescription = "@Html.Raw(HttpUtility.JavaScriptStringEncode(Model.Description))";
+        setSearchParameter(request);
+        var noteId = "@Model.NoteId";
+        var shareTitle = "@Html.Raw(HttpUtility.JavaScriptStringEncode(Model.Title))";
+        if (noteId != null && noteId != "" && noteId != "null") {
+          vm.searchDocument(null, function() {
+            openSaveNote(dossierNoteAction.Read, noteId);
+          });
+        } else if (shareTitle != null && shareTitle != "" && shareTitle != "null") {
+          vm.isShareViaLink = "@Model.IsShareViaLink";
+          vm.searchDocument(null, function() {
+            setTimeout(function () {
+              openSaveNote(dossierNoteAction.Write, 0, true);
+            }, 500);
+          });
+        } else {
+          vm.searchDocument();
+        }
+        $(window).resize(function() {
+          setNavigationSection();
+        });
+      });
+    </script>
+  }
+  @if (isNpsFeedbackCampaignsEnable)
+  {
+    Html.RenderPartial(PartialViewPath.NpsFeedbackCampaign, new NpsFeedbackViewModel { TriggeredFrom = NpsTriggerType.Dossier, IsTriggeredManually = Model.IsTriggeredManually, UsageType = Model.NpsUsageType, IsNpsStored = Model.IsNpsStored });
+  }
+}
+
+@if (isNpsFeedbackCampaignsEnable)
+{
+  @section header
+  {
+    @Styles.Render(CssBundleConfig.NpsSurveyBundle)
+  }
+}
+
+<!--ko if:isRecordLoad()-->
+<div id="dummy-div2"></div>
+<!-- /ko -->
+<article class="container-fluid" id="top-content" style="display: none;" data-header="sticky">
+  <!--ko if: isAccessible()-->
+  <div class="filtered-info">
+    <div class="navigation-top c-primary" data-visibilitytype="show-only-on-top" data-area="breadcrumb">
+      <ul class="profile-search" data-bind="foreach: breadcrumbs">
+        <li data-bind="css:{'all-results' : Type == breadcrumbType.AllDossier, 'ic-chevron-right-thick':Type != breadcrumbType.AllDossier}">
+          <span class="delete-container dossier-all-result">
+            <!--ko if:Type == breadcrumbType.AllDossier -->
+            <a data-bind="text: Text, click: $root.searchFromBreadcrumb.bind($data, $data, $data)" class="align-middle c-primary" href="javascript:void(0);" tabindex="0"></a>
+            <!-- /ko -->
+            <!--ko if:Type == breadcrumbType.All  -->
+            <!--ko if:$parent.breadcrumbs().length-1 == 1 -->
+            <span data-bind="text: Text"></span>
+            <!-- /ko -->
+            <!--ko if:$parent.breadcrumbs().length-1 != 1 -->
+            <a data-bind="text: Text, click: $root.searchFromBreadcrumb.bind($data, $data, $data)" class="align-middle c-primary" href="javascript:void(0);" tabindex="0"></a>
+            <!-- /ko -->
+            <!-- /ko -->
+            <!--ko if:Type == breadcrumbType.SearchText -->
+            <span data-bind="text: Text"></span>
+            <!-- /ko -->
+            <!--ko if:Type != breadcrumbType.All && Type != breadcrumbType.AllDossier && Type != breadcrumbType.SearchText -->
+            <!--ko if: IsNegative -->
+            <span class="ic-circle-minus-filled"></span>
+            <!-- /ko -->
+            <span class="filter-text" data-bind="foreach: SubItems, attr: { id: 'bg_' + Index }">
+              <!--ko if:$parent.IsHierarchicalFacet == false -->
+              <span data-last="true" data-bind="text: Text + ($index() != $parent.SubItems.length-1 ? ',&nbsp;' : ''), attr: { id: 'b_' + $parent.Index + '_' + Index }"></span>
+              <!-- /ko -->
+              <!--ko if:$parent.IsHierarchicalFacet == true -->
+              <span class="filter-text-parts" data-bind="foreach: Parts">
+                <!--ko if:$index() == $parent.Parts.length-1 -->
+                <span data-last="true" data-bind="text: Text + ($parent.Index != $parents[1].SubItems.length-1 ? ',&nbsp;' : ''), attr: { id: 'b_' + $parents[1].Index + '_' + $parent.Index + '_' + Index }"></span>
+                <!-- /ko -->
+                <!--ko if:$index() != $parent.Parts.length-1 -->
+                <a class="c-primary" data-bind="text: Text, click: $root.searchFromBreadcrumb.bind($data, $parents[1]), attr: { id: 'b_' + $parents[1].Index + '_' + $parent.Index + '_' + Index }" href="javascript:void(0);" tabindex="0"></a>
+                &nbsp;<span class="ic-chevron-right"></span>
+                <!-- /ko -->
+              </span>
+              <!-- /ko -->
+            </span>
+            <!-- /ko -->
+            <!--ko if: $index() > 1 -->
+            <a class="delete-breadcrumb ic-circle-cross" title="@TextResources.SearchResultLinkTitleRemoveBreadcrumb" data-bind="click: $root.removeFromBreadcrumb.bind($parent), event: { mouseover: $root.applyStrike.bind($data, 'bg_' + Index), mouseout: $root.applyStrike.bind($data, 'bg_' + Index) }" href="javascript:void(0)"></a>
+            <!-- /ko -->
+          </span>
+        </li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+  </div>
+  <!-- /ko -->
+</article>
+
+@using (Html.BeginForm())
+{
+  @Html.ValidationSummary(false, string.Empty)
+  <!-- For Ajax Request -->
+  @Html.CustomAntiForgeryToken()
+  <!-- content section start -->
+  <section class="container-fluid dossier-page" id="page-content" style="display: none">
+    <aside class="aside-filter" id="filter-block">
+      <div class="filter-for-device bg-primary-mobile">
+        <h2><span class="ic-funnel"></span>@TextResources.Filter.ToUpper()</h2>
+        <a href="javascript:filterClose();" class="hide-filter" tabindex="-1"><span class="ic-cross"></span></a>
+      </div>
+      <div class="filter-container">
+        <div>
+          <!--ko if:totalCount() > 0 -->
+          <!--ko if: isDisplaySearchTextBox -->
+          <div class="search-outer">
+            <div class="search-inner">
+              <input type="text" id="txtSearchInDossier" placeholder="@TextResources.DossierResultSearchInDossierPlaceholder" />
+              <button type="submit" data-bind="click: searchInDossier" class="search-icon bg-secondary-imp"><span class="ic-search"></span> <span class="hide-in-device">@TextResources.Search</span></button>
+              <div class="clear"></div>
+            </div>
+          </div>
+          <!-- /ko -->
+          <!-- /ko -->
+          <!-- Display Table of contents -->
+          <!-- ko if: (displaySubDossierData != null && displaySubDossierData().length > 0) || (displaySubDossierDataForMoveDocument != null && displaySubDossierDataForMoveDocument().length > 0) -->
+          <div>
+            <!-- Move functionality of the sub dossier -->
+            <div class="filter-group">
+              <!--ko if: isDisplayMovePlaceholder() || isDisplaySubDossierMovePlaceholder() -->
+              <h2><span>@TextResources.DossierResultSubDossierTitle</span></h2>
+              <ul data-bind="foreach: displaySubDossierDataForMoveDocument" class="filter-list dossier">
+                <li>
+                  <!--ko if: $index() > 0 && PreviousIsMoveAllowed == true -->
+                  <a href="javascript:void(0)" tabindex="-1" data-bind="click: $parent.moveDocumentToSubDossier" class="dossier-document move-placeholder c-primary bg-primary-child"><span class="c-primary-imp move-to-dossier-link"><em class="move-document ic-filled-arrow-dash-right-move"></em> @TextResources.DossierResultMoveWithinSubDossierPlaceholderText</span></a>
+                  <!-- /ko -->
+                  <div class="dossier-metadata move-metadata">
+                    <!--ko if: SubDossierLevel > 0 -->
+                    <div class="dossier-level" data-bind="foreach: new Array(SubDossierLevel)">
+                      <span class="ic-chevron-right"></span>
+                    </div>
+                    <!-- /ko -->
+                    <a class="disabled" data-bind="text: SubDossierTitle , css: { font14bold: SubDossierDocumentId == dossierSearchVM.request.SubDossierId }" href="javascript:void(0)"></a>
+                    <div class="clear"></div>
+                  </div>
+                  <!--ko if: $index() == $parent.displaySubDossierDataForMoveDocument().length - 1 && IsMoveAllowed == true -->
+                  <a href="javascript:void(0)" data-bind="click: $parent.moveDocumentToSubDossierAtLast" class="dossier-document move-placeholder c-primary bg-primary-child filter-data-move-document-last-child"><span class="c-primary-imp move-to-dossier-link"><em class="move-document ic-filled-arrow-dash-right-move"></em>@TextResources.DossierResultMoveWithinSubDossierPlaceholderText</span></a>
+                  <!-- /ko -->
+                  <div class="clear"></div>
+                </li>
+              </ul>
+              <!--ko if: isDisplaySubDossierMoveMoreLink -->
+              <a class="c-primary-imp" data-bind="click: subDossierMoveMore" href="javascript:void(0)">@TextResources.MoreOptions</a>
+              <div class="clear"></div>
+              <!-- /ko -->
+              <!--ko if: isDisplaySubDossierMoveAllLink -->
+              <a class="c-primary-imp" data-bind="click: subDossierMoveAll" href="javascript:void(0)">@TextResources.NavigationLinkAll</a>
+              <div class="clear"></div>
+              <!-- /ko -->
+              <!-- /ko -->
+            </div>
+            <!-- End: Move functionality of the sub dossier -->
+            <!-- Listing of sub dossier -->
+            <!--ko if: !isDisplayMovePlaceholder() && !isDisplaySubDossierMovePlaceholder() -->
+            <!--ko if: (displaySubDossierData != null && displaySubDossierData().length > 0) -->
+            <div class="filter-group">
+              <h2><span>@TextResources.DossierResultSubDossierTitle</span></h2>
+              <ul class="filter-list dossier">
+                <li>
+                  <a href="javascript:void(0);" class="edit-subdossier c-primary-link" data-bind="text: dossierSearchVM.dossierMetaData().Name,click: $root.subDossierFilterSearch.bind($data), css: { 'small-link': dossierSearchVM.request.SubDossierId==null }"> </a>
+                </li>
+              </ul>
+              <div class="clear"></div>
+              <ul class="filter-list dossier" data-bind="foreach: displaySubDossierData">
+                <li>
+                  <div class="dossier-metadata">
+                    <!--ko if: SubDossierLevel > 0 -->
+                    <div class="dossier-level" data-bind="foreach: new Array(SubDossierLevel)">
+                      <span class="ic-chevron-right"></span>
+                    </div>
+                    <!-- /ko -->
+                    <a class="dossier-name" data-bind="text: SubDossierTitle, click: $root.subDossierFilterSearch.bind($data) , css: { font14bold: SubDossierDocumentId == dossierSearchVM.request.SubDossierId }" href="javascript:void(0)"></a>
+                    <div class="clear"></div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <!--ko if: isDisplaySubDossierMoreLink -->
+            <a class="c-primary-imp" data-bind="click: subDossierMoreCategories" href="javascript:void(0)">@TextResources.MoreOptions</a>
+            <div class="clear"></div>
+            <!-- /ko -->
+            <!--ko if: isDisplaySubDossierAllLink -->
+            <a class="c-primary-imp" data-bind="click: subDossierAllCategories" href="javascript:void(0)">@TextResources.NavigationLinkAll</a>
+            <div class="clear"></div>
+            <!-- /ko -->
+            <!-- /ko -->
+            <!-- /ko -->
+            <!--ko if:totalCount() > 0 -->
+            <!--ko if: !isDisplayMovePlaceholder() || !isDisplaySubDossierMovePlaceholder() -->
+            <!--ko if:navigationGroup().length > 0 -->
+            <div class="new-separate-header"></div>
+            <!-- /ko -->
+            <!-- /ko -->
+            <!-- /ko -->
+            <!-- End of Listing of sub dossier -->
+          </div>
+          <!--/ko-->
+          <!--ko if:navigationGroup().length == 0 && subDossierData().length == 0 -->
+          <span class="no-filter-msg">@TextResources.SearchResultNoFilterFound </span>
+          <!-- /ko -->
+          <!--ko if:totalCount() > 0 -->
+          <!--ko if: !isDisplayMovePlaceholder() || !isDisplaySubDossierMovePlaceholder() -->
+          <!--ko if:navigationGroup().length > 0 && !$root.isAdvanceFilterOn() -->
+          <div>
+            <input type="button" tabindex="-1" onclick="javascript: advancedNavigationFilter();" class="btn-new-design advance-filter-link btn-primary bg-secondary c-secondary" value="@TextResources.SearchResultAdvanceFilter.ToUpper()" />
+          </div>
+          <!-- /ko -->
+          <!--ko if:navigationGroup().length > 0 && $root.isAdvanceFilterOn() -->
+          <div>
+            <input type="button" data-bind="enable: $root.isFilterSelected(), css: $root.isFilterSelected() ? 'btn-primary btn-new-design bg-secondary c-secondary': 'btn-primary btn-new-design c-secondary btn-disable', click: $root.advanceFilter" value="@TextResources.Filter.ToUpper()">&nbsp;
+            <input type="button" tabindex="-1" onclick="javascript: advancedNavigationFilter();" value="@TextResources.Close.ToUpper()" class="btn-primary btn-new-design bg-primary c-secondary">
+          </div>
+          <!-- /ko -->
+          <!-- /ko -->
+          <!-- /ko -->
+          <!--Display Navigations-->
+          <!--ko if:totalCount() > 0 -->
+          <!--ko if: !isDisplayMovePlaceholder() || !isDisplaySubDossierMovePlaceholder() -->
+          <!-- Display Navigation Filter -->
+          <div data-bind="foreach: displayNavigationGroup">
+            <div class="filter-group">
+              <h2>
+                <!-- ko if: $root.isAdvanceFilterOn() -->
+                <!-- ko if: IsSelectionEnable -->
+                <input class="tristatechk filter-group-tristate checked0 check-input" data-bind="attr: { id: 'grp_' + $index() }" onclick="clickChk(this); checkNavigationGroup(this);" data-cbtype="group" type="checkbox">
+                <label class="check-label" data-bind="attr:{for:'grp_' + $index()}">
+                  <span class="checkbox-icon ic-check-square-unchecked"></span>
+                  <span class="item-title" data-bind="text: Name"></span>
+                </label>
+                <!-- /ko -->
+                <!-- ko if: !IsSelectionEnable -->
+                <a class="tristatechk filter-group-tristate checkbox-disabled" data-bind="text: Name" tabindex="-1"></a>
+                <!-- /ko -->
+                <!-- /ko -->
+                <!-- ko if:!$root.isAdvanceFilterOn() -->
+                <span data-bind="text: Name"></span>
+                <!-- /ko -->
+                <span class="clear"></span>
+              </h2>
+              <ul class="filter-list" data-bind="foreach: NavigationItems">
+                <!--ko if: !$root.isAdvanceFilterOn() -->
+                <li class="negative-filter-block">
+                  <div class="nav-area" data-bind="attr: {'id': 'r-' + $parentContext.$index() + '_' + $index() }">
+                    <a href="javascript:void(0)" tabindex="-1">
+                      <span data-bind="attr: {'id': 's-' + $parentContext.$index() + '_' + $index() }" class="item-picker">
+                        <span data-bind="attr: { 'href': 'javascript:void(0)', 'title': '@TextResources.ExcludeFilterTooltip', 'id': 'ex-' + $parentContext.$index() + '_' + $index() }, click: $root.excludeFilter.bind($data, $parent)" class="ic-circle-minus-filled"></span>
+                      </span>
+                      <span class="item-title" data-bind="text: $data.DisplayText, attr: { 'href': 'javascript:void(0)', 'id': 'nav-' + $parentContext.$index() + '_' + $index() }, click: $root.filter.bind($data, $parent)"></span>
+                      <span class="item-count" data-bind="text: $root.formatNavigationCount($data)"></span>
+                    </a>
+                  </div>
+                </li>
+                <!-- /ko -->
+                <!--ko if: $root.isAdvanceFilterOn() -->
+                <li>
+                  <!--ko if: $root.isAdvanceFilterOn() -->
+                  <!-- ko if: $parent.IsSelectionEnable -->
+                  <input class="check-input" data-bind="attr: { 'id': 'cat_' + $parentContext.$index() + '_' + $index(), 'name': 'grp_' + $parentContext.$index(), 'data-groupid': 'grp_' + $parentContext.$index()  }" onclick="checkNavigationItem(this)" data-cbtype="catfilter" type="checkbox">
+                  <label class="check-label" data-bind="attr: { 'for': 'cat_' + $parentContext.$index() + '_' + $index() }">
+                    <span class="checkbox-icon ic-check-square-unchecked"></span>
+                    <span class="item-title" data-bind="text:DisplayText"></span>
+                    <span class="item-count" data-bind="text: $root.formatNavigationCount($data)"></span>
+                  </label>
+                  <!-- /ko -->
+                  <!-- ko if: !$parent.IsSelectionEnable -->
+                  <a href="#" tabindex="-1">
+                    <span class="item-picker ic-circle-minus-filled"></span>
+                    <span class="item-title" data-bind="text: DisplayText"></span>
+                    <span class="item-count" data-bind="text: $root.formatNavigationCount($data)"></span>
+                  </a>
+                  <!-- /ko -->
+                  <!-- /ko -->
+                  <div class="clear"></div>
+                </li>
+                <!-- /ko -->
+              </ul>
+              <!--ko if:DisplayMoreLink -->
+              <a class="c-primary-imp" data-bind="click: $parent.navigationMoreItems" href="javascript:void(0)" tabindex="-1">@TextResources.MoreOptions</a>
+              <div class="clear"></div>
+              <!-- /ko -->
+              <!--ko if:DisplayAllLink -->
+              <a class="c-primary-imp" data-bind="click: $parent.navigationAllItems" href="javascript:void(0)">@TextResources.NavigationLinkAll</a>
+              <div class="clear"></div>
+              <!-- /ko -->
+            </div>
+          </div>
+          <!--ko if:navigationGroup().length > 0 && !$root.isAdvanceFilterOn() -->
+          <div>
+            <input type="button" tabindex="-1" onclick="javascript: advancedNavigationFilter();" class="btn-new-design advance-filter-link btn-primary bg-secondary c-secondary" value="@TextResources.SearchResultAdvanceFilter.ToUpper()" />
+          </div>
+          <!-- /ko -->
+          <!--ko if:navigationGroup().length > 0 && $root.isAdvanceFilterOn() -->
+          <div>
+            <input type="button" data-bind="enable: $root.isFilterSelected(), css: $root.isFilterSelected() ? 'btn-primary btn-new-design bg-secondary c-secondary': 'btn-primary btn-new-design c-secondary btn-disable', click: $root.advanceFilter" value="@TextResources.Filter.ToUpper()">&nbsp;
+            <input type="button" tabindex="-1" onclick="javascript: advancedNavigationFilter();" value="@TextResources.Close.ToUpper()" class="btn-primary btn-new-design bg-primary c-secondary">
+          </div>
+          <!-- /ko -->
+          <!-- /ko -->
+          <!-- /ko -->
+        </div>
+        <div class="clear"></div>
+      </div>
+    </aside>
+    <div class="filter-output" id="result-list">
+      <div class="result-filter-section">
+        <div class="navigation-bottom">
+          <div class="results-filter">
+            <div class="result-value-area" id="resultInfo">
+              <p class="result-value c-primary">
+                <!--ko if:totalCount() == 0 && !isWarning() -->
+                <span>@TextResources.SearchResultNoResultFound </span>
+                <!-- /ko -->
+                <!--ko if:totalCount() > 0 -->
+                <span data-bind="text: formattedTotalCount()">&nbsp;</span>
+                <!--ko if:totalCount() == 1 -->
+                @TextResources.SearchResultSearchCountSingular
+                <!-- /ko -->
+                <!--ko if:totalCount() > 1 -->
+                @TextResources.SearchResultSearchCountPlural
+                <!-- /ko -->
+                <!-- /ko -->
+              </p>
+              <div class="relevant-dropdown-container" data-bind="if: totalCount() > 0 || pendingNoteCount() > 0">
+                <span class="relevant-info" onclick="displaySortBy()">
+                  <a data-bind="text: sortBy, attr: { 'data-bdd': sortingValue }" id="sort-by" class="c-primary c-primary-link"></a>
+                  <span class="ic-arrow-point-to-down"></span>
+                </span>
+                <div id="dossier-menu" class="relevant-dropdown brdc-primary">
+                  <ul data-bind="foreach: sortOptions">
+                    <li><a data-bind="text: name, attr: { href: 'javascript:void(0)', 'data-bdd': 'sort_options_' + value }, click: $parent.sorting" class="c-primary bg-primary-link"></a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ul class="multiple-result-action">
+            <!--ko if:totalCount() > 0 -->
+            <li class="filter-for-device">
+              <input type="button" class="bg-primary c-secondary btn-primary show-filter" value="@TextResources.Filter" title="@TextResources.Filter" onclick="filterOpen()" aria-label="@TextResources.Filter" />
+            </li>
+            <!-- /ko -->
+            <li>
+              <div>
+                <!--ko if:totalCount() > 0 -->
+                <!--ko if: isCheckAllResult() == true -->
+                <button tabindex="0" type="button" id="check-all" onclick="toggleQuickActionTool()" class="c-secondary btn-primary btn-new-design btn-icon" data-bind="css:'bg-primary', attr:{title : '@TextResources.SearchResultCloseMultipleSelect'}" aria-label="@TextResources.SearchResultCloseMultipleSelect">
+                  <span class="ic-multi-check"></span>
+                </button>
+                <!-- /ko -->
+                <!--ko if: isCheckAllResult() != true -->
+                <button tabindex="0" type="button" id="check-all" onclick="toggleQuickActionTool()" class="c-secondary btn-primary btn-new-design btn-icon" data-bind="css:'bg-secondary', attr:{title : '@TextResources.DossierSelectMultiple'}" aria-label="@TextResources.DossierSelectMultiple">
+                  <span class="ic-multi-check"></span>
+                </button>
+                <!-- /ko -->
+                <!-- /ko -->
+              </div>
+            </li>
+            <!--ko if: !isDossierReadOnly() -->
+            <li>
+              <button type="button" class="bg-secondary c-secondary btn-primary btn-new-design btn-icon" onclick="openSaveNote(dossierNoteAction.Write, 0, true)" title="@TextResources.DossierResultsAddNoteTooltip"  aria-label="@TextResources.DossierResultsAddNoteTooltip"><span class="ic-pencil-square"></span></button>
+            </li>
+            <li>
+              <button type="button" id="btn-add-subdossier" class="bg-secondary c-secondary btn-primary btn-new-design btn-icon" onclick="openSaveSubDossierFromHeader()" title="@TextResources.NewSubDossier"  aria-label="@TextResources.NewSubDossier"><span class="ic-folder"></span></button>
+            </li>
+            <!-- /ko -->
+            <li>
+              <!-- ko if: !isNewsletterArchive() && showAlertLink() && !isSearchError() -->
+              @if (CommonFunction.IsNonVerifiedEmailAddress)
+              {
+                <button type="button" class="bg-secondary c-secondary btn-primary btn-new-design btn-icon" onclick="redirectToUserProfile()" title="@TextResources.Alert"><span class="ic-bell" aria-label="@TextResources.Alert"></span></button>
+              }
+              else
+              {
+                <button type="button" class="bg-secondary c-secondary btn-primary btn-new-design btn-icon" onclick="openSaveAlert('DS')" title="@TextResources.Alert"><span class="ic-bell" aria-label="@TextResources.Alert"></span></button>
+              }
+              <!-- /ko -->
+            </li>
+          </ul>
+          <div class="clear"></div>
+        </div>
+        <!-- ko if: isCheckAllResult() -->
+        <div class="selected-category-outer" id="multi-select-options-area" style="display: none">
+          <ul class="selected-category-inner">
+            <li>
+              <!-- ko if: checkedDocumentCount() == 0 -->
+              <span>@TextResources.SearchResultNoDocumentSelected</span>
+              <!-- /ko -->
+              <!-- ko if: checkedDocumentCount() == 1 -->
+              <span><span data-bind="text: checkedDocumentCount()"></span>&nbsp;@TextResources.SearchResultSingleDocumentSelectedSuffix</span>
+              <!-- /ko -->
+              <!-- ko if: checkedDocumentCount() > 1 -->
+              <span><span data-bind="text: checkedDocumentCount()"></span>&nbsp;@TextResources.SearchResultMultipleDocumentSelectedSuffix</span>
+              <!-- /ko -->
+            </li>
+            <li> @TextResources.SearchResultChooseAnAction </li>
+            <li class="multiple-selection">
+              <!--ko if: selectedRecordState()==1 && !isMaximumMultiSelectRecordLimitReached() -->
+              <a href="javascript:selectAllResult()" class="select-ico" title="@TextResources.CheckBoxSelectAll" aria-label="@TextResources.CheckBoxSelectAll"><span class="select-partial"><span class="ic-multi-check"></span></span></a>
+              <!-- /ko -->
+              <!--ko if: selectedRecordState()==1 && isMaximumMultiSelectRecordLimitReached() -->
+              <a href="javascript:deSelectAllResult()" title="@TextResources.CheckBoxSelectAll" class="select-ico" aria-label="@TextResources.CheckBoxSelectAll"><span class="select-partial"><span class="ic-multi-check"></span></span></a>
+              <!-- /ko -->
+              <!--ko if: selectedRecordState()==0 -->
+              <a href="javascript: selectAllResult();" title="@TextResources.CheckBoxSelectAll" class="select-ico" aria-label="@TextResources.CheckBoxSelectAll"><span class="select-none"><span class="ic-multi-uncheck"></span></span></a>
+              <!-- /ko -->
+              <!--ko if:selectedRecordState()==2 -->
+              <a href="javascript:deSelectAllResult()" title="@TextResources.CheckBoxSelectNone" class="select-ico" aria-label="@TextResources.CheckBoxSelectNone"><span class="select-all"><span class="ic-multi-check"></span></span></a>
+              <!-- /ko -->
+            </li>
+            <!-- ko if: isCheckAllChecked() -->
+            <li>
+              <a href="javascript:void(0)" onclick="saveMultipleRecordsInDossier(fromPage.DossierResults, true)" title="@TextResources.SaveDocumentInFileHeader" aria-label="@TextResources.SaveDocumentInFileHeader"><span data-bind="css: dossierSearchVM.dossierMetaData().DossierType == dossierTypeCollection ? 'ic-book-star' : 'ic-folder-with-plus'"></span></a>
+            </li>
+            <li><a href="javascript: printResult()" title="@TextResources.Print" aria-label="@TextResources.Print"><span class="ic-print"></span></a></li>
+
+            <!-- ko if: dossierSearchVM.dossierMetaData().DossierType != '@DossierType.Collection' -->
+            <li>
+
+              @if (CommonFunction.IsNonVerifiedEmailAddress)
+              {
+                <a href="javascript:void(0)" onclick="redirectToUserProfile()" title="@TextResources.Share" aria-label="@TextResources.Share"><span class="ic-forward"></span></a>
+              }
+              else
+              {
+                <a href="javascript:void(0)" onclick="shareSearchDocumentData()" title="@TextResources.Share" aria-label="@TextResources.Share"><span class="ic-forward"></span></a>
+              }
+            </li>
+            <!-- /ko -->
+            <!--ko if: !isDossierReadOnly() -->
+            <li><a href="javascript:displayMovePlaceholders()" title="@TextResources.Move" aria-label="@TextResources.Move"><span class="ic-move"></span></a></li>
+            <li><a href="javascript:void(0)" onclick="openMultipleTagDocuments()" title="@TextResources.ManageTags" aria-label="@TextResources.ManageTags"><span class="ic-tag"></span></a></li>
+            <li><a href="javascript:void(0)" onclick="openMultipleDeleteDocumentsInDossier()" title='@TextResources.Delete' aria-label="@TextResources.Delete"><span class="ic-trash"></span></a></li>
+            <!-- /ko -->
+            <!-- /ko -->
+            <!-- ko if: !isCheckAllChecked() -->
+            <li><a class="disable-action" href="javascript:void(0)" title="@TextResources.SaveDocumentInFileHeader" aria-label="@TextResources.SaveDocumentInFileHeader"><span data-bind="css: dossierSearchVM.dossierMetaData().DossierType == dossierTypeCollection ? 'ic-book-star' : 'ic-folder-with-plus'"></span></a></li>
+            <li><a class="disable-action" href="javascript:void(0)" title="@TextResources.Print" aria-label="@TextResources.Print"><span class="ic-print"></span></a></li>
+            <!-- ko if: dossierSearchVM.dossierMetaData().DossierType != '@DossierType.Collection' -->
+            <li><a class="disable-action" href="javascript:void(0)" title="@TextResources.Share" aria-label="@TextResources.Share"><span class="ic-forward"></span></a></li>
+            <!-- /ko -->
+            <!--ko if: !isDossierReadOnly() -->
+            <li><a class="disable-action" href="javascript:void(0)" title="@TextResources.Move" aria-label="@TextResources.Move"><span class="ic-move"></span></a></li>
+            <li><a class="disable-action" href="javascript:void(0)" title="@TextResources.ManageTags" aria-label="@TextResources.ManageTags"><span class="ic-tag"></span></a></li>
+            <li><a class="disable-action" href="javascript:void(0)" title="@TextResources.Delete" aria-label="@TextResources.Delete"><span class="ic-trash"></span></a></li>
+            <!-- /ko -->
+            <!-- /ko -->
+          </ul>
+          <a onclick="javascript: toggleQuickActionTool();" class="remove-category"><span class="ic-cross"></span></a>
+        </div>
+        <!-- /ko -->
+      </div>
+      <section id="dossier-top-preview" class="dossier-container new-design brdc-primary search-items" style="display: none;">
+        <!--ko if : !isDisplaySubDossierMetadata()-->
+        <!--ko if:dossierMetaData != null && dossierMetaData().Name != null-->
+        <div class="result">
+          <div class="dossier-data">
+            <div class="ic-folder"></div>
+            <div class="mid-data">
+              <div class="middle-data-header">
+                <!--ko if: !isDossierReadOnly() -->
+                <p class="title">
+                  <a href="javascript:openEditDossier()" class="edit-subdossier c-primary-link" data-bind="text: dossierMetaData().Name" title="@TextResources.EditDossierHeader" aria-label="@TextResources.EditDossierHeader"> </a>
+                </p>
+                <!-- /ko -->
+                <!--ko if: isDossierReadOnly() -->
+                <p class="title"><span data-bind="text: dossierMetaData().Name"></span></p>
+                <!-- /ko -->
+                <p class="desc"><span data-bind="text: dossierMetaDataDescription"></span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- /ko -->
+        <!-- /ko -->
+        <!--ko if : isDisplaySubDossierMetadata()-->
+        <!--ko if:subDossierMetadata != null && subDossierMetadata().SubDossierTitle != null-->
+        <div class="result">
+          <div class="dossier-data">
+            <div class="ic-folder"></div>
+            <div class="mid-data">
+              <div class="middle-data-header">
+                <p class="title"><span data-bind="text: subDossierMetadata().SubDossierTitle"></span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- /ko -->
+        <!-- /ko -->
+      </section>
+
+      <!-- ko if: isNewsletterArchive() -->
+      <div class="archive-note-message">
+        <label>@TextResources.DossierResultArchiveDossierNoteProcessMessage</label>
+      </div>
+      <!-- /ko -->
+      <!--ko if: !isShowMoveOption() -->
+      <div class="archive-note-message">
+        <label>@TextResources.DossierSortMessage</label>
+      </div>
+      <!-- /ko -->
+      <!-- Column two start -->
+      <!--ko if:isSearchError() -->
+      <div class="no-search-area">
+        <div class="no-search-content" data-bind="html: searchErrorDesc"></div>
+      </div>
+      <!-- /ko -->
+      <!-- alert replay block start -->
+      <!--ko if: alertDetail() != null -->
+      <div class="filter-details">
+        <!--ko if: alertDetail().Name != null && alertDetail().Name != '' -->
+        <p>
+          <strong>@TextResources.Alert&nbsp;:&nbsp;</strong>
+          <span data-bind="text: alertDetail().Name"></span>
+          <span class="clear"></span>
+        </p>
+        <!-- /ko -->
+        <!--ko if: alertDetail().SearchType != null && alertDetail().SearchType != '' -->
+        <p>
+          <strong>@TextResources.Type&nbsp;:&nbsp;</strong>
+          <div class="box-content">
+            <span data-bind="text: alertDetail().SearchType"></span>
+            <!--ko if: alertDetail().FromDate != null && alertDetail().FromDate != '' -->
+            <div class="box-contetnt-detail" data-bind="text: '@TextResources.ReplayDocumentsAdded'+ '&nbsp;'+ alertDetail().FromDate "></div>
+            <!-- /ko -->
+          </div>
+          <span class="clear"></span>
+        </p>
+        <!-- /ko -->
+        <div class="clear"></div>
+        <div class="separator"></div>
+      </div>
+      <!-- /ko -->
+      <!--alert replay block end -->
+      <!-- START : Display result document, sub dossier and notes -->
+      <div id="dossierResultList" class="search-items" data-bind="foreach: resultDocuments">
+        <!--ko if: $parent.isDisplayMovePlaceholder()-->
+        <!--ko if: !$parent.isResultDocumentChecked($data)-->
+        <!--ko if: $index() > 0 && $parent.resultDocuments()[($index())-1].ResultDocumentType == resultDocumentType.SubDossier -->
+        <div class="result-move-document-indent">
+          <a href="javascript:void(0)" data-bind="click: $parent.moveDossierDocument" class="dossier-document c-primary bg-primary-child"><span class="c-primary-imp move-to-dossier-link"><em class="move-document ic-filled-arrow-dash-right-move"></em>@TextResources.DossierResultMovePlaceholderText</span></a>
+        </div>
+        <!-- /ko -->
+        <!--ko if: $index() == 0 -->
+        <div class="result-move-document">
+          <a href="javascript:void(0)" data-bind="click: $parent.moveDossierDocument" class="dossier-document c-primary bg-primary-child"><span class="c-primary-imp move-to-dossier-link"><em class="move-document ic-filled-arrow-dash-right-move"></em>@TextResources.DossierResultMovePlaceholderText</span></a>
+        </div>
+        <!-- /ko -->
+        <!--ko if: $index() > 0 && $parent.resultDocuments()[($index())-1].ResultDocumentType != resultDocumentType.SubDossier && $root.showDisplayMovePlaceholder($data, $index()) -->
+        <div class="result-move-document">
+          <a href="javascript:void(0)" data-bind="click: $parent.moveDossierDocument" class="dossier-document c-primary bg-primary-child"><span class="c-primary-imp move-to-dossier-link"><em class="move-document ic-filled-arrow-dash-right-move"></em>@TextResources.DossierResultMovePlaceholderText</span></a>
+        </div>
+        <!-- /ko -->
+        <!-- /ko -->
+        <!-- /ko -->
+        <!--ko if: $parent.isDisplaySubDossierMovePlaceholder()-->
+        <!--ko if: $parent.resultDocuments()[$index()].ResultDocumentType == resultDocumentType.SubDossier && $root.showDisplayMovePlaceholder($data, $index()) -->
+        <div class="result-move-document">
+          <a href="javascript:void(0)" data-bind="click: $parent.reorderSubDossier" class="dossier-document c-primary bg-primary-child"><span class="c-primary-imp move-to-dossier-link"><em class="move-document ic-filled-arrow-dash-right-move"></em>@TextResources.DossierResultSubDossierMovePlaceholderText</span></a>
+        </div>
+        <!-- /ko -->
+        <!-- /ko -->
+        <div class="search-item-outer" data-bind="attr: { 'data-document': $data.Id }">
+          <div class="custom-checkbox" data-bind="if: $parent.isCheckAllResult()">
+            <!--ko if: $parent.showFeature($data.HasAccess) && ResultDocumentType != resultDocumentType.SubDossier -->
+            <input class="check-input" value="true" name="resultList" type="checkbox" data-bind="attr: { id: 'c_' + $index() }" onclick="checkResult(this)" data-cbtype="checkbox-result">
+            <label class="check-label" data-bind="attr: { for: 'c_' + $index() }">
+              <span class="checkbox-icon ic-check-square-unchecked"></span>
+            </label>
+            <input type="hidden" value="false" name="resultList">
+            <!-- /ko -->
+            <!--ko if:!$parent.showFeature($data.HasAccess) || ResultDocumentType == resultDocumentType.SubDossier -->
+            <span class="disable-checkbox ic-check-square-unchecked"><a data-bind="attr:{id: 's_' + $index(), datatype: $index()}"></a></span>
+            <!-- /ko -->
+          </div>
+          <div class="dummy-detail-loader"></div>
+          @if (CommonFunction.IsEnableThumbnailOnDossierResultPage())
+          {
+            <!--ko if: ResultDocumentType == resultDocumentType.Source || ResultDocumentType == resultDocumentType.Catalog -->
+            <div class="source-thumbnail source-thumb-mar-left-10">
+              <div class="source-thumbnail-wrapper">
+                <img alt="" class="loading book-cover" data-bind="attr: { 'src': '@Url.Action("Index", "Thumbnail", new {Area = ""})' + '?'   + (ResultDocumentType == resultDocumentType.Catalog ? 'id='  + Id : Isbn !==null ? 'isbn='  + Isbn : 'id='  + Id ) +'&docType=' +ResultDocumentType },click:$root.loadBookCoverImage" />
+              </div>
+            </div>
+            <!-- /ko -->
+          }
+          <div class="search-item-inner" data-bind="attr:{id:'document-id-' + $data.Id}, css: dossierSearchVM.dossierMetaData().DossierType == dossierTypeCitation && $data.IsDocument() && !$data.HasAccess ? 'non-accessible':''">
+            <div>
+              <!--ko if: ResultDocumentType == resultDocumentType.SubDossier -->
+              <p class="title">
+                <a class="c-primary-link curpointer" data-bind="text: DisplayTitle, click: $parent.openDocumentUrl, attr: { 'id': 'subdos_' + DossierSearchInformation.DossierDocumentId , href: Url}"></a>
+              </p>
+              <!--ko if:$parent.isPreventToShowSubDossierCount() == false -->
+              <p>
+                <span class="curpointer" data-bind="text: $parent.getSubdossierSubtitleText(DossierSearchInformation.DossierDocumentId, ('sc_'+ $index()), DossierSearchInformation.LinkedAlertCount), click: $parent.openDocumentUrl, attr : {id : 'sc_' + $index() }"></span>
+              </p>
+              <!-- /ko -->
+              <!-- /ko -->
+              <!--ko if: ResultDocumentType != resultDocumentType.SubDossier -->
+              <!--ko if: ResultDocumentType == resultDocumentType.DossierNote -->
+              <p class="title">
+                @if (SessionManager.IsShowResultNumber.HasValue && SessionManager.IsShowResultNumber.Value)
+                {
+                  <a class="c-primary-link dossier-note-title" data-bind="click: $parent.openDocumentUrl, text: ($index() + 1) + ' | ' +  DisplayTitle, attr: { href: 'javascript:void(0)', 'id': 'note_' + DossierSearchInformation.NoteId }"></a>
+                }
+                else
+                {
+                  <a class="c-primary-link dossier-note-title" data-bind="click: $parent.openDocumentUrl, text: DisplayTitle, attr: { href: 'javascript:void(0)', 'id': 'note_' + DossierSearchInformation.NoteId }"></a>
+                }
+              </p>
+              <p>
+                <span class="curpointer" data-bind="text: DisplaySubtitle, click: $parent.openDocumentUrl"></span>
+              </p>
+              <!-- /ko -->
+              <!--ko if: ResultDocumentType != resultDocumentType.DossierNote && ResultDocumentType != resultDocumentType.Source -->
+              <h2 class="title" data-bind="attr: { 'id': 'doc_' + DossierSearchInformation.DossierDocumentId }">
+                @if (SessionManager.IsShowResultNumber.HasValue && SessionManager.IsShowResultNumber.Value)
+                {
+                  <a class="c-primary-link" data-bind="text: ($index() + 1) + ' | ' +  $root.getDisplayTitle($data), click: $parent.setUrlForDocumentOpen.bind($data), attr: { href: $parent.setUrlLinkForDocument($data), id: 'docindex_' + $index(), 'data-doc': Id, target:'_blank' }"></a>
+                }
+                else
+                {
+                  <a class="c-primary-link" data-bind="text: $root.getDisplayTitle($data), click: $parent.setUrlForDocumentOpen.bind($data), attr: { href: $parent.setUrlLinkForDocument($data), id: 'docindex_' + $index(), 'data-doc': Id, target:'_blank' }"></a>
+                }
+              </h2>
+              <p><span class="curpointer" data-bind="attr: { id: 'sb_' + $index() }, html: $root.getDisplaySubtitle($data, $index())"></span></p>
+              <!-- /ko -->
+              <!--ko if: ResultDocumentType == resultDocumentType.Source -->
+              @if (CommonFunction.IsEnableThumbnailOnDossierResultPage())
+              {
+                <h2 class="title" data-bind="click: $root.openSearchPageFromSourceItem.bind($data), attr: { 'id': 'source_'+Id }">
+                  @if (SessionManager.IsShowResultNumber.HasValue && SessionManager.IsShowResultNumber.Value)
+                  {
+                    <a class="c-primary-link" data-bind="text: ($index() + 1) + ' | ' +  DisplayTitle, attr: { href: $parent.setUrlLinkForSource($data), target:'_blank' }"></a>
+                  }
+                  else
+                  {
+                    <a class="c-primary-link" data-bind="text: DisplayTitle, attr: { href: $parent.setUrlLinkForSource($data), target:'_blank' }"></a>
+                  }
+                </h2>
+              }
+              else
+              {
+                <div class="article-icon"><span class="ic-book-index"></span></div>
+                <div class="article-details">
+                  <h2 class="title" data-bind="click: $root.openSearchPageFromSourceItem.bind($data), attr: { 'id': 'source_'+Id }">                    
+                    @if (SessionManager.IsShowResultNumber.HasValue && SessionManager.IsShowResultNumber.Value)
+                    {
+                      <a class="c-primary-link" data-bind="text: ($index() + 1) + ' | ' +  DisplayTitle, attr: { href: $parent.setUrlLinkForSource($data), target:'_blank' }"></a>
+                    }
+                    else
+                    {
+                      <a class="c-primary-link" data-bind="text: DisplayTitle, attr: { href: $parent.setUrlLinkForSource($data), target:'_blank' }"></a>
+                    }
+                  </h2>
+                </div>
+              }
+              <!-- /ko -->
+              <!--ko if: ResultDocumentType != resultDocumentType.DossierNote && $parent.isDisplayAttachedPlaceholder() -->
+              <a href="javascript:void(0)" data-bind="click: $parent.attachedNoteToDocument" class="dossier-document c-primary bg-primary-child dossier-attach-note"><span class="c-primary-imp move-to-dossier-link">@TextResources.DossierResultAttachedPlaceholderText</span></a>
+              <!-- /ko -->
+              <!-- /ko -->
+              <!--ko if: ResultDocumentType == resultDocumentType.DossierNote -->
+              <!--ko if: DossierSearchInformation.IsPendingNote -->
+              <p class="pending-note-msg" data-bind="attr:{id:'pending-note-' + $data.Id}" style="display: none"><span class="ic-caution-filled"></span>@TextResources.PendingDossierNoteWarningMessage</p>
+              <!-- /ko -->
+              <!-- /ko -->
+
+              <div class="clear"></div>
+            </div>
+            <div class="tags-outer">
+              <!--ko if: IsDocument() && ShowSpecialFeatures() && SpecialFeatureLinks != null && SpecialFeatureLinks.length > 0-->
+              <ul class="tags-inner-left">
+                <!-- ko foreach: SpecialFeatureLinks -->
+                <li> <a data-bind="text: DisplayLabel, click: $root.openSpecialFeatureLink.bind($data, $parent), attr: { href: 'javascript:void(0)', title: Tooltip }" class="c-primary"></a> </li>
+                <!-- /ko -->
+              </ul>
+              <!-- /ko -->
+              <!--ko if: ResultDocumentType == resultDocumentType.DossierNote && DossierSearchInformation.DossierNoteUrl != null -->
+              <ul class="tags-inner-left">
+                <li><a data-bind="css:'c-primary-imp', attr:{'href':DossierSearchInformation.DossierNoteUrl,'target':'_blank'}" rel="noopener">@TextResources.DossierResultNotePreviewNoteLink</a></li>
+              </ul>
+              <!-- /ko -->
+              <!--ko if:!IsSubDossier() && !IsResultOptionProcessed()-->
+              <div class="document-link-loading" data-bind="attr : {id: 'tags-inner-loader-' + $index()}"></div>
+              <!--/ko-->
+              <!--ko if:IsDocument() -->
+              <ul class="tags-inner-right c-primary" style="display: none" data-bind="attr : {id: 'tags-inner-right-' + $index()}, visible:IsResultOptionProcessed">
+                <!-- Make Note is only needed on Dossier Search Result -->
+                <!--ko if: $parent.showFeature($data.HasAccess)-->
+                <li>
+                  <!--ko if:ResultDocumentType != resultDocumentType.Catalog-->
+                  <a data-bind="click: $parent.openSaveDocumentInDossier, attr: { href: 'javascript:void(0)', id: 's_' + $index(), datatype: $index()}, css: RelatedDossierCount() > 1 ? 'ic-filled-folder-with-plus' : 'ic-folder-with-plus'" class="c-primary" title="@TextResources.SaveDocumentInFileHeader" aria-label="@TextResources.SaveDocumentInFileHeader"></a>
+                  <!--/ko-->
+                  <!--ko if:ResultDocumentType == resultDocumentType.Catalog-->
+                  <a data-bind="click: $parent.openSaveDocumentInDossier, attr: { href: 'javascript:void(0)', id: 's_' + $index(), datatype: $index() }, css: RelatedDossierCount() > 1 ? 'ic-book-star-filled' : 'ic-book-star'" class="c-primary" title="@TextResources.SourceAddToBookshelfOrDossier" aria-label="@TextResources.SourceAddToBookshelfOrDossier"></a>
+                  <!--/ko-->
+                </li>
+                <!--/ko-->
+                <!--ko if: !$parent.isDossierReadOnly() && $parent.showFeature($data.HasAccess)-->
+                <li><a data-bind="click: $parent.openSaveNote" href="javascript:void(0)" title="@TextResources.MakeNote" class="ic-pencil-square c-primary" aria-label="@TextResources.MakeNote"></a></li>
+                <!-- /ko -->
+                <li>
+                  @if (CommonFunction.IsNonVerifiedEmailAddress)
+                  {
+                    <a href="javascript:redirectToUserProfile()" title="@TextResources.Share" class="ic-forward c-primary" aria-label="@TextResources.Share"></a>
+                  }
+                  else
+                  {
+                    <a data-bind="click: $parent.shareSearchDocument" href="javascript:void(0)" title="@TextResources.Share" class="ic-forward c-primary" aria-label="@TextResources.Share"></a>
+                  }
+                </li>
+                <!--ko if: Preview != null && (Preview.PermalinkUrl() !=null && !Preview.HidePermalink() && Preview.PermalinkUrl().length > 0) -->
+                <li><a data-bind="click: $parent.copyResultInfo" href="javascript:void(0)" title="@TextResources.CopyLink" class="ic-copy c-primary" aria-label="@TextResources.CopyLink"></a></li>
+                <!-- /ko -->
+                <!--ko if: Preview != null && Preview.WithoutFallbackUrl() != null && Preview.WithoutFallbackUrl().length > 0 -->
+                <li><a data-bind="attr: { href: Preview.WithoutFallbackUrl()}" href="javascript:void(0)" class="ic-pop-out c-primary" target="_blank" title="@TextResources.SearchResultDocPreviewShowInSource" aria-label="@TextResources.SearchResultDocPreviewShowInSource"></a></li>
+                <!-- /ko -->
+                <!--ko if: Preview != null && Preview.WithoutHighlightingUrl() != null && Preview.WithoutHighlightingUrl().length > 0 -->
+                <!--ko if: $root.request.SearchText != null && $root.request.SearchText != "" -->
+                <li><a data-bind="attr: { href: Preview.WithoutHighlightingUrl()}" href="javascript:void(0)" target="_blank" class="ic-note c-primary" title="@TextResources.SearchResultDocPreviewShowWithoutShading" aria-label="@TextResources.SearchResultDocPreviewShowWithoutShading"></a></li>
+                <!-- /ko -->
+                <!-- /ko -->
+                <!--ko if: !$parent.isDossierReadOnly() -->
+                <li><a href="javascript:void(0)" data-bind="click: $parent.openTagDocuments" title="@TextResources.ManageTags" class="ic-tag c-primary" aria-label="@TextResources.ManageTags"></a></li>
+                <!--ko if: $parent.isShowMoveOption() -->
+                <li><a data-bind="click: $parent.displayMovePlaceholdersForDocument" href="javascript:void(0)" title="@TextResources.DossierResultMoveDocument" class="ic-move c-primary" aria-label="@TextResources.DossierResultMoveDocument"></a></li>
+                <!-- /ko -->
+                <li><a href="javascript:void(0)" data-bind="click: $parent.openDeleteDocumentInDossier" title="@TextResources.Delete" class="ic-trash c-primary" aria-label="@TextResources.Delete"></a></li>
+                <!-- /ko -->
+              </ul>
+              <!--/ko-->
+              <!--ko if: IsSource() -->
+              <ul class="tags-inner-right c-primary" style="display: none" data-bind="attr : {id: 'tags-inner-right-' + $index()}, visible:IsResultOptionProcessed">
+                <!--ko if: HasBookmark() -->
+                <li><a data-bind="click: $parent.openDocumentBookmark, attr: { href: 'javascript:void(0)', id: 's_' + $index(), datatype: $index() }" class="add-to-dossier ic-bookmark c-primary" title="@TextResources.ShowBookmarks" aria-label="@TextResources.ShowBookmarks"></a></li>
+                <!-- /ko -->
+                <li><a data-bind="click: $parent.openSaveDocumentInDossier, attr: { href: 'javascript:void(0)', id: 's_' + $index(), datatype: $index() }, css: RelatedDossierCount() > 1 ? 'ic-book-star-filled' : 'ic-book-star'" class="c-primary" title="@TextResources.SourceAddToBookshelfOrDossier" aria-label="@TextResources.SourceAddToBookshelfOrDossier"></a></li>
+                <!--ko if: !$parent.isDossierReadOnly() -->
+                <li><a data-bind="click: $parent.openSaveNote" href="javascript:void(0)" title="@TextResources.MakeNote" class="ic-pencil-square c-primary" aria-label="@TextResources.MakeNote"></a></li>
+                <!-- /ko -->
+                <!--ko if: Preview != null && (Preview.PermalinkUrl() !=null && !Preview.HidePermalink() && Preview.PermalinkUrl().length > 0) -->
+                <li><a data-bind="click: $parent.copyResultInfo" href="javascript:void(0)" title="@TextResources.CopyLink" class="ic-copy c-primary" aria-label="@TextResources.CopyLink"></a></li>
+                <!-- /ko -->
+                <!--ko if: ShowInOriginalSource() && Preview.PermalinkUrl() != null && Preview.PermalinkUrl() != '' -->
+                <li><a class="ic-pop-out c-primary" data-bind="attr: { href:  Preview.PermalinkUrl() + '&wf=true', target:'_blank' }" title="@TextResources.DocumentPreviewLinkShowInOriginalSource" aria-label="@TextResources.DocumentPreviewLinkShowInOriginalSource"></a></li>
+                <!-- /ko -->
+                <!--ko if: !$parent.isDossierReadOnly() -->
+                <li><a href="javascript:void(0)" data-bind="click: $parent.openTagDocuments" title="@TextResources.ManageTags" class="ic-tag c-primary" aria-label="@TextResources.ManageTags"></a></li>
+                <!--ko if: $parent.isShowMoveOption() -->
+                <li><a data-bind="click: $parent.displayMovePlaceholdersForDocument" href="javascript:void(0)" title="@TextResources.DossierResultMoveDocument" class="ic-move c-primary" aria-label="@TextResources.DossierResultMoveDocument"></a></li>
+                <!-- /ko -->
+                <li><a href="javascript:void(0)" data-bind="click: $parent.openDeleteDocumentInDossier" title="@TextResources.Delete" class="ic-trash c-primary" aria-label="@TextResources.Delete"></a></li>
+                <!-- /ko -->
+              </ul>
+              <!--/ko-->
+              <!--ko if:IsSubDossier() -->
+              <ul class="tags-inner-right">
+                <!--ko if: !$parent.isDossierReadOnly() -->
+                <li><a data-bind="attr: {href: 'javascript:void(0)'}, click: $parent.exportSubDossierToPdf" class="ic-file-pdf c-primary" title="@TextResources.DossierListLinkPdf" aria-label="@TextResources.DossierListLinkPdf"></a></li>
+                <li><a href="javascript:void(0)" data-bind="click:$parent.openAddSubDossier" title="@TextResources.DossierResultAddSection" class="ic-folder c-primary" aria-label="@TextResources.DossierResultAddSection"></a></li>
+                <li><a href="javascript:void(0)" data-bind="click:$parent.openEditSubDossier" title="@TextResources.DossierResultRenameSection" class="ic-pencil c-primary" aria-label="@TextResources.DossierResultRenameSection"></a></li>
+                <!--ko if: !$parent.isCollection() -->
+                <li><a href="javascript:void(0)" data-bind="click:$parent.openSaveNote" title="@TextResources.DossierResultAddNote" class="ic-pencil-square c-primary" aria-label="@TextResources.DossierResultAddNote"></a></li>
+                <li><a href="javascript:void(0)" data-bind="click:$parent.openLinkAlertToSubDossier, attr:{class:IsDossierMappedWithAlert() ? 'ic-filled-bell c-primary' : 'ic-bell c-primary'}" title="@TextResources.DossierResultConnectAlert" aria-label="@TextResources.DossierResultConnectAlert"></a></li>
+                <!-- /ko -->
+                <!--/ko-->
+                <li><a href="javascript:void(0)" data-bind="click:$parent.copySubDossierInfo" title="@TextResources.CopyLink" class="ic-copy c-primary" aria-label="@TextResources.CopyLink"></a></li>
+                <!--ko if: !$parent.isDossierReadOnly() -->
+                <!--ko if: $parent.isShowMoveOption() -->
+                <li><a href="javascript:void(0)" data-bind="click:$parent.displayMovePlaceholdersForSubDossiers" title="@TextResources.DossierResultMoveSubDossier" class="ic-move c-primary" aria-label="@TextResources.DossierResultMoveSubDossier"></a></li>
+                <!-- /ko -->
+                <li><a href="javascript:void(0)" data-bind="click:$parent.openDeleteSubDossier" title="@TextResources.DossierResultRemoveSection" class="ic-trash c-primary" aria-label="@TextResources.DossierResultRemoveSection"></a></li>
+                <!-- /ko -->
+              </ul>
+              <!--/ko-->
+              <!--ko if:IsNote() -->
+              <ul class="tags-inner-right c-primary" style="display: none" data-bind="attr : {id: 'tags-inner-right-' + $index()}, visible:IsResultOptionProcessed">
+                <li><a data-bind="click: $parent.openSaveDocumentInDossier, attr: { href: 'javascript:void(0)', id: 's_' + $index(), datatype: $index() }" class="ic-folder-with-plus c-primary" title="@TextResources.SaveDocumentInFileHeader" aria-label="@TextResources.SaveDocumentInFileHeader"></a></li>
+                <!--ko if: !$parent.isDossierReadOnly() -->
+                <li><a href="javascript:void(0)" data-bind="click:$parent.openSaveNote" title="@TextResources.DossierResultChangeNote" class="ic-pencil c-primary" aria-label="@TextResources.DossierResultChangeNote"></a></li>
+                <!--/ko-->
+                <!--ko if: !IsAttachedNote() -->
+                <li>
+                  @if (CommonFunction.IsNonVerifiedEmailAddress)
+                  {
+                    <a href="javascript:redirectToUserProfile()" title="@TextResources.Share" class="ic-forward c-primary" aria-label="@TextResources.Share"></a>
+                  }
+                  else
+                  {
+                    <a href="javascript:void(0)" data-bind="click:$parent.shareSearchDocument" title="@TextResources.Share" class="ic-forward c-primary" aria-label="@TextResources.Share"></a>
+                  }
+                </li>
+                <!-- /ko -->
+                <li><a href="javascript:void(0)" data-bind="click:$parent.copyDossierNoteInfo" title="@TextResources.CopyLink" class="ic-copy c-primary" aria-label="@TextResources.CopyLink"></a></li>
+                <!--ko if: !$parent.isDossierReadOnly() -->
+                <!--ko if: !IsAttachedNote() -->
+                <li><a href="javascript:void(0)" data-bind="click:$parent.openTagDocuments" title="@TextResources.ManageTags" class="ic-tag c-primary" aria-label="@TextResources.ManageTags"></a></li>
+                <!-- /ko -->
+                <!--ko if: DossierSearchInformation.AttachedNotes.length == 0 -->
+                <!--ko if: $parent.isShowMoveOption() -->
+                <li><a href="javascript:void(0)" data-bind="click:$parent.displayMoveAndAttachedPlaceholders" title="@TextResources.DossierResultMoveNote" class="ic-move c-primary" aria-label="@TextResources.DossierResultMoveNote"></a></li>
+                <!-- /ko -->
+                <!--ko if: !DossierSearchInformation.IsPendingNote -->
+                <li><a href="javascript:void(0)" data-bind="click:$parent.openDeleteDocumentInDossier" title="@TextResources.DossierResultRemoveNote" class="ic-trash c-primary" aria-label="@TextResources.DossierResultRemoveNote"></a></li>
+                <!-- /ko -->
+                <!-- /ko -->
+                <!--ko if: DossierSearchInformation.IsPendingNote -->
+                <li><a href="javascript:void(0)" onclick="showPendingNoteMessage(this)" title="@TextResources.DossierResultRemoveNote" class="disable-icon ic-trash c-primary" aria-label="@TextResources.DossierResultRemoveNote"></a></li>
+                <!-- /ko -->
+                <!-- /ko -->
+              </ul>
+              <!--/ko-->
+              <div class="clear"></div>
+            </div>
+            <div class="search-detail" data-bind="attr:{'id' : 'result_' + $index()}">
+              <!--ko if:IsDisplayPreview()-->
+              <!--ko if:IsDocument() -->
+              <div class="display-document-detail">
+                <!--ko if:$data.DocumentDetails() != null && $data.DocumentDetails().Summary != null && $data.DocumentDetails().Summary.length > 0 && $data.DocumentDetails().Summary != $data.DisplaySubtitle -->
+                <div class="detail-part">
+                  <h2>@TextResources.Brief</h2>
+                  <p data-bind="text: $data.DocumentDetails().Summary"></p>
+                </div>
+                <!-- /ko -->
+                <!--ko if:DocumentDetails().SpecialFeatureLinks != null && $data.DocumentDetails().SpecialFeatureLinks.length > 0 -->
+                <div class="detail-part">
+                  <h2>@TextResources.OtherReferencesToThisDocument</h2>
+                  <ul class="arrow-listing" data-bind="foreach: $data.DocumentDetails().SpecialFeatureLinks">
+                    <li><a data-bind="text: DisplayLabel, attr: { href: 'javascript:void(0)', title:Tooltip }, click: $root.openSpecialFeatureLink.bind($data, $parent)" class="c-primary"></a></li>
+                  </ul>
+                  <div class="clear"></div>
+                </div>
+                <!-- /ko -->
+                <!--ko if:DocumentDetails().Metadata != null -->
+                <div class="detail-part">
+                  <h2>@TextResources.SearchResultDocPreviewMetadata</h2>
+                  <ul class="arrow-listing" data-bind="foreach: $data.DocumentDetails().Metadata">
+                    <li data-bind="text: Value + ' (' + $root.getMetadataLabel($data) + ')'"></li>
+                  </ul>
+                  <div class="clear"></div>
+                </div>
+                <!--/ko-->
+                <!--ko if:DocumentDetails().RelatedDossiers != null && DocumentDetails().RelatedDossiers.length > 0 -->
+                <div class="detail-part">
+                  <p class="title">@TextResources.SearchResultDocPreviewDossier</p>
+                  <ul class="dossier-list arrow-listing" data-bind="foreach: DocumentDetails().RelatedDossiers">
+                    <li><a class="c-primary" data-bind="text: Name, attr: { href: 'javascript:void(0)' }, click: $root.openDossierResult.bind($data)"></a>&nbsp;<label data-bind="text: DocumentAddedDate != null ?'(@TextResources.AddedOn: '+ getMomentShortDate(DocumentAddedDate) +')' : '' "></label></li>
+                  </ul>
+                </div>
+                <div class="clear"></div>
+                <!-- /ko -->
+                <!--ko if:DocumentDetails().Tags != null -->
+                <div class="detail-part">
+                  <p class="title">@TextResources.SearchResultDocPreviewTags</p>
+                  <ul class="arrow-listing" data-bind="foreach: DocumentDetails().Tags">
+                    <li data-bind="text: $data"></li>
+                  </ul>
+                </div>
+                <div class="clear"></div>
+                <!-- /ko -->
+
+                <div class="clear"></div>
+              </div>
+              <!-- /ko -->
+              <!--ko if:IsSource() -->
+              @Html.Partial(PartialViewPath.SourcePreview)
+              <!--/ko-->
+              <!--ko if:IsSubDossier() && SubDossierDetails() != null-->
+              <div class="display-document-detail">
+                <div class="detail-part">
+                  <div>
+                    <p class="title">@TextResources.DossierResultSubDossierPreviewPropertyHeading </p>
+                    <!--ko if:SubDossierDetails().SubDossierCount <= 0 && SubDossierDetails().SubDossierDocumentCount <= 0 && SubDossierDetails().SubDossierSourceCount <= 0 && SubDossierDetails().SubDossierNoteCount <= 0-->
+                    <p class="item-list" data-bind="text: '@TextResources.DossierPreviewNoDocumentFound'">
+                    </p>
+                    <!-- /ko -->
+                    <!--ko if:SubDossierDetails().SubDossierCount > 0 -->
+                    <p class="item-list" data-bind="text: SubDossierDetails().SubDossierCount + ' (@TextResources.DossierResultSubDossierTitle)'">
+                    </p>
+                    <!-- /ko -->
+                    <!--ko if:SubDossierDetails().SubDossierDocumentCount > 0 -->
+                    <p class="item-list" data-bind="text: SubDossierDetails().SubDossierDocumentCount + ' (@TextResources.DocumentPlural)'">
+                    </p>
+                    <!-- /ko -->
+                    <!--ko if:SubDossierDetails().SubDossierSourceCount > 0 -->
+                    <p class="item-list" data-bind="text: SubDossierDetails().SubDossierSourceCount + ' (@TextResources.Sources)'">
+                    </p>
+                    <!-- /ko -->
+                    <!--ko if:SubDossierDetails().SubDossierCatalogCount > 0 -->
+                    <p class="item-list" data-bind="text: SubDossierDetails().SubDossierCatalogCount + ' (@TextResources.CatalogPlural)'">
+                    </p>
+                    <!-- /ko -->
+                    <!--ko if:SubDossierDetails().SubDossierNoteCount > 0 -->
+                    <p class="item-list" data-bind="text: SubDossierDetails().SubDossierNoteCount + ' (@TextResources.NotePlural)'">
+                    </p>
+                    <!-- /ko -->
+                    <!--ko if:((SubDossierDetails().LinkedOnDate != null && SubDossierDetails().LinkedOnDate.length > 0) || (SubDossierDetails().LastNewsletterSentOn != null && SubDossierDetails().LastNewsletterSentOn.length > 0)
+            || (SubDossierDetails().LinkedAlerts != null && SubDossierDetails().LinkedAlerts.length > 0)) -->
+                    <!--ko if:SubDossierDetails().LinkedAlerts != null && SubDossierDetails().LinkedAlerts.length > 0 -->
+                    <ul class="arrow-listing" data-bind="foreach: SubDossierDetails().LinkedAlerts">
+                      <li data-bind="text: $data.AlertName + ' (@TextResources.Alert)'"></li>
+                    </ul>
+                    <!-- /ko -->
+                    <!--ko if:SubDossierDetails().LinkedOnDate != null && SubDossierDetails().LinkedOnDate.length > 0 -->
+                    <p class="item-list" data-bind="text: SubDossierDetails().LinkedOnDate "></p>
+                    <!-- /ko -->
+                    <!--ko if:SubDossierDetails().LastNewsletterSentOn != null && SubDossierDetails().LastNewsletterSentOn.length > 0 -->
+                    <p class="item-list" data-bind="text: SubDossierDetails().LastNewsletterSentOn "></p>
+                    <!-- /ko -->
+                    <!-- /ko -->
+                    <div class="clear"></div>
+                  </div>
+                </div>
+                <!--ko if:SubDossierDetails().LinkedAlerts != null && SubDossierDetails().LinkedAlerts.length > 0 -->
+                <div class="detail-part">
+                  <p class="title">@TextResources.CustomFilterPreviewAdvancePreSelectionFilters</p>
+                  <div class="detail-part" data-bind="foreach: SubDossierDetails().LinkedAlerts ">
+                    <p data-bind="text: $data.AlertName"></p>
+                    <ul class="arrow-listing" data-bind="foreach: $data.AlertInfo">
+                      <li data-bind="text: $data"></li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="clear"></div>
+                <!-- /ko -->
+              </div>
+              <!--/ko-->
+              <!--ko if:IsNote() -->
+              <div class="display-document-detail">
+                <!--ko if:NoteDetails() != null && NoteDetails().Name != null && NoteDetails().Name.length > 0 -->
+                <div class="detail-part">
+                  <h2 class="title">@TextResources.Brief </h2>
+                  <p data-bind="text: NoteDetails().Name"></p>
+                </div>
+                <!-- /ko -->
+                <div class="clear"></div>
+
+                <div class="detail-part">
+                  <!--ko if:NoteDetails() != null && ((NoteDetails().DateAdded != null && NoteDetails().DateAdded.length > 0) || (NoteDetails().DateModified != null && NoteDetails().DateModified.length > 0)
+          || (NoteDetails().DossierNoteAddedBy != null && NoteDetails().DossierNoteAddedBy.length > 0) || (NoteDetails().LastModifiedByUser != null && NoteDetails().LastModifiedByUser.length > 0) ) -->
+                  <h2 class="title">@TextResources.Properties</h2>
+                  <ul class="arrow-listing">
+                    <!--ko if:NoteDetails().DateAdded != null && NoteDetails().DateAdded.length > 0 -->
+                    <li data-bind="text: NoteDetails().DateAdded"></li>
+                    <!-- /ko -->
+                    <!--ko if:NoteDetails().DateModified != null && NoteDetails().DateModified.length > 0 -->
+                    <li data-bind="text: NoteDetails().DateModified"></li>
+                    <!-- /ko -->
+                    <!--ko if:NoteDetails().DossierNoteAddedBy != null && NoteDetails().DossierNoteAddedBy.length > 0 -->
+                    <li data-bind="text: NoteDetails().DossierNoteAddedBy"></li>
+                    <!-- /ko -->
+                    <!--ko if:NoteDetails().LastModifiedByUser != null && NoteDetails().LastModifiedByUser.length > 0 -->
+                    <li data-bind="text: NoteDetails().LastModifiedByUser"></li>
+                    <!-- /ko -->
+                  </ul>
+                  <!-- /ko -->
+                </div>
+
+                <!--ko if:NoteDetails().Tags != null -->
+                <div class="detail-part">
+                  <h2 class="title">@TextResources.SearchResultDocPreviewTags</h2>
+                  <ul class="arrow-listing" data-bind="foreach: NoteDetails().Tags">
+                    <li data-bind="text: Key"></li>
+                  </ul>
+                </div>
+                <div class="clear"></div>
+                <!-- /ko -->
+              </div>
+              <!--/ko-->
+              <!--/ko-->
+            </div>
+          </div>
+          <!--ko if: !IsSubDossier() || (IsSubDossier() && !$parent.isCollection()) -->
+          <div class="view-more">
+            <a data-bind="attr:{'href': 'javascript:void(0)','data-related' : 'result_' + $index(),'id': 'pr_' + $index() }, click: $parent.loadResultPreview">
+              <span class="mobile-view" data-bind='text:IsDisplayPreview() ? "@TextResources.SearchResultDocPreviewClose" : "@TextResources.SearchResultMoreFeatures"'></span>
+              <span class="arrow-icon">
+                <em data-bind="visible:  IsDisplayPreview()" class="ic-chevron-up"></em>
+                <em data-bind="visible: !IsDisplayPreview()" class="ic-chevron-down"></em>
+              </span>
+            </a>
+          </div>
+          <!--/ko-->
+        </div>
+
+        @if (isEnableMoreLikeThisFeature)
+        {
+          <!--ko if: IsDocument() -->
+          <div data-bind="attr: {'id' : 'intersting-terms-' + $data.Id }" class="interesting-terms" style="display: none">
+            <div class="term-title">@TextResources.SearchKeywords : </div>
+            <div class="term-data">
+              <div class="interesting-terms-loader"></div>
+              <ul class="term-list" data-bind="foreach: { data: InterestingTerm, as: 'Term'}">
+                <li><a class="c-primary" href="javascript:void(0)" data-bind="text:Term, click: function(){searchWithInterestingTerm($parent.Id, ($parentContext.$index() + 1), Term)}"></a></li>
+              </ul>
+            </div>
+            <div class="term-close"><span class="ic-cross" data-bind="click:function(){closeInterestingTerm($data)}"></span></div>
+          </div>
+          <!-- /ko -->
+        }
+
+        <!--ko if: DossierSearchInformation.AttachedNotes != null && DossierSearchInformation.AttachedNotes.length > 0 -->
+        <div class="attached-note-result" data-bind="foreach: DossierSearchInformation.AttachedNotes">
+          <!--ko if: $parent.isDisplayMovePlaceholderForAttachedNote()-->
+          <!--ko if: $root.showDisplayMovePlaceholderForAttachedNote($data,$parent) -->
+          <a href="javascript:void(0)" data-bind="click: $root.moveAttachedNote.bind($data, $parent)" class="dossier-document c-primary bg-primary-child">
+            <span class="c-primary-imp move-to-dossier-link"><em class="move-document ic-filled-arrow-dash-right-move"></em>@TextResources.DossierResultMovePlaceholderText</span>
+          </a>
+          <!-- /ko -->
+          <!-- /ko -->
+          <div class="search-item-outer" data-bind="attr: { 'data-document': $data.Id }">
+            <div class="dummy-detail-loader"></div>
+            <div class="search-item-inner" data-bind="attr:{id:'document-id-' + $data.Id}">
+              <div class="document-title-summary">
+                <div class="note-metadata">
+                  <span class="ic-pencil-square"></span>
+                  <div class="note-title">
+                    <p class="title">
+                      <a class="c-primary-link curpointer dossier-note-title" data-bind="text: Title, click: $root.openAttachedNote.bind($data), attr: { 'id': 'note_' + Id }" href="javascript:void(0)"></a>
+                    </p>
+                    <p><span class="curpointer" data-bind="text: Subtitle, click: $root.openAttachedNote.bind($data)"></span></p>
+                  </div>
+                </div>
+                <!--ko if: IsPendingNote-->
+                <p class="pending-note-msg" style="display: none"><span class="ic-caution-filled"></span>@TextResources.PendingDossierNoteWarningMessage</p>
+                <!-- /ko -->
+                <div class="clear"></div>
+              </div>
+              <div class="tags-outer">
+                <ul class="tags-inner-left">
+                  <!--ko if: DossierNoteUrl != null -->
+                  <li><a data-bind="css:'c-primary-imp', attr:{'href': DossierNoteUrl,'target':'_blank'}" rel="noopener">@TextResources.DossierResultNotePreviewNoteLink</a></li>
+                  <!-- /ko -->
+                </ul>
+                <!--ko if: !$parent.IsResultOptionProcessed-->
+                <div class="document-link-loading" data-bind="attr : {id: 'tags-inner-loader-' + $parentContext.$index() + '_'  + $index()}"></div>
+                <!-- /ko -->
+                <ul class="tags-inner-right c-primary" style="display: none" data-bind="attr : {id: 'tags-inner-right-' + $parentContext.$index() + '_' + $index()}, visible:$parent.IsResultOptionProcessed">
+                  <!--ko if: !$root.isDossierReadOnly() -->
+                  <li><a href="javascript:void(0)" data-bind="click:$root.openAttachedSaveNote.bind($data,$parent)" title="@TextResources.DossierResultChangeNote" class="ic-pencil c-primary" aria-label="@TextResources.DossierResultChangeNote"></a></li>
+                  <!--/ko-->
+                  <li><a href="javascript:void(0)" data-bind="click:$root.copyDossierNoteInfo" title="@TextResources.CopyLink" class="ic-copy c-primary" aria-label="@TextResources.CopyLink"></a></li>
+                  <!--ko if: !$root.isDossierReadOnly() -->
+                  <!--ko if: $parent.DossierSearchInformation.AttachedNotes.length > 1 -->
+                  <li><a href="javascript:void(0)" data-bind="click:$root.displayMoveAndAttachedPlaceholdersForAttachedNote.bind($data,$parent)" title="@TextResources.DossierResultMoveNote" class="ic-move c-primary" aria-label="@TextResources.DossierResultMoveNote"></a></li>
+                  <!-- /ko -->
+                  <li><a href="javascript:void(0)" data-bind="click:$root.openDetachNote.bind($data, $parent)" title="@TextResources.DossierResultDetachNote" class="ic-pencil-strike c-primary" aria-label="@TextResources.DossierResultDetachNote"></a></li>
+                  <!--ko if: IsPendingNote -->
+                  <li><a href="javascript:void(0)" onclick="showPendingNoteMessage(this)" title="@TextResources.DossierResultRemoveNote" class="disable-icon ic-trash c-primary" aria-label="@TextResources.DossierResultRemoveNote"></a></li>
+                  <!-- /ko -->
+                  <!--ko if: !IsPendingNote -->
+                  <li><a href="javascript:void(0)" data-bind="click:$root.openDeleteDocumentInDossier.bind($data,$parent)" title="@TextResources.DossierResultRemoveNote" class="ic-trash c-primary" aria-label="@TextResources.DossierResultRemoveNote"></a></li>
+                  <!-- /ko -->
+                  <!--/ko-->
+                </ul>
+                <div class="clear"></div>
+              </div>
+              <div class="search-detail" data-bind="attr:{'id' : 'result_' + $parentContext.$index() + '_' + $index()}">
+                <!--ko if:IsDisplayPreview-->
+                <div classs="display-document-detail">
+                  <!--ko if:NoteDetails() != null && NoteDetails().Name != null && NoteDetails().Name.length > 0 -->
+                  <div class="detail-part">
+                    <h2 class="title">@TextResources.Brief </h2>
+                    <p data-bind="text: NoteDetails().Name"></p>
+                  </div>
+                  <!-- /ko -->
+                  <div class="clear"></div>
+
+                  <div class="detail-part">
+                    <!--ko if:NoteDetails() != null && ((NoteDetails().DateAdded != null && NoteDetails().DateAdded.length > 0) || (NoteDetails().DateModified != null && NoteDetails().DateModified.length > 0)
+                    || (NoteDetails().DossierNoteAddedBy != null && NoteDetails().DossierNoteAddedBy.length > 0) || (NoteDetails().LastModifiedByUser != null && NoteDetails().LastModifiedByUser.length > 0) ) -->
+                    <h2 class="title">@TextResources.Properties</h2>
+                    <ul class="arrow-listing">
+                      <!--ko if:NoteDetails().DateAdded != null && NoteDetails().DateAdded.length > 0 -->
+                      <li data-bind="text: NoteDetails().DateAdded"></li>
+                      <!-- /ko -->
+                      <!--ko if:NoteDetails().DateModified != null && NoteDetails().DateModified.length > 0 -->
+                      <li data-bind="text: NoteDetails().DateModified"></li>
+                      <!-- /ko -->
+                      <!--ko if:NoteDetails().DossierNoteAddedBy != null && NoteDetails().DossierNoteAddedBy.length > 0 -->
+                      <li data-bind="text: NoteDetails().DossierNoteAddedBy"></li>
+                      <!-- /ko -->
+                      <!--ko if:NoteDetails().LastModifiedByUser != null && NoteDetails().LastModifiedByUser.length > 0 -->
+                      <li data-bind="text: NoteDetails().LastModifiedByUser"></li>
+                      <!-- /ko -->
+                    </ul>
+                    <!-- /ko -->
+                  </div>
+                </div>
+                <!-- /ko -->
+              </div>
+              <div class="clear"></div>
+            </div>
+            <div class="view-more">
+              <a data-bind="attr:{'href': 'javascript:void(0)','data-related' : 'result_' + $parentContext.$index() + '_' + $index() ,'id': 'pr_' + $parentContext.$index() + '_' + $index() }, click: $root.loadAttachedNotePreview.bind($data, $parent)">
+                <span class="mobile-view" data-bind='text:IsDisplayPreview() ? "@TextResources.SearchResultDocPreviewClose" : "@TextResources.SearchResultMoreFeatures"'></span>
+                <span class="arrow-icon">
+                  <em data-bind="visible:  IsDisplayPreview()" class="ic-chevron-up"></em>
+                  <em data-bind="visible: !IsDisplayPreview()" class="ic-chevron-down"></em>
+                </span>
+              </a>
+            </div>
+          </div>
+          <!--ko if: $parent.isDisplayMovePlaceholderForAttachedNote()-->
+          <!--ko if: $root.isLastAttachedNoteForDocument($data,$parent) && $root.showDisplayMovePlaceholderForAttachedNoteAtLast($data,$parent) -->
+          <a href="javascript:void(0)" data-bind="click: $root.moveAttachedNoteToLast.bind($data, $parent)" class="dossier-document c-primary bg-primary-child dossier-attach-note"><span class="c-primary-imp move-to-dossier-link"><em class="move-document ic-filled-arrow-dash-right-move"></em>@TextResources.DossierResultMovePlaceholderText</span></a>
+          <!-- /ko -->
+          <!-- /ko -->
+        </div>
+        <!-- /ko -->
+      </div>
+      <div class="move-last-placeholders">
+        <!--ko if: isDisplayMovePlaceholder()-->
+        <!--ko if: resultDocuments().length > 0 && resultDocuments()[resultDocuments().length - 1].ResultDocumentType == resultDocumentType.SubDossier -->
+        <div class="result-move-document-indent-last">
+          <a href="javascript:void(0)" data-bind="click: moveDossierDocumentToLast" class="dossier-document c-primary bg-primary-child"><span class="c-primary-imp move-to-dossier-link"><em class="move-document ic-filled-arrow-dash-right-move"></em>@TextResources.DossierResultMovePlaceholderText</span></a>
+        </div>
+        <!-- /ko -->
+        <!--ko if: resultDocuments().length > 0 && resultDocuments()[resultDocuments().length - 1].ResultDocumentType != resultDocumentType.SubDossier && $root.showDisplayMovePlaceholderAtLast() -->
+        <div class="result-move-document-last">
+          <a href="javascript:void(0)" data-bind="click: moveDossierDocumentToLast" class="dossier-document c-primary bg-primary-child"><span class="c-primary-imp move-to-dossier-link"><em class="move-document ic-filled-arrow-dash-right-move"></em>@TextResources.DossierResultMovePlaceholderText</span></a>
+        </div>
+        <!-- /ko -->
+        <!-- /ko -->
+        <!--ko if: isDisplaySubDossierMovePlaceholder()-->
+        <!--ko if: resultDocuments().length > 0 && resultDocuments()[resultDocuments().length - 1].ResultDocumentType == resultDocumentType.SubDossier && $root.showDisplayMovePlaceholderAtLast() -->
+        <div class="result-move-document-last">
+          <a href="javascript:void(0)" data-bind="click: reorderSubDossierToLast" class="dossier-document c-primary bg-primary-child"><span class="c-primary-imp move-to-dossier-link"><em class="move-document ic-filled-arrow-dash-right-move"></em>@TextResources.DossierResultSubDossierMovePlaceholderText</span></a>
+        </div>
+        <!-- /ko -->
+        <!-- /ko -->
+      </div>
+      <!-- END : Display result document, sub dossier and notes -->
+      <div id="dummy-height-on-scroll"></div>
+      <div id="dummy-document-option-visibility-space" style="display: none;"></div>
+    </div>
+  </section>
+  <div id="dummyLoad" style="display: none;"></div>
+  <div id="dataLoading" class="document-metadata-loading"></div>
+  <div class="clear"></div>
+  <!-- content section ends -->
+}
+@section beforebodyclose
+{
+  <script type="text/javascript">
+    infoPanelTopic = "@InformationPanelTopic.Dossiers"
+  </script>
+}

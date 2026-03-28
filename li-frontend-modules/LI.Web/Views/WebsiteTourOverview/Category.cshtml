@@ -1,0 +1,43 @@
+﻿@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.Resources
+
+@model LI.Web.ViewModel.WebsiteTourPageViewModel
+@{
+    Layout = LayoutPath.LayoutAfterLogOn;
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('body').addClass('tour-gray-bg');
+    });
+</script>
+<section class="content tour-gray-bg">
+    <section class="content-container page-info-center" data-section="content-section">
+        <div class="tour-page-content">
+            <h1 class="tour-page-title">@Model.MainCategory</h1>
+            <span id="website-tour-description">@Model.Description</span>
+        </div>
+        <div id="tour-category-list" class="content-row">
+            <p>
+                <a href="@Url.Action("Index", "WebsiteTourOverview")" class="page-back-link">
+                    <em class="ic-arrow-left website-tour-action"></em>
+                    <span class="website-tour-action-text">@TextResources.WebsiteTourBackText</span>
+                </a>
+            </p>
+            <div class="tour-content">
+                <ul class="tour-boxes">
+                    @foreach (var item in Model.Tours)
+                     {
+                        <li>
+                            <a href="@Html.Raw(item.TourLink)" class="brdc-primary c-primary">
+                                <span>@item.Title</span>
+                                <em><span class="@(WebsiteTourCategoryIconProvider.GetIconByCode(item.Code)) tour-icon"></span></em>
+                                <span class="@(!item.IsStarted && !item.IsFinished ? "ic-warn-round" : item.IsStarted && item.IsFinished ? "a ic-circle-check" : "ic-circle-check") tour-status"></span>
+                            </a>
+                        </li>
+                     }
+                </ul>
+                <div class="clear"></div>
+            </div>
+        </div>
+    </section>
+</section>

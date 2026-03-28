@@ -1,0 +1,322 @@
+﻿@using System.Web.Optimization
+@using LI.Core.Common.Constants
+@using LI.Web.Areas.Administrator.Models
+@using LI.Web.Core.Extension
+@using LI.Web.Core.General
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@using Newtonsoft.Json
+@model LI.Web.Areas.Administrator.ViewModel.ExternalDossierApprovalViewModel
+@{
+  Layout = LayoutPath.LayoutAdministrator;
+  var isCompanyAdministrator = SessionManager.UserRoles.Contains(UserRole.CompanyAdministrator);
+  var isLegalIntelligenceAdministrator = SessionManager.UserRoles.Contains(UserRole.LegalIntelligenceAdministrator);
+  var companyAdminCompanyName = string.Empty;
+  if (!string.IsNullOrWhiteSpace(Model.ExternalDossierViewModel.CompanyName))
+  {
+    companyAdminCompanyName = Model.ExternalDossierViewModel.CompanyName;
+  }
+}
+<script type="text/javascript">
+  $(document).ready(function () {
+    $("#top-navigation .settings").parent().addClass("active");
+    $(".page-navigation #submenu-externalDossier").parent().addClass("active bg-primary-active");
+    externalDossierApprovalVM.viewExternalDossierApproval();
+  });
+  var saveExternalDossierApprovalUrl = "@Url.Action("Save", "ExternalDossierApproval")";
+  var getExternalDossierApprovalUrl = "@Url.Action("GetExternalDossierEmailDomainWhitelist", "ExternalDossierApproval")";
+  var deleteExternalDossierApprovalUrl = "@Url.Action("Delete", "ExternalDossierApproval")";
+  var defaultExternalDossierApprovalUrl = "@Url.Action("Index", "ExternalDossierApproval")";
+  var alreadyExists = '@TextResources.AdminExternalDossierAlreadyExists';
+  var invalidDomain = '@TextResources.AdminExternalDossierInvalidDomain';
+  var enterDomain = '@TextResources.AdminExternalDossierEnterDomain';
+  var isCompanyAdmin = "@isCompanyAdministrator" == "True";
+  var sortingOptions = @Html.Raw(JsonConvert.SerializeObject(Model.ExternalDossierViewModel.SortOptions).JavaScriptEscapeSingleQuote());
+  var approvalOptions = @Html.Raw(JsonConvert.SerializeObject(Model.ExternalDossierViewModel.ApprovalStatus).JavaScriptEscapeSingleQuote());
+  var selectedSortFilter = '@ExternalDossierReportSortOptions.Name';
+  var selectedApprovalFilter = '@ExternalDossierSharingApprovalStatus.Accepted';
+  var externalDossierUrl = '@Url.Action("GetExternalDossiers", "ExternalDossierApproval")';
+  var noDossierFound = '@TextResources.AdminReportsRecordsNotFoundMessage';
+  var invalidInputErrorMessage = "@TextResources.ExternalDossierInvalidData";
+  var updateExternalDossierApprovalStatusUrl = '@Url.Action("UpdateApprovalStatus", "ExternalDossierApproval")';
+  var inValidApprovalSelection = '@TextResources.ExternalDossierInvalidApprovalSelection';
+  var exportUrl ='@Url.Action("Export", "ExternalDossierApproval")';
+</script>
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.InfiniteScrollBundle)
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.ExternalDossierApprovalViewModelBundle)
+  @Scripts.Render(ScriptBundleConfig.PrintBundle)
+
+}
+@section header
+{
+  <article class="top-bar2" id="top-content">
+    <div class="breadcrumb c-primary">
+      <ul>
+        <li><span>@TextResources.Settings</span></li>
+        <li class="c-primary"><span>@TextResources.CompanySettingSubmenuExternalDossierApproval</span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+    <div class="page-navigation">
+      @(isCompanyAdministrator ? Html.Partial(PartialViewPath.AdministratorCompanySettingSubmenu) : Html.Partial(PartialViewPath.AdministratorCompanySubmenu, new CompanySubmenuData { CompanyId = Model.CompanyId, IsCompanyDetailPage = false }))
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+
+@if (isCompanyAdministrator)
+{
+  using (Html.BeginForm("Index", "ExternalDossierApproval", FormMethod.Post, new { id = "frmLightBox" }))
+  {
+  <section class="main-container content-auto" id="page-content">
+    <div id="divexternaldossierapproval" class="admin-wrapper">
+      <div class="admin-container">
+        <div id="divexternaldossier-actionMessages">
+          @{
+    if (Model != null)
+    {
+      if (Model.FrontEndActionMessageViewModel != null)
+      {
+            @Html.DisplayFor(model => model.FrontEndActionMessageViewModel, new { @id = "divexternaldossier-actionMessages" })
+      }
+    }
+          }
+          @Html.MessageBar(MessageType.Success, "", new { @style = "display:none;", @id = "successActionMessageBar", @class = "message-bar" })
+          @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+        </div>
+        @Html.ValidationSummary(false, string.Empty)
+        @Html.AntiForgeryToken()
+        <div class="single-block-ui" id="result-list">
+          <div class="page-title c-primary">
+                @companyAdminCompanyName
+          </div>
+          <div>
+            <div class="accordion-block">
+              <div class="accordion-container active">
+                <div class="client-details-block">
+                  <div class="search-client-block">
+                    <div class="search-block" style="float: none">
+                      <div class="search-upper">
+                        <label>
+                          @TextResources.AdminExternalDossierApprovalEmailDomain
+                        </label>
+                        @Html.TextBoxFor(m => m.EmailDomain, new { @class = "textbox input", @placeholder = TextResources.Name, data_bind = "text: EmailDomain" })
+                        <input type="button" data-bind="click: saveExtractDossier" class="add-icon">
+                        <div class="clear"></div>
+                      </div>
+                      <div class="search-info">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="admin-list-table">
+                  <table class="table-normal">
+                    <thead>
+                      <tr>
+                        <th>@TextResources.AdminExternalDossierApprovalEmailDomainName</th>
+                        <th>@TextResources.Action</th>
+                      </tr>
+                    </thead>
+                    <tbody data-bind="foreach: externalDossierApprovallist">
+                      <tr data-bind="attr: { id: 'index_' + $index() }">
+                        <td><span data-bind=" text: EmailDomain"></span></td>
+                        <td>
+                          <a class="externaldossier-delete-icon" href="javascript:void(0)" data-bind="click: $root.deleteExternalDossierApproval" title="@TextResources.Delete"></a>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="admin-button-area">
+              <input type="button" id="cancel-externaldossierapproval" class="button bg-secondary c-secondary" value="@TextResources.Cancel" />
+              &nbsp;
+              <input type="button" data-bind="click: $root.saveExternalDossierApproval" class="button bg-secondary c-secondary" value="@TextResources.Save"/>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  }
+
+}
+@using (Html.BeginForm("Export", "ExternalDossierApproval", null, FormMethod.Post))
+{
+  @Html.AntiForgeryToken()
+  @Html.CustomAntiForgeryToken()
+  <section class="main-container content-auto" id="page-content-report">
+    <div class="admin-wrapper">
+      <div class="admin-container">
+        <div class="single-block-ui" id="external-dossier-report-options">
+          @if (!isCompanyAdministrator)
+          {
+            <div class="page-title c-primary">
+                @companyAdminCompanyName
+            </div>
+          }
+          <div data-valmsg-summary="true" class="validation-summary-valid validation-summary-errors-administrator">
+            <ul></ul>
+          </div>
+          <div id="dossier-overview-report">
+            <div class="header-text form-data-row">
+              @TextResources.ExternalDossierOverviewReportOptions
+            </div>
+            <table id="report-options">
+
+              <tr>
+                <td>
+                  <div class="form-select">
+                    <span>@TextResources.SortOn</span>
+                    <label>
+                      <select id="dossier-report-sorting" data-bind="options: sortOptions, optionsText: 'Value', optionsValue: 'Key', value: selectedSortOption">
+                      </select>
+                    </label>
+                  </div>
+                  <div class="clear"></div>
+                </td>
+                <td>
+                  <div class="form-select">
+                    <span>@TextResources.ExternalDossierOverviewReportApprovalStatus</span>
+                    <label>
+                      <select id="dossier-report-approval" data-bind="options: approvalStatus, optionsText: 'Value', optionsValue: 'Key', value: selectedApproval,optionsCaption: '--Alle--'">
+                      </select>
+                    </label>
+                  </div>
+                  <div class="clear"></div>
+                </td>
+              </tr>
+             </table>
+            <div class="admin-button-area">
+              <!-- ko if: totalResult() > 0 -->
+              <a class="redBtn add-link bg-secondary c-secondary margin-right-small" onclick=" printDocument(); ">@TextResources.Print</a>
+              <input type="submit" class="button margin-right-small bg-secondary c-secondary" value="@TextResources.Export" />
+              <!-- /ko -->
+              <a id="dossier-search" class="redBtn add-link bg-secondary c-secondary mar-top-15" onclick="externalDossierReportVM.getExternalDossiers(); ">@TextResources.Show</a>
+            </div>
+            <!-- ko if: totalResult() > 0 -->
+            <div id="user-list">
+              <div class="external-dossier-list-table">               
+                <div class="header-text">@TextResources.ExternalDossierOverviewHeader &nbsp;&nbsp;<span class="count-display">(<span data-bind="text: totalResult"></span>&nbsp;@TextResources.ReportSubmenuExternalDossiers)</span></div>
+                <table class="table-normal">
+                  <thead>
+                    <tr id="user-list-headers">
+                      <th>@TextResources.ExternalDossierOverviewReportDossierName</th>
+                      <th>@TextResources.ExternalDossierOverviewReportOwner</th>
+                      <th>@TextResources.ExternalDossierOverviewReportSharedUser</th>
+                      @if (isLegalIntelligenceAdministrator)
+                      {
+                        <th>@TextResources.ExternalDossierOverviewReportSharedUserCompanyName</th>
+                      }
+                      <th>@TextResources.ExternalDossierOverviewReportApprovalStatus</th>
+                      @if (!isLegalIntelligenceAdministrator)
+                      {
+                        <th class="noprint">@TextResources.ExternalDossierOverviewReportAction</th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody data-bind="foreach: externalDossier">
+                    <tr>
+                      <td class="column-height" data-bind="text: DossierName" data-label="@TextResources.ExternalDossierOverviewReportDossierName"></td>
+                      <td class="column-height" data-bind="text: Owner" data-label="@TextResources.ExternalDossierOverviewReportOwner"></td>
+                      <td class="column-height wrap-text" data-bind="text: SharedUserEmail" data-label="@TextResources.ExternalDossierOverviewReportSharedUser"></td>
+                      @if (isLegalIntelligenceAdministrator)
+                      {
+                        <td class="column-height" data-bind="text: CompanyName" data-label="@TextResources.ExternalDossierOverviewReportSharedUserCompanyName"></td>    
+                      }
+                      <td class="column-height" data-bind="text: GetApprovalStatusValue(ApprovalStatus)" data-label="@TextResources.ExternalDossierOverviewReportApprovalStatus"></td>
+                      @if (!isLegalIntelligenceAdministrator)
+                      {
+                        <td class="column-height noprint" data-label="@TextResources.ExternalDossierOverviewReportAction">
+                          <a class="edit-ico" href="#" data-bind="click:$root.openApprovalStatusDialogBox.bind($data, $data)">&nbsp;</a>
+                        </td>
+                      }
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <!-- /ko -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}
+<div id="divupdateApprovalStatus" class="popup" style="display: none" onkeypress="javascript:return fireDefaultButton(event, 'btnupdateApprovalStatus', false);">
+  <div class="popup-title bg-primary">
+    <p class="popup-heading">
+      <span class="popup-icon popup-icon-edit"></span>
+      <span class="popup-icon-text">@TextResources.ChangeApprovalStatusExternalDossierHeader</span>
+    </p>
+    <a href="javascript:void(0); " data-bind="event: { click: $root.closePopupWindow()}" class="popup-close">close</a>
+    <div class="clear"></div>
+  </div>
+  <div id="actionMessages1">
+    @Html.ValidationSummary(false, string.Empty)
+    @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar1", @class = "message-bar" })
+  </div>
+  <div class="popup-data" data-bind="with: selectedDossierItem">
+    <div class="popup-row-border">
+      @TextResources.ExternalDossierUpdateApprovalStatusConfirmation
+    </div>
+    <div id="external-dossier" class="popup-form-row">
+      <table>
+        <tbody>
+          <tr>
+            <td>@TextResources.ExternalDossierOverviewReportDossierName</td>
+            <td data-bind="text: DossierName"></td>
+          </tr>
+          <tr>
+            <td>@TextResources.ExternalDossierOverviewReportOwner</td>
+            <td data-bind="text: Owner"></td>
+          </tr>
+          <tr>
+            <td>@TextResources.ExternalDossierOverviewReportSharedUser</td>
+            <td data-bind="text: Email"></td>
+          </tr>
+          @if (isLegalIntelligenceAdministrator)
+          {
+            <tr>
+              <td>@TextResources.ExternalDossierOverviewReportSharedUserCompanyName</td>
+              <td data-bind="text: CompanyName"></td>
+            </tr>
+          }
+          <tr>
+            <td>Current Status </td>
+            <td data-bind="text: ApprovalStatus"></td>
+          </tr>
+          <tr>
+            <td>@TextResources.ExternalDossierOverviewReportApprovalStatus</td>
+            <td>
+              <div class="form-select">
+                <label>
+                  <select id="external-dossier-approval-status" data-bind="options: $root.approvalStatusOptions, optionsText: 'Value', optionsValue: 'Key', value: $root.selectedStatusOption,optionsCaption: '--Geen--'">
+                  </select>
+                </label>
+              </div>
+              <div class="clear"></div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="admin-button-area">
+      <input type="button" id="btnupdateApprovalStatus" class="button margin-right-small bg-secondary c-secondary" value="@TextResources.Change" data-bind="click: $root.updateApprovalStatus.bind($data, $data)">
+    </div>
+  </div>
+  <div class="clear"></div>
+</div>
+<div id="dummyLoad" style="display: none;"></div>

@@ -1,0 +1,47 @@
+---
+- hosts:
+    - tag_be_{{ be_tag }}_{{ lookup('env', 'BUILD_ENV') }}
+
+  tasks:
+    - name: "RESTARTING - {{ be_service }}"
+      block:
+        - name: "RESTARTING - SERVICE"
+          service:
+            name: "{{ be_service }}"
+            state: restarted
+          become: true
+
+        - name: "CHECK BACKEND SERVICE"
+          uri:
+            url: "http://localhost:8181/monitor"
+            return_content: yes
+            status_code: 200
+          register: result
+          until: result.status == 200
+          retries: 15
+          delay: 15
+          tags: 
+          - be_cm_check
+
+      rescue:
+        - name: "KILLING WRAPPER AND JAVA"
+          shell: "killall -9 java && killall -9 backend-wrapper"
+          become: true
+
+        - name: "RESTARTING - SERVICE"
+          service:
+            name: "{{ be_service }}"
+            state: restarted
+          become: true
+
+        - name: "CHECK BACKEND SERVICE"
+          uri:
+            url: "http://localhost:8181/monitor"
+            return_content: yes
+            status_code: 200
+          register: result
+          until: result.status == 200
+          retries: 15
+          delay: 15
+          tags: 
+          - be_cm_check

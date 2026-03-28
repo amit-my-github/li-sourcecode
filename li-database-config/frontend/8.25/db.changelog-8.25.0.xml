@@ -1,0 +1,25 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+   <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-8.25" context="frontend">
+        <tagDatabase tag="pre-frontend-release-8.25.0"/>
+    </changeSet>
+    <changeSet id="insert-event-203" author="amit.dimri" context="frontend">
+        <comment>LI-6033</comment>
+        <insert tableName="Event">
+          <column name="EventID" valueNumeric="203"/>
+          <column name="Name" value="Public document open url invalid Id"/>
+          <column name="Description" value="Event log when public document open url Id is invalid"/>
+          <column name="Type" value="S"/>
+          <column name="AppID" valueNumeric="1"/>
+        </insert>
+        <rollback>
+          <delete tableName="Event">
+            <where>EventID=203</where>
+          </delete>
+        </rollback>
+    </changeSet>
+ </databaseChangeLog>

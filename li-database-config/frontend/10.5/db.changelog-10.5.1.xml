@@ -1,0 +1,811 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+   <!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-10.5">
+        <tagDatabase tag="pre-frontend-release-10.5.1"/>
+    </changeSet>
+	<changeSet id="add-column-DateAdded-table-CompanyAccess" author="deval.dholariya" context="frontend">
+        <comment>LEGI-7978</comment>
+        <addColumn tableName="CompanyAccess">
+            <column name="DateAdded" type="${datetime}" defaultValueComputed="${current_date}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="CompanyAccess" columnName="DateAdded"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-LastModified-table-CompanyAccess" author="deval.dholariya" context="frontend">
+        <comment>LEGI-7978</comment>
+        <addColumn tableName="CompanyAccess">
+            <column name="LastModified" type="${datetime}">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="CompanyAccess" columnName="LastModified"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-DateAdded-table-UserAccess" author="deval.dholariya" context="frontend">
+        <comment>LEGI-7978</comment>
+        <addColumn tableName="UserAccess">
+            <column name="DateAdded" type="${datetime}" defaultValueComputed="${current_date}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="UserAccess" columnName="DateAdded"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-LastModified-table-UserAccess" author="deval.dholariya" context="frontend">
+        <comment>LEGI-7978</comment>
+        <addColumn tableName="UserAccess">
+            <column name="LastModified" type="${datetime}">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="UserAccess" columnName="LastModified"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-DateAdded-table-CompanySiteAccess" author="deval.dholariya" context="frontend">
+        <comment>LEGI-7978</comment>
+        <addColumn tableName="CompanySiteAccess">
+            <column name="DateAdded" type="${datetime}" defaultValueComputed="${current_date}">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="CompanySiteAccess" columnName="DateAdded"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-LastModified-table-CompanySiteAccess" author="deval.dholariya" context="frontend">
+        <comment>LEGI-7978</comment>
+        <addColumn tableName="CompanySiteAccess">
+            <column name="LastModified" type="${datetime}">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="CompanySiteAccess" columnName="LastModified"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="add-column-DateAdded-table-Company" author="deval.dholariya" context="frontend">
+        <comment>LEGI-7978</comment>
+        <addColumn tableName="Company">
+            <column name="DateAdded" type="${datetime}" defaultValueComputed="${current_date}">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="Company" columnName="DateAdded"/>
+		</rollback>
+	</changeSet>
+	<changeSet id="drop-table-AccessCodesBackup" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="AccessCodesBackup"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="AccessCodesBackup"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-AccessCodesOld" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="AccessCodesOld"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="AccessCodesOld"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-RoleActivity" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="RoleActivity"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="RoleActivity"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-Activity" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Activity"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="Activity"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-AdlibConceptMap" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="AdlibConceptMap"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="AdlibConceptMap"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-AlternativeNames" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="AlternativeNames"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="AlternativeNames"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-BATCH_JOB_EXECUTION_CONTEXT" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="BATCH_JOB_EXECUTION_CONTEXT"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="BATCH_JOB_EXECUTION_CONTEXT"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-BATCH_STEP_EXECUTION_CONTEXT" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="BATCH_STEP_EXECUTION_CONTEXT"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="BATCH_STEP_EXECUTION_CONTEXT"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-BATCH_STEP_EXECUTION" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="BATCH_STEP_EXECUTION"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="BATCH_STEP_EXECUTION"/>
+		<rollback/>
+	</changeSet>
+	
+	<changeSet id="drop-table-BATCH_JOB_EXECUTION" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="BATCH_JOB_EXECUTION"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="BATCH_JOB_EXECUTION"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-BATCH_JOB_EXECUTION_SEQ" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="BATCH_JOB_EXECUTION_SEQ"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="BATCH_JOB_EXECUTION_SEQ"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-BATCH_JOB_PARAMS" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="BATCH_JOB_PARAMS"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="BATCH_JOB_PARAMS"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-BATCH_JOB_INSTANCE" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="BATCH_JOB_INSTANCE"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="BATCH_JOB_INSTANCE"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-BATCH_JOB_SEQ" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="BATCH_JOB_SEQ"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="BATCH_JOB_SEQ"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-BATCH_STEP_EXECUTION_SEQ" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="BATCH_STEP_EXECUTION_SEQ"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="BATCH_STEP_EXECUTION_SEQ"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-BlitzResults" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="BlitzResults"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="BlitzResults"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-CatCatCombination" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="CatCatCombination"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="CatCatCombination"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-Category_2018_08_22" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="Category_2018_08_22"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="Category_2018_08_22"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-Category_AC" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="Category_AC"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="Category_AC"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-Category_Backup05Jul2011" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="Category_Backup05Jul2011"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="Category_Backup05Jul2011"/>
+        <rollback/>
+    </changeSet>
+		<changeSet id="drop-table-CategoryCombination" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="CategoryCombination"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="CategoryCombination"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-CategoryMapping_2018_08_22" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="CategoryMapping_2018_08_22"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="CategoryMapping_2018_08_22"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-categorymapping_AC" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="categorymapping_AC"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="categorymapping_AC"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-CategoryMappingBk" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="CategoryMappingBk"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="CategoryMappingBk"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-CategoryRefineBackup" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="CategoryRefineBackup"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="CategoryRefineBackup"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-CollectionBook" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="CollectionBook"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="CollectionBook"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-CollectionBook_Crab" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="CollectionBook_Crab"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="CollectionBook_Crab"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-commentaarObjecten" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="commentaarObjecten"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="commentaarObjecten"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-ConfigurationDefaults" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="ConfigurationDefaults"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="ConfigurationDefaults"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-ContentWrapper" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="ContentWrapper"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="ContentWrapper"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-docreflawarts" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="docreflawarts"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="docreflawarts"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-Document_Backup" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Document_Backup"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="Document_Backup"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-Document_SGD" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="Document_SGD"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="Document_SGD"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-DocumentBackup" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="DocumentBackup"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="DocumentBackup"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-DocumentIDMapping" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="DocumentIDMapping"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="DocumentIDMapping"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-DocumentInfo" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="DocumentInfo"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="DocumentInfo"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-DocumentLink_Backup" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="DocumentLink_Backup"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="DocumentLink_Backup"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-DocumentLink_Cleaned" author="deval.dholariya" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<tableExists tableName="DocumentLink_Cleaned"/>
+		</preConditions>
+		<comment>LEGI-8063</comment>
+		<dropTable tableName="DocumentLink_Cleaned"/>
+		<rollback/>
+	</changeSet>
+	<changeSet id="drop-table-DocumentParliamentDossier" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="DocumentParliamentDossier"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="DocumentParliamentDossier"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-DocumentToDelete" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="DocumentToDelete"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="DocumentToDelete"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-EURLexMetaData" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="EURLexMetaData"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="EURLexMetaData"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-ID" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="ID"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="ID"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-import" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="import"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="import"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-jbDoc" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="jbDoc"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="jbDoc"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-kip" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kip"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="kip"/>
+        <rollback/>
+    </changeSet>
+		<changeSet id="drop-table-kip_crs" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kip_crs"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="kip_crs"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-kip_crs_full" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="kip_crs_full"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="kip_crs_full"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-LawAreaMapping" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="LawAreaMapping"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="LawAreaMapping"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-LawDocCheck" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="LawDocCheck"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="LawDocCheck"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-LawElementImport" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="LawElementImport"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="LawElementImport"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-LawReference" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="LawReference"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="LawReference"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-LawReferenceType" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="LawReferenceType"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="LawReferenceType"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-LawStatus" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="LawStatus"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="LawStatus"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-ljn2ecli" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="ljn2ecli"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="ljn2ecli"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-MissingCellar" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="MissingCellar"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="MissingCellar"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-missingDocsCellarIDs" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="missingDocsCellarIDs"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="missingDocsCellarIDs"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-ParlDossierNumber_Fix" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="ParlDossierNumber_Fix"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="ParlDossierNumber_Fix"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-ParliamentDossierBackup" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="ParliamentDossierBackup"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="ParliamentDossierBackup"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-ParliamentDossierOld" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="ParliamentDossierOld"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="ParliamentDossierOld"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-PRD" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PRD"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="PRD"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-pt" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="pt"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="pt"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-PublicationTitleCodesX" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PublicationTitleCodesX"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="PublicationTitleCodesX"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-PublicationTitleProducts" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PublicationTitleProducts"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="PublicationTitleProducts"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-PublicationTitlesBackup" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PublicationTitlesBackup"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="PublicationTitlesBackup"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-PublicationTitlesTransfer" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="PublicationTitlesTransfer"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="PublicationTitlesTransfer"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-Puids" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="Puids"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="Puids"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-Query" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="Query"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="Query"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-Query$" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="Query$"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="Query$"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-resolved" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="resolved"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="resolved"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-ResultList" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="ResultList"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="ResultList"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-SearchDefDet" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="SearchDefDet"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="SearchDefDet"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-Sheet1$" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="Sheet1$"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="Sheet1$"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-SubSubType_Fix" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="SubSubType_Fix"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="SubSubType_Fix"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-tmp_DuplicateCelex" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="tmp_DuplicateCelex"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="tmp_DuplicateCelex"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-tmp_EurLex" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="tmp_EurLex"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="tmp_EurLex"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-TmpCC" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="TmpCC"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="TmpCC"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-tmpid" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="tmpid"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="tmpid"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-Users" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="Users"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="Users"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-VariantNames" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="VariantNames"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="VariantNames"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="drop-table-Authors" author="deval.dholariya" context="frontend">
+	    <preConditions onFail="MARK_RAN">
+            <tableExists tableName="Authors"/>
+        </preConditions>
+        <comment>LEGI-8063</comment>
+		<dropTable tableName="Authors"/>
+        <rollback/>
+    </changeSet>
+	<changeSet id="insert-feature-external-highlighting-rechtspraak.nl-source" author="harshad.rathod" context="frontend">
+        <comment>LEGI-7996</comment>
+        <insert tableName="Feature">
+            <column name="Code" value="RECHTSPRAAK_HIGHLIGHTING"/>
+            <column name="Name" value="External highlight for Rechtspraak.nl source"/>
+            <column name="Remarks" value="Feature for External highlight for Rechtspraak.nl source"/>
+            <column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+        </insert>
+        <rollback>
+            <delete tableName="Feature">
+                <where>Code='RECHTSPRAAK_HIGHLIGHTING'</where>
+            </delete>
+        </rollback>
+	</changeSet>
+    <changeSet id="alter-table-booklicense-add-dateadded" author="amit.gupta" context="frontend">
+        <comment>LEGI-7526</comment>
+		<addColumn tableName="BookLicense">
+			<column name="DateAdded" type="${datetime}">
+				<constraints nullable="true"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="BookLicense" columnName="DateAdded"/>
+		</rollback>
+    </changeSet>
+    <changeSet id="alter-table-booklicense-add-datemodified" author="amit.gupta" context="frontend">
+        <comment>LEGI-7526</comment>
+		<addColumn tableName="BookLicense">
+			<column name="DateModified" type="${datetime}">
+				<constraints nullable="true"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="BookLicense" columnName="DateModified"/>
+		</rollback>
+    </changeSet>
+    <changeSet id="alter-table-booklicense-add-addedby" author="amit.gupta" context="frontend">
+        <comment>LEGI-7526</comment>
+		<addColumn tableName="BookLicense">
+			<column name="AddedBy" type="${int}">
+				<constraints nullable="true"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="BookLicense" columnName="AddedBy"/>
+		</rollback>
+    </changeSet>
+    <changeSet id="alter-table-bookpurchase-add-addedfrom" author="amit.gupta" context="frontend">
+        <comment>LEGI-7526</comment>
+		<addColumn tableName="BookPurchase">
+			<column name="AddedFrom" type="varchar(100)">
+				<constraints nullable="true"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="BookPurchase" columnName="AddedFrom"/>
+		</rollback>
+    </changeSet>
+   <changeSet id="alter-table-bookpurchase-add-addedby" author="amit.gupta" context="frontend">
+        <comment>LEGI-7526</comment>
+		<addColumn tableName="BookPurchase">
+			<column name="AddedBy" type="${int}">
+				<constraints nullable="true"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="BookPurchase" columnName="AddedBy"/>
+		</rollback>
+    </changeSet>
+    <changeSet id="alter-table-bookpurchase-add-remarks" author="amit.gupta" context="frontend">
+        <comment>LEGI-7526</comment>
+		<addColumn tableName="BookPurchase">
+			<column name="Remarks" type="varchar(50)">
+				<constraints nullable="true"/>
+			</column>
+		</addColumn>
+		<rollback>
+			<dropColumn tableName="BookPurchase" columnName="Remarks"/>
+		</rollback>
+    </changeSet>
+</databaseChangeLog>

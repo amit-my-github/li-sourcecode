@@ -1,0 +1,49 @@
+﻿@using LI.Web.Areas.Administrator.ViewModel.Library
+@using LI.Web.Core.General.WebEnums
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Resources
+@model LibraryCatalogTopicViewModel
+@{
+  Layout = null;
+}
+@using (Html.BeginForm("SaveLibraryCatalogTopic", "LibraryCatalogs", null, FormMethod.Post, new { @id = "formLightBoxLibraryCatalogTopic" }))
+{
+  @Html.LightBoxHeader(TextResources.AddTopic, "")
+  <div id="actionMessages">
+    @{
+      if (Model.FrontEndActionMessageViewModel != null)
+      {
+        @Html.DisplayFor(model => model.FrontEndActionMessageViewModel.Message)
+      }
+    }
+    @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "errorActionMessageBar", @class = "message-bar" })
+  </div>
+  @Html.CustomAntiForgeryToken()
+  @Html.ValidationSummary(false, string.Empty)
+  <div>
+    <div class="popup-data" onkeypress="javascript:return fireDefaultButton(event, 'btnSaveTopic', false);">
+      <div id="actionMessages">
+        @Html.MessageBar(MessageType.Error, "", new { @style = "display:none;", @id = "feature-error-message-bar", @class = "message-bar" })
+      </div>
+      @Html.HiddenFor(model => model.TopicId)
+      <div class="popup-form-row">
+        <div class="accordion-block">
+          <div class="common-row">
+            <div class="common-form-row">
+              <span>@Html.LabelFor(model => model.Topic)</span>
+              @Html.CustomTextBoxFor(model => model.Topic, new { @class = "textbox  input ", @placeholder = TextResources.Topic })
+            </div>
+            <div class="clear"></div>
+          </div>
+        </div>
+        <div class="clear"></div>
+      </div>
+      <div class="popup-button float-right">
+        <input type="button" id="btnBack" class="button bg-secondary c-secondary margin-right-small" value="@TextResources.Back" onclick="closeAllLightBox();" />
+        <input type="button" id="btnSaveTopic" class="button bg-secondary c-secondary" value="@TextResources.Save" onclick="saveLibraryCatalogTopic();" />
+      </div>
+    </div>
+    <div class="clear"></div>
+  </div>
+  <div class="clear"></div>
+}

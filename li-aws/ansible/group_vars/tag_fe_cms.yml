@@ -1,0 +1,174 @@
+---
+# WORDPRESS
+wp_database_name: db_wordpress
+wp_rds_instance: "aiene{{ aws_env }}limyrds-wp"
+wp_rds_admin_user: "{{ lookup('aws_ssm', '/{{ aws_env }}/db/{{ wp_rds_instance }}/admin/user', region=aws_region) }}"
+wp_rds_admin_password: "{{ lookup('aws_ssm', '/{{ aws_env }}/db/{{ wp_rds_instance }}/admin/password', region=aws_region) }}"
+wp_rds_endpoint: "{{ lookup('aws_ssm', '/{{ aws_env }}/endpoints/{{ wp_rds_instance }}', region=aws_region) }}"
+wp_db_user: "{{ lookup('aws_ssm', '/{{ aws_env }}/db/{{ wp_database_name }}/li_user/user', region=aws_region) }}"
+wp_db_user_password: "{{ lookup('aws_ssm', '/{{ aws_env }}/db/{{ wp_database_name }}/li_user/password', region=aws_region) }}"
+wp_version: 6.2.2
+wp_previous_version: 6.1.1
+wp_download_url: "https://wordpress.org/wordpress-{{ wp_version }}.tar.gz"
+wp_download_checksum: "sha1:a355d1b975405a391c4a78f988d656b375683fb2"
+wp_path: /data/cms
+wp_unpack_path: /data/wordpress
+wp_git_path: "{{ wp_path }}/wp-content/themes/"
+wp_installed_file: "{{ wp_path }}/wp_{{ wp_version }}"
+wp_content_file_share: "{{ wp_path }}/wp-content/uploads"
+# NGINX
+nginx_server_root: "/data/cms"
+nginx_server_name: "web.{{ aws_env }}.legalintelligence.com"
+nginx_user: wordpress
+# PHP-FPM
+php_fpm_config_name: wordpress
+php_fmp_catch_workers_output: true
+# PHP.INI
+php_upload_max_filesize: 50M
+# FILESYSTEM
+log_volume_size: "5.00 GB"
+data_volume_size: "50.00 GB"
+# GIT
+fe_cms_git_key_file: /home/wordpress/.ssh/id_rsa
+fe_cms_git_repo: ssh://git@bitbucket.wolterskluwer.io:7999/li/li-wordpress.git
+# LINUX
+baseline_extra_packages:
+  - git
+  - mysql
+  - MySQL-python
+  - php-json
+  - php-intl
+  - php-gd
+  - php-pdo_mysql
+  - nfs-utils
+baseline_linux_users:
+  - {
+      comment: "Wordpress user",
+      groups: "",
+      home: "/home/wordpress",
+      name: "wordpress",
+      state: present,
+      uid: "1050",
+    }
+# COPY FILES TO ALL HOSTS VIA BASELINE
+baseline_linux_instance_files:
+  - {
+      src: "histories/fe_cms_bash_history",
+      dest: "{{ ansible_user_home_dir }}/.bash_history",
+      user: "ec2-user",
+      mode: "0644",
+      owner: "ec2-user",
+      group: "ec2-user",
+    }
+  - {
+      src: "fe/wordpress/ssh/wordpress",
+      dest: "{{ fe_cms_git_key_file }}",
+      mode: "0400",
+      owner: "wordpress",
+      group: "wordpress",
+    }
+# TEMPLATES
+baseline_linux_instance_templates:
+  - {
+      src: "nginx/nginx.conf.j2",
+      dest: "/etc/nginx/nginx.conf",
+      mode: "0644",
+      owner: "root",
+      group: "root",
+    }
+  - {
+      src: "php-fpm/php.ini.j2",
+      dest: "/etc/php.ini",
+      mode: "0644",
+      owner: "root",
+      group: "root",
+    }
+  # - {
+  #     src: "nginx/{{ php_fpm_config_name }}.conf.j2",
+  #     dest: "/etc/nginx/conf.d/{{ php_fpm_config_name }}.conf",
+  #     mode: "0644",
+  #     owner: "nginx",
+  #     group: "nginx"
+  #   }
+sysprep_linux_instance_templates:
+  - {
+      src: "php-fpm/wordpress.conf.j2",
+      dest: "/etc/php-fpm.d/wordpress.conf",
+      mode: "0644",
+      owner: "root",
+      group: "root",
+    }
+  - {
+      src: "nginx/wordpress.conf.j2",
+      dest: "/etc/nginx/conf.d/wordpress.conf",
+      mode: "0644",
+      owner: "root",
+      group: "root",
+    }
+  - {
+      src: "wordpress/wp-config.php",
+      dest: "{{ wp_path }}/wp-config.php",
+      mode: "0640",
+      owner: "root",
+      group: "wordpress",
+    }
+# DIRECTORIES
+# BASELINE
+baseline_linux_instance_directories:
+  - {
+      path: "/home/wordpress/.ssh",
+      owner: "wordpress",
+      group: "wordpress",
+      mode: "0700",
+      state: directory,
+    }
+# SYSPREP
+sysprep_linux_instance_directories:
+  - {
+      path: "{{ wp_path }}",
+      owner: "wordpress",
+      group: "wordpress",
+      mode: "0755",
+      state: directory,
+    }
+  - {
+      path: "{{ wp_path }}/wp-content/themes/legal-intelligence",
+      owner: "wordpress",
+      group: "wordpress",
+      mode: "0755",
+      state: directory,
+    }
+  - {
+      path: "{{ wp_git_path }}",
+      owner: "wordpress",
+      group: "wordpress",
+      mode: "0755",
+      state: directory,
+    }
+# FILESYSTEMS
+sysprep_linux_filesystems:
+  - {
+      fstype: "xfs",
+      dev: "{{ log_volume }}",
+      uuid: "{{ log_uuid | default () }}",
+      path: "/var/log/wordpress",
+      opts: "defaults,noatime",
+      owner: "wordpress",
+      group: "wordpress",
+      mode: "0755",
+    }
+  - {
+      fstype: "xfs",
+      dev: "{{ data_volume }}",
+      uuid: "{{ data_uuid | default () }}",
+      path: "/data",
+      opts: "defaults,noatime",
+      owner: "wordpress",
+      group: "wordpress",
+      mode: "0755",
+    }
+# WP-CLI
+wordpress_cli_s3_path: /install/wordpress
+wordpress_cli_s3_filename: wp-cli.phar
+wordpress_cli_download_file: "/data/tmp/{{ wordpress_cli_s3_filename }}"
+wordpress_cli_install_file: "/usr/local/bin/wp"

@@ -1,0 +1,196 @@
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+  <changeSet id="create-non-clustered-index-IX_Repository_MetaHash" author="Hayk Aloyan"
+    dbms="mssql"
+    context="backend">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <indexExists indexName="IX_Repository_MetaHash" schemaName="CONTENTREPOS" tableName="Repository"/>
+      </not>
+      <columnExists schemaName="CONTENTREPOS" tableName="Repository" columnName="metaHash"/>
+    </preConditions>
+    <comment>BEST-3008</comment>
+    <sql>
+				<![CDATA[
+      CREATE NONCLUSTERED INDEX [IX_Repository_MetaHash] ON [ContentRepos].[Repository] ([metaHash] ASC)
+      ]]>
+        </sql>
+    <rollback/>
+  </changeSet>
+
+  <changeSet id="create-non-clustered-index-PublicationTitles_ID" author="Hayk Aloyan" dbms="mssql"
+    context="backend">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <indexExists indexName="PublicationTitles_ID" schemaName="dbo" tableName="PublicationTitles"/>
+      </not>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="ID"/>
+    </preConditions>
+    <comment>BEST-3008</comment>
+    <sql>
+				<![CDATA[
+      CREATE NONCLUSTERED INDEX [PublicationTitles_ID] ON [dbo].[PublicationTitles] ([ID] ASC)
+      ]]>
+        </sql>
+    <rollback/>
+  </changeSet>
+
+  <changeSet
+    id="create-non-clustered-index-_dta_index_PublicationTitles_7_2124898987__K1_K30_K6_K32_K10_K14_K2_K3_4_27_29_31"
+    author="Hayk Aloyan" dbms="mssql" context="backend">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <indexExists
+          indexName="_dta_index_PublicationTitles_7_2124898987__K1_K30_K6_K32_K10_K14_K2_K3_4_27_29_31" schemaName="dbo" tableName="PublicationTitles"/>
+      </not>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="ID"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="IsOverAllTitle"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="Status"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="partOf"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="IsInPB"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="publisherid"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="AccessCodeID"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="Name"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="Displaycode"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="IsNaslagwerk"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="HasParts"/>
+    </preConditions>
+    <comment>BEST-3008</comment>
+    <sql>
+				<![CDATA[
+      CREATE NONCLUSTERED INDEX [_dta_index_PublicationTitles_7_2124898987__K1_K30_K6_K32_K10_K14_K2_K3_4_27_29_31] ON [dbo].[PublicationTitles]
+        (
+         [ID] ASC,
+         [IsOverAllTitle] ASC,
+         [Status] ASC,
+         [partOf] ASC,
+         [IsInPB] ASC,
+         [publisherid] ASC,
+         [AccessCodeID] ASC,
+         [Name] ASC
+          )
+        INCLUDE ([Displaycode], [IsNaslagwerk], [HasParts])
+      ]]>
+        </sql>
+    <rollback/>
+  </changeSet>
+
+  <changeSet
+    id="create-non-clustered-index-_dta_index_PublicationTitles_7_2124898987__K2_K14_K1_K10_K6_K30_K32_K3_4_27_29_31"
+    author="Hayk Aloyan" dbms="mssql" context="backend">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <indexExists
+          indexName="_dta_index_PublicationTitles_7_2124898987__K2_K14_K1_K10_K6_K30_K32_K3_4_27_29_31" schemaName="dbo" tableName="PublicationTitles"/>
+      </not>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="publisherid"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="AccessCodeID"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="ID"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="IsInPB"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="Status"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="IsOverAllTitle"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="partOf"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="Name"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="Displaycode"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="IsNaslagwerk"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="HasParts"/>
+    </preConditions>
+    <comment>BEST-3008</comment>
+    <sql>
+				<![CDATA[
+      CREATE NONCLUSTERED INDEX [_dta_index_PublicationTitles_7_2124898987__K2_K14_K1_K10_K6_K30_K32_K3_4_27_29_31] ON [dbo].[PublicationTitles]
+        (
+         [publisherid] ASC,
+         [AccessCodeID] ASC,
+         [ID] ASC,
+         [IsInPB] ASC,
+         [Status] ASC,
+         [IsOverAllTitle] ASC,
+         [partOf] ASC,
+         [Name] ASC
+          )
+        INCLUDE ([Displaycode], [IsNaslagwerk], [HasParts])
+      ]]>
+        </sql>
+    <rollback/>
+  </changeSet>
+
+  <changeSet
+    id="create-non-clustered-index-_dta_index_PublicationTitles_7_2124898987__K3_K14_K1_K6_K30_K10_4_27_29_31"
+    author="Hayk Aloyan" dbms="mssql" context="backend">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <indexExists
+          indexName="_dta_index_PublicationTitles_7_2124898987__K3_K14_K1_K6_K30_K10_4_27_29_31" schemaName="dbo" tableName="PublicationTitles"/>
+      </not>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="ID"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="AccessCodeID"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="Status"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="IsOverAllTitle"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="IsInPB"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="Name"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="Displaycode"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="IsNaslagwerk"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="HasParts"/>
+    </preConditions>
+    <comment>BEST-3008</comment>
+    <sql>
+				<![CDATA[
+      CREATE NONCLUSTERED INDEX [_dta_index_PublicationTitles_7_2124898987__K3_K14_K1_K6_K30_K10_4_27_29_31] ON [dbo].[PublicationTitles]
+        (
+         [ID] ASC,
+         [AccessCodeID] ASC,
+         [Status] ASC,
+         [IsOverAllTitle] ASC,
+         [IsInPB] ASC,
+         [Name] ASC
+          )
+        INCLUDE ([Displaycode], [IsNaslagwerk], [HasParts])
+      ]]>
+        </sql>
+    <rollback/>
+  </changeSet>
+
+  <changeSet
+    id="create-non-clustered-index-_dta_index_PublicationTitles_7_2124898987__K30_K1_K10_K6_K14_K2_K32_K3_4_27_29_31"
+    author="Hayk Aloyan" dbms="mssql" context="backend">
+    <preConditions onFail="MARK_RAN">
+      <not>
+        <indexExists
+          indexName="_dta_index_PublicationTitles_7_2124898987__K30_K1_K10_K6_K14_K2_K32_K3_4_27_29_31" schemaName="dbo" tableName="PublicationTitles"/>
+      </not>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="IsOverAllTitle"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="ID"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="IsInPB"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="AccessCodeID"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="Status"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="publisherid"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="partOf"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="Name"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="Displaycode"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="IsNaslagwerk"/>
+      <columnExists schemaName="dbo" tableName="PublicationTitles" columnName="HasParts"/>
+    </preConditions>
+    <comment>BEST-3008</comment>
+    <sql>
+				<![CDATA[
+      CREATE NONCLUSTERED INDEX [_dta_index_PublicationTitles_7_2124898987__K30_K1_K10_K6_K14_K2_K32_K3_4_27_29_31] ON [dbo].[PublicationTitles]
+        (
+         [IsOverAllTitle] ASC,
+         [ID] ASC,
+         [IsInPB] ASC,
+         [AccessCodeID] ASC,
+         [Status] ASC,
+         [publisherid] ASC,
+         [partOf] ASC,
+         [Name] ASC
+          )
+        INCLUDE ([Displaycode], [IsNaslagwerk], [HasParts])
+      ]]>
+        </sql>
+    <rollback/>
+  </changeSet>
+</databaseChangeLog>

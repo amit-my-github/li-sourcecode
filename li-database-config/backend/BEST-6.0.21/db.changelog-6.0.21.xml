@@ -1,0 +1,80 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet id="BEST-1959" author="Shamsuddin.Tibriz" context="backend">
+        <addColumn tableName="Packs" schemaName="CONTENTREPOS">
+            <column name="tag" type="varchar(32)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+        <createIndex indexName="IX_Pack_Tag" tableName="Packs" schemaName="CONTENTREPOS">
+            <column name="tag"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="BEST-2011_0" author="Shamsuddin.Tibriz" context="backend">
+        <dropIndex tableName="PublicationTitles" indexName="dta_index_PublicationTitles_1" />
+    </changeSet>
+
+    <changeSet id="BEST-2011_0_1" author="Shamsuddin.Tibriz" context="backend">
+        <dropIndex tableName="PublicationTitles" indexName="dta_index_PublicationTitles_2" />
+        <dropIndex tableName="PublicationTitles" indexName="dta_index_PublicationTitles_3" />
+        <dropIndex tableName="PublicationTitles" indexName="dta_index_PublicationTitles_4" />
+        <dropIndex tableName="PublicationTitles" indexName="indx_PublicationTitles_DISPLAYCODE" />
+    </changeSet>
+
+    <changeSet id="BEST-2011_1" author="Shamsuddin.Tibriz" context="backend">
+        <modifyDataType tableName="PublicationTitles" columnName="Name" newDataType="nvarchar(150)"/>
+        <modifyDataType tableName="PublicationTitles" columnName="Displaycode" newDataType="nvarchar(150)"/>
+    </changeSet>
+
+    <changeSet id="BEST-2011_2" author="Shamsuddin.Tibriz" context="backend">
+        <createIndex indexName="dta_index_PublicationTitles_5" tableName="PublicationTitles">
+            <column name="ID"/>
+            <column name="IsOverAllTitle"/>
+            <column name="Status"/>
+            <column name="PartOf"/>
+            <column name="IsInPB"/>
+            <column name="PublisherID"/>
+            <column name="Name"/>
+            <column name="AccessCodeID"/>
+        </createIndex>
+
+        <createIndex indexName="dta_index_PublicationTitles_6" tableName="PublicationTitles">
+            <column name="PublisherID"/>
+            <column name="AccessCodeID"/>
+            <column name="ID"/>
+            <column name="IsInPB"/>
+            <column name="Status"/>
+            <column name="IsOverAllTitle"/>
+            <column name="PartOf"/>
+            <column name="Name"/>
+        </createIndex>
+
+        <createIndex indexName="dta_index_PublicationTitles_7" tableName="PublicationTitles">
+            <column name="IsOverAllTitle"/>
+            <column name="ID"/>
+            <column name="IsInPB"/>
+            <column name="AccessCodeID"/>
+            <column name="Status"/>
+            <column name="PublisherID"/>
+            <column name="PartOf"/>
+            <column name="Name"/>
+        </createIndex>
+
+        <createIndex indexName="dta_index_PublicationTitles_8" tableName="PublicationTitles">
+            <column name="Name"/>
+            <column name="ID"/>
+            <column name="AccessCodeID"/>
+            <column name="Status"/>
+            <column name="IsOverAllTitle"/>
+            <column name="IsInPB"/>
+        </createIndex>
+
+        <createIndex indexName="indx_PublicationTitles_DISPLAYCODE_1" tableName="PublicationTitles" unique="true">
+            <column name="Displaycode"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

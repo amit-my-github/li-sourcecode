@@ -1,0 +1,108 @@
+﻿@using LI.Core.Common.Constants
+@using LI.Web.Core.General
+@using LI.Web.Core.Resources
+
+@model LI.Web.Areas.Administrator.ViewModel.CompanyStatisticsCountsViewModel
+
+<div>
+  <a href="#" class="mobile-close-btn">close</a>
+  <div class="data-block">
+    <div class="data-block-title">@TextResources.Customer</div>
+    <ul>
+      <li>
+        <span class="label"><a class="c-primary-imp" href="@Url.Action("Index", "companies", new { filtername = UserListOptions.PilotCustomers })">@TextResources.AdminCompanyPilotCustomers</a></span>
+        <span class="value c-primary-imp" data-bind="text: formatNumber('@Model.PilotCustomers  ') "></span>
+      </li>
+      <li>
+        <span class="label"><a class="c-primary-imp" href="@Url.Action("Index", "companies", new { filtername = UserListOptions.RegularCustomers })">@TextResources.Customers</a></span>
+        <span class="value c-primary-imp" data-bind="text: formatNumber('@Model.RegularCustomers  ') "></span>
+      </li>
+      <li>
+        <span class="label"><a class="c-primary-imp" href="@Url.Action("Index", "companies", new { filtername = UserListOptions.UniversitiesCustomers })">@TextResources.Universities</a></span>
+        <span class="value c-primary-imp" data-bind="text: formatNumber('@Model.UniversitiesCustomers  ') "></span>
+      </li>
+      <li>
+        <span class="label"><a class="c-primary-imp" href="@Url.Action("Index", "companies", new { filtername = UserListOptions.GovernmentCustomers })">@TextResources.Government</a></span>
+        <span class="value c-primary-imp" data-bind="text: formatNumber('@Model.GovernmentCustomers  ') "></span>
+      </li>
+      <li>
+        <span class="label"><a class="c-primary-imp" href="@Url.Action("Index", "companies", new { filtername = UserListOptions.PublishersCustomers })">@TextResources.Publishers</a></span>
+        <span class="value c-primary-imp" data-bind="text: formatNumber('@Model.PublishersCustomers  ') "></span>
+      </li>
+      <li>
+        <span class="label"><a class="c-primary-imp" href="@Url.Action("Index", "companies", new { filtername = UserListOptions.NotYetActiveCustomers })">@TextResources.AdminCompanyNotYetActiveCustomers</a></span>
+        <span class="value c-primary-imp" data-bind="text: formatNumber('@Model.NotYetActiveCustomers  ') "></span>
+      </li>
+      <li>
+        <span class="label"><a class="c-primary-imp" href="@Url.Action("Index", "companies", new { filtername = UserListOptions.ExpiredCustomers })">@TextResources.AdminCompanyExpiredCustomers</a></span>
+        <span class="value c-primary-imp" data-bind="text: formatNumber('@Model.ExpiredCustomers  ') "></span>
+      </li>
+      <li>
+        <span class="label bold">@TextResources.Total</span>
+        <span class="value" data-bind="text: formatNumber('@Model.TotalCustomerCount  ') "></span>
+      </li>
+    </ul>
+  </div>
+@if(SessionManager.UserRoles != null && !SessionManager.UserRoles.Contains(UserRole.SsoAdministrator))
+{
+  <!-- block-2 -->
+  <div class="data-block">
+    <div class="data-block-title">@TextResources.Users</div>
+    <ul>
+      <li>
+        <span class="label"><a class="c-primary-imp" href="@Url.Action("AllCompanyUsers", "Users", new { filtername = UserListOptions.AdminCompanyPilotUsers })">@TextResources.AdminCompanyPilotUsers</a></span>
+        <span class="value c-primary-imp" data-bind="text: formatNumber('@Model.PilotUsers  ') "></span>
+      </li>
+      <li>
+        <span class="label"><a class="c-primary-imp" href="@Url.Action("AllCompanyUsers", "Users", new { filtername = UserListOptions.RegularUsers })">@TextResources.Users</a></span>
+        <span class="value c-primary-imp" data-bind="text: formatNumber('@Model.RegularUsers  ') "></span>
+      </li>
+      <li>
+        <span class="label"><a class="c-primary-imp" href="@Url.Action("AllCompanyUsers", "Users", new { filtername = UserListOptions.UniversitiesUsers })">@TextResources.AdminCompanyUniversityUsers</a></span>
+        <span class="value c-primary-imp" data-bind="text: formatNumber('@Model.UniversitiesUsers  ') "></span>
+      </li>
+      <li>
+        <span class="label"><a class="c-primary-imp" href="@Url.Action("AllCompanyUsers", "Users", new { filtername = UserListOptions.GovernmentUsers })">@TextResources.AdminCompanyGovernmentUsers</a></span>
+        <span class="value c-primary-imp" data-bind="text: formatNumber('@Model.GovernmentUsers  ') "></span>
+      </li>
+      <li>
+        <span class="label"><a class="c-primary-imp" href="@Url.Action("AllCompanyUsers", "Users", new { filtername = UserListOptions.PublishersUsers })">@TextResources.Publishers</a></span>
+        <span class="value c-primary-imp" data-bind="text: formatNumber('@Model.PublishersUsers  ') "></span>
+      </li>
+      <li>
+        <span class="label bold">@TextResources.Total</span>
+        <span class="value" data-bind="text: formatNumber('@Model.TotalUserCount  ') "></span>
+      </li>
+    </ul>
+  </div>
+  <!--Block-3 -->
+  <div class="data-block red-block c-primary">
+    <ul>
+      <li>
+        <span class="label"><a class="c-primary-imp" href="@Url.Action("AllCompanyUsers", "Users", new { filtername = UserListOptions.LoggedIn })">@TextResources.AdminCompanyLoggedInUsers</a></span>
+        <span class="value c-primary-imp" data-bind="text: formatNumber('@Model.LoggedInUsers  ') "></span>
+      </li>
+      <li>
+        <span class="label"><a class="c-primary-imp" href="@Url.Action("AllCompanyUsers", "Users", new { filtername = UserListOptions.Unconfirmed })">@TextResources.AdminCompanyUnconfirmedUsers</a></span>
+        <span class="value c-primary-imp" data-bind="text: formatNumber('@Model.UnconfirmedUsers  ') "></span>
+      </li>
+      <li>
+        <span class="label"><a class="c-primary-imp" href="@Url.Action("AllCompanyUsers", "Users", new { filtername = UserListOptions.Released })">@TextResources.AdminCompanyUnusedUsers</a></span>
+        <span class="value c-primary-imp" data-bind="text: formatNumber('@Model.NotYetActiveUsers  ') "></span>
+      </li>
+      <li>
+        <span class="label"><a class="c-primary-imp" href="@Url.Action("AllCompanyUsers", "Users", new { filtername = UserListOptions.Blocked })">@TextResources.AdminCompanyBlockedUsers</a></span>
+        <span class="value c-primary-imp" data-bind="text: formatNumber('@Model.BlockedUsers  ') "></span>
+      </li>
+      <li>
+        <span class="label"><a class="c-primary-imp" href="@Url.Action("AllCompanyUsers", "Users", new { filtername = UserListOptions.LastUsedMoreThan30Days })">@TextResources.AdminCompanyLastLoggedInUsers</a></span>
+        <span class="value c-primary-imp" data-bind="text: formatNumber('@Model.LastUsedUsers  ') "></span>
+      </li>
+      <li>
+        <span class="label"><a class="c-primary-imp" href="@Url.Action("AllCompanyUsers", "Users", new { filtername = UserListOptions.Deactivated })">@TextResources.AdminCompanyDeactivatedUsers</a></span>
+        <span class="value c-primary-imp" data-bind="text: formatNumber('@Model.DeactivatedUsers  ') "></span>
+      </li>
+    </ul>
+  </div>
+}
+</div>

@@ -1,0 +1,73 @@
+﻿@using System.Globalization
+@using System.Web.Optimization
+@using LI.Core.Common.Constants.AcademicBookshop
+@using LI.Web.Core.General.WebConstants
+@using LI.Web.Core.HtmlHelpers
+@using LI.Web.Core.Optimization
+@using LI.Web.Core.Resources
+@model LI.Web.ViewModel.AcademicBookshop.BasketViewModel
+@{
+  Layout = LayoutPath.LayoutAfterLogOn;
+}
+
+@section scripts
+{
+  @Scripts.Render(ScriptBundleConfig.KnockoutBundle)
+  @Scripts.Render(ScriptBundleConfig.NumeralBundle)
+  @Scripts.Render(ScriptBundleConfig.BasketViewModelBundle)
+}
+@section header
+{
+  <article class="bookshop-submenu" id="top-content">
+    <div class="page-navigation">
+      @Html.Partial(PartialViewPath.BookshopSubmenu)
+    </div>
+  </article>
+}
+@section headerbottom
+{
+  <div id="dummy-div2"></div>
+}
+@Html.CustomAntiForgeryToken()
+@Html.AntiForgeryToken()
+<div class="validation-summary-valid validation-summary-valid validation-summary-errors-administrator margin-top-0" data-valmsg-summary="true">
+  <ul>
+    <li style="display: none"></li>
+  </ul>
+</div>
+<!--ko if: isEmptyCart() -->
+<div class="cart-shop-now-button-section" style="display: none;" data-bind="visible:true">
+  <div class="cart-empty-icon ic-cart-empty"></div>
+  <div class="cart-empty-message">@TextResources.EmptyBasketMessage</div>
+  <input type="button" class="button bg-secondary c-secondary cart-shop-now-button" value="@TextResources.BasketShopNowButton" onclick="window.location = '@Url.Action("Index", "Order")'" />
+</div>
+<!-- /ko -->
+<section class="main-container" id="page-content">
+  <div class="bookshop-container" style="display: none;" data-bind="visible:true">
+    <!--ko if: isShowBasket() -->
+    @Html.Partial(PartialViewPath.BookshopBasketItems)
+    <div class="cart-order-button-section">
+      <input type="button" class="button c-secondary cart-order-button" value="@TextResources.BasketOrderButton" data-bind="css: !isEnableOrderButton() ? 'bookshop-disable-button' : 'bg-secondary',attr : {'disabled' : !isEnableOrderButton()},click:$root.checkOut" />
+    </div>
+    <div class="cart-explanation-text">
+      <p>@Html.Raw(TextResources.BasketExplanationText)</p>
+    </div>
+    <!-- /ko -->
+  </div>
+</section>
+<div id="dummyLoad" style="display: none;"></div>
+<script type="text/javascript">
+  var getBasketUrl = '@Url.Action("GetBasket", "Cart")';
+  var deleteBookUrl = '@Url.Action("RemoveProduct", "Cart")';
+  var shopNotAvailableMessage = '@string.Format(CultureInfo.InvariantCulture, "{0} ({1}:{2})", TextResources.ShopNotAvailableMessage, TextResources.Code, AcademicBookshopCode.ServiceNotAvailable)';
+  var removeInvalidProductMessage = '@TextResources.BasketRemoveInvalidProductMessage';
+  var success = '@OperationStatus.Success';
+  var emptyBasket = '@OperationStatus.EmptyBasket';
+  var getEmailVerificationStatusUrl = '@Url.Action("GetEmailVerificationStatus", "Cart")';
+  var loadUserEmailVerificationUrl = '@Url.Action("LoadUserEmailVerification", "Cart")';
+  var checkoutUrl = '@Url.Action("Index", "Checkout")';
+  var getBasketItemCountUrl = '@Url.Action("GetBasketItemCount", "Cart")';
+  var shopNotAvailable = '@OperationStatus.ServiceNotAvailable';
+  var invalidResponseMessage = '@string.Format(CultureInfo.InvariantCulture, "{0} ({1}:{2})", TextResources.InvalidResponseMessage, TextResources.Code, AcademicBookshopCode.InvalidResponse)';
+  var getGetCheckoutTokenUrl = '@Url.Action("GetCheckoutToken", "Checkout")';
+</script>

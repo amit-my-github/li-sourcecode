@@ -1,0 +1,141 @@
+---
+# FILE: PACKER_BASTION.YML
+- hosts:
+    - tag_be_bastion_{{ lookup('env', 'BUILD_ENV') }}
+  gather_facts: false
+
+  tasks:
+    - name: "PACKER_BASTION.YML | WAITING FOR CONNECTION"
+      wait_for_connection:
+        timeout: 300
+
+    - name: "PACKER_BASTION.YML | BASELINE"
+      include_role:
+        name: baseline
+        apply:
+          tags:
+            - baseline
+      tags:
+        - always
+
+    - name: "PACKER_BASTION.YML | AUTHORIZED_KEYS"
+      authorized_key:
+        user: "{{ item.user }}"
+        state: "{{ item.state }}"
+        key: "{{ item.key }}"
+      with_items:
+        - "{{ baseline_authorized_keys }}"
+      become: true
+      when: baseline_authorized_keys is defined
+      tags:
+        - baseline_authorized_keys
+
+    - name: "PACKER_BASTION.YML | CREATE SSH KEYS"
+      shell: 'echo -e `aws ssm get-parameters --region {{ aws_region }} --name ''/{{ aws_env }}/{{ item.key_name }}'' --with-decryption --query ''Parameters[0]''.''Value'' | sed ''s/"//g''` > {{ item.filename }}'
+      args:
+        creates: "{{ item.filename }}"
+      with_items:
+        - "{{ bastion_ssh_keys }}"
+      become: true
+      tags:
+        - bastion_ssh_keys
+
+    - name: "PACKER_BASTION.YML | SECURE SSH KEYS"
+      file:
+        path: "{{ item.filename }}"
+        mode: 0400
+        owner: ec2-user
+        group: ec2-user
+      with_items:
+        - "{{ bastion_ssh_keys }}"
+      become: true
+      tags:
+        - bastion_ssh_keys
+
+    - name: "PACKER_BASTION.YML | CLONE GIT"
+      # environment:
+      #   TMPDIR: "/home/{{ ansible_user }}/tmp"
+      git:
+        repo: "{{ aws_repo }}"
+        dest: "{{ aws_repo_dest }}"
+        version: "{{ aws_repo_branch }}"
+        accept_hostkey: yes
+        key_file: "{{ bitbucket_key }}"
+      tags:
+        - git_clone
+
+    # PACKER
+    - name: "PACKER_BASTION.YML | CHECK IF PACKER {{ packer_version }} IS ALREADY INSTALLED"
+      stat:
+        path: "/usr/local/bin/.{{ packer_version }}_packer"
+      register: packer_installed
+      tags:
+        - install_packer
+
+    - name: "PACKER_BASTION.YML | DOWNLOAD AND INSTALL PACKER"
+      block:
+        - name: "DOWNLOAD PACKER {{ packer_version }}"
+          get_url:
+            url: "{{ packer_url }}"
+            dest: "/var/tmp/packer.zip"
+            checksum: "{{ packer_checksum }}"
+
+        - name: "PACKER_BASTION.YML | INSTALL PACKER {{ packer_version }}"
+          unarchive:
+            src: "/var/tmp/packer.zip"
+            dest: /usr/local/bin/
+            remote_src: yes
+          become: true
+
+        - name: "PACKER_BASTION.YML | CREATE INSTALLED FILE"
+          file:
+            path: "/usr/local/bin/.{{ packer_version }}_packer"
+            state: touch
+          become: true
+
+      when: not packer_installed.stat.exists
+      check_mode: no
+      tags:
+        - install_packer
+
+    # TERRAFORM
+    - name: "PACKER_BASTION.YML | INSTALL TERRAFORM"
+      block:
+        - name: Add repository
+          yum_repository:
+            name: hashicorp
+            description: HashiCorp Repo
+            baseurl: https://rpm.releases.hashicorp.com/AmazonLinux/$releasever/$basearch/stable
+            includepkgs: terraform
+            gpgcheck: true
+            gpgkey: https://rpm.releases.hashicorp.com/gpg
+            enabled: true
+          become: true
+
+        - name: "install terraform {{ terraform_version }}"
+          yum:
+            name: "terraform-{{ terraform_version }}"
+            state: present
+          become: true
+
+      tags:
+        - bastion_install_terraform
+
+    # VIRTUALENV
+    - name: "PACKER_BASTION.YML | CREATE VIRTUALENV"
+      pip:
+        requirements: /home/ec2-user/requirements.txt
+        virtualenv: /home/ec2-user/.venv/aws/
+        virtualenv_command: /usr/bin/python3.8 -m venv
+      tags:
+        - virtual_env
+
+    # CLEAN-UP
+    - name: "PACKER_BASTION.YML | CLEAN-UP"
+      file:
+        path: "{{ item }}"
+        state: absent
+      with_items:
+        - /tmp/packer.zip
+        - /tmp/terraform.zip
+        - /tmp/vault.zip

@@ -1,0 +1,108 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+	<!-- Tagging a database is important step. Liquibase supports rolling-back the database changes up to that tag -->
+    <changeSet id="tag-database-initial-stage" author="frontend-release-11.5">
+        <tagDatabase tag="pre-frontend-release-11.5.1"/>
+    </changeSet>
+	<changeSet id="insert-feature-special-feature-source-extern" author="manish.solanki" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Feature WHERE Code='SPECIAL_FEATURE_SOURCE_EXTERN'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-8885</comment>
+		<insert tableName="Feature">
+			<column name="Code" value="SPECIAL_FEATURE_SOURCE_EXTERN"/>
+			<column name="Name" value="Special feature - Source Extern"/>
+			<column name="Remarks" value="Feature to display source extern related functional icon on document result."/>
+			<column name="IsEnabled" value="${bool_true}"/>
+			<column name="DateModified" value="${current_date}"/>
+			<column name="ActivateForAllUsers" value="${bool_false}"/>
+		</insert>
+		<rollback>
+			<delete tableName="Feature">
+				<where>Code='SPECIAL_FEATURE_SOURCE_EXTERN'</where>
+			</delete>
+		</rollback>
+	</changeSet>
+	<changeSet id="insert-event-244" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=244</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9209</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="244"/>
+			<column name="Name" value="Create Alert"/>
+			<column name="Description" value="Event log when alert is created"/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=244</where>
+			</delete>
+		 </rollback>
+	</changeSet>
+	<changeSet id="insert-event-245" author="pankti.dave" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM Event WHERE EventID=245</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9209</comment>
+		 <insert tableName="Event">
+			<column name="EventID" valueNumeric="245"/>
+			<column name="Name" value="Create Custom Filter"/>
+			<column name="Description" value="Event log when custom filter is created"/>
+			<column name="Type" value="U"/>
+			<column name="AppID" value="1"/>
+		 </insert>
+		 <rollback>
+			<delete tableName="Event">
+				<where>EventID=245</where>
+			</delete>
+		 </rollback>
+	</changeSet>
+    <changeSet id="add-securityrole-role-publisher-shop-user" author="amit.gupta" dbms="mssql" context="frontend">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(1) FROM SecurityRole WHERE code='ROLE_PUBLISHER_SHOP_USER'</sqlCheck>
+		</preConditions>
+		<comment>LEGI-9239</comment>
+		<insert tableName="SecurityRole">
+            <column name="Name" value="Publisher shop user"/>
+            <column name="Code" value="ROLE_PUBLISHER_SHOP_USER"/>
+            <column name="Description" value="This user has right to access library book module"/>
+		</insert>
+        <rollback>
+            <delete tableName="SecurityRole">
+                <where>Code='ROLE_PUBLISHER_SHOP_USER'</where>
+            </delete>
+        </rollback>
+	</changeSet>
+	<changeSet id="add-column-DefaultLanguage-table-UserPreferences" author="kiranjeet.damana" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<not>
+				<columnExists tableName="UserPreferences" columnName="DefaultLanguage"/>
+			</not>			
+		</preConditions>
+		<comment>LEGI-8587</comment>
+        <addColumn tableName="UserPreferences">
+			<column name="DefaultLanguage" type="varchar(20)" defaultValue="nl-NL">
+				<constraints nullable="true"/>
+			</column>
+        </addColumn>
+		<rollback>
+			<dropColumn tableName="UserPreferences" columnName="DefaultLanguage"/>
+		</rollback>
+    </changeSet>
+	<changeSet id="update-UserPreferences-DefaultLanguage" author="kiranjeet.damana" context="frontend">
+        <preConditions onFail="MARK_RAN">
+			<columnExists tableName="UserPreferences" columnName="DefaultLanguage"/>						
+		</preConditions>
+		<comment>LEGI-8587</comment>
+        <addNotNullConstraint 
+            columnDataType="varchar(20)"
+            columnName="DefaultLanguage"
+            defaultNullValue="nl-NL"
+            tableName="UserPreferences" />
+    </changeSet>	
+</databaseChangeLog>

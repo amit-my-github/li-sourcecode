@@ -1,0 +1,25 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+    <changeSet id="BEST-3248-AccessCodes-migrate" author="Varduhi Karapetyan" failOnError="true" context="backend" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="AccessCodes" schemaName="backend"/>
+        </preConditions>
+        <comment>Migrate AccessCodes data from dbo to backend schema.</comment>
+
+        <sql>
+            <![CDATA[
+            SET IDENTITY_INSERT [backend].[AccessCodes] ON;
+
+            INSERT INTO [backend].[AccessCodes] (AccessCodeID, AccessCode, Description, URL_Prifix, CompID, IsFree, DateCreated,
+                                                 LastModified)
+            SELECT AccessCodeID, AccessCode, Description, URL_Prifix, CompID, IsFree, DateCreated, LastModified
+            FROM [dbo].[AccessCodes];
+
+            SET IDENTITY_INSERT [backend].[AccessCodes] OFF;
+            ]]>
+        </sql>
+    </changeSet>
+</databaseChangeLog>

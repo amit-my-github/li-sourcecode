@@ -1,0 +1,43 @@
+---
+# BASELINE DEFAULT CONFIG
+# DIRECTORIES
+newrelic_agent_dir: "C:\\Program Files\\New Relic\\newrelic-infra"
+
+baseline_windows_directories:
+  - { path: "{{ newrelic_agent_dir }}" }
+# FILES
+# TEMPLATES
+baseline_windows_templates:
+  - {
+      src: "newrelic/newrelic-infra.yml.j2",
+      dest: "{{ newrelic_agent_dir }}\\newrelic-infra.yml",
+    }
+
+windows_users:
+  - {
+      name: "li-{{ aws_env | lower }}",
+      rdp: "true",
+      groups: "Administrators",
+      password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/li/password', region=aws_region) }}",
+      state: "present",
+    }
+  - {
+      name: "nintec-{{ aws_env | lower }}",
+      rdp: "true",
+      groups: "Administrators",
+      password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/nintec/password', region=aws_region) }}",
+      state: "present",
+    }
+  - {
+      name: "gbs-{{ aws_env | lower }}",
+      rdp: "true",
+      groups: "Administrators",
+      password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/gbs/password', region=aws_region) }}",
+      state: "present",
+    }
+
+windows_admin_user:
+  - {
+      name: "Administrator",
+      password: "{{ lookup('aws_ssm', '/{{ aws_env }}/users/windows/admin/password', region=aws_region) }}",
+    }
